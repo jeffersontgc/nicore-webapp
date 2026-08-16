@@ -1,8 +1,9 @@
 "use client";
 
 import React from "react";
-import { Bell, ChevronDown, Menu, PanelLeftClose, Search, X } from "lucide-react";
+import { Bell, ChevronDown, Menu, PanelLeftClose, X } from "lucide-react";
 
+import CommandPalette from "@/components/lab/command-palette";
 import Logo from "@/components/layout/logo";
 import { NAV_GROUPS, type NavItem } from "@/components/lab/nav-model";
 
@@ -154,23 +155,14 @@ const ShellSidebar = ({ children }: { children: React.ReactNode }) => {
             <ChevronDown size={15} className="shrink-0 text-tenue" />
           </button>
 
-          <div className="relative ml-auto hidden md:block">
-            <Search
-              size={16}
-              className="absolute top-1/2 left-3 -translate-y-1/2 text-tenue"
-              aria-hidden="true"
-            />
-            <input
-              type="search"
-              placeholder="Buscar producto o cliente"
-              className="h-10 w-64 rounded-campo border border-borde bg-superficie-2 pr-3 pl-9 text-sm text-texto placeholder:text-tenue focus:outline-2 focus:outline-violeta"
-            />
+          <div className="ml-auto">
+            <CommandPalette />
           </div>
 
           <button
             type="button"
             aria-label="Avisos"
-            className="ml-auto flex h-10 w-10 items-center justify-center rounded-campo text-tenue hover:bg-superficie-2 md:ml-0"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-campo text-tenue hover:bg-superficie-2"
           >
             <Bell size={18} />
           </button>
