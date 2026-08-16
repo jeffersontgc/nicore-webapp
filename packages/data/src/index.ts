@@ -30,6 +30,12 @@ export type {
   UpdateBranchInput,
   UpdateBranchSettingsInput,
 } from "./branches";
+export {
+  fetchAuditCatalogs,
+  fetchAuditLog,
+  fetchAuditLogs,
+} from "./audit";
+export type { AuditFilters } from "./audit";
 export { fetchShellContext } from "./shell-context";
 export type {
   ShellBranch,

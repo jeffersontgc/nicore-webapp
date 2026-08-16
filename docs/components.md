@@ -121,6 +121,25 @@ en `globals.css` sobrescribiendo las variables de la biblioteca, no con reglas
 propias: así ella sigue encargándose del comportamiento y ahí solo se dice cómo
 se ve.
 
+`Select` dejó de ser el `<select>` nativo. En Windows y Android el nativo se
+pinta con el estilo del sistema —bordes cuadrados, tipografía y altura ajenas— y
+en una barra de seis filtros eso rompe la línea entera. Va sobre **Base UI**,
+que es headless: el aspecto lo ponen los tokens de marca. Se pierde el selector
+propio del teléfono, y a cambio hay filas de 44 px, marca de lo elegido con
+icono además de color, y recorrido escribiendo.
+
+`DateRangeField` sustituye a dos `<input type="date">`. El nativo cambia de
+aspecto en cada navegador y, sobre todo, **no sabe que las dos fechas son un
+rango**: dejaba elegir un "hasta" anterior al "desde" sin decir nada. Va sobre
+**react-day-picker** en modo rango con el mes en español, dentro de un `Popover`
+de Base UI. Trae atajos —Hoy, Ayer, Últimos 7 días, Este mes— porque en un
+mostrador la pregunta casi siempre es "¿qué pasó hoy?", y cobrarla a seis gestos
+es cobrarla cara.
+
+Las fechas se anclan **al mediodía local**, no a medianoche: `new Date("2026-08-16")`
+es medianoche UTC, que en Nicaragua es el día anterior a las seis de la tarde, y
+el calendario marcaría el día equivocado.
+
 `Money` es un componente y no una función de formato a propósito: garantiza que
 todo monto lleve moneda y cifras tabulares sin depender de que quien escriba la
 pantalla se acuerde. Formatea con `Intl.NumberFormat("es-NI")` y aplica la clase
@@ -304,7 +323,9 @@ El resto está planificado.
 
 | Archivo | Estado |
 |---|---|
-| `ui/button.tsx`, `ui/text-field.tsx`, `ui/money.tsx`, `ui/scroller.tsx` | Escrito |
+| `ui/` — `button`, `text-field`, `money`, `scroller`, `modal`, `select`, `status-chip`, `pagination`, `inherit-toggle`, `date-range-field` | Escrito |
+| `auditoria/` — vista y diálogo de detalle | Escrito |
+| `config/` — sucursales y su configuración | Escrito |
 | `layout/` — `app-shell`, `sidebar`, `topbar`, `user-menu`, `logo`, `nav.ts`, `shell-provider` | Escrito |
 | `search/command-palette.tsx` | Escrito, con datos de ejemplo |
 | `auth/` — login, recuperar y restablecer contraseña | Escrito |

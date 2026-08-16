@@ -1,0 +1,118 @@
+"use client";
+
+import { Select as BaseSelect } from "@base-ui-components/react/select";
+import { Check, ChevronDown } from "lucide-react";
+
+export interface SelectOption {
+  value: string;
+  label: string;
+}
+
+interface Props {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  options: SelectOption[];
+  /** Qué se ve sin elegir nada. En un filtro es "Todas", no "Seleccioná". */
+  placeholder?: string;
+  hideLabel?: boolean;
+  disabled?: boolean;
+}
+
+/**
+ * Desplegable.
+ *
+ * Antes era el `<select>` nativo. Se cambió porque en Windows y Android el
+ * nativo se pinta con el estilo del sistema —bordes cuadrados, tipografía y
+ * altura ajenas— y en una barra de seis filtros eso rompe la línea entera.
+ *
+ * **Lo que se pierde y por qué se acepta:** el nativo abre el selector propio
+ * del teléfono, que es cómodo con el pulgar. A cambio, esta lista tiene 44 px
+ * por fila, cierra al elegir, marca lo elegido con un icono además del color, y
+ * se puede recorrer escribiendo. Sobre Base UI —headless— porque el aspecto lo
+ * ponen los tokens de marca, no la librería.
+ */
+const Select = ({
+  label,
+  value,
+  onChange,
+  options,
+  placeholder = "Todas",
+  hideLabel = false,
+  disabled = false,
+}: Props) => {
+  const selected = options.find((option) => option.value === value);
+
+  return (
+    <div className="space-y-1.5">
+      <label
+        className={
+          hideLabel ? "sr-only" : "block text-sm font-semibold text-texto"
+        }
+      >
+        {label}
+      </label>
+
+      <BaseSelect.Root
+        value={value}
+        onValueChange={(next) => onChange((next as string) ?? "")}
+        disabled={disabled}
+      >
+        <BaseSelect.Trigger
+          aria-label={hideLabel ? label : undefined}
+          className="flex h-12 w-full items-center gap-2 rounded-campo border border-borde bg-superficie px-3.5 text-base text-texto transition-colors hover:border-violeta/40 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-violeta disabled:opacity-50"
+        >
+          <BaseSelect.Value
+            className={`min-w-0 flex-1 truncate text-left ${
+              selected ? "" : "text-tenue"
+            }`}
+          >
+            {selected?.label ?? placeholder}
+          </BaseSelect.Value>
+          <BaseSelect.Icon className="shrink-0 text-tenue">
+            <ChevronDown size={16} aria-hidden="true" />
+          </BaseSelect.Icon>
+        </BaseSelect.Trigger>
+
+        <BaseSelect.Portal>
+          <BaseSelect.Positioner sideOffset={6} className="z-50">
+            <BaseSelect.Popup className="max-h-72 min-w-[var(--anchor-width)] overflow-y-auto rounded-tarjeta border border-borde bg-superficie p-1 shadow-lg outline-none">
+              {/* La opción vacía es la que quita el filtro. Va primero y con el
+                  mismo peso que las demás: esconderla obligaría a recargar la
+                  página para dejar de filtrar. */}
+              <BaseSelect.Item
+                value=""
+                className="flex h-11 cursor-pointer items-center gap-2 rounded-campo px-3 text-sm text-tenue outline-none select-none data-[highlighted]:bg-superficie-2 data-[highlighted]:text-texto"
+              >
+                <BaseSelect.ItemIndicator className="shrink-0">
+                  <Check size={15} aria-hidden="true" />
+                </BaseSelect.ItemIndicator>
+                <BaseSelect.ItemText className="flex-1 truncate">
+                  {placeholder}
+                </BaseSelect.ItemText>
+              </BaseSelect.Item>
+
+              {options.map((option) => (
+                <BaseSelect.Item
+                  key={option.value}
+                  value={option.value}
+                  className="flex h-11 cursor-pointer items-center gap-2 rounded-campo px-3 text-sm text-texto outline-none select-none data-[highlighted]:bg-violeta-suave data-[highlighted]:text-violeta-texto data-[selected]:font-semibold"
+                >
+                  {/* Lo elegido lleva marca **y** peso, no solo color. */}
+                  <BaseSelect.ItemIndicator className="shrink-0 text-violeta-texto">
+                    <Check size={15} aria-hidden="true" />
+                  </BaseSelect.ItemIndicator>
+                  <BaseSelect.ItemText className="flex-1 truncate">
+                    {option.label}
+                  </BaseSelect.ItemText>
+                </BaseSelect.Item>
+              ))}
+            </BaseSelect.Popup>
+          </BaseSelect.Positioner>
+        </BaseSelect.Portal>
+      </BaseSelect.Root>
+    </div>
+  );
+};
+
+export default Select;
