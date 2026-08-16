@@ -9,11 +9,20 @@ interface Props {
   /** Enlace al detalle de esta sección. */
   href?: string;
   hrefLabel?: string;
+  /** Ver la nota de `prefetch` en `StatCard`: solo lo apagan los fixtures. */
+  prefetch?: boolean;
   children: React.ReactNode;
 }
 
 /** Bloque con encabezado y enlace opcional a su sub-página. */
-const Section = ({ title, description, href, hrefLabel, children }: Props) => {
+const Section = ({
+  title,
+  description,
+  href,
+  hrefLabel,
+  prefetch,
+  children,
+}: Props) => {
   return (
     <Card>
       <header className="flex flex-wrap items-start justify-between gap-3 border-b border-borde px-5 py-4">
@@ -29,6 +38,7 @@ const Section = ({ title, description, href, hrefLabel, children }: Props) => {
         {href ? (
           <Link
             href={href}
+            prefetch={prefetch}
             className="flex items-center gap-1 rounded-campo px-2 py-1 text-xs font-semibold text-violeta-texto transition-colors hover:bg-violeta-suave focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
           >
             {hrefLabel ?? "Ver detalle"}

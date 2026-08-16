@@ -128,5 +128,6 @@ La tercera es la de fondo y está explicada en [`auth.md`](./auth.md).
 | Consultar o mutar datos | [`data.md`](./data.md) |
 | Agregar o entender una ruta | [`routing.md`](./routing.md) |
 | Saber qué componente existe | [`components.md`](./components.md) |
+| Tocar una pantalla de carga | [`skeletons.md`](./skeletons.md) |
 | Variables de entorno | [`environment.md`](./environment.md) |
 | Reglas de negocio | La documentación del backend, en `pos-be/docs/` |

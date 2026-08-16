@@ -5,6 +5,15 @@ import React from "react";
 import Header from "@/components/layout/header";
 import Sidebar, { type NavCounts } from "@/components/layout/sidebar";
 
+// Registra las bones generadas por `yarn bones`. Va aquí, una sola vez, porque
+// es el componente de cliente que envuelve todo el grupo: los `<Skeleton>` de
+// cualquier página lo resuelven por `name` sin importar nada.
+//
+// Cuando el registry pese —hoy son ~30 KB de JSON y viaja en todas las páginas
+// del console— la salida es `initialBones` por componente, que deja que Next lo
+// parta por ruta. Ver docs/skeletons.md.
+import "@/bones/registry";
+
 interface Props {
   children: React.ReactNode;
 }

@@ -70,9 +70,28 @@ contador inventado en un panel de cobranza es peor que ninguno.
 
 ### `dashboard/`
 
-`DashboardView` orquesta y los cuatro bloques pintan: `CollectionsBlock`,
-`PortfolioBlock`, `GrowthBlock` y `TrialsBlock`. Cada uno recibe su porción ya
-consultada.
+`DashboardView` orquesta. Los bloques están partidos en dos capas por los
+skeletons (ver [`skeletons.md`](./skeletons.md)):
+
+| Componente | Consulta | Rol |
+|---|---|---|
+| `DashboardView` | `consoleOverview` | Orquesta y envuelve el primer skeleton |
+| `DashboardContent` | — | Las cuatro tarjetas + cobranza + cartera |
+| `CollectionsBlock` · `PortfolioBlock` | — | Reciben su porción por props |
+| `TrialsBlock` | `consoleTrialsEnding` | Sección + skeleton propio |
+| `TrialsList` | — | La lista pura |
+| `GrowthBlock` | `consoleGrowth` | Sección + skeleton propio |
+| `GrowthChart` | — | Las barras puras |
+| `fixtures.tsx` | — | Datos de mentira que mide el CLI de Boneyard |
+| `bone-scenes.tsx` | — | Lo que monta la ruta de captura `/bones` |
+
+**La partición no es cosmética.** El componente puro es el que el fixture pinta
+para que el CLI mida la geometría de verdad; y el que consulta no puede vivir
+dentro de un fixture, porque su query saldría sin token y el error link cerraría
+la sesión a mitad de la captura.
+
+Son tres consultas y por eso tres skeletons: con uno solo, la portada esperaría
+a la serie de doce meses para mostrar los cuatro números que se miran primero.
 
 Dos reglas que vienen del backend y que los bloques respetan
 (`pos-be/docs/dashboards.md`):

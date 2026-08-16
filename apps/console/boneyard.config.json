@@ -1,0 +1,8 @@
+{
+  "breakpoints": [375, 768, 1280, 1536],
+  "out": "./bones",
+  "wait": 1200,
+  "animate": "shimmer",
+  "color": "var(--borde)",
+  "shimmerColor": "var(--superficie-2)"
+}

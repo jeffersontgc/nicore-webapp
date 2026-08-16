@@ -13,6 +13,7 @@ Webapp de **Nicore**. El backend y su documentación viven en `pos-be/docs/`.
 | [console-modules.md](./console-modules.md) | **Alcance del console**: qué administra el superadministrador, módulo por módulo |
 | [routing.md](./routing.md) | Mapa de rutas y protección en el borde |
 | [components.md](./components.md) | Inventario de componentes y sus props |
+| [skeletons.md](./skeletons.md) | Pantallas de carga generadas con Boneyard: captura, fixtures y regeneración |
 | [environment.md](./environment.md) | Variables de entorno y puesta en marcha |
 
 ## Por dónde empezar

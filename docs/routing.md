@@ -98,6 +98,12 @@ izquierda, cabecera con el menú de sesión a la derecha, contenido debajo.
 | `/usuarios` | Personal de Nicore con acceso al console |
 | `/auditoria` | Quién suspendió qué, cambió un plan o registró un pago |
 | `/reportes` | Recaudación, cartera por plan, evolución de altas |
+| `/bones` | **Dev-only.** Captura de skeletons; 404 en producción |
+
+`/bones` es la única ruta del grupo `(console)` que **no** va en `PROTECTED`, y
+es a propósito: el navegador headless de `yarn bones` no lleva sesión y con el
+guard puesto acabaría en `/login` sin medir nada. No muestra ningún dato real —
+solo fixtures. Ver [`skeletons.md`](./skeletons.md).
 
 **No hay `/suscripciones`.** Una suscripción es uno a uno con la tienda: un
 listado aparte sería la misma tabla con otro nombre y obligaría a elegir cuál

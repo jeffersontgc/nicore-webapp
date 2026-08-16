@@ -1,16 +1,14 @@
 "use client";
 
 import { useQuery } from "@apollo/client/react";
-import { Building2, HandCoins, TrendingUp, TriangleAlert } from "lucide-react";
+import { Skeleton } from "boneyard-js/react";
 
 import ErrorNote from "@/components/ui/error-note";
 import Loader from "@/components/ui/loader";
-import Money from "@/components/ui/money";
-import StatCard from "@/components/ui/stat-card";
-import CollectionsBlock from "@/components/dashboard/collections-block";
+import DashboardContent from "@/components/dashboard/dashboard-content";
 import GrowthBlock from "@/components/dashboard/growth-block";
-import PortfolioBlock from "@/components/dashboard/portfolio-block";
 import TrialsBlock from "@/components/dashboard/trials-block";
+import { DashboardFixture } from "@/components/dashboard/fixtures";
 import { CONSOLE_OVERVIEW } from "@/utils/querys";
 import type { ConsoleOverviewData } from "@/types/dashboard";
 
@@ -22,8 +20,9 @@ const DashboardView = () => {
     { fetchPolicy: "cache-and-network" },
   );
 
-  if (loading && !data) return <Loader label="Cargando el panel…" />;
-
+  // El error se resuelve antes que el skeleton: si la consulta falló, mostrar
+  // un esqueleto animado sugiere que todavía está cargando y el usuario espera
+  // un dato que no va a llegar.
   if (error && !data) {
     return (
       <ErrorNote
@@ -33,70 +32,37 @@ const DashboardView = () => {
     );
   }
 
-  if (!data) return null;
-
-  const { portfolio, collections, overdue, trials, monthlyRecurring } =
-    data.consoleOverview;
-
-  const activeClients: number = portfolio.trial + portfolio.active + portfolio.overdue;
-
   return (
     <>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
-          label="Tiendas activas"
-          value={activeClients}
-          hint={
-            portfolio.newThisMonth > 0
-              ? `+${portfolio.newThisMonth} este mes`
-              : "Sin altas este mes"
-          }
-          tone={portfolio.newThisMonth > 0 ? "success" : "neutral"}
-          icon={Building2}
-          href="/tiendas"
-        />
+      <Skeleton
+        name="console-overview"
+        loading={loading && !data}
+        fixture={<DashboardFixture />}
+        // El contenedor es más angosto que la ventana por la barra lateral, así
+        // que el breakpoint se elige por viewport —que es como el CLI indexa las
+        // capturas—. Con 'container' se escogería el tramo equivocado.
+        select="viewport"
+        // Mientras no se hayan generado las bones, cae al spinner de siempre en
+        // vez de dejar el panel en blanco.
+        fallback={<Loader label="Cargando el panel…" />}
+        transition
+      >
+        {/* Mientras carga van los mismos datos de mentira que midió el CLI, no
+            `null`: el Skeleton no fija altura propia —la toma del contenido, que
+            oculta con `visibility: hidden`— así que con un hijo vacío el
+            contenedor colapsa a 0 y el overlay de bones no se ve. El fixture le
+            da la altura exacta en cada breakpoint, y queda invisible. */}
+        {data ? (
+          <DashboardContent overview={data.consoleOverview} />
+        ) : (
+          <DashboardFixture />
+        )}
+      </Skeleton>
 
-        <StatCard
-          label="Recurrente mensual"
-          value={<Money amount={monthlyRecurring} compact />}
-          hint="Lo pactado con las tiendas vigentes"
-          icon={TrendingUp}
-          href="/planes"
-        />
-
-        <StatCard
-          label="Cobrado este mes"
-          value={<Money amount={collections.collected} compact />}
-          hint={`${collections.paymentCount} ${
-            collections.paymentCount === 1 ? "pago" : "pagos"
-          } registrados`}
-          tone={collections.collected > 0 ? "success" : "neutral"}
-          icon={HandCoins}
-          href="/recaudacion"
-        />
-
-        <StatCard
-          label="En mora"
-          value={<Money amount={overdue.amount} compact />}
-          hint={
-            overdue.storeCount > 0
-              ? `${overdue.storeCount} ${
-                  overdue.storeCount === 1 ? "tienda" : "tiendas"
-                } · hasta ${overdue.oldestDays} días`
-              : "Nadie debe"
-          }
-          tone={overdue.storeCount > 0 ? "danger" : "success"}
-          icon={TriangleAlert}
-          href="/mora"
-        />
-      </div>
-
-      <div className="grid gap-4 lg:grid-cols-2">
-        <CollectionsBlock collections={collections} />
-        <PortfolioBlock portfolio={portfolio} />
-      </div>
-
-      <TrialsBlock summary={trials} />
+      {/* Cada uno consulta por su cuenta y muestra su propio skeleton: la serie
+          tarda más que la portada, y hacerlas esperar juntas retrasaría los
+          cuatro números que son lo primero que se mira. */}
+      <TrialsBlock summary={data?.consoleOverview.trials} />
       <GrowthBlock />
     </>
   );

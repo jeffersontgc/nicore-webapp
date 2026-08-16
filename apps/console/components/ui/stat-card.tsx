@@ -14,6 +14,13 @@ interface Props {
   tone?: StatTone;
   icon?: LucideIcon;
   href?: string;
+  /**
+   * Solo se pasa `false` desde los fixtures de Boneyard. El prefetch de una
+   * ruta protegida devuelve el 307 del proxy, y el router lo sigue: la página
+   * de captura terminaba en `/login` sin llegar a medir nada.
+   * Ver docs/skeletons.md.
+   */
+  prefetch?: boolean;
 }
 
 const TONE: Record<StatTone, string> = {
@@ -30,6 +37,7 @@ const StatCard = ({
   tone = "neutral",
   icon: Icon,
   href,
+  prefetch,
 }: Props) => {
   const body = (
     <Card
@@ -66,6 +74,7 @@ const StatCard = ({
   return (
     <Link
       href={href}
+      prefetch={prefetch}
       className="block rounded-tarjeta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
     >
       {body}

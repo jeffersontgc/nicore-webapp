@@ -21,6 +21,17 @@ Ese último muerde en silencio: `@apollo/client` sigue existiendo y exporta
 `useQuery`. Los hooks se mudaron a `@apollo/client/react`; `gql` y los tipos
 siguen en la raíz.
 
+### Mientras carga
+
+Una consulta que alimenta una pantalla va envuelta en un `<Skeleton>` de
+Boneyard, no en un spinner: el skeleton tiene la forma de lo que va a llegar y
+no produce salto al llegar. El `Loader` queda como `fallback`, para cuando las
+bones no estén generadas.
+
+**Una consulta, un skeleton.** Si una pantalla hace tres consultas
+independientes, van tres —si no, la más lenta retrasa a las otras dos—. Cómo se
+generan y se regeneran, en [`skeletons.md`](./skeletons.md).
+
 ### fetchPolicy
 
 | Política | Cuándo usarla |

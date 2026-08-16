@@ -11,6 +11,7 @@
 | Datos | **Apollo Client 4** + `@apollo/client-integration-nextjs` |
 | Tipografía | **Geist** y **Geist Mono** vía `next/font/google` |
 | Iconos | `lucide-react` |
+| Skeletons | **Boneyard** (`boneyard-js`) — medidos del maquetado real, ver [`skeletons.md`](./skeletons.md) |
 | Sesión (cliente) | `js-cookie` (access token) |
 | Sesión (borde) | `jose` (verifica el JWT en `proxy.ts`) |
 | Reactividad de Apollo | `rxjs` (dependencia par de Apollo 4) |
