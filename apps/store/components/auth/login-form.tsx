@@ -16,19 +16,19 @@ const LoginFormFields = () => {
 
   const [email, setEmail] = React.useState<string>("");
   const [password, setPassword] = React.useState<string>("");
-  const [sending, setSending] = React.useState<boolean>(false);
+  const [isSending, setIsSending] = React.useState<boolean>(false);
   const [error, setError] = React.useState<string | null>(null);
 
   // El proxy manda aquí con ?reason=session_expired cuando el access venció y
   // el refresh tampoco servía.
-  const expired: boolean = params.get("reason") === "session_expired";
+  const hasExpired: boolean = params.get("reason") === "session_expired";
 
   const handleSubmit = async (
     event: React.FormEvent<HTMLFormElement>,
   ): Promise<void> => {
     event.preventDefault();
     setError(null);
-    setSending(true);
+    setIsSending(true);
 
     try {
       await signIn({ email: email.trim(), password });
@@ -44,7 +44,7 @@ const LoginFormFields = () => {
           ? failure.message
           : "No se pudo iniciar sesión.",
       );
-      setSending(false);
+      setIsSending(false);
       // El foco vuelve al primer campo: si no, tras el fallo queda en el botón
       // y hay que tabular hacia atrás para corregir.
       emailRef.current?.focus();
@@ -52,11 +52,11 @@ const LoginFormFields = () => {
   };
 
   const canSubmit: boolean =
-    email.trim().length > 0 && password.length > 0 && !sending;
+    email.trim().length > 0 && password.length > 0 && !isSending;
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5" noValidate>
-      {expired && !error ? (
+      {hasExpired && !error ? (
         <p
           role="status"
           className="flex items-start gap-2.5 rounded-campo bg-violeta-suave px-4 py-3 text-sm text-violeta-texto"
@@ -126,7 +126,7 @@ const LoginFormFields = () => {
         type="submit"
         fullWidth
         disabled={!canSubmit}
-        loading={sending}
+        loading={isSending}
         loadingText="Entrando…"
       >
         Entrar

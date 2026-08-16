@@ -12,6 +12,8 @@ export {
   isPasswordResetTokenValid,
   resetPassword,
 } from "./password-reset";
+export { fetchMySuspension } from "./suspension";
+export type { SuspensionDetail } from "./suspension";
 export type {
   AccessTokenPayload,
   AuthGuardResult,

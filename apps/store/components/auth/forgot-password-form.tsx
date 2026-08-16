@@ -24,8 +24,8 @@ import TextField from "@/components/ui/text-field";
  */
 const ForgotPasswordForm = () => {
   const [email, setEmail] = React.useState<string>("");
-  const [sending, setSending] = React.useState<boolean>(false);
-  const [sent, setSent] = React.useState<boolean>(false);
+  const [isSending, setIsSending] = React.useState<boolean>(false);
+  const [isSent, setIsSent] = React.useState<boolean>(false);
   const [error, setError] = React.useState<string | null>(null);
 
   const handleSubmit = async (
@@ -33,22 +33,22 @@ const ForgotPasswordForm = () => {
   ): Promise<void> => {
     event.preventDefault();
     setError(null);
-    setSending(true);
+    setIsSending(true);
 
     try {
       await forgotPassword(email.trim());
-      setSent(true);
+      setIsSent(true);
     } catch (failure) {
       setError(
         failure instanceof Error
           ? failure.message
           : "No se pudo enviar el correo.",
       );
-      setSending(false);
+      setIsSending(false);
     }
   };
 
-  if (sent) {
+  if (isSent) {
     return (
       <div className="space-y-6">
         <span className="flex h-12 w-12 items-center justify-center rounded-tarjeta bg-violeta-suave text-violeta-texto">
@@ -127,8 +127,8 @@ const ForgotPasswordForm = () => {
         <Button
           type="submit"
           fullWidth
-          disabled={!email.trim() || sending}
-          loading={sending}
+          disabled={!email.trim() || isSending}
+          loading={isSending}
           loadingText="Enviando…"
         >
           Enviar enlace

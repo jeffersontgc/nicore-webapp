@@ -319,6 +319,27 @@ solo al enfocar**, y el formulario se mueve de sitio en mitad de la escritura.
 Cuando estos componentes suban a `@nicore/ui` tendrán que llevar el tamaño como
 prop, no unificarse en uno de los dos valores.
 
+### Propuestas de armazón — `components/lab/` (temporal)
+
+En `/lab/layouts` hay un comparador de tres propuestas de navegación para el
+store, pendiente de que se apruebe una. **Cuando se elija, `components/lab/` y
+`app/lab/` se borran enteras** y lo aprobado pasa a `components/layout/`.
+
+| | Propuesta | Idea | Coste |
+|---|---|---|---|
+| A | Barra lateral | Los once módulos siempre visibles, agrupados | 248 px permanentes; en tableta vertical es un cuarto de pantalla |
+| B | Acción primero | Barra delgada + lanzador; barra inferior de 5 en táctil | El dueño pasa por el lanzador; se descubre peor lo que no está abajo |
+| C | Riel con panel | Riel de 84 px con etiqueta + panel de subsecciones | Dos columnas de navegación; obliga a etiquetas cortas |
+
+El dato que ordena la decisión: **son once destinos**, y una barra inferior
+admite cinco. Cualquier propuesta tiene que resolver cómo se llega a los otros
+seis, y ahí es donde se diferencian.
+
+Cada propuesta se carga en un `<iframe>` al ancho real del dispositivo, no en un
+`<div>` estrecho: las media queries miran el viewport, así que dentro de un div
+seguiría pintándose el diseño de escritorio y la comparación en tableta sería
+mentira.
+
 ### UI base — `components/ui/`
 
 **Reutilizarlos siempre; no crear equivalentes ad-hoc.**

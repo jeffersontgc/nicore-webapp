@@ -20,7 +20,7 @@ interface Props {
   children: React.ReactNode;
 }
 
-interface Punto {
+interface Highlight {
   icon: React.ComponentType<{ size?: number; className?: string }>;
   title: string;
   detail: string;
@@ -31,7 +31,7 @@ interface Punto {
  * El fiado y el arqueo de caja van aquí a propósito: son la ventaja real frente
  * al software importado (docs/brand.md, sección 1).
  */
-const PUNTOS: Punto[] = [
+const HIGHLIGHTS: Highlight[] = [
   {
     icon: ScanBarcode,
     title: "Cobrá en segundos",
@@ -89,7 +89,7 @@ const AuthLayout = ({ children }: Props) => {
             </h2>
 
             <ul className="mt-10 space-y-6">
-              {PUNTOS.map(({ icon: Icon, title, detail }) => (
+              {HIGHLIGHTS.map(({ icon: Icon, title, detail }) => (
                 <li key={title} className="flex gap-4">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-campo bg-white/10 text-white">
                     <Icon size={19} />

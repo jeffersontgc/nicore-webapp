@@ -11,18 +11,18 @@ import TextField from "@/components/ui/text-field";
 /** Lo mismo que exige el backend en `ResetPasswordInput`. */
 const MIN_PASSWORD = 8;
 
-type Estado = "comprobando" | "invalido" | "formulario" | "listo";
+type Status = "checking" | "invalid" | "form" | "done";
 
 const ResetPasswordFields = () => {
   const params = useSearchParams();
   const token: string = params.get("token") ?? "";
 
   /** `null` mientras no se sabe; el enlace sin token no llega a preguntarse. */
-  const [tokenValido, setTokenValido] = React.useState<boolean | null>(null);
-  const [hecho, setHecho] = React.useState<boolean>(false);
+  const [isTokenValid, setIsTokenValid] = React.useState<boolean | null>(null);
+  const [isDone, setIsDone] = React.useState<boolean>(false);
   const [password, setPassword] = React.useState<string>("");
   const [repeat, setRepeat] = React.useState<string>("");
-  const [sending, setSending] = React.useState<boolean>(false);
+  const [isSending, setIsSending] = React.useState<boolean>(false);
   const [error, setError] = React.useState<string | null>(null);
 
   /**
@@ -33,15 +33,15 @@ const ResetPasswordFields = () => {
    * de más y una copia que se puede desincronizar. Que no venga token se sabe
    * en el mismo render.
    */
-  const estado: Estado = hecho
-    ? "listo"
+  const status: Status = isDone
+    ? "done"
     : !token
-      ? "invalido"
-      : tokenValido === null
-        ? "comprobando"
-        : tokenValido
-          ? "formulario"
-          : "invalido";
+      ? "invalid"
+      : isTokenValid === null
+        ? "checking"
+        : isTokenValid
+          ? "form"
+          : "invalid";
 
   /**
    * El enlace se comprueba al abrir la pantalla, no al enviar.
@@ -51,52 +51,52 @@ const ResetPasswordFields = () => {
    * primero para poder ofrecerle pedir otro sin haberle hecho perder el rato.
    */
   React.useEffect((): (() => void) => {
-    let vigente = true;
+    let isCurrent = true;
 
     if (token) {
       isPasswordResetTokenValid(token)
-        .then((valido: boolean): void => {
-          if (vigente) setTokenValido(valido);
+        .then((isValid: boolean): void => {
+          if (isCurrent) setIsTokenValid(isValid);
         })
         .catch((): void => {
           // Un fallo de red no es un enlace malo, pero no se puede distinguir
           // desde aquí. Se trata como inválido: el camino de salida —pedir
           // otro— sirve para los dos casos.
-          if (vigente) setTokenValido(false);
+          if (isCurrent) setIsTokenValid(false);
         });
     }
 
     return (): void => {
-      vigente = false;
+      isCurrent = false;
     };
   }, [token]);
 
-  const tooShort: boolean = password.length > 0 && password.length < MIN_PASSWORD;
-  const mismatch: boolean = repeat.length > 0 && password !== repeat;
+  const isTooShort: boolean = password.length > 0 && password.length < MIN_PASSWORD;
+  const hasMismatch: boolean = repeat.length > 0 && password !== repeat;
   const canSubmit: boolean =
-    password.length >= MIN_PASSWORD && password === repeat && !sending;
+    password.length >= MIN_PASSWORD && password === repeat && !isSending;
 
   const handleSubmit = async (
     event: React.FormEvent<HTMLFormElement>,
   ): Promise<void> => {
     event.preventDefault();
     setError(null);
-    setSending(true);
+    setIsSending(true);
 
     try {
       await resetPassword(token, password);
-      setHecho(true);
+      setIsDone(true);
     } catch (failure) {
       setError(
         failure instanceof Error
           ? failure.message
           : "No se pudo cambiar la contraseña.",
       );
-      setSending(false);
+      setIsSending(false);
     }
   };
 
-  if (estado === "comprobando") {
+  if (status === "checking") {
     return (
       <div className="space-y-3" role="status" aria-live="polite">
         <div className="h-7 w-2/3 animate-pulse rounded-campo bg-superficie-2" />
@@ -106,7 +106,7 @@ const ResetPasswordFields = () => {
     );
   }
 
-  if (estado === "invalido") {
+  if (status === "invalid") {
     return (
       <div className="space-y-6">
         <span className="flex h-12 w-12 items-center justify-center rounded-tarjeta bg-error/10 text-error">
@@ -135,7 +135,7 @@ const ResetPasswordFields = () => {
     );
   }
 
-  if (estado === "listo") {
+  if (status === "done") {
     return (
       <div className="space-y-6">
         <span className="flex h-12 w-12 items-center justify-center rounded-tarjeta bg-exito/10 text-exito">
@@ -197,9 +197,9 @@ const ResetPasswordFields = () => {
             setPassword(e.target.value)
           }
           // El mínimo se dice como requisito del campo, no como consejo.
-          error={tooShort ? `Mínimo ${MIN_PASSWORD} caracteres` : undefined}
+          error={isTooShort ? `Mínimo ${MIN_PASSWORD} caracteres` : undefined}
           helper={
-            tooShort ? undefined : `Mínimo ${MIN_PASSWORD} caracteres`
+            isTooShort ? undefined : `Mínimo ${MIN_PASSWORD} caracteres`
           }
         />
 
@@ -213,14 +213,14 @@ const ResetPasswordFields = () => {
           onChange={(e: React.ChangeEvent<HTMLInputElement>): void =>
             setRepeat(e.target.value)
           }
-          error={mismatch ? "Las dos contraseñas no coinciden" : undefined}
+          error={hasMismatch ? "Las dos contraseñas no coinciden" : undefined}
         />
 
         <Button
           type="submit"
           fullWidth
           disabled={!canSubmit}
-          loading={sending}
+          loading={isSending}
           loadingText="Guardando…"
         >
           Cambiar contraseña
