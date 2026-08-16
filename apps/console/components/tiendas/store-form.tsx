@@ -6,6 +6,7 @@ import { useMutation, useQuery } from "@apollo/client/react";
 
 import Button from "@/components/ui/button";
 import Card from "@/components/ui/card";
+import Checkbox from "@/components/ui/checkbox";
 import ErrorNote from "@/components/ui/error-note";
 import Loader from "@/components/ui/loader";
 import Select from "@/components/ui/select";
@@ -27,11 +28,18 @@ interface FormState {
   name: string;
   legalName: string;
   taxId: string;
+  email: string;
   phone: string;
   address: string;
   businessTypeUuid: string;
+  currencyCode: string;
   planCode: string;
   agreedPrice: string;
+  trialDays: string;
+  branchName: string;
+  taxEnabled: boolean;
+  allowCreditSales: boolean;
+  defaultCreditLimit: string;
 }
 
 const EMPTY: FormState = {
@@ -43,11 +51,20 @@ const EMPTY: FormState = {
   name: "",
   legalName: "",
   taxId: "",
+  email: "",
   phone: "",
   address: "",
   businessTypeUuid: "",
+  // Nicaragua. La columna trae USD por defecto y dejarlo pasar hace que una
+  // pulpería de Managua facture en dólares.
+  currencyCode: "NIO",
   planCode: "",
   agreedPrice: "",
+  trialDays: "",
+  branchName: "",
+  taxEnabled: false,
+  allowCreditSales: false,
+  defaultCreditLimit: "",
 };
 
 /** Lo mínimo que el backend exige. El resto se completa después o nunca. */
@@ -86,10 +103,14 @@ const StoreForm = () => {
     },
   );
 
-  const set = (field: keyof FormState) => (value: string): void =>
-    setForm((prev: FormState) => ({ ...prev, [field]: value }));
+  const set =
+    (field: keyof FormState) =>
+    (value: string | boolean): void =>
+      setForm((prev: FormState) => ({ ...prev, [field]: value }));
 
-  const missing: boolean = REQUIRED.some((f) => form[f].trim() === "");
+  const missing: boolean = REQUIRED.some(
+    (f) => String(form[f]).trim() === "",
+  );
 
   const selectedPlan: PlanOption | undefined = catalogs?.plans.find(
     (p: PlanOption) => p.code === form.planCode,
@@ -111,12 +132,23 @@ const StoreForm = () => {
       name: form.name.trim(),
       legalName: form.legalName.trim() || undefined,
       taxId: form.taxId.trim() || undefined,
+      email: form.email.trim() || undefined,
       phone: form.phone.trim() || undefined,
       address: form.address.trim() || undefined,
       businessTypeUuid: form.businessTypeUuid,
+      currencyCode: form.currencyCode,
       planCode: form.planCode,
       // El precio pactado es opcional: sin él manda el de lista del plan.
       agreedPrice: form.agreedPrice ? Number(form.agreedPrice) : undefined,
+      // Vacío significa "los días que traiga el plan", no cero.
+      trialDays: form.trialDays === "" ? undefined : Number(form.trialDays),
+      branchName: form.branchName.trim() || undefined,
+      taxEnabled: form.taxEnabled,
+      allowCreditSales: form.allowCreditSales,
+      defaultCreditLimit:
+        form.allowCreditSales && form.defaultCreditLimit
+          ? Number(form.defaultCreditLimit)
+          : undefined,
     };
 
     const result = await createStore({ variables: { input } }).catch(
@@ -134,7 +166,7 @@ const StoreForm = () => {
   }
 
   const errorOf = (field: keyof FormState): string | undefined =>
-    touched && REQUIRED.includes(field) && form[field].trim() === ""
+    touched && REQUIRED.includes(field) && String(form[field]).trim() === ""
       ? "Este dato hace falta"
       : undefined;
 
@@ -235,10 +267,33 @@ const StoreForm = () => {
             helper="Opcional"
           />
           <TextField
+            label="Correo de la tienda"
+            type="email"
+            value={form.email}
+            onChange={(e) => set("email")(e.target.value)}
+            helper="Opcional. El del negocio, distinto del personal del dueño."
+          />
+          <TextField
             label="Dirección"
             value={form.address}
             onChange={(e) => set("address")(e.target.value)}
             helper="Opcional"
+          />
+          <Select
+            label="Moneda"
+            value={form.currencyCode}
+            onChange={(e) => set("currencyCode")(e.target.value)}
+            options={[
+              { value: "NIO", label: "Córdoba (C$)" },
+              { value: "USD", label: "Dólar (US$)" },
+            ]}
+          />
+          <TextField
+            label="Sucursal principal"
+            value={form.branchName}
+            onChange={(e) => set("branchName")(e.target.value)}
+            placeholder="Principal"
+            helper="Se crea siempre una: sin sucursal no hay dónde abrir caja."
           />
         </div>
       </Card>
@@ -277,15 +332,80 @@ const StoreForm = () => {
               selectedPlan ? String(selectedPlan.referencePrice) : "0.00"
             }
             helper={
-              selectedPlan
-                ? `Sin este dato se cobra el de lista: C$ ${selectedPlan.referencePrice.toLocaleString("es-NI")}${
-                    selectedPlan.trialDays > 0
-                      ? ` · ${selectedPlan.trialDays} días de prueba`
-                      : ""
-                  }`
-                : "Opcional"
+              // Los planes se sembraron sin precio de referencia, así que
+              // decir "se cobra el de lista: C$ 0" confundiría: sin precio
+              // pactado esa tienda no tendría cuánto cobrar.
+              !selectedPlan
+                ? "Opcional"
+                : selectedPlan.referencePrice > 0
+                  ? `Sin este dato se cobra el de lista: C$ ${selectedPlan.referencePrice.toLocaleString("es-NI")}`
+                  : "Este plan no tiene precio de lista: conviene pactar uno."
             }
           />
+          <TextField
+            label="Días de prueba"
+            type="number"
+            min="0"
+            step="1"
+            inputMode="numeric"
+            value={form.trialDays}
+            onChange={(e) => set("trialDays")(e.target.value)}
+            placeholder={selectedPlan ? String(selectedPlan.trialDays) : "0"}
+            helper={
+              selectedPlan
+                ? selectedPlan.trialDays > 0
+                  ? `Vacío usa los del plan: ${selectedPlan.trialDays} días. Con 0 empieza cobrando.`
+                  : "Vacío o 0: la suscripción arranca cobrando desde hoy."
+                : "Vacío usa los que traiga el plan."
+            }
+          />
+        </div>
+      </Card>
+
+      <Card>
+        <header className="border-b border-borde px-5 py-4">
+          <h2 className="text-sm font-semibold tracking-tight text-texto">
+            Cómo opera
+          </h2>
+          <p className="text-xs text-tenue">
+            Se pregunta ahora porque arrancar mal se descubre tarde. El dueño
+            puede cambiarlo después.
+          </p>
+        </header>
+
+        <div className="space-y-4 px-5 py-4">
+          {/* No se pregunta "¿traslada IVA?" ni "¿es inclusivo?": un dueño de
+              pulpería no sabe qué significa. Se pregunta lo que pasa en su
+              mostrador (pos-be/docs/taxes.md). */}
+          <Checkbox
+            label="Cobra IVA"
+            checked={form.taxEnabled}
+            onChange={(e) => set("taxEnabled")(e.target.checked)}
+            helper="La mayoría de las pulperías están en cuota fija y no lo trasladan. Si lo dejás apagado, el impuesto no aparece en el ticket."
+          />
+
+          <Checkbox
+            label="Fía a sus clientes"
+            checked={form.allowCreditSales}
+            onChange={(e) => set("allowCreditSales")(e.target.checked)}
+            helper="Habilita las ventas al crédito y las cuentas por cobrar."
+          />
+
+          {form.allowCreditSales ? (
+            <div className="max-w-xs pl-7">
+              <TextField
+                label="Límite de fiado por cliente"
+                type="number"
+                min="0"
+                step="0.01"
+                inputMode="decimal"
+                value={form.defaultCreditLimit}
+                onChange={(e) => set("defaultCreditLimit")(e.target.value)}
+                placeholder="0.00"
+                helper="El que se propone al abrir la cuenta. Se ajusta por cliente."
+              />
+            </div>
+          ) : null}
         </div>
       </Card>
 

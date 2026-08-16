@@ -78,10 +78,15 @@ export interface CreateStoreInput {
   phone?: string;
   address?: string;
   businessTypeUuid: string;
+  currencyCode?: string;
   planCode: string;
   agreedPrice?: number;
   trialDays?: number;
   branchName?: string;
+  /** Ajustes que se pactan en la visita. Ver `pos-be/docs/taxes.md`. */
+  taxEnabled?: boolean;
+  allowCreditSales?: boolean;
+  defaultCreditLimit?: number;
 }
 
 /** Forma estable que devuelve toda mutación del backend. */

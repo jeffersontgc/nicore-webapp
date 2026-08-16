@@ -64,7 +64,7 @@ El cliente. Es el módulo más grande porque todo lo demás cuelga de aquí.
 | Ruta | Contenido | Estado |
 |---|---|---|
 | `/tiendas` | Listado con búsqueda y filtros por estado, plan y giro | ✅ |
-| `/tiendas/nueva` | Alta: dueño, giro, plan y precio pactado | ✅ |
+| `/tiendas/nueva` | Alta: dueño, tienda, plan y cómo opera (IVA y fiado) | ✅ |
 | `/tiendas/[uuid]` | Datos, plan, deuda y sucursales | ✅ |
 | `/tiendas/[uuid]/suscripcion` | Plan, período vigente, estado, historial | ⛔ |
 | `/tiendas/[uuid]/modulos` | Qué ve esta tienda, sobre la plantilla de su giro | ⛔ |

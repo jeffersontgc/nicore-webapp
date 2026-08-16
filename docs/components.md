@@ -36,6 +36,7 @@ datos son de plataforma.
 | `TextField` | `text-field.tsx` | `label`, `error?`, `helper?` + atributos de `<input>`; `forwardRef` |
 | `Select` | `select.tsx` | `label`, `options`, `placeholder?`, `error?`, `hideLabel?` |
 | `StatusChip` | `status-chip.tsx` | `tone` (exito/aviso/error/info/neutro), `label` |
+| `Checkbox` | `checkbox.tsx` | `label`, `helper?` + atributos de `<input type="checkbox">` |
 | `Pagination` | `pagination.tsx` | `page`, `lastPage`, `total`, `take`, `onChange` |
 
 `Select` es el nativo del sistema, no un desplegable propio: en una barra de
