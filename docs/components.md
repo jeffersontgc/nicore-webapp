@@ -1,0 +1,205 @@
+# Inventario de componentes
+
+Los tokens y las reglas visuales están en [`brand.md`](./brand.md); las
+convenciones de código, en [`standards.md`](./standards.md).
+
+> **Estado: el console tiene su base montada; el store, ninguna.**
+> Existen 17 componentes en `apps/console/components/`. Lo del store sigue
+> planificado, y este documento fija su inventario y sus props antes de
+> escribirlos, para que no aparezcan tres botones distintos en tres pantallas.
+
+## Dónde viven, y por qué todavía no en `@nicore/ui`
+
+`packages/ui` está vacío a propósito. Un componente se promueve ahí **cuando la
+segunda app lo necesita**, no antes: extraer sobre un solo consumidor congela
+una API que nadie ha puesto a prueba, y después se rompe al primer uso real.
+
+Los candidatos claros a promover en cuanto arranque el store son `Card`,
+`Loader`, `Money`, `EmptyNote`, `ErrorNote` y `Logo` — no dependen de nada del
+console. `Sidebar`, `Header` y los bloques del panel no: su navegación y sus
+datos son de plataforma.
+
+## Lo que ya existe — `apps/console/components/`
+
+### `ui/`
+
+| Componente | Archivo | Props |
+|---|---|---|
+| `Card` | `card.tsx` | `children`, `className?` — borde, sin sombra |
+| `Section` | `section.tsx` | `title`, `description?`, `href?`, `hrefLabel?`, `children` |
+| `StatCard` | `stat-card.tsx` | `label`, `value`, `hint?`, `tone?`, `icon?`, `href?` |
+| `Money` | `money.tsx` | `amount`, `currency?` (`C$`), `compact?`, `className?` |
+| `Loader` | `loader.tsx` | `label?` (`Cargando…`), `className?` — con `role="status"` |
+| `EmptyNote` | `empty-note.tsx` | `children` — vacío tranquilo: no hay nada que hacer |
+| `ErrorNote` | `error-note.tsx` | `message`, `onRetry?` — dice qué pasó y ofrece la salida |
+
+`StatCard.value` llega **ya formateado**: el componente no decide si es dinero o
+una cuenta. `tone` es `neutral | success | warning | danger`, de la paleta de
+estado, nunca de la de marca.
+
+`Money` es un componente y no una función de formato a propósito: garantiza que
+todo monto lleve moneda y cifras tabulares sin depender de que quien escriba la
+pantalla se acuerde. Formatea con `Intl.NumberFormat("es-NI")` y aplica la clase
+`.cifra` (`tabular-nums`) de `globals.css`. Con `compact` va sin decimales, para
+las cifras grandes del tablero.
+
+Hay dos componentes de vacío porque son dos situaciones distintas: `EmptyNote`
+es "no hay nada, y está bien"; `ErrorNote` es "no se pudo cargar". Mostrar un
+fallo de red como si fuera una lista vacía hace que el usuario crea que perdió
+datos.
+
+### `layout/`
+
+| Componente | Archivo | Rol |
+|---|---|---|
+| `ConsoleShell` | `console-shell.tsx` | Marco: `Sidebar` + `Header` + contenido |
+| `Sidebar` | `sidebar.tsx` | `isOpen`, `onClose`, `counts?` — cajón en pantallas chicas |
+| `Header` | `header.tsx` | `onOpenMenu` — menú de sesión, cierra con clic fuera o `Esc` |
+| `Logo` | `logo.tsx` | `tone?` (`light` \| `dark`) |
+| `NAV` | `nav.ts` | Catálogo estático de la navegación |
+
+`ConsoleShell` existe como componente de cliente porque el estado del cajón lo
+comparten la cabecera —que lo abre— y la barra —que se muestra—. Meterlo en el
+layout obligaría a convertirlo entero en cliente y a perder el render en
+servidor de las páginas.
+
+`NAV` agrupa por **tarea**, no por entidad: Inicio, Cartera, Cobranza y
+Plataforma. Los contadores (`badge`) llegan por props desde la barra y no se
+declaran ahí, porque dependen de datos y `nav.ts` es un catálogo estático. Un
+contador inventado en un panel de cobranza es peor que ninguno.
+
+### `dashboard/`
+
+`DashboardView` orquesta y los cuatro bloques pintan: `CollectionsBlock`,
+`PortfolioBlock`, `GrowthBlock` y `TrialsBlock`. Cada uno recibe su porción ya
+consultada.
+
+Dos reglas que vienen del backend y que los bloques respetan
+(`pos-be/docs/dashboards.md`):
+
+- `CollectionsBlock` muestra **emitido y cobrado por separado**, nunca uno solo:
+  no tienen por qué coincidir —se cobra en agosto lo emitido en julio— y con un
+  número el lector cree que falta plata cuando lo que hay es desfase.
+- En `PortfolioBlock` los cortes son la misma población, así que el desglose
+  **tiene que sumar el total**. Una cabecera que contradice su propio desglose
+  destruye la confianza en el panel entero.
+
+### `auth/`
+
+`LoginForm` — usa `signInConsole` de `@nicore/data` con `fetch` directo, sin
+Apollo, y navega con `window.location.assign`. El porqué de las dos cosas está
+en [`auth.md`](./auth.md).
+
+## Tipos de interfaz
+
+En `apps/console/types/`: `NavItem`, `NavGroup`, `NavBadgeTone`, `SessionUser`
+(`layout.ts`) y las formas del panel (`dashboard.ts`).
+
+Van ahí y no en `graphql/generated/` porque no vienen del backend. Lo que sí
+venga del esquema —`Store`, `Plan`, `PlatformCharge`— se importa, no se
+reescribe: una copia a mano se desincroniza en la primera migración.
+
+---
+
+## Planificado — `apps/store/components/`
+
+Nada de esto existe todavía.
+
+### UI base — `components/ui/`
+
+**Reutilizarlos siempre; no crear equivalentes ad-hoc.**
+
+| Componente | Archivo | Props principales |
+|---|---|---|
+| `Button` | `button.tsx` | `variant` (primary/secondary/ghost/danger), `size` (md/lg), `fullWidth`, `loading`, `loadingText`, `href` + atributos nativos |
+| `TextField` | `text-field.tsx` | `label`, `error?`, `helper?`, `isPassword?` + atributos de `<input>`; `forwardRef` |
+| `NumberField` | `number-field.tsx` | Como `TextField` pero con `decimals` (0 para unidades, 3 para peso) y teclado numérico en móvil |
+| `MoneyField` | `money-field.tsx` | Entrada de monto con prefijo `C$` y dos decimales |
+| `Select` | `select.tsx` | `label`, `options`, `value`, `onChange`, `error`, `isClearable` |
+| `Table` | `table.tsx` | `columns`, `rows`, `align` por columna; cifras a la derecha y tabulares |
+| `StatusChip` | `status-chip.tsx` | `tone` (exito/aviso/error/info), `label` — color de estado, nunca de marca |
+| `Modal` | `modal.tsx` | `open`, `onClose`, `title?`, `size?` (sm/md/lg) |
+| `EmptyState` | `empty-state.tsx` | `icon`, `title`, `description?`, `action?` |
+
+`Card`, `Loader` y `Money` no se rehacen: se promueven desde el console a
+`@nicore/ui`.
+
+`NumberField` acepta decimales porque se vende 1,5 lb de arroz; forzar enteros
+rompe la venta por peso, que ya soportan `units.decimal_allowed` y
+`sale_items.quantity numeric(15,3)` en el backend.
+
+### Layout — `components/layout/`
+
+| Componente | Archivo | Rol |
+|---|---|---|
+| `AppShell` | `app-shell.tsx` | Envoltura autenticada: `Sidebar` + `Topbar` + `main` |
+| `Sidebar` | `sidebar.tsx` | Navegación por módulo. Oculta lo que el rol no usa |
+| `Topbar` | `topbar.tsx` | Tienda y sucursal activas, estado de caja, menú de usuario |
+| `StoreSwitcher` | `store-switcher.tsx` | Cambio de tienda o sucursal. **Resetea la caché de Apollo** |
+| `UserMenu` | `user-menu.tsx` | Perfil, cerrar sesión |
+
+`StoreSwitcher` tiene que llamar `client.resetStore()` al cambiar de tienda; si
+no, se ven los datos de la anterior mientras llega la nueva respuesta. Ver
+[`data.md`](./data.md).
+
+Que el `Sidebar` oculte lo del dueño a un vendedor es **cosmética**: la frontera
+la impone el backend en cada consulta. Ver [`routing.md`](./routing.md).
+
+### Punto de venta — `components/pos/`
+
+El módulo con más peso. Se usa de pie, con fila esperando.
+
+| Componente | Archivo | Rol |
+|---|---|---|
+| `PosView` | `pos-view.tsx` | Orquestador de la pantalla |
+| `ScanField` | `scan-field.tsx` | Campo de escaneo. **Mantiene y recupera el foco** |
+| `ProductSearch` | `product-search.tsx` | Búsqueda por nombre con debounce de 300 ms |
+| `Cart` | `cart.tsx` | Líneas de la venta |
+| `CartLine` | `cart-line.tsx` | Producto, cantidad editable, total |
+| `PaymentPanel` | `payment-panel.tsx` | Subtotal, impuesto, total y acciones |
+| `PaymentDialog` | `payment-dialog.tsx` | Cobro: método, recibido, vuelto |
+| `CreditDialog` | `credit-dialog.tsx` | Fiar: cliente, crédito disponible, vencimiento |
+| `CreditBanner` | `credit-banner.tsx` | Aviso de deuda del cliente en el carrito |
+
+`ScanField` y `ProductSearch` están separados porque **se comportan al revés**:
+el escaneo dispara con el Enter del lector, sin debounce; la búsqueda por nombre
+espera 300 ms. Meterlos en un solo componente termina con un debounce aplicado
+al escaneo y una cola más lenta.
+
+El impuesto solo se pinta si `tax_enabled` está encendido: una línea
+"IVA: C$0.00" en una pulpería de cuota fija parece un fallo del sistema. Ver
+`pos-be/docs/taxes.md`.
+
+### Caja — `components/caja/`
+
+| Componente | Archivo | Rol |
+|---|---|---|
+| `SessionStatus` | `session-status.tsx` | Turno abierto, cajero, hora de apertura |
+| `OpenSessionDialog` | `open-session-dialog.tsx` | Apertura con fondo inicial |
+| `CloseSessionDialog` | `close-session-dialog.tsx` | Conteo físico y diferencia |
+| `MovementsList` | `movements-list.tsx` | Movimientos del turno |
+| `ShiftSummary` | `shift-summary.tsx` | Esperado, contado, diferencia |
+
+`CloseSessionDialog` muestra la diferencia **después** de teclear el conteo,
+nunca antes: si el cajero ve el esperado primero, escribe ese número.
+
+### Resto
+
+- **`components/catalogo/`** — `ProductList`, `ProductForm`, `VariantList`,
+  `BarcodeManager` (varios códigos por variante, con el principal marcado),
+  `PriceHistory`.
+- **`components/clientes/`** — `CustomerList`, `CustomerForm`,
+  `CreditAccountCard` (límite, saldo, disponible), `CreditTransactions`,
+  `PaymentDialog` (abono).
+- **`components/inventario/`** — `BalanceList` (por sucursal), `MovementsList`,
+  `LowStockList`.
+- **`components/reportes/`** — `SalesReport`, `ProfitReport`, `TopProducts`.
+- **`components/config/`** — `StoreForm`, `BranchList`, `UserList`,
+  `SellerForm`, `SettingsForm`.
+- **`components/auth/`** — `LoginForm`, `SuspensionNotice`. No hay
+  `RegisterForm`: las tiendas las da de alta el superadministrador desde el
+  console, porque la venta es presencial y lleva plan y precio pactado.
+
+`CreditAccountCard` muestra la deuda **de toda la tienda**, no solo de la
+sucursal actual: es el punto del modelo de fiado del backend, y verla por
+sucursal permitiría multiplicar el límite fiando en cada local.

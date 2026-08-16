@@ -1,26 +1,26 @@
 {
-  "name": "post-webapp",
-  "version": "0.1.0",
+  "name": "nicore-fe",
   "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint"
-  },
-  "dependencies": {
-    "next": "16.3.1",
-    "react": "19.2.8",
-    "react-dom": "19.2.8"
+    "dev": "turbo dev",
+    "dev:store": "turbo dev --filter=store",
+    "dev:console": "turbo dev --filter=console",
+    "build": "turbo build",
+    "build:store": "turbo build --filter=store",
+    "build:console": "turbo build --filter=console",
+    "lint": "turbo lint",
+    "typecheck": "turbo typecheck"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "eslint": "^9",
-    "eslint-config-next": "16.3.1",
-    "tailwindcss": "^4",
+    "turbo": "^2.5.0",
     "typescript": "^5"
+  },
+  "packageManager": "yarn@1.22.22",
+  "engines": {
+    "node": ">=20"
   }
 }

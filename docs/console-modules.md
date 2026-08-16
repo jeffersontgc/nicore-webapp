@@ -1,0 +1,239 @@
+# Módulos del console
+
+Inventario de lo que administra el superadministrador. Define **el alcance**, no
+el orden de construcción: cada módulo se implementa por separado y ahí se
+escriben sus consultas y mutaciones.
+
+> **Estado: alcance aprobado, panel implementado.** El login, el shell y el
+> panel (`/dashboard`) funcionan contra el backend. Las demás páginas existen
+> como esqueleto, y buena parte del backend de plataforma está por escribir —
+> ver [Qué existe en el backend](#qué-existe-en-el-backend).
+
+## El trabajo que soporta
+
+El superadministrador vende en persona, cobra en efectivo y decide a quién
+suspender. Todo el console gira alrededor de ese ciclo:
+
+```
+dar de alta la tienda  →  generar el cargo del mes  →  cobrar y registrar
+                                                    ↓
+                          reactivar  ←  suspender  ←  revisar la mora
+```
+
+Lo que no sirve a ese ciclo es secundario, por interesante que parezca.
+
+## Navegación
+
+```
+Inicio
+
+CARTERA
+  Tiendas
+  Planes
+
+COBRANZA
+  Mora
+  Cargos y pagos
+  Recaudación
+
+PLATAFORMA
+  Catálogos
+  Usuarios
+  Auditoría
+  Reportes
+```
+
+---
+
+## 1 · Panel
+
+`/dashboard`
+
+Lo que se mira al abrir: cuánto se debe, cuánto entró este mes, tiendas por
+estado, suscripciones por vencer.
+
+No tiene tablas propias; agrega las de los demás módulos.
+
+---
+
+## 2 · Tiendas
+
+El cliente. Es el módulo más grande porque todo lo demás cuelga de aquí.
+
+| Ruta | Contenido |
+|---|---|
+| `/tiendas` | Listado con filtros por plan, estado, giro y sucursales |
+| `/tiendas/nueva` | Alta: dueño, giro → precarga módulos → ajustes → plan y precio pactado |
+| `/tiendas/[uuid]` | Datos, contacto, sucursales |
+| `/tiendas/[uuid]/suscripcion` | Plan, período vigente, estado, historial |
+| `/tiendas/[uuid]/modulos` | Qué ve esta tienda, sobre la plantilla de su giro |
+| `/tiendas/[uuid]/limites` | Topes ajustados sobre los del plan |
+| `/tiendas/[uuid]/estado-de-cuenta` | Cargos, pagos y saldo |
+
+Suspender y reactivar son **acciones dentro del detalle**, no pantallas: se
+disparan desde aquí y desde la lista de mora.
+
+Tablas: `stores`, `store_branches`, `store_subscriptions`, `store_modules`,
+`store_limits`, `users_tenants`.
+
+### Por qué no hay módulo de Suscripciones
+
+Una suscripción es uno a uno con la tienda. Un listado aparte sería la misma
+tabla con otro nombre, y obligaría a decidir cuál abrir sin ningún criterio. La
+vista que hace falta —"tiendas por plan y por estado"— es el listado de Tiendas
+con filtros; y "las que vencen pronto" vive en Cobranza, que es donde se actúa
+sobre eso.
+
+---
+
+## 3 · Cobranza
+
+El trabajo diario.
+
+| Ruta | Contenido |
+|---|---|
+| `/mora` | Quién debe, cuánto y desde cuándo. Dispara la suspensión |
+| `/cobranza` | Cargos del período, su estado, y la generación del mes |
+| `/cobranza/[uuid]` | Detalle del cargo, pagos aplicados y saldo |
+| `/recaudacion` | Cuánto entró y con qué formas de pago |
+
+Registrar un pago admite **parciales**: en cobro presencial pasa constantemente.
+Saldar el cargo **reactiva la tienda automáticamente**; suspender es manual.
+
+Tablas: `platform_charges`, `platform_payments`.
+
+### Facturación fiscal: fuera de alcance, por ahora
+
+El console emite un **comprobante numerado de cobro**, no una factura fiscal.
+
+El motivo no es técnico: si Nicore está obligada a facturar, ya lo hace desde su
+contabilidad, y duplicarlo aquí deja dos series numeradas que jamás pueden
+divergir — y van a divergir el primer domingo que alguien registre un cobro sin
+abrir el otro sistema.
+
+Lo que sí resuelve el console es la discusión real: *"yo ya pagué"*. Para eso
+basta fecha, monto, período y número de recibo.
+
+**El modelo ya lo aguanta si algún día entra.** La factura colgaría de
+`platform_charges` —lo que se debe por un período— y no de `platform_payments`.
+Al revés, un cliente que abona en tres veces generaría tres facturas por un solo
+servicio mensual.
+
+---
+
+## 4 · Planes
+
+`/planes`, `/planes/[uuid]`
+
+El catálogo comercial: los tres planes, su precio de referencia, su techo de
+módulos y sus límites.
+
+Se separa de Catálogos porque **esto se toca al negociar** —subir un precio,
+mover un tope— mientras que los catálogos son estructura del producto y se
+tocan casi nunca.
+
+Tablas: `plans`, `plan_modules`, `plan_limits`.
+
+---
+
+## 5 · Catálogos
+
+| Ruta | Contenido |
+|---|---|
+| `/catalogos/modulos` | Los 17 módulos del sistema y cuáles son `is_core` |
+| `/catalogos/tipos-de-negocio` | Los 6 giros y la plantilla que precarga cada uno |
+
+Tablas: `modules`, `business_types`, `business_type_modules`.
+
+---
+
+## 6 · Usuarios de plataforma
+
+`/usuarios`
+
+Personal de Nicore con acceso al console. Existe para no depender del seeder
+(`yarn seed:system`) cuando haya alguien más.
+
+Tablas: `users`, `users_tenants`, `roles` de alcance `SYSTEM`.
+
+---
+
+## 7 · Auditoría
+
+`/auditoria`
+
+Quién suspendió qué, quién cambió un plan, quién registró un pago. En un módulo
+donde se le corta el servicio a un cliente, poder responder *"¿quién hizo esto y
+cuándo?"* no es opcional.
+
+Tablas: `audit_logs`, `audit_log_changes`.
+
+---
+
+## 8 · Reportes
+
+`/reportes`
+
+Cartera por plan y estado, altas y bajas en el tiempo, recaudación histórica,
+evolución de la morosidad.
+
+---
+
+## Candidato sin decidir · Monedas y tasas
+
+El modelo distingue la **tasa oficial del país** de la tasa propia de cada
+negocio. La oficial es un dato único para todos, así que administrarla desde el
+console tiene sentido: que mil tiendas la tecleen es pedir que mil personas
+hagan bien el mismo trabajo.
+
+No está decidido si Nicore se hace responsable de ese dato. **Es una decisión
+comercial, no técnica.**
+
+Tablas: `currencies`, `exchange_rates`.
+
+---
+
+## Descartado
+
+**Notas de visita por tienda.** Se evaluó registrar "pasé el martes, no estaba"
+para la ruta de cobro. Se descartó.
+
+---
+
+## Qué existe en el backend
+
+Diez operaciones viven detrás de `PlatformAdminGuard`:
+
+| Operación | Módulo del console |
+|---|---|
+| `consoleOverview` | Panel — portada |
+| `consolePortfolio` | Panel — cartera por plan, estado y giro |
+| `consoleCollections(from, to)` | Panel — cobranza de un rango |
+| `consoleGrowth(months)` | Panel — serie mensual de altas, bajas, emitido y cobrado |
+| `consoleTrialsEnding(days)` | Panel — a quién hay que llamar esta semana |
+| `overdueStores` | Mora |
+| `storeCharges(storeUuid)` | Estado de cuenta |
+| `platformCharge(uuid)` | Detalle del cargo |
+| `collectionSummary(desde, hasta)` | Recaudación |
+| `registerPlatformPayment` | Registrar pago |
+
+Las cinco del panel ya se consumen desde `apps/console/utils/querys.ts`. El
+detalle de la mora no está entre ellas a propósito: la portada solo trae el
+resumen y el listado sale de `overdueStores`, para no duplicar la consulta.
+
+Los catálogos `plans`, `modules` y `businessTypes` se leen sin problema, pero
+**cuelgan de resolvers marcados con `TenantGuard`**: funcionan para un usuario
+`SYSTEM` porque el guard no lanza cuando no se pide una tienda concreta. Es por
+accidente, no por diseño. Conviene moverlos a un resolver de plataforma antes de
+que alguien ajuste el guard y los rompa sin darse cuenta.
+
+Todo lo demás está por escribir. Dos huecos condicionan al resto:
+
+1. **No hay forma de dar de alta una tienda.** `register` crea usuario y
+   membresía, nada más. Sin tiendas, ninguna pantalla tiene datos.
+2. **Nada genera cargos.** `platform_charges` está vacía y no hay mutación ni
+   tarea que la llene. Sin cargos, mora, cobranza y recaudación se ven vacías
+   aunque estén bien construidas.
+
+3. **`stores` está acotada por tienda**, así que un usuario `SYSTEM` recibe cero
+   filas. El listado de plataforma necesita su propia consulta.

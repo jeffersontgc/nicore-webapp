@@ -1,0 +1,162 @@
+# Capa de datos
+
+## Apollo Client
+
+Configurado en `packages/data/src/apollo-wrapper.tsx` (ver [`architecture.md`](./architecture.md)).
+Se monta en los layouts de grupo —`(store)` y `(auth)` en store, `(console)` en
+console—, **no en el root layout**: así una pantalla pública no arrastra el
+cliente al navegador.
+
+Es **Apollo 4**. Si copiás código de marketworks-fe, que va en 3, revisá esto:
+
+| Apollo 3 | Apollo 4 |
+|---|---|
+| `setContext((op, prev) => …)` | `new SetContextLink((prev, op) => …)` — invertidos |
+| `onError(({ graphQLErrors }) => …)` | `new ErrorLink(({ error }) => …)` + `CombinedGraphQLErrors.is(error)` |
+| `fromPromise(p).flatMap(fn)` | `from(p).pipe(mergeMap(fn))` de rxjs |
+| `import { useQuery } from "@apollo/client"` | **`from "@apollo/client/react"`** |
+
+Ese último muerde en silencio: `@apollo/client` sigue existiendo y exporta
+`gql`, así que el import parece correcto hasta que TypeScript no encuentra
+`useQuery`. Los hooks se mudaron a `@apollo/client/react`; `gql` y los tipos
+siguen en la raíz.
+
+### fetchPolicy
+
+| Política | Cuándo usarla |
+|---|---|
+| `"cache-and-network"` | Lo que cambia: listas, detalles, tableros, saldos |
+| `"cache-first"` | Catálogos estables: unidades, impuestos, tipos de negocio |
+| `"network-only"` | Lo que nunca puede venir de caché: `me`, y **todo lo de caja** |
+
+**Caja y fiado no se cachean.** Un saldo de caja o un crédito disponible que
+viene de la caché puede estar equivocado, y sobre ese número el cajero decide si
+fía o no. Ahí siempre `network-only`.
+
+## El multi-tenant viaja como argumento
+
+Un usuario puede tener varias tiendas. La tienda **no va en una cabecera**: va
+como argumento `storeUuid`, suelto o dentro de `input`:
+
+```tsx
+const { data } = useQuery(PRODUCTS, {
+  variables: { storeUuid, page: 1, take: 20 },
+  fetchPolicy: "cache-and-network",
+});
+```
+
+El `TenantGuard` del backend lo lee de los argumentos, verifica que esa tienda
+sea de la membresía del usuario y arma el alcance **antes** de que la consulta
+llegue al servicio. Si mandás el uuid de una tienda ajena, la respuesta es "no
+encontrado", no un error de permisos.
+
+Por eso **en Apollo no hay nada que configurar** para el multi-tenant. La tienda
+activa se guarda en el contexto de sesión y se pasa como variable.
+
+### Una consecuencia para la caché
+
+Dos tiendas pueden tener productos con el mismo `uuid`… no, pero sí listas
+distintas bajo la misma consulta. Al cambiar de tienda activa, **resetea la
+caché** (`client.resetStore()`) o vas a ver los datos de la anterior mientras
+llega la nueva respuesta.
+
+## Operaciones GraphQL
+
+Van en `utils/querys.ts` **de cada app**, exportadas en `UPPER_SNAKE_CASE` y
+agrupadas por módulo con comentarios de sección.
+
+En el console (`apps/console/utils/querys.ts`) ya están las cinco del panel:
+`CONSOLE_OVERVIEW`, `CONSOLE_TRIALS_ENDING`, `CONSOLE_GROWTH`,
+`CONSOLE_PORTFOLIO` y `CONSOLE_COLLECTIONS`. Ver `pos-be/docs/dashboards.md`.
+
+Las de la tienda, previstas:
+
+```
+// ─── Catálogo ───        PRODUCTS, PRODUCT, VARIANT_BY_BARCODE, CATEGORIES, BRANDS, UNITS, TAXES
+// ─── Punto de venta ───  PAYMENT_METHODS, CREATE_SALE, SALES, SALE
+// ─── Caja ───            CASH_REGISTERS, OPEN_SESSION, CLOSE_SESSION, CASH_MOVEMENTS
+// ─── Clientes y fiado ── CUSTOMERS, CUSTOMER, CREDIT_ACCOUNT, CREDIT_TRANSACTIONS
+// ─── Inventario ───      INVENTORY_BALANCES, INVENTORY_MOVEMENTS
+// ─── Tienda ───          STORES, STORE_BRANCHES, STORE_SETTINGS
+```
+
+Las operaciones ligadas a un solo componente pueden ir inline con `gql`.
+
+**El inicio de sesión es la excepción y no va por aquí.** `signIn` y
+`signInConsole` viven en `packages/data/src/sign-in.ts` con `fetch` directo: no
+hay token que adjuntar, no hay nada que cachear, y el error link dispararía una
+renovación sin sentido ante una contraseña equivocada. Lo mismo
+`refreshAccessToken()`, que si pasara por Apollo entraría en bucle. Ver
+[`auth.md`](./auth.md).
+
+## El backend hace TODO el filtrado
+
+El frontend **no filtra listas en el cliente**: arma las variables y las envía.
+El filtrado, el orden y la paginación los hace el backend.
+
+- **Campos de texto** (búsqueda de producto o cliente) → debounce de **300 ms**.
+  Una consulta cuando el usuario deja de escribir, no una por tecla.
+- **Selects, toggles y checkboxes** → al instante, un click una consulta.
+
+**El escaneo de código de barras es la excepción.** El lector escribe veinte
+caracteres en milisegundos y termina con Enter: ahí **no se aplica debounce**,
+se dispara `variantByBarcode` con la cadena completa al recibir el Enter.
+Meterle 300 ms a un escaneo es meterle 300 ms a cada producto de la cola.
+
+```tsx
+// Escaneo: exacto, inmediato, un viaje.
+const [buscarPorCodigo] = useLazyQuery(VARIANT_BY_BARCODE, {
+  fetchPolicy: "network-only",
+});
+```
+
+Ver `pos-be/docs/barcodes.md` para el detalle de por qué la búsqueda es exacta.
+
+## Paginación
+
+Las listas del backend devuelven `<X>Paginated`:
+
+```graphql
+{ data { … }  total  currentPage  prevPage  nextPage  lastPage }
+```
+
+Las mutaciones devuelven `SuccessResponse`:
+
+```graphql
+{ status  uuid  message }
+```
+
+## Números y dinero
+
+Los montos llegan como `Float` con dos decimales y las cantidades con tres
+(`numeric(15,3)`, porque se vende 1,5 lb de arroz).
+
+Dos reglas:
+
+- **No hagas aritmética de dinero en el front.** El total de una venta lo
+  calcula y lo guarda el backend. Recalcularlo en el cliente crea dos verdades
+  que un día se separan por un redondeo.
+- **Formatea siempre con moneda**: `C$ 1,105.50`. Y con
+  `font-variant-numeric: tabular-nums`, o las columnas de totales no se alinean.
+
+## Tipos generados
+
+Cuando se monte `graphql-codegen`, los tipos irán a `graphql/generated/` y **no
+se editan a mano**. De ahí se importarán los enums del backend
+(`SaleStatus`, `CashMovementType`, `ProductStatus`…) en vez de reescribirlos.
+
+Mientras tanto se tipan a mano, con cuidado de que los enums coincidan con
+`pos-be/src/utils/enums.ts`.
+
+## Dos cosas del backend que te van a morder
+
+1. **Hay que reiniciarlo** para que exponga operaciones nuevas: regenera su
+   `schema.graphql` al arrancar.
+2. **Pedir una relación nueva en el `gql` no basta.** El resolver del backend
+   tiene que cargarla en TypeORM; si no, el campo vuelve `null` sin error.
+
+## Realtime
+
+El backend expone un gateway socket.io (`pos-be/docs/realtime.md`). Todavía no
+hay consumo en el front. Los candidatos naturales son el estado de la caja entre
+terminales y los avisos de stock bajo.

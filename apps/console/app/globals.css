@@ -1,0 +1,88 @@
+@import "tailwindcss";
+
+/* Tokens de marca Nicore. Especificación en docs/brand.md. */
+
+:root {
+  /* Marca */
+  --indigo: #14162e;
+  --violeta: #4a3aff;
+  --violeta-hondo: #3527c4;
+  --violeta-suave: #ecebff;
+  --violeta-texto: #4a3aff;
+  --sobre-violeta: #ffffff;
+
+  /* Neutros */
+  --fondo: #f7f8fc;
+  --superficie: #ffffff;
+  --superficie-2: #f2f3fa;
+  --borde: #e4e7f0;
+  --texto: #1b1e33;
+  --tenue: #5c6377;
+
+  /* Estado */
+  --exito: #16a34a;
+  --aviso: #d97706;
+  --error: #dc2626;
+  --info: #0284c7;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --violeta-suave: #23264d;
+    /* El violeta de marca da 3:1 sobre índigo: insuficiente para texto.
+       Para enlaces y acentos se usa la versión levantada. */
+    --violeta-texto: #9c93ff;
+
+    --fondo: #0e0f1c;
+    --superficie: #17192e;
+    --superficie-2: #1e2139;
+    --borde: #2a2e4a;
+    --texto: #e8eaf6;
+    --tenue: #9aa0c4;
+
+    --exito: #4ade80;
+    --aviso: #fbbf24;
+    --error: #f87171;
+    --info: #38bdf8;
+  }
+}
+
+@theme inline {
+  --color-indigo: var(--indigo);
+  --color-violeta: var(--violeta);
+  --color-violeta-hondo: var(--violeta-hondo);
+  --color-violeta-suave: var(--violeta-suave);
+  --color-violeta-texto: var(--violeta-texto);
+  --color-sobre-violeta: var(--sobre-violeta);
+
+  --color-fondo: var(--fondo);
+  --color-superficie: var(--superficie);
+  --color-superficie-2: var(--superficie-2);
+  --color-borde: var(--borde);
+  --color-texto: var(--texto);
+  --color-tenue: var(--tenue);
+
+  --color-exito: var(--exito);
+  --color-aviso: var(--aviso);
+  --color-error: var(--error);
+  --color-info: var(--info);
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+
+  --radius-campo: 8px;
+  --radius-tarjeta: 12px;
+  --radius-modal: 16px;
+}
+
+body {
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: var(--font-sans);
+}
+
+/* Todo lo que sea dinero, cantidad o fecha. Sin esto los dígitos cambian de
+   ancho entre filas y una columna de totales no se puede leer. */
+.cifra {
+  font-variant-numeric: tabular-nums;
+}
