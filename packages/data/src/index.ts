@@ -14,6 +14,22 @@ export {
 } from "./password-reset";
 export { fetchMySuspension } from "./suspension";
 export type { SuspensionDetail } from "./suspension";
+export {
+  createBranch,
+  fetchBranches,
+  setBranchStatus,
+  setMainBranch,
+  updateBranch,
+  updateBranchSettings,
+} from "./branches";
+export type {
+  Branch,
+  BranchSettings,
+  SuccessResponse,
+  CreateBranchInput,
+  UpdateBranchInput,
+  UpdateBranchSettingsInput,
+} from "./branches";
 export { fetchShellContext } from "./shell-context";
 export type {
   ShellBranch,

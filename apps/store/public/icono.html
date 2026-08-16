@@ -1,0 +1,315 @@
+<title>El icono de plegar</title>
+
+<style>
+  :root {
+    --indigo: #14162e;
+    --violet: #4a3aff;
+    --violet-soft: #ecebff;
+    --violet-text: #4a3aff;
+    --ground: #f7f8fc;
+    --surface: #ffffff;
+    --surface-2: #f2f3fa;
+    --line: #e4e7f0;
+    --ink: #1b1e33;
+    --muted: #5c6377;
+    --seam: #808595;
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --violet-soft: #23264d;
+      --violet-text: #9c93ff;
+      --ground: #0e0f1c;
+      --surface: #17192e;
+      --surface-2: #1e2139;
+      --line: #2a2e4a;
+      --ink: #e8eaf6;
+      --muted: #9aa0c4;
+      --seam: #9aa0c4;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --violet-soft: #23264d;
+    --violet-text: #9c93ff;
+    --ground: #0e0f1c;
+    --surface: #17192e;
+    --surface-2: #1e2139;
+    --line: #2a2e4a;
+    --ink: #e8eaf6;
+    --muted: #9aa0c4;
+    --seam: #9aa0c4;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.55;
+  }
+
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 48px 24px 72px; }
+
+  .eyebrow {
+    margin: 0 0 8px;
+    font-size: 11px; font-weight: 700; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--muted);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(26px, 3.6vw, 36px);
+    letter-spacing: -.026em; line-height: 1.1; text-wrap: balance;
+  }
+
+  .lede { margin: 12px 0 0; max-width: 56ch; color: var(--muted); text-wrap: pretty; }
+
+  h2 {
+    margin: 40px 0 14px;
+    font-size: 12px; font-weight: 700; letter-spacing: .07em;
+    text-transform: uppercase; color: var(--muted);
+  }
+
+  /* ── Escenario: la costura de verdad ─────────────────────────────────── */
+
+  .stage {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    height: 200px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .stage .bar { background: var(--indigo); padding: 14px 10px; }
+  .stage .bar .row {
+    height: 34px; display: flex; align-items: center; gap: 10px;
+    padding: 0 9px; border-radius: 8px;
+    font-size: 13px; font-weight: 500; color: rgba(255,255,255,.7);
+  }
+  .stage .bar .row.on { background: var(--violet); color: #fff; }
+  .stage .bar .dot { width: 15px; height: 15px; border-radius: 4px; background: currentColor; opacity: .55; }
+  .stage .bar .row.on .dot { opacity: 1; }
+  .stage .app { background: var(--ground); padding: 16px 20px; }
+  .stage .app .ph { height: 11px; border-radius: 4px; background: var(--line); margin-bottom: 9px; }
+  .stage .app .ph.a { width: 34%; } .stage .app .ph.b { width: 58%; } .stage .app .ph.c { width: 44%; }
+
+  /* El botón, en el mismo sitio exacto que en la aplicación. */
+  .knob {
+    position: absolute;
+    top: 26px; left: 200px;
+    transform: translateX(-50%);
+    width: 28px; height: 28px;
+    display: grid; place-items: center;
+    border: 0; background: none; padding: 0;
+    color: var(--seam);
+    cursor: pointer;
+    transition: transform 160ms ease;
+  }
+  .knob:hover { transform: translateX(-50%) scale(1.15); }
+  .knob:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; border-radius: 6px; }
+  .knob svg { transition: transform 200ms ease; }
+  .knob.flip svg { transform: rotate(180deg); }
+
+  /* ── Candidatos ──────────────────────────────────────────────────────── */
+
+  .grid {
+    display: grid; gap: 10px;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  }
+
+  .card {
+    display: flex; align-items: center; gap: 13px;
+    padding: 13px 14px;
+    border: 1px solid var(--line); border-radius: 12px;
+    background: var(--surface); color: inherit;
+    font: inherit; text-align: left; cursor: pointer;
+    transition: border-color 160ms ease, background 160ms ease;
+  }
+  .card:hover { border-color: color-mix(in srgb, var(--violet) 40%, transparent); }
+  .card[aria-pressed="true"] { border-color: var(--violet); background: var(--violet-soft); }
+  .card:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+
+  .chip {
+    flex: none; width: 42px; height: 42px;
+    display: grid; place-items: center;
+    border-radius: 10px; background: var(--indigo); color: #dfe2f2;
+  }
+  .card[aria-pressed="true"] .chip { background: var(--violet); color: #fff; }
+
+  .card .txt { min-width: 0; }
+  .card .nm { display: block; font-size: 14px; font-weight: 600; }
+  .card .dsc { display: block; font-size: 12px; color: var(--muted); }
+  .card[aria-pressed="true"] .dsc { color: var(--violet-text); }
+
+  .note {
+    margin: 22px 0 0; padding: 15px 17px;
+    border: 1px solid var(--line); border-radius: 12px;
+    background: var(--surface); font-size: 14px; color: var(--muted);
+    text-wrap: pretty;
+  }
+  .note b { color: var(--ink); font-weight: 600; }
+  .note code { font-family: var(--mono); font-size: 12.5px; }
+
+  .toggles { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .toggle {
+    height: 36px; padding: 0 13px;
+    display: inline-flex; align-items: center; gap: 8px;
+    border: 1px solid var(--line); border-radius: 8px;
+    background: var(--surface); color: var(--muted);
+    font: inherit; font-size: 13.5px; font-weight: 500; cursor: pointer;
+  }
+  .toggle[aria-pressed="true"] {
+    border-color: var(--violet); background: var(--violet-soft); color: var(--violet-text);
+  }
+  .toggle:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition-duration: .01ms !important; }
+  }
+</style>
+
+<div class="wrap">
+  <p class="eyebrow">Barra lateral de la tienda</p>
+  <h1>Elegí el icono de plegar</h1>
+  <p class="lede">
+    Todos van dibujados en su sitio real: 28 px, centrados en la costura, con el
+    color que pasa de 3:1 contra el índigo y contra el fondo. Tocá uno para
+    verlo puesto, y probá los dos estados.
+  </p>
+
+  <h2>En su sitio</h2>
+
+  <div class="toggles">
+    <button class="toggle" id="t-state" aria-pressed="false">Verla plegada</button>
+    <button class="toggle" id="t-theme" aria-pressed="false">Ver en oscuro</button>
+  </div>
+
+  <div class="stage">
+    <div class="bar">
+      <div class="row on"><span class="dot"></span>Inicio</div>
+      <div class="row"><span class="dot"></span>Vender</div>
+      <div class="row"><span class="dot"></span>Caja</div>
+      <div class="row"><span class="dot"></span>Catálogo</div>
+    </div>
+    <div class="app">
+      <div class="ph a"></div><div class="ph b"></div><div class="ph c"></div>
+    </div>
+    <button class="knob" id="knob" aria-label="Plegar el menú"></button>
+  </div>
+
+  <h2>Candidatos</h2>
+  <div class="grid" id="grid"></div>
+
+  <p class="note" id="note"></p>
+</div>
+
+<script>
+  "use strict";
+
+  const svg = (paths, w) =>
+    '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor"'
+    + ' stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round">' + paths + '</svg>';
+
+  /* Cada candidato dice qué comunica, no solo cómo se llama: elegir un icono es
+     elegir un mensaje, y a este tamaño el mensaje es casi todo lo que queda. */
+  const ICONS = [
+    {
+      id: "chevrons",
+      name: "Doble galón",
+      desc: "«  · el más usado",
+      why: "Es la convención de casi todo panel plegable. Dos galones dicen «hasta el final», que es lo que hace: no mueve un paso, cierra la columna entera. Se reconoce sin pensarlo.",
+      paths: '<path d="m11 17-5-5 5-5"/><path d="m18 17-5-5 5-5"/>',
+      weight: 2.5
+    },
+    {
+      id: "chevron",
+      name: "Galón simple",
+      desc: "‹  · el más discreto",
+      why: "El más callado de todos, casi un detalle del borde. A cambio solo dice «izquierda», no «plegá»: hay que descubrirlo pulsando.",
+      paths: '<path d="m15 18-6-6 6-6"/>',
+      weight: 3
+    },
+    {
+      id: "arrow",
+      name: "Flecha",
+      desc: "←  · el más literal",
+      why: "Una flecha de verdad, con asta. Se lee como movimiento, pero también como «ir atrás» — y aquí no se navega a ningún lado, se encoge una columna.",
+      paths: '<path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>',
+      weight: 2.5
+    },
+    {
+      id: "to-line",
+      name: "Flecha al borde",
+      desc: "⇤  · el más exacto",
+      why: "Dibuja la acción entera: la flecha choca contra la línea y ahí se queda. Es el más preciso de los cinco, y también el que más trazos mete en 19 px.",
+      paths: '<path d="M3 19V5"/><path d="m13 6-6 6 6 6"/><path d="M7 12h14"/>',
+      weight: 2.5
+    },
+    {
+      id: "panel",
+      name: "Panel",
+      desc: "▤  · el más explícito",
+      why: "Enseña el objeto, no el gesto: un panel con su columna marcada. No hay duda de qué se toca, pero pesa más y compite con los iconos de los módulos.",
+      paths: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/>',
+      weight: 2
+    }
+  ];
+
+  const grid = document.getElementById("grid");
+  const knob = document.getElementById("knob");
+  const note = document.getElementById("note");
+  const tState = document.getElementById("t-state");
+  const tTheme = document.getElementById("t-theme");
+
+  let current = ICONS[0];
+  let collapsed = false;
+
+  grid.innerHTML = ICONS.map(function (ic) {
+    return '<button class="card" data-id="' + ic.id + '" aria-pressed="false">'
+      + '<span class="chip">' + svg(ic.paths, ic.weight) + '</span>'
+      + '<span class="txt"><span class="nm">' + ic.name + '</span>'
+      + '<span class="dsc">' + ic.desc + '</span></span></button>';
+  }).join("");
+
+  function render() {
+    knob.innerHTML = svg(current.paths, current.weight);
+    knob.classList.toggle("flip", collapsed);
+    knob.setAttribute("aria-label", collapsed ? "Desplegar el menú" : "Plegar el menú");
+    note.innerHTML = "<b>" + current.name + ".</b> " + current.why;
+    grid.querySelectorAll(".card").forEach(function (c) {
+      c.setAttribute("aria-pressed", String(c.dataset.id === current.id));
+    });
+  }
+
+  grid.addEventListener("click", function (e) {
+    const card = e.target.closest(".card");
+    if (!card) return;
+    current = ICONS.find(function (i) { return i.id === card.dataset.id; });
+    render();
+  });
+
+  knob.addEventListener("click", function () {
+    collapsed = !collapsed;
+    tState.setAttribute("aria-pressed", String(collapsed));
+    tState.textContent = collapsed ? "Verla desplegada" : "Verla plegada";
+    render();
+  });
+
+  tState.addEventListener("click", function () { knob.click(); });
+
+  tTheme.addEventListener("click", function () {
+    const dark = document.documentElement.getAttribute("data-theme") === "dark";
+    document.documentElement.setAttribute("data-theme", dark ? "light" : "dark");
+    tTheme.setAttribute("aria-pressed", String(!dark));
+    tTheme.textContent = dark ? "Ver en oscuro" : "Ver en claro";
+  });
+
+  render();
+</script>

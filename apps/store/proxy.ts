@@ -19,6 +19,16 @@ const PROTECTED = [
   "/proveedores",
   "/reportes",
   "/config",
+  // Módulos que la barra ya ofrece. Añadir aquí cualquiera nuevo: fuera de esta
+  // lista, la ruta se sirve sin sesión.
+  "/entregas",
+  "/gastos",
+  "/tipo-de-cambio",
+  "/contabilidad",
+  "/empleados",
+  "/comisiones",
+  "/auditoria",
+  "/mi-plan",
 ];
 
 /**

@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronLeft, X } from "lucide-react";
+import { ChevronsLeft, X } from "lucide-react";
 
 import Logo from "@/components/layout/logo";
 import Scroller from "@/components/ui/scroller";
@@ -131,26 +131,35 @@ const Sidebar = ({ isOpen, onClose, isCollapsed, onToggleCollapse }: Props) => {
           </nav>
         </Scroller>
 
-        {/* Plegar y desplegar.
+        {/* Plegar y desplegar: el galón solo, centrado en la costura.
             Va **por debajo de la línea de la cabecera**, arriba del todo de la
             zona de módulos: es esa columna la que se pliega, no la marca, y a
             la altura del logo parecía parte de él.
-            Es solo el galón, sin círculo, y por eso queda **dentro** del borde
-            y no montado sobre él: sin fondo propio, a caballo de la costura
-            tendría media flecha sobre índigo y media sobre la superficie clara.
-            Antes de todo esto ocupaba una fila entera al fondo de la barra
-            —alto que le quitaba a los módulos— y en desarrollo quedaba debajo
-            del distintivo de Next, que lo tapaba. Solo en `lg`. */}
+
+            El color sale de `tenue` aclarado **porque la flecha cruza dos
+            superficies**: media queda sobre el índigo de la barra y media sobre
+            el fondo de la aplicación. Un blanco rebajado se lee sobre el índigo
+            y desaparece sobre el fondo claro; `tenue` a secas se queda en
+            2,96:1 contra el índigo, justo por debajo del 3:1 que pide un
+            control. Aclarado un 22 % pasa con holgura contra las dos, y en los
+            dos temas — medido: 4,7 y 3,3 en claro, 8,9 y 9,6 en oscuro.
+
+            Por lo mismo el `hover` no cambia de color —no hay ninguno que
+            mejore sobre las dos a la vez— sino de tamaño, bajo `motion-safe`. */}
         <button
           type="button"
           onClick={onToggleCollapse}
           aria-label={isCollapsed ? "Desplegar el menú" : "Plegar el menú"}
           aria-expanded={!isCollapsed}
-          className="absolute top-16 right-1.5 z-10 hidden h-7 w-7 items-center justify-center rounded-campo text-white/45 transition-colors after:absolute after:-inset-2 after:content-[''] hover:text-white focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-violeta lg:flex"
+          className="absolute top-16 -right-3.5 z-10 hidden h-7 w-7 items-center justify-center text-tenue-costura transition-transform after:absolute after:-inset-2 after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta motion-safe:hover:scale-115 lg:flex"
         >
-          <ChevronLeft
-            size={19}
-            strokeWidth={2.75}
+          {/* Doble galón y no uno solo: uno dice "izquierda", dos dicen
+              **hasta el final**, que es lo que hace — no mueve un paso, cierra
+              la columna entera. Es además la convención de casi todo panel
+              plegable, así que se reconoce sin pensarlo. */}
+          <ChevronsLeft
+            size={20}
+            strokeWidth={2.5}
             aria-hidden="true"
             className={`transition-transform duration-200 ${
               isCollapsed ? "rotate-180" : ""

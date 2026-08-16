@@ -1,14 +1,11 @@
-const SucursalesPage = () => {
-  return (
-    <div className="px-8 py-8 max-w-[1540px] mx-auto space-y-6">
-      <header className="space-y-1">
-        <h1 className="text-2xl font-bold tracking-tight text-texto">
-          Sucursales
-        </h1>
-        <p className="text-sm text-tenue">Sucursales de la tienda y sus ajustes propios.</p>
-      </header>
-    </div>
-  );
+import type { Metadata } from "next";
+
+import BranchesView from "@/components/config/branches-view";
+
+export const metadata: Metadata = { title: "Sucursales · Nicore" };
+
+const BranchesPage = () => {
+  return <BranchesView />;
 };
 
-export default SucursalesPage;
+export default BranchesPage;

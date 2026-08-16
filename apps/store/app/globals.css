@@ -18,6 +18,11 @@
   --borde: #e4e7f0;
   --texto: #1b1e33;
   --tenue: #5c6377;
+  /* Para lo que se dibuja **encima de la costura** entre la barra lateral y el
+     fondo: media pieza cae sobre índigo y media sobre el fondo claro, así que
+     necesita un tono que pase de 3:1 contra los dos. `tenue` a secas se queda
+     en 2,96 contra el índigo. */
+  --tenue-costura: #808595;
 
   /* Estado */
   --exito: #16a34a;
@@ -39,6 +44,9 @@
     --borde: #2a2e4a;
     --texto: #e8eaf6;
     --tenue: #9aa0c4;
+    /* En oscuro las dos superficies son casi el mismo tono, así que basta con
+       el propio `tenue`. */
+    --tenue-costura: #9aa0c4;
 
     --exito: #4ade80;
     --aviso: #fbbf24;
@@ -61,6 +69,7 @@
   --color-borde: var(--borde);
   --color-texto: var(--texto);
   --color-tenue: var(--tenue);
+  --color-tenue-costura: var(--tenue-costura);
 
   --color-exito: var(--exito);
   --color-aviso: var(--aviso);

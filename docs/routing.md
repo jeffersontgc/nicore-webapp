@@ -69,6 +69,22 @@ sesión restringida.
 
 ### Aplicación — grupo `(store)`
 
+**La barra ofrece los diecinueve módulos que el backend expone para una tienda.**
+La lista salió de auditar los resolvers uno a uno, no de suponer: faltaban ocho
+—entregas, gastos, tipo de cambio, contabilidad, empleados, comisiones,
+auditoría y mi plan— y estaban invisibles aunque su API existiera desde el
+principio. `attachments` y `notifications` no aparecen a propósito: son
+transversales.
+
+De esos módulos, **solo Sucursales tiene pantalla**. Los ocho nuevos usan
+`ModuleStub`, que dice que falta la interfaz y enumera las operaciones que el
+servidor ya responde. Enlazar a un 404 sería peor, y esconderlos volvería a
+dejarlos invisibles.
+
+Al añadir un módulo hay que tocar **dos sitios**: `components/layout/nav.ts` y la
+lista `PROTECTED` de `proxy.ts`. Fuera de esa lista la ruta se sirve sin sesión.
+
+
 Layout `(store)/layout.tsx`: `ApolloWrapper` y, pendiente, el `AppShell`.
 
 | Ruta | Descripción |
