@@ -254,3 +254,232 @@ export const CREATE_STORE = gql`
     }
   }
 `;
+
+// ─── Cobranza ───────────────────────────────────────────────────────────────
+
+/**
+ * Todos los cargos, de todas las tiendas. Es la pantalla de `/cobranza`.
+ *
+ * `totalPending` viene del backend y suma **todo el filtro**, no la página:
+ * sumar lo que se ve en pantalla daría el total de veinte filas.
+ */
+export const PLATFORM_CHARGES = gql`
+  query PlatformCharges(
+    $page: Int
+    $take: Int
+    $search: String
+    $status: ChargeStatus
+    $dateFrom: String
+    $dateTo: String
+    $onlyOverdue: Boolean
+  ) {
+    platformCharges(
+      page: $page
+      take: $take
+      search: $search
+      status: $status
+      dateFrom: $dateFrom
+      dateTo: $dateTo
+      onlyOverdue: $onlyOverdue
+    ) {
+      total
+      totalPending
+      currentPage
+      lastPage
+      data {
+        uuid
+        storeUuid
+        storeName
+        planName
+        amount
+        paidAmount
+        pending
+        currencyCode
+        status
+        periodStart
+        periodEnd
+        dueDate
+        daysOverdue
+        issuedAt
+      }
+    }
+  }
+`;
+
+/** Detalle de un cargo con los pagos aplicados. */
+export const PLATFORM_CHARGE = gql`
+  query PlatformCharge($uuid: String!) {
+    platformCharge(uuid: $uuid) {
+      uuid
+      amount
+      paidAmount
+      currencyCode
+      status
+      periodStart
+      periodEnd
+      dueDate
+      issuedAt
+      notes
+      store {
+        uuid
+        name
+      }
+      payments {
+        uuid
+        amount
+        method
+        paidAt
+        receiptNumber
+        notes
+      }
+    }
+  }
+`;
+
+/** Pagos cobrados, con su tienda y el período que saldaron. */
+export const PLATFORM_PAYMENTS = gql`
+  query PlatformPayments(
+    $page: Int
+    $take: Int
+    $search: String
+    $method: PlatformPaymentMethod
+    $dateFrom: String
+    $dateTo: String
+  ) {
+    platformPayments(
+      page: $page
+      take: $take
+      search: $search
+      method: $method
+      dateFrom: $dateFrom
+      dateTo: $dateTo
+    ) {
+      total
+      totalAmount
+      currentPage
+      lastPage
+      data {
+        uuid
+        storeUuid
+        storeName
+        chargeUuid
+        amount
+        currencyCode
+        method
+        paidAt
+        receiptNumber
+        notes
+        periodStart
+        periodEnd
+      }
+    }
+  }
+`;
+
+/** Totales del período por forma de cobro. Acompaña al listado de pagos. */
+export const COLLECTION_SUMMARY = gql`
+  query CollectionSummary($dateFrom: String!, $dateTo: String!) {
+    collectionSummary(dateFrom: $dateFrom, dateTo: $dateTo) {
+      dateFrom
+      dateTo
+      totalCollected
+      paymentCount
+      byMethod {
+        method
+        total
+        paymentCount
+      }
+    }
+  }
+`;
+
+/** Tiendas en mora, ordenadas por antigüedad de la deuda. */
+export const OVERDUE_STORES = gql`
+  query OverdueStores($page: Int, $take: Int, $search: String, $minDaysOverdue: Int) {
+    overdueStores(
+      page: $page
+      take: $take
+      search: $search
+      minDaysOverdue: $minDaysOverdue
+    ) {
+      total
+      currentPage
+      lastPage
+      data {
+        storeUuid
+        storeName
+        plan
+        totalDue
+        daysOverdue
+        oldestDueDate
+      }
+    }
+  }
+`;
+
+/**
+ * Emite los cargos del período.
+ *
+ * Con `dryRun: true` devuelve el resumen **sin escribir nada**: así se mira
+ * antes de crear deuda a nombre de clientes reales.
+ */
+export const GENERATE_CHARGES = gql`
+  mutation GeneratePlatformCharges($input: GenerateChargesInput!) {
+    generatePlatformCharges(input: $input) {
+      dryRun
+      generated
+      totalAmount
+      skippedWithoutPrice
+      trialsConverted
+      rows {
+        storeUuid
+        storeName
+        amount
+        periodStart
+        periodEnd
+        dueDate
+      }
+    }
+  }
+`;
+
+/** Registra un cobro. Admite parciales y reactiva la tienda al saldar. */
+export const REGISTER_PAYMENT = gql`
+  mutation RegisterPlatformPayment($input: RegisterPaymentInput!) {
+    registerPlatformPayment(input: $input) {
+      status
+      uuid
+      message
+    }
+  }
+`;
+
+/** Suspende una tienda por falta de pago. Decisión manual. */
+export const SUSPEND_STORE = gql`
+  mutation SuspendStore($input: SuspendStoreInput!) {
+    suspendStore(input: $input) {
+      status
+      message
+    }
+  }
+`;
+
+/** Levanta una suspensión a mano. Cobrar ya reactiva solo. */
+export const REACTIVATE_STORE = gql`
+  mutation ReactivateStore($input: ReactivateStoreInput!) {
+    reactivateStore(input: $input) {
+      status
+      message
+    }
+  }
+`;
+
+/** Anula un cargo emitido por error. No borra: deja el rastro. */
+export const CANCEL_CHARGE = gql`
+  mutation CancelPlatformCharge($input: CancelChargeInput!) {
+    cancelPlatformCharge(input: $input) {
+      status
+      message
+    }
+  }
+`;

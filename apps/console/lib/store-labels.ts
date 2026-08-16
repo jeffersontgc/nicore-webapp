@@ -1,5 +1,9 @@
 import type { ChipTone } from "@/components/ui/status-chip";
-import type { SubscriptionStatus } from "@/types/dashboard";
+import type {
+  PlatformPaymentMethod,
+  SubscriptionStatus,
+} from "@/types/dashboard";
+import type { ChargeStatus } from "@/types/billing";
 import type { StoreStatus } from "@/types/stores";
 
 /**
@@ -37,14 +41,57 @@ export const STORE_STATUS_LABEL: Record<
 /** Sin suscripción todavía: no es un error, es una tienda recién dada de alta. */
 export const SIN_SUSCRIPCION = { label: "Sin plan", tone: "neutro" as ChipTone };
 
-/** `2026-08-16T00:00:00Z` → `16 ago 2026`. */
+/**
+ * `2026-08-16T00:00:00Z` → `16 ago 2026`.
+ *
+ * Las fechas sin hora —`period_start`, `due_date`: columnas `date` de
+ * Postgres— se parsean como **locales** y no como UTC. `new Date("2026-08-16")`
+ * es medianoche UTC, que en Nicaragua (UTC−6) cae el 15 por la tarde: el
+ * período salía empezando un día antes del que se emitió.
+ */
 export const formatDate = (value: string | null): string => {
   if (!value) return "—";
-  const date = new Date(value);
+
+  const soloFecha = /^\d{4}-\d{2}-\d{2}$/.test(value);
+  const date = soloFecha
+    ? new Date(`${value}T12:00:00`)
+    : new Date(value);
+
   if (Number.isNaN(date.getTime())) return "—";
   return new Intl.DateTimeFormat("es-NI", {
     day: "numeric",
     month: "short",
     year: "numeric",
   }).format(date);
+};
+
+/** Estado de cobro de un cargo. */
+export const CHARGE_STATUS_LABEL: Record<
+  ChargeStatus,
+  { label: string; tone: ChipTone }
+> = {
+  PENDING: { label: "Pendiente", tone: "info" },
+  PARTIAL: { label: "Abonado", tone: "aviso" },
+  PAID: { label: "Pagado", tone: "exito" },
+  OVERDUE: { label: "Vencido", tone: "error" },
+  CANCELLED: { label: "Anulado", tone: "neutro" },
+};
+
+/** Forma de cobro. El cobro es presencial: no hay pasarela. */
+export const PAYMENT_METHOD_LABEL: Record<PlatformPaymentMethod, string> = {
+  CASH: "Efectivo",
+  TRANSFER: "Transferencia",
+  CHECK: "Cheque",
+};
+
+/**
+ * Cómo se pinta la antigüedad de una deuda.
+ *
+ * El corte no es decorativo: a los cinco días vence el cargo, y a partir de un
+ * mes la conversación con el cliente es otra.
+ */
+export const overdueTone = (days: number): ChipTone => {
+  if (days <= 0) return "neutro";
+  if (days <= 15) return "aviso";
+  return "error";
 };

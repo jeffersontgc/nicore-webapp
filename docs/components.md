@@ -144,6 +144,34 @@ Las etiquetas y los tonos de cada estado viven en `lib/store-labels.ts`, fuera
 de los componentes: dos pantallas que llamen "En mora" y "Vencida" a lo mismo
 hacen dudar de si son estados distintos.
 
+### `cobranza/`
+
+| Componente | Consulta | Rol |
+|---|---|---|
+| `ChargesView` | `platformCharges` | Cargos del período, filtros y cobro |
+| `GenerateChargesPanel` | `generatePlatformCharges` | Ensayo y emisión del mes |
+| `PaymentDialog` | `registerPlatformPayment` | Registro de un cobro |
+| `ChargeDetail` | `platformCharge` | Detalle con los pagos aplicados |
+| `OverdueView` | `overdueStores` + `suspendStore` | Mora y suspensión |
+| `SuspendDialog` | — | Confirmación con motivo obligatorio |
+| `CollectionsView` | `platformPayments` + `collectionSummary` | Recaudación |
+
+Los saldos van con `fetchPolicy: "network-only"`: sobre ese número se decide a
+quién cobrar y a quién suspender, y servirlo de caché arriesga suspender a quien
+acaba de pagar.
+
+**Los diálogos se montan con `key`** (`key={charge.uuid}`) y no resetean su
+estado en un efecto: React 19 marca el `setState` dentro de `useEffect` como
+error por renders en cascada, y remontar deja el estado inicial correcto sin
+código que lo limpie.
+
+`SuspendDialog` exige un motivo de al menos diez caracteres porque **el dueño lo
+lee**: es lo único que ve en su pantalla de bloqueo, y ahí va el contacto para
+regularizar.
+
+`GenerateChargesPanel` va en dos pasos —ensayo y confirmación— porque emite
+deuda a nombre de clientes reales.
+
 ### `auth/`
 
 `LoginForm` — usa `signInConsole` de `@nicore/data` con `fetch` directo, sin

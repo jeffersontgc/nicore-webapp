@@ -4,11 +4,10 @@ Inventario de lo que administra el superadministrador. Define **el alcance**, no
 el orden de construcción: cada módulo se implementa por separado y ahí se
 escriben sus consultas y mutaciones.
 
-> **Estado: alcance aprobado; panel y tiendas implementados.** El login, el
-> shell, el panel (`/dashboard`) y el módulo de tiendas —listado con filtros,
-> alta y detalle— funcionan contra el backend. Las demás páginas existen como
-> esqueleto, y parte del backend de plataforma está por escribir — ver
-> [Qué existe en el backend](#qué-existe-en-el-backend).
+> **Estado: panel, tiendas y cobranza implementados.** El login, el shell, el
+> panel, el módulo de tiendas y el de cobranza —mora, cargos y pagos, y
+> recaudación— funcionan contra el backend. Quedan Planes, Catálogos, Usuarios,
+> Auditoría y Reportes.
 
 ## El trabajo que soporta
 
@@ -95,12 +94,12 @@ sobre eso.
 
 El trabajo diario.
 
-| Ruta | Contenido |
-|---|---|
-| `/mora` | Quién debe, cuánto y desde cuándo. Dispara la suspensión |
-| `/cobranza` | Cargos del período, su estado, y la generación del mes |
-| `/cobranza/[uuid]` | Detalle del cargo, pagos aplicados y saldo |
-| `/recaudacion` | Cuánto entró y con qué formas de pago |
+| Ruta | Contenido | Estado |
+|---|---|---|
+| `/mora` | Quién debe, cuánto y desde cuándo. Dispara la suspensión | ✅ |
+| `/cobranza` | Cargos del período, su estado, y la generación del mes | ✅ |
+| `/cobranza/[uuid]` | Detalle del cargo, pagos aplicados y saldo | ✅ |
+| `/recaudacion` | Cuánto entró y con qué formas de pago | ✅ |
 
 Registrar un pago admite **parciales**: en cobro presencial pasa constantemente.
 Saldar el cargo **reactiva la tienda automáticamente**; suspender es manual.
@@ -245,12 +244,15 @@ Lo que ya no es hueco:
   consulta, con `PlatformAdminGuard` y filtros por estado, plan, giro y
   búsqueda por nombre o correo del dueño.
 
+- **El ciclo de cobranza está cerrado.** `generatePlatformCharges` emite el mes
+  —con ensayo previo y sin duplicar si se corre dos veces—, `platformCharges` y
+  `platformPayments` dan las filas, y `suspendStore` / `reactivateStore`
+  resuelven el bloqueo. Cobrar reactiva solo.
+
 Lo que sigue faltando:
 
-1. **Nada genera cargos.** `platform_charges` está vacía y no hay mutación ni
-   tarea que la llene. Sin cargos, mora, cobranza y recaudación se ven vacías
-   aunque estén bien construidas — y `overdueAmount` del listado sale en cero
-   para todas.
-2. **No hay mutaciones del ciclo posterior al alta**: cambiar de plan, encender
-   módulos, ajustar topes, suspender y reactivar siguen haciéndose por base de
-   datos.
+1. **No hay mutaciones para ajustar el contrato a mitad de camino**: cambiar de
+   plan, encender módulos o mover topes siguen haciéndose por base de datos. Es
+   lo que deja vacías las cuatro sub-páginas del detalle de tienda.
+2. **La generación se dispara a mano.** Funciona y es idempotente; el día que el
+   volumen lo pida, una tarea de BullMQ que llame a lo mismo.
