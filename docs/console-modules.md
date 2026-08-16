@@ -211,6 +211,9 @@ Diez operaciones viven detrás de `PlatformAdminGuard`:
 | `consoleCollections(from, to)` | Panel — cobranza de un rango |
 | `consoleGrowth(months)` | Panel — serie mensual de altas, bajas, emitido y cobrado |
 | `consoleTrialsEnding(days)` | Panel — a quién hay que llamar esta semana |
+| `platformStores` | Tiendas — listado con búsqueda y filtros |
+| `platformStore(uuid)` | Tiendas — detalle |
+| `createStore` | Tiendas — alta completa |
 | `overdueStores` | Mora |
 | `storeCharges(storeUuid)` | Estado de cuenta |
 | `platformCharge(uuid)` | Detalle del cargo |
@@ -227,13 +230,21 @@ Los catálogos `plans`, `modules` y `businessTypes` se leen sin problema, pero
 accidente, no por diseño. Conviene moverlos a un resolver de plataforma antes de
 que alguien ajuste el guard y los rompa sin darse cuenta.
 
-Todo lo demás está por escribir. Dos huecos condicionan al resto:
+Lo que ya no es hueco:
 
-1. **No hay forma de dar de alta una tienda.** `register` crea usuario y
-   membresía, nada más. Sin tiendas, ninguna pantalla tiene datos.
-2. **Nada genera cargos.** `platform_charges` está vacía y no hay mutación ni
+- **El alta de tiendas existe.** `createStore` crea dueño, tienda, sucursal
+  principal, ajustes, suscripción y los módulos del giro en una transacción.
+- **El listado de plataforma existe.** `stores` sigue acotada por `TenantScope`
+  —un `SYSTEM` recibe cero filas—, así que `platformStores` es su propia
+  consulta, con `PlatformAdminGuard` y filtros por estado, plan, giro y
+  búsqueda por nombre o correo del dueño.
+
+Lo que sigue faltando:
+
+1. **Nada genera cargos.** `platform_charges` está vacía y no hay mutación ni
    tarea que la llene. Sin cargos, mora, cobranza y recaudación se ven vacías
-   aunque estén bien construidas.
-
-3. **`stores` está acotada por tienda**, así que un usuario `SYSTEM` recibe cero
-   filas. El listado de plataforma necesita su propia consulta.
+   aunque estén bien construidas — y `overdueAmount` del listado sale en cero
+   para todas.
+2. **No hay mutaciones del ciclo posterior al alta**: cambiar de plan, encender
+   módulos, ajustar topes, suspender y reactivar siguen haciéndose por base de
+   datos.

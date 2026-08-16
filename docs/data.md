@@ -76,9 +76,18 @@ llega la nueva respuesta.
 Van en `utils/querys.ts` **de cada app**, exportadas en `UPPER_SNAKE_CASE` y
 agrupadas por módulo con comentarios de sección.
 
-En el console (`apps/console/utils/querys.ts`) ya están las cinco del panel:
-`CONSOLE_OVERVIEW`, `CONSOLE_TRIALS_ENDING`, `CONSOLE_GROWTH`,
-`CONSOLE_PORTFOLIO` y `CONSOLE_COLLECTIONS`. Ver `pos-be/docs/dashboards.md`.
+En el console (`apps/console/utils/querys.ts`) ya están las cinco del panel
+—`CONSOLE_OVERVIEW`, `CONSOLE_TRIALS_ENDING`, `CONSOLE_GROWTH`,
+`CONSOLE_PORTFOLIO`, `CONSOLE_COLLECTIONS`— y las cuatro de tiendas:
+`PLATFORM_STORES`, `PLATFORM_STORE`, `STORE_FORM_CATALOGS` y `CREATE_STORE`.
+
+**`CREATE_STORE` necesita refrescar el listado.** La lista vive en caché, así
+que la tienda nueva no aparece sola: la mutación va con
+`refetchQueries: [PLATFORM_STORES]` o con una escritura manual en la caché.
+
+**`STORE_FORM_CATALOGS` va con `cache-first`.** Son los seis giros y los tres
+planes: cambian una vez al año y no tiene sentido pedirlos cada vez que se abre
+el formulario de alta.
 
 Las de la tienda, previstas:
 
@@ -105,8 +114,24 @@ renovación sin sentido ante una contraseña equivocada. Lo mismo
 El frontend **no filtra listas en el cliente**: arma las variables y las envía.
 El filtrado, el orden y la paginación los hace el backend.
 
-- **Campos de texto** (búsqueda de producto o cliente) → debounce de **300 ms**.
-  Una consulta cuando el usuario deja de escribir, no una por tecla.
+- **Campos de texto** (búsqueda de producto o cliente) → debounce de **300 ms**
+  con `hooks/useDebounce.ts`. Una consulta cuando el usuario deja de escribir,
+  no una por tecla:
+
+  ```tsx
+  const [search, setSearch] = React.useState<string>("");
+  const debouncedSearch = useDebounce(search, 300);
+
+  const { data } = useQuery<PlatformStoresData>(PLATFORM_STORES, {
+    // El estado inmediato pinta el input; el retrasado dispara la consulta.
+    variables: { search: debouncedSearch || undefined, page: 1, take: 20 },
+    fetchPolicy: "cache-and-network",
+  });
+  ```
+
+  El valor que va a `variables` es el retrasado, no el del input: con el
+  inmediato el debounce no sirve de nada. Y se manda `undefined` en vez de
+  cadena vacía, para que el backend no filtre por un texto que no existe.
 - **Selects, toggles y checkboxes** → al instante, un click una consulta.
 
 **El escaneo de código de barras es la excepción.** El lector escribe veinte

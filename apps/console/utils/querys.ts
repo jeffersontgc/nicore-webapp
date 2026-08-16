@@ -123,3 +123,134 @@ export const CONSOLE_COLLECTIONS = gql`
     }
   }
 `;
+
+// ─── Tiendas ────────────────────────────────────────────────────────────────
+
+/**
+ * Listado de tiendas de la plataforma.
+ *
+ * Todos los filtros son opcionales y viajan como variables: Apollo cachea por
+ * variables, así que volver a un filtro ya usado pinta al instante y luego
+ * revalida. El backend hace **todo** el filtrado — el front nunca recorta la
+ * lista en el cliente (docs/data.md).
+ *
+ * El `search` va con debounce de 300 ms desde `hooks/useDebounce.ts`; sin él
+ * se dispara una consulta por tecla.
+ */
+export const PLATFORM_STORES = gql`
+  query PlatformStores(
+    $page: Int
+    $take: Int
+    $search: String
+    $status: StoreStatus
+    $subscriptionStatus: SubscriptionStatus
+    $planCode: String
+    $businessTypeUuid: String
+  ) {
+    platformStores(
+      page: $page
+      take: $take
+      search: $search
+      status: $status
+      subscriptionStatus: $subscriptionStatus
+      planCode: $planCode
+      businessTypeUuid: $businessTypeUuid
+    ) {
+      total
+      currentPage
+      prevPage
+      nextPage
+      lastPage
+      data {
+        uuid
+        name
+        legalName
+        taxId
+        phone
+        status
+        businessTypeName
+        businessTypeCode
+        ownerName
+        ownerEmail
+        planCode
+        planName
+        subscriptionStatus
+        monthlyPrice
+        trialEndsAt
+        branchCount
+        overdueAmount
+        createdAt
+      }
+    }
+  }
+`;
+
+/** Detalle de una tienda. Misma forma que una fila del listado. */
+export const PLATFORM_STORE = gql`
+  query PlatformStore($uuid: String!) {
+    platformStore(uuid: $uuid) {
+      uuid
+      name
+      legalName
+      taxId
+      phone
+      status
+      businessTypeName
+      businessTypeCode
+      ownerName
+      ownerEmail
+      planCode
+      planName
+      subscriptionStatus
+      monthlyPrice
+      trialEndsAt
+      branchCount
+      overdueAmount
+      createdAt
+    }
+  }
+`;
+
+/**
+ * Catálogos del formulario de alta.
+ *
+ * Van juntos en una sola consulta porque la pantalla no puede pintarse sin los
+ * dos, y con `cache-first`: cambian una vez al año y no tiene sentido volver a
+ * pedirlos cada vez que se abre el formulario.
+ */
+export const STORE_FORM_CATALOGS = gql`
+  query StoreFormCatalogs {
+    businessTypes {
+      uuid
+      code
+      name
+    }
+    plans {
+      uuid
+      code
+      name
+      referencePrice
+      trialDays
+    }
+  }
+`;
+
+/**
+ * Alta de tienda: crea dueño, tienda, sucursal principal, ajustes,
+ * suscripción y los módulos del giro en una sola transacción.
+ *
+ * Devuelve `SuccessResponse` como todas las mutaciones. El `uuid` que trae es
+ * el de la tienda, para navegar a su detalle sin volver a consultar.
+ *
+ * Al terminar hay que refrescar `PLATFORM_STORES` (`refetchQueries`): la lista
+ * está en caché y la tienda nueva no aparecería.
+ */
+export const CREATE_STORE = gql`
+  mutation CreateStore($input: CreateStoreInput!) {
+    createStore(input: $input) {
+      status
+      uuid
+      message
+    }
+  }
+`;
