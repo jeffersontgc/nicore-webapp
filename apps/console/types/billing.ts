@@ -163,3 +163,12 @@ export interface RegisterPaymentInput {
   receiptNumber?: string;
   notes?: string;
 }
+
+export interface RefreshOverdueData {
+  refreshOverdueStatuses: {
+    chargesMarkedOverdue: number;
+    storesMarkedOverdue: number;
+    /** Volvieron a `ACTIVE` porque ya no tienen cargos vencidos. */
+    storesBackToActive: number;
+  };
+}

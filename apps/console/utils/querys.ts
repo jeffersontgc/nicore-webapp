@@ -454,6 +454,24 @@ export const REGISTER_PAYMENT = gql`
   }
 `;
 
+/**
+ * Pone al día los estados de mora.
+ *
+ * Los listados calculan la mora por fecha, pero `platform_charges.status` y
+ * `store_subscriptions.status` son datos guardados que no se mueven solos: sin
+ * esto, el panel —que cuenta estados— y la lista de mora —que cuenta fechas—
+ * dicen cosas distintas. La generación del mes ya lo llama por su cuenta.
+ */
+export const REFRESH_OVERDUE = gql`
+  mutation RefreshOverdueStatuses {
+    refreshOverdueStatuses {
+      chargesMarkedOverdue
+      storesMarkedOverdue
+      storesBackToActive
+    }
+  }
+`;
+
 /** Suspende una tienda por falta de pago. Decisión manual. */
 export const SUSPEND_STORE = gql`
   mutation SuspendStore($input: SuspendStoreInput!) {

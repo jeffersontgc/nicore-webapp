@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { useMutation, useQuery } from "@apollo/client/react";
 
+import Button from "@/components/ui/button";
 import Card from "@/components/ui/card";
 import EmptyNote from "@/components/ui/empty-note";
 import ErrorNote from "@/components/ui/error-note";
@@ -14,8 +15,16 @@ import StatusChip from "@/components/ui/status-chip";
 import SuspendDialog from "@/components/cobranza/suspend-dialog";
 import useDebounce from "@/hooks/useDebounce";
 import { formatDate, overdueTone } from "@/lib/store-labels";
-import { OVERDUE_STORES, SUSPEND_STORE } from "@/utils/querys";
-import type { OverdueStoreRow, OverdueStoresData } from "@/types/billing";
+import {
+  OVERDUE_STORES,
+  REFRESH_OVERDUE,
+  SUSPEND_STORE,
+} from "@/utils/querys";
+import type {
+  OverdueStoreRow,
+  OverdueStoresData,
+  RefreshOverdueData,
+} from "@/types/billing";
 
 const TAKE = 20;
 
@@ -49,6 +58,11 @@ const OverdueView = () => {
     },
   );
 
+  const [refresh, { loading: refreshing, data: refreshed }] =
+    useMutation<RefreshOverdueData>(REFRESH_OVERDUE, {
+      onCompleted: () => void refetch(),
+    });
+
   const [suspend, { loading: suspending }] = useMutation(SUSPEND_STORE, {
     onCompleted: () => {
       setTarget(null);
@@ -69,8 +83,31 @@ const OverdueView = () => {
     setPage(1);
   };
 
+  const movidos = refreshed?.refreshOverdueStatuses;
+
   return (
     <>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-tenue">
+          {movidos
+            ? `${movidos.storesMarkedOverdue} entraron en mora · ${movidos.storesBackToActive} salieron`
+            : "La lista se calcula por fecha de vencimiento."}
+        </p>
+
+        {/* Los listados calculan la mora al vuelo, pero los estados guardados
+            —los que cuenta el panel— no se mueven solos. Esto los pone al día.
+            Ver pos-be/docs/plans-and-billing.md. */}
+        <Button
+          variant="secondary"
+          type="button"
+          loading={refreshing}
+          loadingText="Actualizando…"
+          onClick={() => void refresh()}
+        >
+          Actualizar estados
+        </Button>
+      </div>
+
       <Card>
         <div className="flex flex-wrap items-end gap-3 border-b border-borde px-5 py-4">
           <div className="min-w-[240px] flex-1 space-y-1.5">
