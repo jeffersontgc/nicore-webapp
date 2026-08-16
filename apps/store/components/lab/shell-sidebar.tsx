@@ -23,7 +23,7 @@ const Row = ({ item, isCollapsed }: RowProps) => {
       onClick={(e) => e.preventDefault()}
       aria-current={isActive ? "page" : undefined}
       title={isCollapsed ? label : undefined}
-      className={`flex h-11 items-center gap-3 rounded-campo px-3 text-sm font-medium transition-colors ${
+      className={`flex h-11 items-center gap-3 rounded-campo px-2.5 text-sm font-medium transition-colors ${
         isCollapsed ? "justify-center px-0" : ""
       } ${
         isActive
@@ -65,18 +65,18 @@ const ShellSidebar = ({ children }: { children: React.ReactNode }) => {
   const [isCollapsed, setIsCollapsed] = React.useState<boolean>(false);
   const [isDrawerOpen, setIsDrawerOpen] = React.useState<boolean>(false);
 
-  const width = isCollapsed ? "lg:w-16" : "lg:w-62";
+  const width = isCollapsed ? "lg:w-14" : "lg:w-50";
 
   return (
     <div className="min-h-dvh bg-fondo">
       {/* ── Barra lateral ─────────────────────────────────────────────────── */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-62 flex-col bg-indigo transition-transform duration-200 lg:translate-x-0 ${width} ${
+        className={`fixed inset-y-0 left-0 z-40 flex w-50 flex-col bg-indigo transition-transform duration-200 lg:translate-x-0 ${width} ${
           isDrawerOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         <div
-          className={`flex h-14 shrink-0 items-center border-b border-white/10 px-4 ${
+          className={`flex h-14 shrink-0 items-center border-b border-white/10 px-3 ${
             isCollapsed ? "lg:justify-center lg:px-0" : ""
           }`}
         >
@@ -91,13 +91,13 @@ const ShellSidebar = ({ children }: { children: React.ReactNode }) => {
           </button>
         </div>
 
-        <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
+        <nav className="flex-1 space-y-3.5 overflow-y-auto px-2 py-3">
           {NAV_GROUPS.map((group) => (
             <div key={group.title}>
               {isCollapsed ? (
                 <div className="mx-2 mb-2 border-t border-white/10" />
               ) : (
-                <p className="mb-1.5 px-3 text-[11px] font-semibold tracking-[0.08em] text-white/35 uppercase">
+                <p className="mb-1 px-2.5 text-[10px] font-semibold tracking-[0.08em] text-white/35 uppercase">
                   {group.title}
                 </p>
               )}
@@ -110,11 +110,11 @@ const ShellSidebar = ({ children }: { children: React.ReactNode }) => {
           ))}
         </nav>
 
-        <div className="shrink-0 border-t border-white/10 p-3">
+        <div className="shrink-0 border-t border-white/10 p-2">
           <button
             type="button"
             onClick={() => setIsCollapsed((v) => !v)}
-            className={`hidden h-10 w-full items-center gap-3 rounded-campo px-3 text-sm text-white/60 hover:bg-white/10 hover:text-white lg:flex ${
+            className={`hidden h-10 w-full items-center gap-3 rounded-campo px-2.5 text-sm text-white/60 hover:bg-white/10 hover:text-white lg:flex ${
               isCollapsed ? "justify-center px-0" : ""
             }`}
           >
@@ -135,7 +135,7 @@ const ShellSidebar = ({ children }: { children: React.ReactNode }) => {
       ) : null}
 
       {/* ── Contenido ─────────────────────────────────────────────────────── */}
-      <div className={isCollapsed ? "lg:pl-16" : "lg:pl-62"}>
+      <div className={isCollapsed ? "lg:pl-14" : "lg:pl-50"}>
         <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-borde bg-superficie/85 px-4 backdrop-blur">
           <button
             type="button"

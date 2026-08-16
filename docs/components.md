@@ -327,7 +327,7 @@ store, pendiente de que se apruebe una. **Cuando se elija, `components/lab/` y
 
 | | Propuesta | Idea | Coste |
 |---|---|---|---|
-| A | Barra lateral | Los once módulos siempre visibles, agrupados | 248 px permanentes; en tableta vertical es un cuarto de pantalla |
+| A | Barra lateral | Los once módulos siempre visibles, agrupados | 200 px permanentes; en tableta vertical sigue siendo casi un cuarto |
 | B | Acción primero | Barra delgada + lanzador; barra inferior de 5 en táctil | El dueño pasa por el lanzador; se descubre peor lo que no está abajo |
 | C | Riel con panel | Riel de 84 px con etiqueta + panel de subsecciones | Dos columnas de navegación; obliga a etiquetas cortas |
 
