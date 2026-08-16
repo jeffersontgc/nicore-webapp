@@ -206,8 +206,8 @@ deuda a nombre de clientes reales.
 | `BusinessTypesView` | `platformBusinessTypes` + `setBusinessTypeModules` | Giros y sus plantillas |
 | `UsersView` | `platformUsers` + `setPlatformUserActive` | Personal de Nicore |
 | `PlatformUserDialog` | `createPlatformUser` | Alta de una cuenta |
-| `AuditView` | `platformAuditLogs` | Registro con filtros |
-| `AuditDetailDialog` | `platformAuditLog` | El diff campo a campo |
+| `AuditView` | `platformAuditLogs` + `auditFilters` | Registro con seis filtros |
+| `AuditDetailDialog` | `platformAuditLog` | El diff y el rastro técnico |
 | `ReportsView` | `consolePortfolio` | Cartera por estado, plan y giro |
 
 `BusinessTypesView` edita **en local hasta que se guarda**: marcar y desmarcar
@@ -220,6 +220,21 @@ interruptor que el backend va a rechazar es ofrecer una decisión que no existe.
 
 `ReportsView` reutiliza `GrowthBlock` del panel en vez de duplicar el gráfico:
 es la misma serie, y dos copias son dos cosas que un día dejan de coincidir.
+
+`AuditView` ofrece **todos** los filtros que acepta el backend —texto, acción,
+actor, tabla y rango de fechas—: un registro que solo se puede recorrer hacia
+atrás deja de servir en cuanto pasa de dos pantallas. Las acciones y las tablas
+del desplegable salen de los datos, no del enum: este tiene veinticuatro valores
+y ofrecerlos todos llenaría el filtro de opciones que devuelven cero.
+
+Las etiquetas viven en `lib/audit-labels.ts` y están **las veinticuatro**, no
+solo las que se escriben hoy: el registro se lee tiempo después, y una acción
+sin etiqueta saldría como `PERMISSION_REVOKED` en pantalla el día que alguien
+la empiece a registrar.
+
+El rastro técnico —navegador, identificador de petición y `metadata`— va solo
+en el diálogo de detalle. En el listado, una columna de cadenas de navegador no
+se lee.
 
 ### `auth/`
 

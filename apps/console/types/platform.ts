@@ -95,7 +95,24 @@ export type AuditAction =
   | "LOGIN_FAILED"
   | "PASSWORD_CHANGED"
   | "PASSWORD_RESET"
-  | "EMAIL_VERIFIED";
+  | "EMAIL_VERIFIED"
+  | "INVITE_CREATED"
+  | "INVITE_ACCEPTED"
+  | "PERMISSION_GRANTED"
+  | "PERMISSION_REVOKED"
+  | "ROLE_ASSIGNED"
+  | "ROLE_CHANGED"
+  | "STATUS_CHANGED"
+  | "APPROVED"
+  | "REJECTED"
+  | "CANCELLED"
+  | "POSTED"
+  | "EXPORTED"
+  | "IMPORTED"
+  | "OTHER";
+
+/** Quién hizo la acción. Espejo de `AuditActorType`. */
+export type AuditActorType = "USER" | "SYSTEM" | "API" | "JOB";
 
 export interface AuditChangeRow {
   fieldName: string;
@@ -115,10 +132,20 @@ export interface PlatformAuditRow {
   userEmail: string | null;
   storeUuid: string | null;
   storeName: string | null;
+  /** Sucursal, cuando la acción ocurrió en una concreta. */
+  branchName: string | null;
   ipAddress: string | null;
   createdAt: string;
   /** Cuántos campos cambiaron. El detalle se pide aparte. */
   changeCount: number;
+}
+
+/** El detalle trae además el rastro técnico, que en el listado sería ruido. */
+export interface PlatformAuditDetail extends PlatformAuditRow {
+  changes: AuditChangeRow[];
+  userAgent: string | null;
+  requestId: string | null;
+  metadata: Record<string, unknown> | null;
 }
 
 export interface PlatformAuditLogsData {
@@ -131,9 +158,10 @@ export interface PlatformAuditLogsData {
 }
 
 export interface PlatformAuditLogData {
-  platformAuditLog: PlatformAuditRow & { changes: AuditChangeRow[] };
+  platformAuditLog: PlatformAuditDetail;
 }
 
-export interface AuditEntityTypesData {
+export interface AuditFiltersData {
   auditEntityTypes: string[];
+  auditActions: AuditAction[];
 }

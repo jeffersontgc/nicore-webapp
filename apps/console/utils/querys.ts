@@ -629,6 +629,7 @@ export const PLATFORM_AUDIT_LOGS = gql`
     $take: Int
     $search: String
     $action: AuditAction
+    $actorType: AuditActorType
     $entityType: String
     $storeUuid: String
     $dateFrom: String
@@ -639,6 +640,7 @@ export const PLATFORM_AUDIT_LOGS = gql`
       take: $take
       search: $search
       action: $action
+      actorType: $actorType
       entityType: $entityType
       storeUuid: $storeUuid
       dateFrom: $dateFrom
@@ -659,6 +661,7 @@ export const PLATFORM_AUDIT_LOGS = gql`
         userEmail
         storeUuid
         storeName
+        branchName
         ipAddress
         createdAt
         changeCount
@@ -680,7 +683,11 @@ export const PLATFORM_AUDIT_LOG = gql`
       userName
       userEmail
       storeName
+      branchName
       ipAddress
+      userAgent
+      requestId
+      metadata
       createdAt
       changeCount
       changes {
@@ -692,9 +699,16 @@ export const PLATFORM_AUDIT_LOG = gql`
   }
 `;
 
-/** Los tipos de entidad presentes, para poblar el filtro. */
-export const AUDIT_ENTITY_TYPES = gql`
-  query AuditEntityTypes {
+/**
+ * Lo que hay de verdad en el registro, para poblar los filtros.
+ *
+ * Las acciones salen de los datos y no del enum: este tiene veinticuatro
+ * valores y ofrecerlos todos llenaría el desplegable de opciones que devuelven
+ * cero.
+ */
+export const AUDIT_FILTERS = gql`
+  query AuditFilters {
     auditEntityTypes
+    auditActions
   }
 `;

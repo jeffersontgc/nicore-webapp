@@ -5,8 +5,17 @@ import { useQuery } from "@apollo/client/react";
 import Button from "@/components/ui/button";
 import ErrorNote from "@/components/ui/error-note";
 import Loader from "@/components/ui/loader";
+import {
+  AUDIT_ACTION_LABEL,
+  AUDIT_ACTOR_LABEL,
+  formatDateTime,
+} from "@/lib/audit-labels";
 import { PLATFORM_AUDIT_LOG } from "@/utils/querys";
-import type { AuditChangeRow, PlatformAuditLogData } from "@/types/platform";
+import type {
+  AuditActorType,
+  AuditChangeRow,
+  PlatformAuditLogData,
+} from "@/types/platform";
 
 interface Props {
   uuid: string;
@@ -47,7 +56,14 @@ const AuditDetailDialog = ({ uuid, onClose }: Props) => {
           </h2>
           <p className="text-xs text-tenue">
             {log
-              ? `${log.userName ?? "Sistema"} · ${log.entityType}${log.storeName ? ` · ${log.storeName}` : ""}`
+              ? [
+                  AUDIT_ACTION_LABEL[log.action]?.label ?? log.action,
+                  log.entityType,
+                  log.storeName,
+                  log.branchName,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")
               : "Cargando…"}
           </p>
         </header>
@@ -63,13 +79,16 @@ const AuditDetailDialog = ({ uuid, onClose }: Props) => {
                 <div>
                   <dt className="font-semibold text-tenue uppercase">Cuándo</dt>
                   <dd className="cifra text-texto">
-                    {new Date(log.createdAt).toLocaleString("es-NI")}
+                    {formatDateTime(log.createdAt)}
                   </dd>
                 </div>
                 <div>
                   <dt className="font-semibold text-tenue uppercase">Quién</dt>
                   <dd className="text-texto">
-                    {log.userEmail ?? log.userName ?? "Sistema"}
+                    {log.userEmail ??
+                      log.userName ??
+                      AUDIT_ACTOR_LABEL[log.actorType as AuditActorType] ??
+                      "Sistema"}
                   </dd>
                 </div>
                 {log.entityId ? (
@@ -86,7 +105,42 @@ const AuditDetailDialog = ({ uuid, onClose }: Props) => {
                     <dd className="cifra text-texto">{log.ipAddress}</dd>
                   </div>
                 ) : null}
+                {log.requestId ? (
+                  <div>
+                    <dt className="font-semibold text-tenue uppercase">
+                      Petición
+                    </dt>
+                    <dd
+                      className="cifra break-all text-texto"
+                      title="Sirve para cruzar esta acción con el log del servidor"
+                    >
+                      {log.requestId}
+                    </dd>
+                  </div>
+                ) : null}
+                {log.userAgent ? (
+                  <div className="sm:col-span-2">
+                    <dt className="font-semibold text-tenue uppercase">
+                      Cliente
+                    </dt>
+                    <dd className="break-all text-texto">{log.userAgent}</dd>
+                  </div>
+                ) : null}
               </dl>
+
+              {/* Lo que la operación quiso anotar y no cabe en un campo fijo.
+                  Se pinta como JSON crudo a propósito: darle forma exigiría
+                  saber qué escribió cada operación, y son libres. */}
+              {log.metadata ? (
+                <div className="mb-4">
+                  <p className="mb-1 text-xs font-semibold text-tenue uppercase">
+                    Datos adicionales
+                  </p>
+                  <pre className="cifra overflow-x-auto rounded-campo border border-borde bg-superficie-2 p-3 text-[11px] text-texto">
+                    {JSON.stringify(log.metadata, null, 2)}
+                  </pre>
+                </div>
+              ) : null}
 
               {log.changes.length === 0 ? (
                 <p className="text-xs text-tenue">
