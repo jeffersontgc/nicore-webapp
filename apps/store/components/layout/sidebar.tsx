@@ -132,17 +132,18 @@ const Sidebar = ({ isOpen, onClose, isCollapsed, onToggleCollapse }: Props) => {
         </Scroller>
 
         {/* Plegar y desplegar, montado sobre la costura.
-            Estaba abajo ocupando una fila entera de la barra —que es alto que
-            le quitaba a los módulos— y en desarrollo quedaba justo debajo del
-            distintivo de Next, que lo tapaba. Aquí no ocupa nada del flujo, se
-            queda a la altura de la cabecera y señala lo que hace: el borde que
-            va a mover. Solo en `lg`, que es donde la barra se pliega. */}
+            Va **por debajo de la línea de la cabecera**, arriba del todo de la
+            zona de módulos: es esa columna la que se pliega, no la marca, y
+            ponerlo a la altura del logo lo hacía parecer parte de él.
+            Antes ocupaba una fila entera al fondo de la barra —alto que le
+            quitaba a los módulos— y en desarrollo quedaba debajo del distintivo
+            de Next, que lo tapaba. Solo en `lg`, que es donde se pliega. */}
         <button
           type="button"
           onClick={onToggleCollapse}
           aria-label={isCollapsed ? "Desplegar el menú" : "Plegar el menú"}
           aria-expanded={!isCollapsed}
-          className="absolute top-4 -right-3.5 z-10 hidden h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-indigo text-white/60 transition-colors after:absolute after:-inset-2.5 after:content-[''] hover:border-white/30 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta lg:flex"
+          className="absolute top-16 -right-3.5 z-10 hidden h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-indigo text-white/60 transition-colors after:absolute after:-inset-2.5 after:content-[''] hover:border-white/30 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta lg:flex"
         >
           <ChevronLeft
             size={15}

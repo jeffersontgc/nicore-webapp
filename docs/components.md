@@ -397,11 +397,13 @@ el turno con el cliente esperando, y cada píxel de cromo es un píxel menos de
 lista de productos. La salida la pone la propia pantalla.
 
 `Sidebar` envuelve su navegación en `Scroller` y monta el botón de plegar
-**sobre la costura**, con `absolute` arriba a la derecha. Antes ocupaba una fila
-entera abajo —alto que le quitaba a los módulos— y en desarrollo quedaba debajo
-del distintivo de Next, que lo tapaba. Ahí no ocupa nada del flujo y señala lo
-que hace: el borde que va a mover. Mide 28 px, con el área tocable extendida a
-48 con un pseudoelemento.
+**sobre la costura**, con `absolute`, y **por debajo de la línea de la
+cabecera**: arriba del todo de la zona de módulos, que es la columna que se
+pliega. A la altura del logo parecía parte de la marca. Antes de eso ocupaba una
+fila entera abajo —alto que le quitaba a los módulos— y en desarrollo quedaba
+debajo del distintivo de Next, que lo tapaba. Ahí no ocupa nada del flujo y
+señala lo que hace: el borde que va a mover. Mide 28 px, con el área tocable
+extendida a 48 con un pseudoelemento.
 
 `Sidebar` oculta los módulos de dueño a un vendedor, pero eso es **cosmética**:
 la frontera la impone el backend con `StoreOwnerGuard` en cada consulta. Y
