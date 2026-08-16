@@ -36,7 +36,8 @@ datos son de plataforma.
 | `TextField` | `text-field.tsx` | `label`, `error?`, `helper?` + atributos de `<input>`; `forwardRef` |
 | `Select` | `select.tsx` | `label`, `options`, `placeholder?`, `error?`, `hideLabel?` |
 | `StatusChip` | `status-chip.tsx` | `tone` (exito/aviso/error/info/neutro), `label` |
-| `Checkbox` | `checkbox.tsx` | `label`, `helper?` + atributos de `<input type="checkbox">` |
+| `Switch` | `switch.tsx` | `label`, `helper?`, `hideLabel?` + atributos de `<input>` |
+| `ChipToggle` | `chip-toggle.tsx` | `label`, `checked`, `onChange`, `disabled?`, `fullWidth?` |
 | `Pagination` | `pagination.tsx` | `page`, `lastPage`, `total`, `take`, `onChange` |
 
 `Select` es el nativo del sistema, no un desplegable propio: en una barra de
@@ -46,6 +47,31 @@ en móvil usa el selector del teléfono.
 `Pagination` muestra el rango además de las flechas —"1–20 de 48"— porque le
 dice al usuario cuánto le falta por revisar; solo con flechas hay que
 adivinarlo.
+
+### Interruptor o chip: cuál va dónde
+
+No hay casillas sueltas en el console. Se sustituyeron porque un cuadro de
+cuatro píxeles obliga a leer opción por opción para saber qué está marcado, y
+en una rejilla de trece eso es lo que pasaba.
+
+| Cuándo | Qué |
+|---|---|
+| Una cosa encendida o apagada, y **se aplica sola** | `Switch` |
+| Una cosa encendida o apagada **dentro de un formulario** | `Switch` |
+| Varias opciones de una lista, **se guardan después** | `ChipToggle` |
+| Un filtro de listado | `ChipToggle` |
+
+La diferencia no es estética: un interruptor dice *"esto queda así"* y un chip,
+*"esto entra en la selección"*. Poner interruptores en la plantilla de un giro
+sugeriría que cada clic se aplica al instante, cuando lo que hay es una
+selección que se guarda entera al final.
+
+`Switch` es un `<input type="checkbox" role="switch">` con la pista dibujada
+encima, y no un `<button>`: así conserva gratis el comportamiento nativo —entra
+en el formulario, se marca con la barra espaciadora, el foco lo pinta el
+navegador—. `ChipToggle` sí es un `<button>` con `aria-checked`, porque
+semánticamente es un botón de dos estados y así se anuncia como presionado en
+vez de como una casilla suelta sin grupo.
 
 `StatCard.value` llega **ya formateado**: el componente no decide si es dinero o
 una cuenta. `tone` es `neutral | success | warning | danger`, de la paleta de

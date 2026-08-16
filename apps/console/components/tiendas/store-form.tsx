@@ -6,7 +6,7 @@ import { useMutation, useQuery } from "@apollo/client/react";
 
 import Button from "@/components/ui/button";
 import Card from "@/components/ui/card";
-import Checkbox from "@/components/ui/checkbox";
+import Switch from "@/components/ui/switch";
 import ErrorNote from "@/components/ui/error-note";
 import Loader from "@/components/ui/loader";
 import Select from "@/components/ui/select";
@@ -377,14 +377,14 @@ const StoreForm = () => {
           {/* No se pregunta "¿traslada IVA?" ni "¿es inclusivo?": un dueño de
               pulpería no sabe qué significa. Se pregunta lo que pasa en su
               mostrador (pos-be/docs/taxes.md). */}
-          <Checkbox
+          <Switch
             label="Cobra IVA"
             checked={form.taxEnabled}
             onChange={(e) => set("taxEnabled")(e.target.checked)}
             helper="La mayoría de las pulperías están en cuota fija y no lo trasladan. Si lo dejás apagado, el impuesto no aparece en el ticket."
           />
 
-          <Checkbox
+          <Switch
             label="Fía a sus clientes"
             checked={form.allowCreditSales}
             onChange={(e) => set("allowCreditSales")(e.target.checked)}
@@ -392,7 +392,7 @@ const StoreForm = () => {
           />
 
           {form.allowCreditSales ? (
-            <div className="max-w-xs pl-7">
+            <div className="max-w-xs pl-12">
               <TextField
                 label="Límite de fiado por cliente"
                 type="number"

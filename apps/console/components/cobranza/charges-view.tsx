@@ -10,6 +10,7 @@ import ErrorNote from "@/components/ui/error-note";
 import Loader from "@/components/ui/loader";
 import Money from "@/components/ui/money";
 import Pagination from "@/components/ui/pagination";
+import ChipToggle from "@/components/ui/chip-toggle";
 import Select from "@/components/ui/select";
 import StatusChip from "@/components/ui/status-chip";
 import GenerateChargesPanel from "@/components/cobranza/generate-charges-panel";
@@ -111,15 +112,17 @@ const ChargesView = () => {
             />
           </div>
 
-          <label className="flex h-10 cursor-pointer items-center gap-2 text-sm text-texto">
-            <input
-              type="checkbox"
-              checked={onlyOverdue}
-              onChange={(e) => reset(() => setOnlyOverdue(e.target.checked))}
-              className="h-4 w-4 rounded-[4px] accent-violeta"
-            />
-            Solo vencidos con saldo
-          </label>
+          {/* Chip y no casilla: es un filtro, y encendido tiene que verse
+              desde lejos para que nadie lea la lista creyendo que está
+              completa.
+
+              Sin envoltorio: el contenedor alinea por abajo (`items-end`), que
+              es donde terminan los campos de al lado. */}
+          <ChipToggle
+            label="Solo vencidos con saldo"
+            checked={onlyOverdue}
+            onChange={(v) => reset(() => setOnlyOverdue(v))}
+          />
 
           {result ? (
             <p className="ml-auto text-xs text-tenue">

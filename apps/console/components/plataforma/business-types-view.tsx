@@ -6,6 +6,7 @@ import { Check } from "lucide-react";
 
 import Button from "@/components/ui/button";
 import Card from "@/components/ui/card";
+import ChipToggle from "@/components/ui/chip-toggle";
 import ErrorNote from "@/components/ui/error-note";
 import Loader from "@/components/ui/loader";
 import StatusChip from "@/components/ui/status-chip";
@@ -112,18 +113,13 @@ const BusinessTypeCard = ({ tipo, onSaved }: CardProps) => {
 
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {opcionales.map((m: BusinessTypeModuleRow) => (
-            <label
+            <ChipToggle
               key={m.code}
-              className="flex cursor-pointer items-center gap-2 rounded-campo px-2 py-1.5 text-sm transition-colors hover:bg-superficie-2"
-            >
-              <input
-                type="checkbox"
-                checked={seleccion.has(m.code)}
-                onChange={() => toggle(m.code)}
-                className="h-4 w-4 rounded-[4px] accent-violeta"
-              />
-              <span className="text-texto">{m.name}</span>
-            </label>
+              label={m.name}
+              checked={seleccion.has(m.code)}
+              onChange={() => toggle(m.code)}
+              fullWidth
+            />
           ))}
         </div>
 

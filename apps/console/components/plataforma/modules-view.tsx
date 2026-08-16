@@ -6,6 +6,7 @@ import Card from "@/components/ui/card";
 import ErrorNote from "@/components/ui/error-note";
 import Loader from "@/components/ui/loader";
 import StatusChip from "@/components/ui/status-chip";
+import Switch from "@/components/ui/switch";
 import { PLATFORM_MODULES, SET_MODULE_ACTIVE } from "@/utils/querys";
 import type { PlatformModuleRow, PlatformModulesData } from "@/types/platform";
 
@@ -97,27 +98,18 @@ const ModulesView = () => {
                     // sería ofrecer una decisión que el backend va a rechazar.
                     <span className="text-xs text-tenue">Siempre activo</span>
                   ) : (
-                    <label className="flex cursor-pointer items-center gap-2 text-xs">
-                      <input
-                        type="checkbox"
-                        checked={m.isActive}
-                        disabled={saving}
-                        onChange={(e) =>
-                          void setActive({
-                            variables: {
-                              input: {
-                                code: m.code,
-                                isActive: e.target.checked,
-                              },
-                            },
-                          })
-                        }
-                        className="h-4 w-4 rounded-[4px] accent-violeta"
-                      />
-                      <span className={m.isActive ? "text-exito" : "text-tenue"}>
-                        {m.isActive ? "Disponible" : "Retirado"}
-                      </span>
-                    </label>
+                    <Switch
+                      label={m.isActive ? "Disponible" : "Retirado"}
+                      checked={m.isActive}
+                      disabled={saving}
+                      onChange={(e) =>
+                        void setActive({
+                          variables: {
+                            input: { code: m.code, isActive: e.target.checked },
+                          },
+                        })
+                      }
+                    />
                   )}
                 </td>
               </tr>
