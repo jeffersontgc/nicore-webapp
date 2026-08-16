@@ -4,6 +4,7 @@ import React from "react";
 import { TriangleAlert } from "lucide-react";
 
 import Button from "@/components/ui/button";
+import Modal from "@/components/ui/modal";
 import Money from "@/components/ui/money";
 import type { OverdueStoreRow } from "@/types/billing";
 
@@ -34,65 +35,20 @@ const SuspendDialog = ({ store, saving, onCancel, onConfirm }: Props) => {
   const tooShort: boolean = reason.trim().length < MIN_REASON;
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="suspender-titulo"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-indigo/40 p-4"
-      onKeyDown={(e) => {
-        if (e.key === "Escape") onCancel();
-      }}
-    >
-      <div className="w-full max-w-md rounded-modal border border-borde bg-superficie shadow-lg">
-        <header className="flex items-start gap-3 border-b border-borde px-5 py-4">
-          <TriangleAlert
-            size={18}
-            aria-hidden="true"
-            className="mt-0.5 shrink-0 text-error"
-          />
-          <div>
-            <h2
-              id="suspender-titulo"
-              className="text-sm font-semibold tracking-tight text-texto"
-            >
-              Suspender {store.storeName}
-            </h2>
-            <p className="text-xs text-tenue">
-              Debe <Money amount={store.totalDue} /> desde hace{" "}
-              {store.daysOverdue} {store.daysOverdue === 1 ? "día" : "días"}.
-            </p>
-          </div>
-        </header>
-
-        <div className="space-y-3 px-5 py-4">
-          <p className="text-xs text-tenue">
-            Sus empleados dejan de entrar. El dueño solo verá el motivo y podrá
-            descargar su histórico.
-          </p>
-
-          <div className="space-y-1.5">
-            <label
-              htmlFor="motivo-suspension"
-              className="block text-xs font-semibold text-texto"
-            >
-              Motivo
-            </label>
-            <textarea
-              id="motivo-suspension"
-              rows={3}
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              placeholder="Dos meses sin pagar. Llamar al 8888-7777 para regularizar."
-              className="w-full rounded-campo border border-borde bg-superficie px-3 py-2 text-sm text-texto placeholder:text-tenue/70 focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-            />
-            <p className="text-xs text-tenue">
-              Lo lee el dueño en su pantalla de bloqueo. Escribí ahí el contacto
-              para regularizar.
-            </p>
-          </div>
-        </div>
-
-        <footer className="flex justify-end gap-3 border-t border-borde px-5 py-4">
+    <Modal
+      onClose={onCancel}
+      badge={
+        <TriangleAlert size={18} aria-hidden="true" className="text-error" />
+      }
+      title={`Suspender ${store.storeName}`}
+      subtitle={
+        <>
+          Debe <Money amount={store.totalDue} /> desde hace {store.daysOverdue}{" "}
+          {store.daysOverdue === 1 ? "día" : "días"}.
+        </>
+      }
+      footer={
+        <>
           <Button variant="secondary" type="button" onClick={onCancel}>
             Cancelar
           </Button>
@@ -106,9 +62,39 @@ const SuspendDialog = ({ store, saving, onCancel, onConfirm }: Props) => {
           >
             Suspender
           </Button>
-        </footer>
+        </>
+      }
+    >
+      <div className="space-y-3">
+        {/* Enmarcado en rojo y no en texto tenue: es la consecuencia real de
+            pulsar el botón, y en tenue se lee como una nota al pie. */}
+        <p className="rounded-campo border border-error/25 bg-error/5 px-3 py-2.5 text-xs text-texto">
+          Sus empleados dejan de entrar. El dueño solo verá el motivo y podrá
+          descargar su histórico.
+        </p>
+
+        <div className="space-y-1.5">
+          <label
+            htmlFor="motivo-suspension"
+            className="block text-xs font-semibold text-texto"
+          >
+            Motivo
+          </label>
+          <textarea
+            id="motivo-suspension"
+            rows={3}
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            placeholder="Dos meses sin pagar. Llamar al 8888-7777 para regularizar."
+            className="w-full rounded-campo border border-borde bg-superficie px-3 py-2 text-sm text-texto placeholder:text-tenue/70 focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+          />
+          <p className="text-xs text-tenue">
+            Lo lee el dueño en su pantalla de bloqueo. Escribí ahí el contacto
+            para regularizar.
+          </p>
+        </div>
       </div>
-    </div>
+    </Modal>
   );
 };
 

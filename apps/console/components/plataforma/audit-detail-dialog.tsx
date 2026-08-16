@@ -1,10 +1,13 @@
 "use client";
 
 import { useQuery } from "@apollo/client/react";
+import { ArrowRight, Minus, Plus } from "lucide-react";
 
 import Button from "@/components/ui/button";
 import ErrorNote from "@/components/ui/error-note";
 import Loader from "@/components/ui/loader";
+import Modal from "@/components/ui/modal";
+import StatusChip from "@/components/ui/status-chip";
 import {
   AUDIT_ACTION_LABEL,
   AUDIT_ACTOR_LABEL,
@@ -22,11 +25,40 @@ interface Props {
   onClose: () => void;
 }
 
+interface DatoProps {
+  label: string;
+  children: React.ReactNode;
+  /** Ocupa la fila entera. Para valores largos que no deben partirse. */
+  wide?: boolean;
+  /** Cifras, identificadores y fechas: ancho fijo por dígito. */
+  mono?: boolean;
+}
+
+const Dato = ({ label, children, wide = false, mono = false }: DatoProps) => {
+  return (
+    <div className={wide ? "sm:col-span-2" : undefined}>
+      <dt className="text-[11px] font-semibold tracking-[0.08em] text-tenue uppercase">
+        {label}
+      </dt>
+      <dd
+        className={`mt-0.5 text-sm break-words text-texto ${mono ? "cifra" : ""}`}
+      >
+        {children}
+      </dd>
+    </div>
+  );
+};
+
 /**
- * El detalle de una entrada, con su diff campo a campo.
+ * El detalle de una entrada de auditoría.
  *
- * El diff es lo que convierte "cambió la suscripción" en algo verificable:
- * sin el valor anterior, el registro dice que algo pasó pero no desde qué.
+ * Se lee en un orden concreto y por eso está partido así: **qué cambió**
+ * primero, porque es a lo que se viene; **quién y cuándo** después; y el rastro
+ * técnico al final, plegado visualmente, porque solo hace falta cuando algo no
+ * cuadra y hay que ir al log del servidor.
+ *
+ * El diff usa color **y** signo. Rojo y verde solos dejan fuera a quien no los
+ * distingue, y aquí lo que se lee es justamente qué se quitó y qué se puso.
  */
 const AuditDetailDialog = ({ uuid, onClose }: Props) => {
   const { data, loading, error } = useQuery<PlatformAuditLogData>(
@@ -35,156 +67,168 @@ const AuditDetailDialog = ({ uuid, onClose }: Props) => {
   );
 
   const log = data?.platformAuditLog;
+  const accion = log ? AUDIT_ACTION_LABEL[log.action] : null;
+
+  const contexto: string[] = log
+    ? [log.entityType, log.storeName, log.branchName].filter(
+        (x): x is string => Boolean(x),
+      )
+    : [];
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="auditoria-titulo"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-indigo/40 p-4"
-      onKeyDown={(e) => {
-        if (e.key === "Escape") onClose();
-      }}
+    <Modal
+      size="lg"
+      onClose={onClose}
+      badge={
+        accion ? <StatusChip tone={accion.tone} label={accion.label} /> : null
+      }
+      title={log?.description ?? "Detalle del registro"}
+      subtitle={log ? contexto.join(" · ") : "Cargando…"}
+      footer={
+        <Button variant="secondary" type="button" onClick={onClose}>
+          Cerrar
+        </Button>
+      }
     >
-      <div className="w-full max-w-lg rounded-modal border border-borde bg-superficie shadow-lg">
-        <header className="border-b border-borde px-5 py-4">
-          <h2
-            id="auditoria-titulo"
-            className="text-sm font-semibold tracking-tight text-texto"
-          >
-            {log?.description ?? "Detalle del registro"}
-          </h2>
-          <p className="text-xs text-tenue">
-            {log
-              ? [
-                  AUDIT_ACTION_LABEL[log.action]?.label ?? log.action,
-                  log.entityType,
-                  log.storeName,
-                  log.branchName,
-                ]
-                  .filter(Boolean)
-                  .join(" · ")
-              : "Cargando…"}
-          </p>
-        </header>
+      {error ? (
+        <ErrorNote message={error.message} />
+      ) : loading && !log ? (
+        <Loader label="Cargando…" />
+      ) : !log ? null : (
+        <div className="space-y-6">
+          {/* 1. Qué cambió — es a lo que se viene. */}
+          <section>
+            <h3 className="mb-2 text-xs font-semibold text-texto">
+              Qué cambió
+            </h3>
 
-        <div className="px-5 py-4">
-          {error ? (
-            <ErrorNote message={error.message} />
-          ) : loading && !log ? (
-            <Loader label="Cargando…" />
-          ) : !log ? null : (
-            <>
-              <dl className="mb-4 grid gap-3 text-xs sm:grid-cols-2">
-                <div>
-                  <dt className="font-semibold text-tenue uppercase">Cuándo</dt>
-                  <dd className="cifra text-texto">
-                    {formatDateTime(log.createdAt)}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="font-semibold text-tenue uppercase">Quién</dt>
-                  <dd className="text-texto">
-                    {log.userEmail ??
-                      log.userName ??
-                      AUDIT_ACTOR_LABEL[log.actorType as AuditActorType] ??
-                      "Sistema"}
-                  </dd>
-                </div>
-                {log.entityId ? (
-                  <div>
-                    <dt className="font-semibold text-tenue uppercase">
-                      Identificador
-                    </dt>
-                    <dd className="cifra break-all text-texto">{log.entityId}</dd>
-                  </div>
-                ) : null}
-                {log.ipAddress ? (
-                  <div>
-                    <dt className="font-semibold text-tenue uppercase">Desde</dt>
-                    <dd className="cifra text-texto">{log.ipAddress}</dd>
-                  </div>
-                ) : null}
-                {log.requestId ? (
-                  <div>
-                    <dt className="font-semibold text-tenue uppercase">
-                      Petición
-                    </dt>
-                    <dd
-                      className="cifra break-all text-texto"
-                      title="Sirve para cruzar esta acción con el log del servidor"
-                    >
-                      {log.requestId}
-                    </dd>
-                  </div>
-                ) : null}
-                {log.userAgent ? (
-                  <div className="sm:col-span-2">
-                    <dt className="font-semibold text-tenue uppercase">
-                      Cliente
-                    </dt>
-                    <dd className="break-all text-texto">{log.userAgent}</dd>
-                  </div>
-                ) : null}
-              </dl>
+            {log.changes.length === 0 ? (
+              <p className="rounded-campo border border-borde bg-superficie-2 px-3 py-2.5 text-xs text-tenue">
+                Esta acción no registró cambios campo a campo. Lo que pasó está
+                en la descripción de arriba.
+              </p>
+            ) : (
+              <ul className="space-y-2">
+                {log.changes.map((c: AuditChangeRow) => (
+                  <li
+                    key={c.fieldName}
+                    className="overflow-hidden rounded-campo border border-borde"
+                  >
+                    <p className="border-b border-borde bg-superficie-2 px-3 py-1.5 text-xs font-semibold text-texto">
+                      {c.fieldName}
+                    </p>
 
-              {/* Lo que la operación quiso anotar y no cabe en un campo fijo.
-                  Se pinta como JSON crudo a propósito: darle forma exigiría
-                  saber qué escribió cada operación, y son libres. */}
-              {log.metadata ? (
-                <div className="mb-4">
-                  <p className="mb-1 text-xs font-semibold text-tenue uppercase">
-                    Datos adicionales
-                  </p>
-                  <pre className="cifra overflow-x-auto rounded-campo border border-borde bg-superficie-2 p-3 text-[11px] text-texto">
-                    {JSON.stringify(log.metadata, null, 2)}
-                  </pre>
-                </div>
+                    <div className="grid gap-px bg-borde sm:grid-cols-[1fr_auto_1fr]">
+                      <div className="flex gap-2 bg-superficie px-3 py-2.5">
+                        <Minus
+                          size={13}
+                          aria-hidden="true"
+                          className="mt-0.5 shrink-0 text-error"
+                        />
+                        <span className="min-w-0 text-xs break-words text-tenue">
+                          {c.oldValue ?? (
+                            <em className="not-italic opacity-70">vacío</em>
+                          )}
+                        </span>
+                      </div>
+
+                      <div className="hidden items-center justify-center bg-superficie px-2 sm:flex">
+                        <ArrowRight
+                          size={13}
+                          aria-hidden="true"
+                          className="text-tenue"
+                        />
+                      </div>
+
+                      <div className="flex gap-2 bg-superficie px-3 py-2.5">
+                        <Plus
+                          size={13}
+                          aria-hidden="true"
+                          className="mt-0.5 shrink-0 text-exito"
+                        />
+                        <span className="min-w-0 text-xs font-medium break-words text-texto">
+                          {c.newValue ?? (
+                            <em className="not-italic opacity-70">vacío</em>
+                          )}
+                        </span>
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          {/* 2. Quién y cuándo. */}
+          <section>
+            <h3 className="mb-2 text-xs font-semibold text-texto">
+              Quién y cuándo
+            </h3>
+            <dl className="grid gap-4 rounded-campo border border-borde px-4 py-3 sm:grid-cols-2">
+              <Dato label="Persona">
+                {log.userEmail ??
+                  log.userName ??
+                  AUDIT_ACTOR_LABEL[log.actorType as AuditActorType] ??
+                  "Sistema"}
+              </Dato>
+              <Dato label="Cuándo" mono>
+                {formatDateTime(log.createdAt)}
+              </Dato>
+              {log.storeName ? (
+                <Dato label="Tienda">{log.storeName}</Dato>
               ) : null}
+              {log.branchName ? (
+                <Dato label="Sucursal">{log.branchName}</Dato>
+              ) : null}
+            </dl>
+          </section>
 
-              {log.changes.length === 0 ? (
-                <p className="text-xs text-tenue">
-                  Sin diff: la acción no registró cambios campo a campo.
+          {/* 3. El rastro técnico. Va al final y en tenue: solo hace falta
+                cuando algo no cuadra y hay que cruzarlo con el log. */}
+          <section>
+            <h3 className="mb-2 text-xs font-semibold text-tenue">
+              Rastro técnico
+            </h3>
+            <dl className="grid gap-4 rounded-campo bg-superficie-2 px-4 py-3 sm:grid-cols-2">
+              <Dato label="Sobre" mono>
+                {log.entityType}
+              </Dato>
+              <Dato label="Desde" mono>
+                {log.ipAddress ?? "—"}
+              </Dato>
+              {log.entityId ? (
+                <Dato label="Identificador" mono wide>
+                  {log.entityId}
+                </Dato>
+              ) : null}
+              {log.requestId ? (
+                <Dato label="Petición" mono wide>
+                  {log.requestId}
+                </Dato>
+              ) : null}
+              {log.userAgent ? (
+                <Dato label="Cliente" wide>
+                  {log.userAgent}
+                </Dato>
+              ) : null}
+            </dl>
+
+            {log.metadata ? (
+              <>
+                <p className="mt-3 mb-1.5 text-[11px] font-semibold tracking-[0.08em] text-tenue uppercase">
+                  Datos adicionales
                 </p>
-              ) : (
-                <div className="overflow-hidden rounded-campo border border-borde">
-                  <table className="w-full border-collapse text-xs">
-                    <thead>
-                      <tr className="border-b border-borde bg-superficie-2 text-left">
-                        <th className="px-3 py-2 font-semibold text-tenue">Campo</th>
-                        <th className="px-3 py-2 font-semibold text-tenue">Antes</th>
-                        <th className="px-3 py-2 font-semibold text-tenue">Después</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-borde">
-                      {log.changes.map((c: AuditChangeRow) => (
-                        <tr key={c.fieldName}>
-                          <td className="px-3 py-2 font-medium text-texto">
-                            {c.fieldName}
-                          </td>
-                          <td className="px-3 py-2 text-tenue line-through">
-                            {c.oldValue ?? "—"}
-                          </td>
-                          <td className="px-3 py-2 text-texto">
-                            {c.newValue ?? "—"}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </>
-          )}
+                {/* JSON crudo a propósito: darle forma exigiría saber qué
+                    escribió cada operación, y son libres. */}
+                <pre className="cifra overflow-x-auto rounded-campo border border-borde bg-superficie-2 p-3 text-[11px] leading-relaxed text-texto">
+                  {JSON.stringify(log.metadata, null, 2)}
+                </pre>
+              </>
+            ) : null}
+          </section>
         </div>
-
-        <footer className="flex justify-end border-t border-borde px-5 py-4">
-          <Button variant="secondary" type="button" onClick={onClose}>
-            Cerrar
-          </Button>
-        </footer>
-      </div>
-    </div>
+      )}
+    </Modal>
   );
 };
 

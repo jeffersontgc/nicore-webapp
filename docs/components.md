@@ -39,6 +39,7 @@ datos son de plataforma.
 | `Switch` | `switch.tsx` | `label`, `helper?`, `hideLabel?` + atributos de `<input>` |
 | `ChipToggle` | `chip-toggle.tsx` | `label`, `checked`, `onChange`, `disabled?`, `fullWidth?` |
 | `Pagination` | `pagination.tsx` | `page`, `lastPage`, `total`, `take`, `onChange` |
+| `Modal` | `modal.tsx` | `title`, `subtitle?`, `badge?`, `size?` (sm/md/lg), `onClose`, `children`, `footer?` |
 
 `Select` es el nativo del sistema, no un desplegable propio: en una barra de
 filtros se abre más rápido, funciona con teclado sin que haya que escribirlo, y
@@ -47,6 +48,35 @@ en móvil usa el selector del teléfono.
 `Pagination` muestra el rango además de las flechas —"1–20 de 48"— porque le
 dice al usuario cuánto le falta por revisar; solo con flechas hay que
 adivinarlo.
+
+### `Modal`, y por qué no lo escribe cada pantalla
+
+El armazón del diálogo estaba copiado en tres pantallas, y con él se copiaban
+sus fallos: el `Escape` colgaba de un `onKeyDown` puesto en un `div` sin foco
+—así que no llegaba a dispararse nunca—, no había cierre al pulsar fuera, y sin
+tope de altura un detalle largo se salía de la pantalla sin forma de llegar al
+final. Ahora eso se resuelve una vez:
+
+- El `Escape` se escucha **en el documento**, no en el nodo: funciona sin
+  importar dónde esté el foco.
+- Clic en el fondo cierra. Es `mousedown` y no `click`, porque al seleccionar
+  texto dentro y soltar fuera el `click` cerraría a media selección.
+- El foco entra al abrir, no se escapa con el tabulador, y al cerrar vuelve a
+  donde estaba.
+- El cuerpo tiene su propio scroll con encabezado y pie fijos; el fondo no se
+  desplaza detrás.
+- Entra con una animación de 180 ms que `prefers-reduced-motion` anula.
+
+En móvil se ancla abajo, a ancho completo y con las esquinas superiores
+redondeadas —el gesto de una hoja—; a partir de `sm` es una tarjeta centrada.
+
+`onClose` se lee desde una referencia y el efecto no depende de ella. Quien usa
+el componente le pasa una flecha nueva en cada render, y si el efecto dependiera
+de ella se volvería a montar con cada tecla, robándole el foco al campo que se
+está escribiendo.
+
+Lo usan `AuditDetailDialog`, `PaymentDialog`, `SuspendDialog` y
+`PlatformUserDialog`.
 
 ### Interruptor o chip: cuál va dónde
 

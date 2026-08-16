@@ -5,6 +5,7 @@ import { useMutation } from "@apollo/client/react";
 
 import Button from "@/components/ui/button";
 import ErrorNote from "@/components/ui/error-note";
+import Modal from "@/components/ui/modal";
 import TextField from "@/components/ui/text-field";
 import { CREATE_PLATFORM_USER } from "@/utils/querys";
 import type { CreatePlatformUserInput } from "@/types/platform";
@@ -51,78 +52,12 @@ const PlatformUserDialog = ({ onClose, onDone }: Props) => {
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="usuario-titulo"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-indigo/40 p-4"
-      onKeyDown={(e) => {
-        if (e.key === "Escape") onClose();
-      }}
-    >
-      <div className="w-full max-w-md rounded-modal border border-borde bg-superficie shadow-lg">
-        <header className="border-b border-borde px-5 py-4">
-          <h2
-            id="usuario-titulo"
-            className="text-sm font-semibold tracking-tight text-texto"
-          >
-            Nuevo usuario de plataforma
-          </h2>
-          <p className="text-xs text-tenue">
-            Entra al console y administra todas las tiendas.
-          </p>
-        </header>
-
-        <div className="grid gap-4 px-5 py-4 sm:grid-cols-2">
-          <TextField
-            label="Nombre"
-            value={firstname}
-            onChange={(e) => setFirstname(e.target.value)}
-          />
-          <TextField
-            label="Apellido"
-            value={lastname}
-            onChange={(e) => setLastname(e.target.value)}
-          />
-          <div className="sm:col-span-2">
-            <TextField
-              label="Correo"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-          </div>
-          <div className="sm:col-span-2">
-            <TextField
-              label="Contraseña"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              error={
-                password && password.length < MIN_PASSWORD
-                  ? `Mínimo ${MIN_PASSWORD} caracteres`
-                  : undefined
-              }
-              helper={`Mínimo ${MIN_PASSWORD} caracteres: esta cuenta abre la administración de todas las tiendas.`}
-            />
-          </div>
-          <div className="sm:col-span-2">
-            <TextField
-              label="Teléfono"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              helper="Opcional"
-            />
-          </div>
-
-          {error ? (
-            <div className="sm:col-span-2">
-              <ErrorNote message={error.message} />
-            </div>
-          ) : null}
-        </div>
-
-        <footer className="flex justify-end gap-3 border-t border-borde px-5 py-4">
+    <Modal
+      onClose={onClose}
+      title="Nuevo usuario de plataforma"
+      subtitle="Entra al console y administra todas las tiendas."
+      footer={
+        <>
           <Button variant="secondary" type="button" onClick={onClose}>
             Cancelar
           </Button>
@@ -135,9 +70,58 @@ const PlatformUserDialog = ({ onClose, onDone }: Props) => {
           >
             Crear usuario
           </Button>
-        </footer>
+        </>
+      }
+    >
+      <div className="grid gap-4 sm:grid-cols-2">
+        <TextField
+          label="Nombre"
+          value={firstname}
+          onChange={(e) => setFirstname(e.target.value)}
+        />
+        <TextField
+          label="Apellido"
+          value={lastname}
+          onChange={(e) => setLastname(e.target.value)}
+        />
+        <div className="sm:col-span-2">
+          <TextField
+            label="Correo"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+        </div>
+        <div className="sm:col-span-2">
+          <TextField
+            label="Contraseña"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            error={
+              password && password.length < MIN_PASSWORD
+                ? `Mínimo ${MIN_PASSWORD} caracteres`
+                : undefined
+            }
+            helper={`Mínimo ${MIN_PASSWORD} caracteres: esta cuenta abre la administración de todas las tiendas.`}
+          />
+        </div>
+        <div className="sm:col-span-2">
+          <TextField
+            label="Teléfono"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            helper="Opcional"
+          />
+        </div>
+
+        {error ? (
+          <div className="sm:col-span-2">
+            <ErrorNote message={error.message} />
+          </div>
+        ) : null}
       </div>
-    </div>
+    </Modal>
   );
 };
 

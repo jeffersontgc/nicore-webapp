@@ -5,6 +5,7 @@ import { useMutation } from "@apollo/client/react";
 
 import Button from "@/components/ui/button";
 import ErrorNote from "@/components/ui/error-note";
+import Modal from "@/components/ui/modal";
 import Money from "@/components/ui/money";
 import Select from "@/components/ui/select";
 import TextField from "@/components/ui/text-field";
@@ -72,75 +73,16 @@ const PaymentDialog = ({ charge, onClose, onDone }: Props) => {
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="pago-titulo"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-indigo/40 p-4"
-      onKeyDown={(e) => {
-        if (e.key === "Escape") handleClose();
-      }}
-    >
-      <div className="w-full max-w-md rounded-modal border border-borde bg-superficie shadow-lg">
-        <header className="border-b border-borde px-5 py-4">
-          <h2
-            id="pago-titulo"
-            className="text-sm font-semibold tracking-tight text-texto"
-          >
-            Registrar pago
-          </h2>
-          <p className="text-xs text-tenue">
-            {charge.storeName} · pendiente <Money amount={charge.pending} />
-          </p>
-        </header>
-
-        <div className="space-y-4 px-5 py-4">
-          <TextField
-            label="Monto"
-            type="number"
-            min="0"
-            step="0.01"
-            inputMode="decimal"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            error={
-              amount && value > charge.pending
-                ? "No puede ser mayor que el saldo pendiente"
-                : undefined
-            }
-            helper="Se admiten pagos parciales."
-          />
-
-          <Select
-            label="Forma de cobro"
-            value={method}
-            onChange={(e) =>
-              setMethod(e.target.value as PlatformPaymentMethod)
-            }
-            options={METODOS.map((m) => ({
-              value: m,
-              label: PAYMENT_METHOD_LABEL[m],
-            }))}
-          />
-
-          <TextField
-            label="Número de recibo"
-            value={receipt}
-            onChange={(e) => setReceipt(e.target.value)}
-            helper="Es lo que se enseña cuando el cliente discute si pagó."
-          />
-
-          <TextField
-            label="Notas"
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            helper="Opcional"
-          />
-
-          {error ? <ErrorNote message={error.message} /> : null}
-        </div>
-
-        <footer className="flex justify-end gap-3 border-t border-borde px-5 py-4">
+    <Modal
+      onClose={handleClose}
+      title="Registrar pago"
+      subtitle={
+        <>
+          {charge.storeName} · pendiente <Money amount={charge.pending} />
+        </>
+      }
+      footer={
+        <>
           <Button variant="secondary" type="button" onClick={handleClose}>
             Cancelar
           </Button>
@@ -153,9 +95,53 @@ const PaymentDialog = ({ charge, onClose, onDone }: Props) => {
           >
             Registrar pago
           </Button>
-        </footer>
+        </>
+      }
+    >
+      <div className="space-y-4">
+        <TextField
+          label="Monto"
+          type="number"
+          min="0"
+          step="0.01"
+          inputMode="decimal"
+          value={amount}
+          onChange={(e) => setAmount(e.target.value)}
+          error={
+            amount && value > charge.pending
+              ? "No puede ser mayor que el saldo pendiente"
+              : undefined
+          }
+          helper="Se admiten pagos parciales."
+        />
+
+        <Select
+          label="Forma de cobro"
+          value={method}
+          onChange={(e) => setMethod(e.target.value as PlatformPaymentMethod)}
+          options={METODOS.map((m) => ({
+            value: m,
+            label: PAYMENT_METHOD_LABEL[m],
+          }))}
+        />
+
+        <TextField
+          label="Número de recibo"
+          value={receipt}
+          onChange={(e) => setReceipt(e.target.value)}
+          helper="Es lo que se enseña cuando el cliente discute si pagó."
+        />
+
+        <TextField
+          label="Notas"
+          value={notes}
+          onChange={(e) => setNotes(e.target.value)}
+          helper="Opcional"
+        />
+
+        {error ? <ErrorNote message={error.message} /> : null}
       </div>
-    </div>
+    </Modal>
   );
 };
 
