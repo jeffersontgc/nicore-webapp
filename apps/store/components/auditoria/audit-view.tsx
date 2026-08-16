@@ -13,7 +13,6 @@ import Pagination from "@/components/ui/pagination";
 import DateRangeField from "@/components/ui/date-range-field";
 import Select from "@/components/ui/select";
 import StatusChip from "@/components/ui/status-chip";
-import Scroller from "@/components/ui/scroller";
 import useDebounce from "@/hooks/useDebounce";
 import { useShell } from "@/components/layout/shell-provider";
 import {
@@ -282,49 +281,118 @@ const AuditView = () => {
             : "Todavía no hay nada registrado en tu tienda."}
         </p>
       ) : (
+        /* Tabla y no filas apiladas: los seis datos de cada registro son los
+           mismos en todas, y en columnas se comparan de un vistazo — dos
+           cambios seguidos del mismo campo, o todo lo que hizo una persona en
+           una tarde. Apilados había que leer cada uno.
+
+           El contenedor lleva su propio scroll horizontal para que el cuerpo de
+           la página nunca se desplace de lado. En pantallas chicas se ocultan
+           las dos columnas menos urgentes en vez de encoger las seis: sucursal
+           y tipo de entidad siguen en el detalle. */
         <div
           className={`overflow-hidden rounded-tarjeta border border-borde bg-superficie transition-opacity ${
             isLoading ? "opacity-60" : ""
           }`}
         >
-          <Scroller tone="light" className="max-h-none">
-            <ul>
-              {(page?.data ?? []).map((row) => {
-                const action = AUDIT_ACTION_LABEL[row.action];
-                return (
-                  <li key={row.uuid} className="border-b border-borde last:border-0">
-                    <button
-                      type="button"
-                      onClick={() => setSelected(row.uuid)}
-                      className="flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-superficie-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-violeta"
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[38rem] border-collapse text-left">
+              <caption className="sr-only">
+                Registro de auditoría de la tienda, del más reciente al más
+                antiguo
+              </caption>
+              <thead>
+                <tr className="border-b border-borde bg-superficie-2">
+                  <th
+                    scope="col"
+                    className="px-4 py-2.5 text-xs font-semibold tracking-[0.04em] text-tenue uppercase"
+                  >
+                    Cuándo
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-4 py-2.5 text-xs font-semibold tracking-[0.04em] text-tenue uppercase"
+                  >
+                    Acción
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-4 py-2.5 text-xs font-semibold tracking-[0.04em] text-tenue uppercase"
+                  >
+                    Qué pasó
+                  </th>
+                  <th
+                    scope="col"
+                    className="px-4 py-2.5 text-xs font-semibold tracking-[0.04em] text-tenue uppercase"
+                  >
+                    Quién
+                  </th>
+                  <th
+                    scope="col"
+                    className="hidden px-4 py-2.5 text-xs font-semibold tracking-[0.04em] text-tenue uppercase lg:table-cell"
+                  >
+                    Sucursal
+                  </th>
+                  <th
+                    scope="col"
+                    className="hidden px-4 py-2.5 text-xs font-semibold tracking-[0.04em] text-tenue uppercase md:table-cell"
+                  >
+                    Sobre qué
+                  </th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {(page?.data ?? []).map((row) => {
+                  const action = AUDIT_ACTION_LABEL[row.action];
+
+                  return (
+                    <tr
+                      key={row.uuid}
+                      className="relative border-b border-borde transition-colors last:border-0 hover:bg-superficie-2 focus-within:bg-superficie-2"
                     >
-                      <span className="mt-0.5 shrink-0">
+                      <td className="cifra px-4 py-3 align-top text-sm whitespace-nowrap text-tenue">
+                        {formatDateTime(row.createdAt)}
+                      </td>
+
+                      <td className="px-4 py-3 align-top">
                         <StatusChip
                           tone={action?.tone ?? "neutro"}
                           label={action?.label ?? row.action}
                         />
-                      </span>
+                      </td>
 
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-medium text-texto">
+                      <td className="px-4 py-3 align-top">
+                        {/* El botón cubre la fila entera con un pseudoelemento:
+                            así se puede pulsar en cualquier parte y sigue
+                            habiendo un solo elemento enfocable por fila, en vez
+                            de seis celdas que el tabulador recorre una a una. */}
+                        <button
+                          type="button"
+                          onClick={() => setSelected(row.uuid)}
+                          className="text-left text-sm font-medium text-texto after:absolute after:inset-0 after:content-[''] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-violeta"
+                        >
                           {row.description ?? row.entityType}
-                        </span>
-                        <span className="mt-0.5 block truncate text-xs text-tenue">
-                          {personName(row)}
-                          {row.storeBranch ? ` · ${row.storeBranch.name}` : ""}
-                          {` · ${row.entityType}`}
-                        </span>
-                      </span>
+                        </button>
+                      </td>
 
-                      <span className="cifra shrink-0 text-xs text-tenue">
-                        {formatDateTime(row.createdAt)}
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </Scroller>
+                      <td className="px-4 py-3 align-top text-sm text-tenue">
+                        {personName(row)}
+                      </td>
+
+                      <td className="hidden px-4 py-3 align-top text-sm text-tenue lg:table-cell">
+                        {row.storeBranch?.name ?? "—"}
+                      </td>
+
+                      <td className="cifra hidden px-4 py-3 align-top text-sm text-tenue md:table-cell">
+                        {row.entityType}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 

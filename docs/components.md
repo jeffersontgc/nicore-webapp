@@ -121,6 +121,18 @@ en `globals.css` sobrescribiendo las variables de la biblioteca, no con reglas
 propias: así ella sigue encargándose del comportamiento y ahí solo se dice cómo
 se ve.
 
+La auditoría se pinta como **tabla**, no como filas apiladas. Los seis datos de
+cada registro son los mismos en todas, y en columnas se comparan de un vistazo:
+dos cambios seguidos del mismo campo, o todo lo que hizo una persona en una
+tarde. Apilados había que leer cada uno.
+
+La tabla lleva su propio scroll horizontal para que el cuerpo de la página nunca
+se desplace de lado, y en pantallas chicas **oculta las dos columnas menos
+urgentes** en vez de encoger las seis — sucursal y tipo de entidad siguen en el
+detalle. Cada fila tiene **un solo elemento enfocable**: el botón de la
+descripción se estira sobre la fila con un pseudoelemento, así se puede pulsar
+en cualquier parte sin que el tabulador recorra seis celdas.
+
 `Select` dejó de ser el `<select>` nativo. En Windows y Android el nativo se
 pinta con el estilo del sistema —bordes cuadrados, tipografía y altura ajenas— y
 en una barra de seis filtros eso rompe la línea entera. Va sobre **Base UI**,
