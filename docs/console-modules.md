@@ -4,10 +4,11 @@ Inventario de lo que administra el superadministrador. Define **el alcance**, no
 el orden de construcción: cada módulo se implementa por separado y ahí se
 escriben sus consultas y mutaciones.
 
-> **Estado: alcance aprobado, panel implementado.** El login, el shell y el
-> panel (`/dashboard`) funcionan contra el backend. Las demás páginas existen
-> como esqueleto, y buena parte del backend de plataforma está por escribir —
-> ver [Qué existe en el backend](#qué-existe-en-el-backend).
+> **Estado: alcance aprobado; panel y tiendas implementados.** El login, el
+> shell, el panel (`/dashboard`) y el módulo de tiendas —listado con filtros,
+> alta y detalle— funcionan contra el backend. Las demás páginas existen como
+> esqueleto, y parte del backend de plataforma está por escribir — ver
+> [Qué existe en el backend](#qué-existe-en-el-backend).
 
 ## El trabajo que soporta
 
@@ -60,15 +61,19 @@ No tiene tablas propias; agrega las de los demás módulos.
 
 El cliente. Es el módulo más grande porque todo lo demás cuelga de aquí.
 
-| Ruta | Contenido |
-|---|---|
-| `/tiendas` | Listado con filtros por plan, estado, giro y sucursales |
-| `/tiendas/nueva` | Alta: dueño, giro → precarga módulos → ajustes → plan y precio pactado |
-| `/tiendas/[uuid]` | Datos, contacto, sucursales |
-| `/tiendas/[uuid]/suscripcion` | Plan, período vigente, estado, historial |
-| `/tiendas/[uuid]/modulos` | Qué ve esta tienda, sobre la plantilla de su giro |
-| `/tiendas/[uuid]/limites` | Topes ajustados sobre los del plan |
-| `/tiendas/[uuid]/estado-de-cuenta` | Cargos, pagos y saldo |
+| Ruta | Contenido | Estado |
+|---|---|---|
+| `/tiendas` | Listado con búsqueda y filtros por estado, plan y giro | ✅ |
+| `/tiendas/nueva` | Alta: dueño, giro, plan y precio pactado | ✅ |
+| `/tiendas/[uuid]` | Datos, plan, deuda y sucursales | ✅ |
+| `/tiendas/[uuid]/suscripcion` | Plan, período vigente, estado, historial | ⛔ |
+| `/tiendas/[uuid]/modulos` | Qué ve esta tienda, sobre la plantilla de su giro | ⛔ |
+| `/tiendas/[uuid]/limites` | Topes ajustados sobre los del plan | ⛔ |
+| `/tiendas/[uuid]/estado-de-cuenta` | Cargos, pagos y saldo | ⛔ |
+
+Las cuatro sub-páginas siguen vacías, y no por falta de pantalla: el backend no
+tiene todavía las mutaciones del ciclo posterior al alta —cambiar de plan,
+encender módulos, ajustar topes—, así que serían formularios sin dónde guardar.
 
 Suspender y reactivar son **acciones dentro del detalle**, no pantallas: se
 disparan desde aquí y desde la lista de mora.
@@ -202,7 +207,7 @@ para la ruta de cobro. Se descartó.
 
 ## Qué existe en el backend
 
-Diez operaciones viven detrás de `PlatformAdminGuard`:
+Trece operaciones viven detrás de `PlatformAdminGuard`:
 
 | Operación | Módulo del console |
 |---|---|
@@ -220,9 +225,10 @@ Diez operaciones viven detrás de `PlatformAdminGuard`:
 | `collectionSummary(desde, hasta)` | Recaudación |
 | `registerPlatformPayment` | Registrar pago |
 
-Las cinco del panel ya se consumen desde `apps/console/utils/querys.ts`. El
-detalle de la mora no está entre ellas a propósito: la portada solo trae el
-resumen y el listado sale de `overdueStores`, para no duplicar la consulta.
+Las cinco del panel y las tres de tiendas ya se consumen desde
+`apps/console/utils/querys.ts`. El detalle de la mora no está entre ellas a
+propósito: la portada solo trae el resumen y el listado sale de
+`overdueStores`, para no duplicar la consulta.
 
 Los catálogos `plans`, `modules` y `businessTypes` se leen sin problema, pero
 **cuelgan de resolvers marcados con `TenantGuard`**: funcionan para un usuario

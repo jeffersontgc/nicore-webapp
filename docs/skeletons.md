@@ -182,6 +182,16 @@ Verificado contra el panel real, y honesto sobre lo que no quedó fino:
 - **Las tarjetas del overview salen sin su marco.** `captureRoundedBorders`
   está activo por defecto, pero el borde de `Card` no genera bone de
   contenedor, así que el contenido flota sin la caja.
+- **No sirve para tablas.** Se intentó en el listado de `/tiendas` y se
+  descartó: el CLI captura cada celda como un bloque del ancho de su columna,
+  así que las 49 bones salen contiguas y la tabla se ve como una mancha gris
+  —peor que un spinner—. Se probó poner el texto en línea en vez de en
+  elementos `block`, por si medía la caja y no el texto, y no cambió nada. Ese
+  listado usa `Loader`.
+
+  La regla que sale de esto: **Boneyard rinde donde el maquetado deja aire
+  entre bloques** —tarjetas, encabezados, párrafos— y falla donde el contenido
+  llena su contenedor —tablas y listas densas—.
 
 Ninguna rompe nada: son diferencias de fidelidad entre el skeleton y la
 pantalla. Están en orden de cuánto se notan.

@@ -66,6 +66,7 @@ const BoneScenes = () => {
           {null}
         </Skeleton>
       </Section>
+
     </>
   );
 };

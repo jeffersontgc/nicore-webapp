@@ -26,12 +26,25 @@ datos son de plataforma.
 | Componente | Archivo | Props |
 |---|---|---|
 | `Card` | `card.tsx` | `children`, `className?` — borde, sin sombra |
-| `Section` | `section.tsx` | `title`, `description?`, `href?`, `hrefLabel?`, `children` |
-| `StatCard` | `stat-card.tsx` | `label`, `value`, `hint?`, `tone?`, `icon?`, `href?` |
+| `Section` | `section.tsx` | `title`, `description?`, `href?`, `hrefLabel?`, `prefetch?`, `children` |
+| `StatCard` | `stat-card.tsx` | `label`, `value`, `hint?`, `tone?`, `icon?`, `href?`, `prefetch?` |
 | `Money` | `money.tsx` | `amount`, `currency?` (`C$`), `compact?`, `className?` |
 | `Loader` | `loader.tsx` | `label?` (`Cargando…`), `className?` — con `role="status"` |
 | `EmptyNote` | `empty-note.tsx` | `children` — vacío tranquilo: no hay nada que hacer |
 | `ErrorNote` | `error-note.tsx` | `message`, `onRetry?` — dice qué pasó y ofrece la salida |
+| `Button` | `button.tsx` | `variant` (primary/secondary/ghost/danger), `fullWidth?`, `loading?`, `loadingText?`, `href?` |
+| `TextField` | `text-field.tsx` | `label`, `error?`, `helper?` + atributos de `<input>`; `forwardRef` |
+| `Select` | `select.tsx` | `label`, `options`, `placeholder?`, `error?`, `hideLabel?` |
+| `StatusChip` | `status-chip.tsx` | `tone` (exito/aviso/error/info/neutro), `label` |
+| `Pagination` | `pagination.tsx` | `page`, `lastPage`, `total`, `take`, `onChange` |
+
+`Select` es el nativo del sistema, no un desplegable propio: en una barra de
+filtros se abre más rápido, funciona con teclado sin que haya que escribirlo, y
+en móvil usa el selector del teléfono.
+
+`Pagination` muestra el rango además de las flechas —"1–20 de 48"— porque le
+dice al usuario cuánto le falta por revisar; solo con flechas hay que
+adivinarlo.
 
 `StatCard.value` llega **ya formateado**: el componente no decide si es dinero o
 una cuenta. `tone` es `neutral | success | warning | danger`, de la paleta de
@@ -102,6 +115,33 @@ Dos reglas que vienen del backend y que los bloques respetan
 - En `PortfolioBlock` los cortes son la misma población, así que el desglose
   **tiene que sumar el total**. Una cabecera que contradice su propio desglose
   destruye la confianza en el panel entero.
+
+### `tiendas/`
+
+El módulo de tiendas, partido igual que el panel:
+
+| Componente | Consulta | Rol |
+|---|---|---|
+| `StoresView` | `platformStores` + catálogos | Orquesta: filtros, tabla y paginación |
+| `StoresFilters` | — | Buscador y los tres selects |
+| `StoresTable` | — | La tabla pura |
+| `StoreForm` | `createStore` + catálogos | Alta completa |
+| `StoreDetail` | `platformStore` | Detalle de una tienda |
+
+`StoresFilters` no conoce el debounce: su input escribe en el estado inmediato
+y quien lo retrasa es `useDebounce` en `StoresView`. Si el retraso viviera en
+el componente, el campo se sentiría trabado al teclear.
+
+Los selects, en cambio, disparan al instante: un clic, una consulta.
+
+`StoresView` resetea la página al cambiar cualquier filtro **en el mismo
+handler**, no en un efecto: un `setState` dentro de un `useEffect` dispara un
+render en cascada —React 19 lo marca como error de lint— y pinta una vez con la
+página vieja antes de corregirse.
+
+Las etiquetas y los tonos de cada estado viven en `lib/store-labels.ts`, fuera
+de los componentes: dos pantallas que llamen "En mora" y "Vencida" a lo mismo
+hacen dudar de si son estados distintos.
 
 ### `auth/`
 
