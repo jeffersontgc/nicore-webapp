@@ -294,6 +294,8 @@ El resto está planificado.
 | `ui/text-field.tsx` | Escrito |
 | `layout/logo.tsx` | Escrito |
 | `auth/login-form.tsx` | Escrito |
+| `auth/forgot-password-form.tsx` | Escrito |
+| `auth/reset-password-form.tsx` | Escrito |
 | Todo lo demás | Planificado |
 
 ### Por qué el store no reutiliza los componentes del console
@@ -382,6 +384,19 @@ Tres detalles que no se ven hasta que fallan:
 El layout `(auth)/layout.tsx` **esconde el panel de marca por debajo de `lg`** en
 vez de apilarlo sobre el formulario: en un teléfono el dueño ya sabe qué abrió,
 y lo que necesita es el campo de correo sin desplazar.
+
+`forgot-password-form.tsx` y `reset-password-form.tsx` cubren la recuperación.
+El segundo calcula su estado —comprobando, enlace muerto, formulario, listo— en
+el render en vez de guardarlo: tenerlo en un `useState` obligaba a un efecto que
+lo pusiera en "inválido" cuando faltaba el token, y eso es estado derivado
+escrito a mano, con un render de más y una copia que se puede desincronizar.
+El detalle del flujo está en [`routing.md`](./routing.md).
+
+**Nada de estas pantallas explica lo obvio.** Nada de "el mismo correo con el
+que entrás" ni "repetila para no equivocarte": quien las lee lleva su propio
+negocio y sabe qué es un correo. El texto de apoyo se reserva para lo que el
+usuario no puede saber —el mínimo de caracteres, que el enlace vence en una
+hora—, y para nada más.
 
 ### Punto de venta — `components/pos/`
 

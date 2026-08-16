@@ -1,14 +1,16 @@
+import type { Metadata } from "next";
+
+import ResetPasswordForm from "@/components/auth/reset-password-form";
+
+export const metadata: Metadata = {
+  title: "Nueva contraseña · Nicore",
+  description: "Elegí la contraseña con la que vas a entrar a tu tienda.",
+  // El enlace lleva el token en la query: que no lo indexe nadie.
+  robots: { index: false, follow: false },
+};
+
 const ResetPasswordPage = () => {
-  return (
-    <div className="px-8 py-8 max-w-[1540px] mx-auto space-y-6">
-      <header className="space-y-1">
-        <h1 className="text-2xl font-bold tracking-tight text-texto">
-          Nueva contraseña
-        </h1>
-        <p className="text-sm text-tenue">Elegí una contraseña nueva para tu cuenta.</p>
-      </header>
-    </div>
-  );
+  return <ResetPasswordForm />;
 };
 
 export default ResetPasswordPage;

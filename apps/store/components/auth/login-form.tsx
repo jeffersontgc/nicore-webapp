@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { signIn } from "@nicore/data";
 import { Clock, TriangleAlert } from "lucide-react";
@@ -99,23 +100,27 @@ const LoginFormFields = () => {
         }
       />
 
-      <TextField
-        label="Contraseña"
-        name="password"
-        isPassword
-        autoComplete="current-password"
-        required
-        value={password}
-        onChange={(e: React.ChangeEvent<HTMLInputElement>): void =>
-          setPassword(e.target.value)
-        }
-        // No hay enlace de "olvidé mi contraseña" porque hoy no hay nada
-        // detrás: el backend no tiene `forgotPassword` ni `resetPassword`, ni
-        // el dueño puede cambiarle la clave a su vendedor (docs/routing.md).
-        // Esto dice la verdad de lo que pasa hoy en vez de prometer un correo
-        // que nadie manda.
-        helper="¿No la recordás? Escribile a Nicore para que te la restablezcan."
-      />
+      <div className="space-y-2">
+        <TextField
+          label="Contraseña"
+          name="password"
+          isPassword
+          autoComplete="current-password"
+          required
+          value={password}
+          onChange={(e: React.ChangeEvent<HTMLInputElement>): void =>
+            setPassword(e.target.value)
+          }
+        />
+        {/* Debajo del campo y no en el pie: es donde se mira en el momento en
+            que uno se da cuenta de que no la recuerda. */}
+        <Link
+          href="/auth/forgot-password"
+          className="inline-block rounded-campo text-sm font-medium text-violeta-texto transition-colors hover:text-violeta-hondo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
+        >
+          ¿Olvidaste tu contraseña?
+        </Link>
+      </div>
 
       <Button
         type="submit"

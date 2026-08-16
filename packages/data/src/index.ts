@@ -7,6 +7,11 @@ export {
   setAccessToken,
 } from "./auth-token";
 export { signIn, signInConsole } from "./sign-in";
+export {
+  forgotPassword,
+  isPasswordResetTokenValid,
+  resetPassword,
+} from "./password-reset";
 export type {
   AccessTokenPayload,
   AuthGuardResult,

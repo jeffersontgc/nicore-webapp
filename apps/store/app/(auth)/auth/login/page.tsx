@@ -15,15 +15,11 @@ const LoginPage = () => {
           Entrá a tu tienda
         </h1>
         <p className="text-[15px] text-tenue">
-          Con el correo y la contraseña que usás todos los días.
+          Ventas, inventario, caja y fiado.
         </p>
       </header>
 
       <LoginForm />
-
-      <p className="border-t border-borde pt-6 text-sm text-tenue">
-        ¿Trabajás en Nicore? El personal de plataforma entra por el console.
-      </p>
     </div>
   );
 };

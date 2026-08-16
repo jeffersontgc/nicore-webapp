@@ -23,33 +23,41 @@ Layout `(auth)/layout.tsx`: `ApolloWrapper` + `AuthProvider` + panel de marca.
 | Ruta | Descripción |
 |---|---|
 | `/auth/login` | Inicio de sesión — **implementada** |
-| `/auth/forgot-password` | Solicitar enlace de recuperación — esqueleto, ver abajo |
-| `/auth/reset-password` | Elegir contraseña nueva — esqueleto, ver abajo |
+| `/auth/forgot-password` | Solicitar enlace de recuperación — **implementada** |
+| `/auth/reset-password` | Elegir contraseña nueva, con `?token=` — **implementada** |
 | `/auth/refresh` | Renovación silenciosa. Fuera del grupo, sin Apollo |
 | `/suspendida` | Tienda suspendida por falta de pago |
 
 No hay registro público: **las tiendas las da de alta el superadministrador**
 desde el console, porque la venta es presencial y lleva plan y precio pactado.
 
-`/auth/forgot-password` y `/auth/reset-password` siguen siendo esqueletos, y no
-por olvido: **hoy no existe recuperación de contraseña en ninguna parte del
-producto.** No es solo que falte la pantalla.
+### Recuperar la contraseña
 
-| Quién | Qué puede hacer hoy |
-|---|---|
-| El vendedor que la olvidó | Nada |
-| El dueño de su tienda | Nada — `users.resolver.ts` solo tiene `updateMyProfile` y `createSeller` |
-| El personal de plataforma | Nada — `platform-users.resolver.ts` solo tiene `create` y `setActive` |
-| Cualquiera con sesión abierta | `changePassword`, que exige estar dentro |
+El login enlaza a `/auth/forgot-password` justo debajo del campo de contraseña,
+que es donde se mira en el momento en que uno se da cuenta de que no la recuerda.
+Desde ahí sale un correo con un enlace a `/auth/reset-password?token=…`.
 
-No hay `forgotPassword`, ni `resetPassword`, ni envío de correo. La única salida
-real es que alguien de Nicore toque la base de datos.
+Tres cosas de estas pantallas que no son evidentes:
 
-Por eso el login **no** enlaza a "¿Olvidaste tu contraseña?": sería una pantalla
-que promete un enlace que nadie manda. El campo lleva el único camino cierto
-—escribirle a Nicore— y se sustituye por el enlace en cuanto el backend tenga
-el flujo. Lo mínimo para cerrarlo es una mutación que le permita al dueño
-restablecer la clave de su vendedor; el autoservicio por correo puede esperar.
+- **Al pedir el enlace, la pantalla se sustituye entera**, no aparece un aviso
+  sobre el formulario. Con el formulario a la vista, quien duda de si salió el
+  correo vuelve a pulsar "Enviar" — y cada envío quema el enlace anterior, así
+  que acabaría con el último correo válido probando los viejos.
+- **El mensaje nunca dice si el correo existe.** El backend responde igual en
+  los dos casos para que el formulario no sirva de comprobador de direcciones;
+  contarlo en la pantalla lo delataría igual.
+- **`/auth/reset-password` comprueba el token al abrirse**, con
+  `passwordResetTokenValid`. Sin eso, alguien escribiría dos veces una
+  contraseña nueva para enterarse al enviar de que el enlace ya había vencido.
+  La pantalla tiene cuatro estados: comprobando, enlace muerto, formulario y
+  listo.
+
+Lleva `robots: { index: false }` porque el token viaja en la query.
+
+**Esto es solo del store.** El console no tiene recuperación: su personal es de
+Nicore y se resuelve internamente. Cuando se quiera, el backend ya sirve —
+`STORE_URL` tendría que dejar de ser una sola dirección, o hacer falta una
+mutación equivalente que apunte al console.
 
 `/auth/refresh` lee `?next=`, llama `refreshAccessToken()` y redirige de vuelta.
 Si falla, va a login. Es la pantalla a la que manda el proxy cuando el access
