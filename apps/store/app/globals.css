@@ -87,6 +87,20 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* Cursor de mano en todo lo que se pulsa.
+   Tailwind v4 dejó de forzarlo y devolvió a los botones el `cursor: default`
+   del navegador, así que sin esto ni un solo botón de la aplicación avisa de
+   que se puede pulsar. Va como regla base y no clase por clase: repartir
+   `cursor-pointer` por cuarenta sitios garantiza que alguno se quede fuera.
+   Lo deshabilitado queda excluido: ahí el cursor es parte del mensaje. */
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+label[for],
+summary,
+select:not(:disabled) {
+  cursor: pointer;
+}
+
 /* Barras de scroll de OverlayScrollbars, ajustadas a la marca.
    Se sobrescriben sus variables en vez de escribir reglas propias: así el
    componente sigue encargándose del comportamiento y aquí solo se dice cómo se

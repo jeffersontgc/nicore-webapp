@@ -402,8 +402,18 @@ cabecera**: arriba del todo de la zona de módulos, que es la columna que se
 pliega. A la altura del logo parecía parte de la marca. Antes de eso ocupaba una
 fila entera abajo —alto que le quitaba a los módulos— y en desarrollo quedaba
 debajo del distintivo de Next, que lo tapaba. Ahí no ocupa nada del flujo y
-señala lo que hace: el borde que va a mover. Mide 28 px, con el área tocable
-extendida a 48 con un pseudoelemento.
+señala lo que hace: el borde que va a mover. Es **solo el galón, sin círculo**,
+y por eso queda dentro del borde en vez de montado sobre él: sin fondo propio, a
+caballo de la costura tendría media flecha sobre índigo y media sobre la
+superficie clara. Mide 28 px, con el área tocable extendida a 44 con un
+pseudoelemento.
+
+**El cursor de mano va como regla base en `globals.css`**, no clase por clase.
+Tailwind v4 dejó de forzarlo y devolvió a los botones el `cursor: default` del
+navegador: sin la regla, ni un solo botón de la aplicación avisaba de que se
+podía pulsar. Repartir `cursor-pointer` por cuarenta sitios garantiza que alguno
+se quede fuera. Lo deshabilitado queda excluido, porque ahí el cursor es parte
+del mensaje.
 
 `Sidebar` oculta los módulos de dueño a un vendedor, pero eso es **cosmética**:
 la frontera la impone el backend con `StoreOwnerGuard` en cada consulta. Y
