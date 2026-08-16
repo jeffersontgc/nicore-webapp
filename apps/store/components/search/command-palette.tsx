@@ -11,7 +11,7 @@ import {
   User,
 } from "lucide-react";
 
-import { ALL_ITEMS, type IconComponent } from "@/components/lab/nav-model";
+import { ALL_NAV_ITEMS, type IconComponent } from "@/components/layout/nav";
 
 type ResultKind = "client" | "product" | "sale" | "module";
 
@@ -36,6 +36,11 @@ const GROUP_TITLE: Record<ResultKind, string> = {
 /** Orden de lectura: primero lo que se busca, al final la navegación. */
 const GROUP_ORDER: ResultKind[] = ["client", "product", "sale", "module"];
 
+/**
+ * Datos de ejemplo. **Pendiente**: sustituirlos por una consulta al backend con
+ * `useDebounce`, como la del console. La forma del componente ya es la
+ * definitiva; solo cambia de dónde salen las filas.
+ */
 const CLIENTS: Result[] = [
   {
     id: "c1",
@@ -109,7 +114,7 @@ const SALES: Result[] = [
   },
 ];
 
-const MODULES: Result[] = ALL_ITEMS.map((item) => ({
+const MODULES: Result[] = ALL_NAV_ITEMS.map((item) => ({
   id: "m-" + item.href,
   kind: "module" as const,
   label: item.label,

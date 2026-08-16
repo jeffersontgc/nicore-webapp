@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
 type Size = "sm" | "md" | "lg";
@@ -114,7 +115,22 @@ const Modal = ({
     };
   }, []);
 
-  return (
+  /**
+   * Se monta en `document.body`, no donde está escrito.
+   *
+   * Un `position: fixed` se resuelve contra la ventana **salvo** que algún
+   * ancestro tenga `transform`, `filter`, `backdrop-filter` o `will-change`:
+   * cualquiera de esos crea bloque contenedor y entonces `inset-0` pasa a
+   * medirse contra ese ancestro. El síntoma es cruel: el diálogo se ve casi
+   * bien, pero el fondo oscurecido cubre solo un trozo de la pantalla y pulsar
+   * fuera no cierra. Se descubrió así en la barra superior de la tienda, que
+   * lleva `backdrop-blur`.
+   *
+   * Aquí no falla hoy porque estos diálogos se abren a nivel de página, pero
+   * eso es suerte, no diseño: basta con abrir uno desde dentro de una tarjeta
+   * animada para reproducirlo. El portal lo quita de la ecuación.
+   */
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-end justify-center bg-indigo/50 p-0 backdrop-blur-sm sm:items-center sm:p-4"
       onMouseDown={(e) => {
@@ -164,7 +180,8 @@ const Modal = ({
           </footer>
         ) : null}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 };
 

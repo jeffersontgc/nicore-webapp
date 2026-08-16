@@ -290,12 +290,11 @@ El resto está planificado.
 
 | Archivo | Estado |
 |---|---|
-| `ui/button.tsx` | Escrito |
-| `ui/text-field.tsx` | Escrito |
-| `layout/logo.tsx` | Escrito |
-| `auth/login-form.tsx` | Escrito |
-| `auth/forgot-password-form.tsx` | Escrito |
-| `auth/reset-password-form.tsx` | Escrito |
+| `ui/button.tsx`, `ui/text-field.tsx`, `ui/money.tsx` | Escrito |
+| `layout/` — `app-shell`, `sidebar`, `topbar`, `user-menu`, `logo`, `nav.ts`, `shell-provider` | Escrito |
+| `search/command-palette.tsx` | Escrito, con datos de ejemplo |
+| `auth/` — login, recuperar y restablecer contraseña | Escrito |
+| `suspension/suspension-view.tsx` | Escrito |
 | Todo lo demás | Planificado |
 
 ### Por qué el store no reutiliza los componentes del console
@@ -319,26 +318,22 @@ solo al enfocar**, y el formulario se mueve de sitio en mitad de la escritura.
 Cuando estos componentes suban a `@nicore/ui` tendrán que llevar el tamaño como
 prop, no unificarse en uno de los dos valores.
 
-### Propuestas de armazón — `components/lab/` (temporal)
+### El armazón, y por qué es el que es
 
-En `/lab/layouts` hay un comparador de tres propuestas de navegación para el
-store, pendiente de que se apruebe una. **Cuando se elija, `components/lab/` y
-`app/lab/` se borran enteras** y lo aprobado pasa a `components/layout/`.
+Se compararon tres propuestas de navegación en un laboratorio temporal y se
+aprobó la **barra lateral**. El laboratorio ya se borró; queda anotado por qué
+ganó y qué se descartó, que es lo que hace falta si alguien vuelve a abrir la
+discusión.
 
-| | Propuesta | Idea | Coste |
-|---|---|---|---|
-| A | Barra lateral | Los once módulos siempre visibles, agrupados | 200 px permanentes; en tableta vertical sigue siendo casi un cuarto |
-| B | Acción primero | Barra delgada + lanzador; barra inferior de 5 en táctil | El dueño pasa por el lanzador; se descubre peor lo que no está abajo |
-| C | Riel con panel | Riel de 84 px con etiqueta + panel de subsecciones | Dos columnas de navegación; obliga a etiquetas cortas |
+| | Propuesta | Por qué no |
+|---|---|---|
+| A | **Barra lateral** — elegida | — |
+| B | Acción primero: barra delgada + lanzador, y barra inferior de 5 en táctil | Deja más pantalla para vender, pero seis de los once módulos solo se descubren abriendo el lanzador |
+| C | Riel con panel de subsecciones | Le da sitio propio a lo de Inventario y Configuración, a costa de dos columnas de navegación y etiquetas de una palabra |
 
-El dato que ordena la decisión: **son once destinos**, y una barra inferior
-admite cinco. Cualquier propuesta tiene que resolver cómo se llega a los otros
-seis, y ahí es donde se diferencian.
-
-Cada propuesta se carga en un `<iframe>` al ancho real del dispositivo, no en un
-`<div>` estrecho: las media queries miran el viewport, así que dentro de un div
-seguiría pintándose el diseño de escritorio y la comparación en tableta sería
-mentira.
+El dato que ordenó la decisión: **son once destinos** y una barra inferior
+admite cinco. A los pone todos con etiqueta y agrupados, que era lo que más
+pesaba: que nadie tenga que aprender dónde está nada.
 
 ### UI base — `components/ui/`
 
@@ -367,10 +362,12 @@ rompe la venta por peso, que ya soportan `units.decimal_allowed` y
 
 | Componente | Archivo | Rol |
 |---|---|---|
-| `Logo` | `logo.tsx` | Marca. `tone` (light/dark) y `size`. **Escrito** |
-| `AppShell` | `app-shell.tsx` | Envoltura autenticada: `Sidebar` + `Topbar` + `main` |
-| `Sidebar` | `sidebar.tsx` | Navegación por módulo. Oculta lo que el rol no usa |
-| `Topbar` | `topbar.tsx` | Tienda y sucursal activas, estado de caja, menú de usuario |
+| `Logo` | `logo.tsx` | Marca. `tone` (light/dark), `size`, `variant` (full/mark). **Escrito** |
+| `AppShell` | `app-shell.tsx` | Envoltura autenticada: `Sidebar` + `Topbar` + `main`. **Escrito** |
+| `Sidebar` | `sidebar.tsx` | 200 px, filas de 44. Cajón por debajo de `lg`. **Escrito** |
+| `Topbar` | `topbar.tsx` | Tienda y sucursal, paleta, avisos, menú de usuario. **Escrito** |
+| `UserMenu` | `user-menu.tsx` | Perfil y cerrar sesión, separado y en rojo. **Escrito** |
+| `ShellProvider` | `shell-provider.tsx` | Trae usuario, rol y tiendas en una petición. **Escrito** |
 | `StoreSwitcher` | `store-switcher.tsx` | Cambio de tienda o sucursal. **Resetea la caché de Apollo** |
 | `UserMenu` | `user-menu.tsx` | Perfil, cerrar sesión |
 
@@ -380,6 +377,22 @@ no, se ven los datos de la anterior mientras llega la nueva respuesta. Ver
 
 Que el `Sidebar` oculte lo del dueño a un vendedor es **cosmética**: la frontera
 la impone el backend en cada consulta. Ver [`routing.md`](./routing.md).
+
+`AppShell` deja **el punto de venta sin armazón**: es la pantalla donde se pasa
+el turno con el cliente esperando, y cada píxel de cromo es un píxel menos de
+lista de productos. La salida la pone la propia pantalla.
+
+`Sidebar` oculta los módulos de dueño a un vendedor, pero eso es **cosmética**:
+la frontera la impone el backend con `StoreOwnerGuard` en cada consulta. Y
+mientras no se sabe el rol enseña solo lo de todos — al revés, los módulos del
+dueño parpadearían y desaparecerían.
+
+`Topbar` **no lleva `backdrop-blur`**, y es a propósito. Lo llevaba, y costó:
+`backdrop-filter` crea bloque contenedor para los descendientes `fixed`, así que
+la capa de la paleta resolvía su `inset-0` contra la barra de 56 px en vez de
+contra la ventana. Se veía casi bien y pulsar fuera no cerraba. Tanto la paleta
+como el `Modal` del console se montan ahora con `createPortal` en
+`document.body`, que quita el problema de raíz.
 
 El `Logo` resuelve el núcleo —el círculo del cruce— con el color del fondo que
 tiene detrás, nunca con blanco fijo: sobre índigo un agujero blanco parte la N

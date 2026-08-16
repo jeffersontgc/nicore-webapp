@@ -21,19 +21,15 @@ export type IconComponent = React.ComponentType<{
 export interface NavItem {
   href: string;
   label: string;
-  /**
-   * Alternativa para sitios estrechos, como el riel de la propuesta C.
-   *
-   * Es una palabra distinta, no la misma recortada: "Configuració…" se lee como
-   * un fallo, mientras que "Ajustes" es una palabra entera que significa lo
-   * mismo.
-   */
-  shortLabel?: string;
   icon: IconComponent;
-  /** Solo el dueño. El vendedor no ve estos módulos. */
+  /**
+   * Solo para el dueño.
+   *
+   * Ocultarlo es **cosmética**: la frontera real la impone el backend en cada
+   * consulta con `StoreOwnerGuard`. Aquí solo se evita ofrecerle a un vendedor
+   * una puerta que se le va a cerrar en la cara.
+   */
   ownerOnly?: boolean;
-  /** Aviso numérico, como los fiados vencidos. */
-  badge?: number;
 }
 
 export interface NavGroup {
@@ -42,12 +38,14 @@ export interface NavGroup {
 }
 
 /**
- * Los once módulos del store, agrupados por lo que la persona está haciendo,
- * no por parecido técnico.
+ * Catálogo estático de la navegación de la tienda.
  *
- * El número importa para elegir layout: **once destinos no caben en una barra
- * inferior**, que admite cinco (Material). Cualquier propuesta tiene que
- * resolver cómo llega el usuario a los otros seis.
+ * Se agrupa **por lo que la persona está haciendo**, no por parecido técnico:
+ * quien abre "Compras" está pensando en mercadería, igual que quien abre
+ * "Inventario", aunque una sea un documento y la otra un saldo.
+ *
+ * Los contadores no viven aquí: dependen de datos y esto es un catálogo. Un
+ * número inventado en la barra es peor que ninguno.
  */
 export const NAV_GROUPS: NavGroup[] = [
   {
@@ -67,7 +65,6 @@ export const NAV_GROUPS: NavGroup[] = [
       {
         href: "/proveedores",
         label: "Proveedores",
-        shortLabel: "Provee.",
         icon: Truck,
         ownerOnly: true,
       },
@@ -77,30 +74,28 @@ export const NAV_GROUPS: NavGroup[] = [
     title: "Clientes",
     items: [
       { href: "/clientes", label: "Clientes", icon: Users },
-      { href: "/fiado", label: "Fiado", icon: HandCoins, badge: 7 },
+      { href: "/fiado", label: "Fiado", icon: HandCoins },
     ],
   },
   {
     title: "Negocio",
     items: [
       { href: "/reportes", label: "Reportes", icon: BarChart3, ownerOnly: true },
-      {
-        href: "/config",
-        label: "Configuración",
-        shortLabel: "Ajustes",
-        icon: Settings,
-        ownerOnly: true,
-      },
+      { href: "/config", label: "Configuración", icon: Settings, ownerOnly: true },
     ],
   },
 ];
 
-export const ALL_ITEMS: NavItem[] = NAV_GROUPS.flatMap((group) => group.items);
+export const ALL_NAV_ITEMS: NavItem[] = NAV_GROUPS.flatMap(
+  (group) => group.items,
+);
 
 /**
- * Los cinco de la barra inferior.
+ * Si la ruta actual cae dentro de un módulo.
  *
- * Salen de lo que un vendedor toca en un turno: vender, cobrar, consultar un
- * precio, ver quién debe. El quinto es la puerta al resto.
+ * Compara el prefijo y no la igualdad: estando en `/tiendas/abc/limites` el
+ * módulo activo sigue siendo el de `/tiendas`, y marcar solo la coincidencia
+ * exacta dejaría la barra sin nada resaltado en cuanto se entra a un detalle.
  */
-export const BOTTOM_BAR_KEYS = ["/dashboard", "/catalogo", "/pos", "/fiado"];
+export const isActivePath = (pathname: string, href: string): boolean =>
+  pathname === href || pathname.startsWith(`${href}/`);

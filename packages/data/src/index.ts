@@ -14,6 +14,13 @@ export {
 } from "./password-reset";
 export { fetchMySuspension } from "./suspension";
 export type { SuspensionDetail } from "./suspension";
+export { fetchShellContext } from "./shell-context";
+export type {
+  ShellBranch,
+  ShellContext,
+  ShellStore,
+  ShellUser,
+} from "./shell-context";
 export type {
   AccessTokenPayload,
   AuthGuardResult,

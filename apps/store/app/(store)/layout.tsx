@@ -1,19 +1,21 @@
 import { ApolloWrapper } from "@nicore/data";
 
+import AppShell from "@/components/layout/app-shell";
+
 interface Props {
   children: React.ReactNode;
 }
 
 /**
- * Shell de la aplicación de tienda.
+ * Envoltura de la aplicación de tienda.
  *
- * Pendiente: `AppShell` con la navegación por módulo, el selector de tienda y
- * sucursal, y el estado de la caja en la cabecera. Ver docs/components.md.
+ * `AppShell` decide qué pantallas llevan barra y cabecera y cuáles no —el punto
+ * de venta va a pantalla completa—, así que el layout se limita a montarlo.
  */
 const StoreLayout = ({ children }: Props) => {
   return (
     <ApolloWrapper>
-      <div className="min-h-screen">{children}</div>
+      <AppShell>{children}</AppShell>
     </ApolloWrapper>
   );
 };
