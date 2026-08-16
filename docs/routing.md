@@ -22,14 +22,34 @@ Layout `(auth)/layout.tsx`: `ApolloWrapper` + `AuthProvider` + panel de marca.
 
 | Ruta | Descripción |
 |---|---|
-| `/auth/login` | Inicio de sesión |
-| `/auth/forgot-password` | Solicitar enlace de recuperación |
-| `/auth/reset-password` | Elegir contraseña nueva |
+| `/auth/login` | Inicio de sesión — **implementada** |
+| `/auth/forgot-password` | Solicitar enlace de recuperación — esqueleto, ver abajo |
+| `/auth/reset-password` | Elegir contraseña nueva — esqueleto, ver abajo |
 | `/auth/refresh` | Renovación silenciosa. Fuera del grupo, sin Apollo |
 | `/suspendida` | Tienda suspendida por falta de pago |
 
 No hay registro público: **las tiendas las da de alta el superadministrador**
 desde el console, porque la venta es presencial y lleva plan y precio pactado.
+
+`/auth/forgot-password` y `/auth/reset-password` siguen siendo esqueletos, y no
+por olvido: **hoy no existe recuperación de contraseña en ninguna parte del
+producto.** No es solo que falte la pantalla.
+
+| Quién | Qué puede hacer hoy |
+|---|---|
+| El vendedor que la olvidó | Nada |
+| El dueño de su tienda | Nada — `users.resolver.ts` solo tiene `updateMyProfile` y `createSeller` |
+| El personal de plataforma | Nada — `platform-users.resolver.ts` solo tiene `create` y `setActive` |
+| Cualquiera con sesión abierta | `changePassword`, que exige estar dentro |
+
+No hay `forgotPassword`, ni `resetPassword`, ni envío de correo. La única salida
+real es que alguien de Nicore toque la base de datos.
+
+Por eso el login **no** enlaza a "¿Olvidaste tu contraseña?": sería una pantalla
+que promete un enlace que nadie manda. El campo lleva el único camino cierto
+—escribirle a Nicore— y se sustituye por el enlace en cuanto el backend tenga
+el flujo. Lo mínimo para cerrarlo es una mutación que le permita al dueño
+restablecer la clave de su vendedor; el autoservicio por correo puede esperar.
 
 `/auth/refresh` lee `?next=`, llama `refreshAccessToken()` y redirige de vuelta.
 Si falla, va a login. Es la pantalla a la que manda el proxy cuando el access

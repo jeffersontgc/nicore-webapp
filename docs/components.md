@@ -283,9 +283,39 @@ reescribe: una copia a mano se desincroniza en la primera migración.
 
 ---
 
-## Planificado — `apps/store/components/`
+## `apps/store/components/`
 
-Nada de esto existe todavía.
+De todo lo que sigue, **solo existen tres archivos**: los que necesitó el login.
+El resto está planificado.
+
+| Archivo | Estado |
+|---|---|
+| `ui/button.tsx` | Escrito |
+| `ui/text-field.tsx` | Escrito |
+| `layout/logo.tsx` | Escrito |
+| `auth/login-form.tsx` | Escrito |
+| Todo lo demás | Planificado |
+
+### Por qué el store no reutiliza los componentes del console
+
+Se parecen, pero **no miden lo mismo, y esa es toda la diferencia**. El console
+lo maneja personal de Nicore sentado en un escritorio, con ratón: 40 px de alto
+y texto de 14 px sobran. El store lo maneja un dueño de pie en su mostrador,
+con una tableta o un teléfono y muchas veces con el cliente esperando.
+
+| | Console | Store |
+|---|---|---|
+| Alto de campo y botón | 40 px | **48 px** |
+| Texto del campo | 14 px | **16 px** |
+| Etiqueta | 12 px | 14 px |
+
+Los 48 px salen del suelo de las guías —44 pt de Apple, 48 dp de Material—, que
+es un mínimo, no un objetivo, cuando el dedo va con prisa. Los 16 px del campo
+son obligatorios por otra razón: **por debajo de eso Safari en iOS hace zoom
+solo al enfocar**, y el formulario se mueve de sitio en mitad de la escritura.
+
+Cuando estos componentes suban a `@nicore/ui` tendrán que llevar el tamaño como
+prop, no unificarse en uno de los dos valores.
 
 ### UI base — `components/ui/`
 
@@ -293,7 +323,7 @@ Nada de esto existe todavía.
 
 | Componente | Archivo | Props principales |
 |---|---|---|
-| `Button` | `button.tsx` | `variant` (primary/secondary/ghost/danger), `size` (md/lg), `fullWidth`, `loading`, `loadingText`, `href` + atributos nativos |
+| `Button` | `button.tsx` | `variant` (primary/secondary/ghost/danger), `size` (md/**lg** por defecto), `fullWidth`, `loading`, `loadingText`, `href` + atributos nativos |
 | `TextField` | `text-field.tsx` | `label`, `error?`, `helper?`, `isPassword?` + atributos de `<input>`; `forwardRef` |
 | `NumberField` | `number-field.tsx` | Como `TextField` pero con `decimals` (0 para unidades, 3 para peso) y teclado numérico en móvil |
 | `MoneyField` | `money-field.tsx` | Entrada de monto con prefijo `C$` y dos decimales |
@@ -314,6 +344,7 @@ rompe la venta por peso, que ya soportan `units.decimal_allowed` y
 
 | Componente | Archivo | Rol |
 |---|---|---|
+| `Logo` | `logo.tsx` | Marca. `tone` (light/dark) y `size`. **Escrito** |
 | `AppShell` | `app-shell.tsx` | Envoltura autenticada: `Sidebar` + `Topbar` + `main` |
 | `Sidebar` | `sidebar.tsx` | Navegación por módulo. Oculta lo que el rol no usa |
 | `Topbar` | `topbar.tsx` | Tienda y sucursal activas, estado de caja, menú de usuario |
@@ -326,6 +357,31 @@ no, se ven los datos de la anterior mientras llega la nueva respuesta. Ver
 
 Que el `Sidebar` oculte lo del dueño a un vendedor es **cosmética**: la frontera
 la impone el backend en cada consulta. Ver [`routing.md`](./routing.md).
+
+El `Logo` resuelve el núcleo —el círculo del cruce— con el color del fondo que
+tiene detrás, nunca con blanco fijo: sobre índigo un agujero blanco parte la N
+en dos. Ver [`brand.md`](./brand.md), sección 2.
+
+### Sesión — `components/auth/`
+
+`login-form.tsx` es el formulario de `/auth/login`. Llama `signIn()` de
+`@nicore/data` —`fetch` directo, no Apollo: todavía no hay token que adjuntar y
+un 401 aquí es una contraseña equivocada, no una sesión vencida— y al entrar
+navega con `window.location` en vez del router, para que el proxy relea la
+cookie recién escrita antes de servir el panel.
+
+Tres detalles que no se ven hasta que fallan:
+
+- Tras un intento fallido **el foco vuelve al campo de correo**. Si se queda en
+  el botón hay que tabular hacia atrás para corregir.
+- El aviso de error lleva `role="alert"` e icono además del rojo: el color solo
+  deja fuera a quien no lo distingue.
+- El `Suspense` que exige `useSearchParams` devuelve el hueco del formulario ya
+  dibujado y no `null`; si no, la pantalla salta de alto al hidratar.
+
+El layout `(auth)/layout.tsx` **esconde el panel de marca por debajo de `lg`** en
+vez de apilarlo sobre el formulario: en un teléfono el dueño ya sabe qué abrió,
+y lo que necesita es el campo de correo sin desplazar.
 
 ### Punto de venta — `components/pos/`
 
