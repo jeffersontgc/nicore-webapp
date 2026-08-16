@@ -32,7 +32,11 @@ const DashboardContent = ({ overview, prefetch }: Props) => {
     portfolio.trial + portfolio.active + portfolio.overdue;
 
   return (
-    <>
+    // El espaciado va aquí y no se hereda del contenedor de página: al quedar
+    // envuelto por el `<Skeleton>`, estos grids dejaron de ser hijos directos
+    // del `space-y-6` de la página y las tarjetas se pegaban con el bloque de
+    // abajo. Lo lleva el componente para que valga también en el fixture.
+    <div className="space-y-6">
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Tiendas activas"
@@ -90,7 +94,7 @@ const DashboardContent = ({ overview, prefetch }: Props) => {
         <CollectionsBlock collections={collections} />
         <PortfolioBlock portfolio={portfolio} />
       </div>
-    </>
+    </div>
   );
 };
 
