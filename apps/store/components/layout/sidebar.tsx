@@ -3,11 +3,16 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { PanelLeftClose, X } from "lucide-react";
+import { ChevronLeft, X } from "lucide-react";
 
 import Logo from "@/components/layout/logo";
+import Scroller from "@/components/ui/scroller";
 import { useShell } from "@/components/layout/shell-provider";
-import { isActivePath, NAV_GROUPS, type NavItem } from "@/components/layout/nav";
+import {
+  isActivePath,
+  NAV_GROUPS,
+  type NavItem,
+} from "@/components/layout/nav";
 
 interface Props {
   /** Abierta como cajón en pantallas chicas. */
@@ -59,12 +64,7 @@ const Row = ({ item, isCollapsed, isActive, onNavigate }: RowProps) => {
  * tableta en vertical, 200 px permanentes le quitan a Vender el espacio que
  * necesita.
  */
-const Sidebar = ({
-  isOpen,
-  onClose,
-  isCollapsed,
-  onToggleCollapse,
-}: Props) => {
+const Sidebar = ({ isOpen, onClose, isCollapsed, onToggleCollapse }: Props) => {
   const pathname = usePathname();
   const { context } = useShell();
 
@@ -96,59 +96,62 @@ const Sidebar = ({
           </button>
         </div>
 
-        <nav
-          aria-label="Módulos"
-          className="flex-1 space-y-3.5 overflow-y-auto px-2 py-3"
-        >
-          {NAV_GROUPS.map((group) => {
-            const items = group.items.filter(
-              (item) => !item.ownerOnly || isOwner,
-            );
-            if (items.length === 0) return null;
+        <Scroller className="min-h-0 flex-1" tone="dark">
+          <nav aria-label="Módulos" className="space-y-3.5 px-2 py-3">
+            {NAV_GROUPS.map((group) => {
+              const items = group.items.filter(
+                (item) => !item.ownerOnly || isOwner,
+              );
+              if (items.length === 0) return null;
 
-            return (
-              <div key={group.title}>
-                {isCollapsed ? (
-                  <div className="mx-2 mb-2 border-t border-white/10" />
-                ) : (
-                  <p className="mb-1 px-2.5 text-[10px] font-semibold tracking-[0.08em] text-white/35 uppercase">
-                    {group.title}
-                  </p>
-                )}
+              return (
+                <div key={group.title}>
+                  {isCollapsed ? (
+                    <div className="mx-2 mb-2 border-t border-white/10" />
+                  ) : (
+                    <p className="mb-1 px-2.5 text-[10px] font-semibold tracking-[0.08em] text-white/35 uppercase">
+                      {group.title}
+                    </p>
+                  )}
 
-                <div className="space-y-0.5">
-                  {items.map((item) => (
-                    <Row
-                      key={item.href}
-                      item={item}
-                      isCollapsed={isCollapsed}
-                      isActive={isActivePath(pathname, item.href)}
-                      onNavigate={onClose}
-                    />
-                  ))}
+                  <div className="space-y-0.5">
+                    {items.map((item) => (
+                      <Row
+                        key={item.href}
+                        item={item}
+                        isCollapsed={isCollapsed}
+                        isActive={isActivePath(pathname, item.href)}
+                        onNavigate={onClose}
+                      />
+                    ))}
+                  </div>
                 </div>
-              </div>
-            );
-          })}
-        </nav>
+              );
+            })}
+          </nav>
+        </Scroller>
 
-        <div className="shrink-0 border-t border-white/10 p-2">
-          <button
-            type="button"
-            onClick={onToggleCollapse}
-            aria-label={isCollapsed ? "Desplegar el menú" : "Plegar el menú"}
-            className={`hidden h-10 w-full items-center gap-3 rounded-campo px-2.5 text-sm text-white/60 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-violeta lg:flex ${
-              isCollapsed ? "justify-center px-0" : ""
+        {/* Plegar y desplegar, montado sobre la costura.
+            Estaba abajo ocupando una fila entera de la barra —que es alto que
+            le quitaba a los módulos— y en desarrollo quedaba justo debajo del
+            distintivo de Next, que lo tapaba. Aquí no ocupa nada del flujo, se
+            queda a la altura de la cabecera y señala lo que hace: el borde que
+            va a mover. Solo en `lg`, que es donde la barra se pliega. */}
+        <button
+          type="button"
+          onClick={onToggleCollapse}
+          aria-label={isCollapsed ? "Desplegar el menú" : "Plegar el menú"}
+          aria-expanded={!isCollapsed}
+          className="absolute top-4 -right-3.5 z-10 hidden h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-indigo text-white/60 transition-colors after:absolute after:-inset-2.5 after:content-[''] hover:border-white/30 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta lg:flex"
+        >
+          <ChevronLeft
+            size={15}
+            aria-hidden="true"
+            className={`transition-transform duration-200 ${
+              isCollapsed ? "rotate-180" : ""
             }`}
-          >
-            <PanelLeftClose
-              size={18}
-              aria-hidden="true"
-              className={isCollapsed ? "rotate-180" : ""}
-            />
-            {isCollapsed ? null : "Plegar"}
-          </button>
-        </div>
+          />
+        </button>
       </aside>
 
       {isOpen ? (

@@ -107,6 +107,20 @@ vez de como una casilla suelta sin grupo.
 una cuenta. `tone` es `neutral | success | warning | danger`, de la paleta de
 estado, nunca de la de marca.
 
+`Scroller` envuelve [OverlayScrollbars](https://kingsora.github.io/OverlayScrollbars/).
+La barra nativa de Windows es una franja gris de 17 px que se queda ocupando
+sitio, y sobre el índigo de la barra lateral se lee como un error de maquetación
+antes que como un control. OverlayScrollbars la dibuja **encima del contenido**,
+así que no roba ancho ni encoge lo de dentro al aparecer — medido: de 17 px
+robados a 0, y el nav recupera los 200 px enteros.
+
+`tone` no se deduce solo: la biblioteca no sabe qué hay detrás, y una barra
+oscura sobre el índigo desaparece. `light` para superficies oscuras, `dark` para
+claras — el nombre va al revés de lo que parece. Los colores del asa se ajustan
+en `globals.css` sobrescribiendo las variables de la biblioteca, no con reglas
+propias: así ella sigue encargándose del comportamiento y ahí solo se dice cómo
+se ve.
+
 `Money` es un componente y no una función de formato a propósito: garantiza que
 todo monto lleve moneda y cifras tabulares sin depender de que quien escriba la
 pantalla se acuerde. Formatea con `Intl.NumberFormat("es-NI")` y aplica la clase
@@ -290,7 +304,7 @@ El resto está planificado.
 
 | Archivo | Estado |
 |---|---|
-| `ui/button.tsx`, `ui/text-field.tsx`, `ui/money.tsx` | Escrito |
+| `ui/button.tsx`, `ui/text-field.tsx`, `ui/money.tsx`, `ui/scroller.tsx` | Escrito |
 | `layout/` — `app-shell`, `sidebar`, `topbar`, `user-menu`, `logo`, `nav.ts`, `shell-provider` | Escrito |
 | `search/command-palette.tsx` | Escrito, con datos de ejemplo |
 | `auth/` — login, recuperar y restablecer contraseña | Escrito |
@@ -381,6 +395,13 @@ la impone el backend en cada consulta. Ver [`routing.md`](./routing.md).
 `AppShell` deja **el punto de venta sin armazón**: es la pantalla donde se pasa
 el turno con el cliente esperando, y cada píxel de cromo es un píxel menos de
 lista de productos. La salida la pone la propia pantalla.
+
+`Sidebar` envuelve su navegación en `Scroller` y monta el botón de plegar
+**sobre la costura**, con `absolute` arriba a la derecha. Antes ocupaba una fila
+entera abajo —alto que le quitaba a los módulos— y en desarrollo quedaba debajo
+del distintivo de Next, que lo tapaba. Ahí no ocupa nada del flujo y señala lo
+que hace: el borde que va a mover. Mide 28 px, con el área tocable extendida a
+48 con un pseudoelemento.
 
 `Sidebar` oculta los módulos de dueño a un vendedor, pero eso es **cosmética**:
 la frontera la impone el backend con `StoreOwnerGuard` en cada consulta. Y

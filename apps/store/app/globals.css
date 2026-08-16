@@ -87,6 +87,36 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* Barras de scroll de OverlayScrollbars, ajustadas a la marca.
+   Se sobrescriben sus variables en vez de escribir reglas propias: así el
+   componente sigue encargándose del comportamiento y aquí solo se dice cómo se
+   ve. El asa va delgada y sin pista de fondo — tiene que leerse como una guía,
+   no como un canal. */
+.os-theme-light,
+.os-theme-dark {
+  --os-size: 10px;
+  --os-padding-perpendicular: 2px;
+  --os-padding-axis: 4px;
+  --os-handle-border-radius: 99px;
+  --os-track-bg: transparent;
+  --os-track-bg-hover: transparent;
+  --os-track-bg-active: transparent;
+}
+
+/* Sobre el índigo de la barra lateral. */
+.os-theme-light {
+  --os-handle-bg: rgba(255, 255, 255, 0.22);
+  --os-handle-bg-hover: rgba(255, 255, 255, 0.36);
+  --os-handle-bg-active: rgba(255, 255, 255, 0.46);
+}
+
+/* Sobre superficies claras: el violeta de marca rebajado, no un gris suelto. */
+.os-theme-dark {
+  --os-handle-bg: color-mix(in srgb, var(--violeta) 32%, transparent);
+  --os-handle-bg-hover: color-mix(in srgb, var(--violeta) 50%, transparent);
+  --os-handle-bg-active: color-mix(in srgb, var(--violeta) 65%, transparent);
+}
+
 /* Entrada de las pantallas de sesión. Se anima un solo bloque —la columna
    entera— y no cada campo por su cuenta: escalonar la entrada de un formulario
    retrasa el momento en que se puede escribir. Va siempre bajo `motion-safe`. */

@@ -11,6 +11,7 @@ import {
   User,
 } from "lucide-react";
 
+import Scroller from "@/components/ui/scroller";
 import { ALL_NAV_ITEMS, type IconComponent } from "@/components/layout/nav";
 
 type ResultKind = "client" | "product" | "sale" | "module";
@@ -302,71 +303,70 @@ const CommandPalette = () => {
                   </button>
                 </div>
 
-                <div
-                  ref={listRef}
-                  className="max-h-[22rem] overflow-y-auto p-2"
-                >
-                  {results.length === 0 ? (
-                    <p className="px-3 py-8 text-center text-sm text-tenue">
-                      Nada con «{query.trim()}». Probá con parte del nombre o el
-                      código.
-                    </p>
-                  ) : (
-                    groups.map((group) => (
-                      <div key={group.kind} className="mb-1 last:mb-0">
-                        <p className="px-3 pt-2 pb-1 text-[11px] font-semibold tracking-[0.07em] text-tenue uppercase">
-                          {GROUP_TITLE[group.kind]}
-                        </p>
+                <Scroller tone="light" className="max-h-[22rem]">
+                  <div ref={listRef} className="p-2">
+                    {results.length === 0 ? (
+                      <p className="px-3 py-8 text-center text-sm text-tenue">
+                        Nada con «{query.trim()}». Probá con parte del nombre o
+                        el código.
+                      </p>
+                    ) : (
+                      groups.map((group) => (
+                        <div key={group.kind} className="mb-1 last:mb-0">
+                          <p className="px-3 pt-2 pb-1 text-[11px] font-semibold tracking-[0.07em] text-tenue uppercase">
+                            {GROUP_TITLE[group.kind]}
+                          </p>
 
-                        {group.items.map((item) => {
-                          flatIndex += 1;
-                          const index = flatIndex;
-                          const isOn = index === highlighted;
-                          const Icon = item.icon;
+                          {group.items.map((item) => {
+                            flatIndex += 1;
+                            const index = flatIndex;
+                            const isOn = index === highlighted;
+                            const Icon = item.icon;
 
-                          return (
-                            <button
-                              key={item.id}
-                              type="button"
-                              data-row
-                              onMouseMove={() => setHighlighted(index)}
-                              onClick={close}
-                              className={`flex h-12 w-full items-center gap-3 rounded-campo px-3 text-left transition-colors ${
-                                isOn ? "bg-violeta-suave" : ""
-                              }`}
-                            >
-                              <Icon
-                                size={17}
-                                aria-hidden="true"
-                                className={`shrink-0 ${isOn ? "text-violeta-texto" : "text-tenue"}`}
-                              />
-                              <span className="min-w-0 flex-1">
-                                <span className="block truncate text-sm font-medium text-texto">
-                                  {item.label}
-                                </span>
-                                <span className="block truncate text-xs text-tenue">
-                                  {item.detail}
-                                </span>
-                              </span>
-
-                              {item.amount ? (
-                                <span className="cifra shrink-0 text-sm font-semibold text-texto">
-                                  {item.amount}
-                                </span>
-                              ) : (
-                                <ArrowRight
-                                  size={15}
+                            return (
+                              <button
+                                key={item.id}
+                                type="button"
+                                data-row
+                                onMouseMove={() => setHighlighted(index)}
+                                onClick={close}
+                                className={`flex h-12 w-full items-center gap-3 rounded-campo px-3 text-left transition-colors ${
+                                  isOn ? "bg-violeta-suave" : ""
+                                }`}
+                              >
+                                <Icon
+                                  size={17}
                                   aria-hidden="true"
-                                  className="shrink-0 text-tenue"
+                                  className={`shrink-0 ${isOn ? "text-violeta-texto" : "text-tenue"}`}
                                 />
-                              )}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    ))
-                  )}
-                </div>
+                                <span className="min-w-0 flex-1">
+                                  <span className="block truncate text-sm font-medium text-texto">
+                                    {item.label}
+                                  </span>
+                                  <span className="block truncate text-xs text-tenue">
+                                    {item.detail}
+                                  </span>
+                                </span>
+
+                                {item.amount ? (
+                                  <span className="cifra shrink-0 text-sm font-semibold text-texto">
+                                    {item.amount}
+                                  </span>
+                                ) : (
+                                  <ArrowRight
+                                    size={15}
+                                    aria-hidden="true"
+                                    className="shrink-0 text-tenue"
+                                  />
+                                )}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </Scroller>
 
                 <div className="flex items-center gap-4 border-t border-borde bg-superficie-2 px-4 py-2.5 text-[11px] text-tenue">
                   <span className="flex items-center gap-1.5">
