@@ -501,3 +501,200 @@ export const CANCEL_CHARGE = gql`
     }
   }
 `;
+
+// ─── Plataforma · Catálogos ─────────────────────────────────────────────────
+
+/** Los módulos del sistema, con cuántas tiendas y giros los usan. */
+export const PLATFORM_MODULES = gql`
+  query PlatformModules {
+    platformModules {
+      uuid
+      code
+      name
+      description
+      isCore
+      isActive
+      sortOrder
+      storeCount
+      businessTypeCount
+    }
+  }
+`;
+
+/**
+ * Los giros con su plantilla.
+ *
+ * Cada giro trae **todos** los módulos marcando cuáles incluye: la pantalla es
+ * una lista de casillas, y con solo los incluidos habría que cruzar dos
+ * consultas en el cliente para saber qué falta.
+ */
+export const PLATFORM_BUSINESS_TYPES = gql`
+  query PlatformBusinessTypes {
+    platformBusinessTypes {
+      uuid
+      code
+      name
+      description
+      isActive
+      storeCount
+      moduleCount
+      modules {
+        moduleUuid
+        code
+        name
+        isCore
+        included
+      }
+    }
+  }
+`;
+
+/** Reemplaza la plantilla de un giro. No toca a las tiendas ya dadas de alta. */
+export const SET_BUSINESS_TYPE_MODULES = gql`
+  mutation SetBusinessTypeModules($input: SetBusinessTypeModulesInput!) {
+    setBusinessTypeModules(input: $input) {
+      status
+      message
+    }
+  }
+`;
+
+export const SET_MODULE_ACTIVE = gql`
+  mutation SetModuleActive($input: SetModuleActiveInput!) {
+    setModuleActive(input: $input) {
+      status
+      message
+    }
+  }
+`;
+
+export const SET_BUSINESS_TYPE_ACTIVE = gql`
+  mutation SetBusinessTypeActive($input: SetBusinessTypeActiveInput!) {
+    setBusinessTypeActive(input: $input) {
+      status
+      message
+    }
+  }
+`;
+
+// ─── Plataforma · Usuarios ──────────────────────────────────────────────────
+
+export const PLATFORM_USERS = gql`
+  query PlatformUsers($page: Int, $take: Int, $search: String) {
+    platformUsers(page: $page, take: $take, search: $search) {
+      total
+      currentPage
+      lastPage
+      data {
+        uuid
+        firstname
+        lastname
+        email
+        phone
+        status
+        createdAt
+        lastLoginAt
+      }
+    }
+  }
+`;
+
+/** Alta de personal de Nicore. La contraseña mínima es de doce caracteres. */
+export const CREATE_PLATFORM_USER = gql`
+  mutation CreatePlatformUser($input: CreatePlatformUserInput!) {
+    createPlatformUser(input: $input) {
+      status
+      uuid
+      message
+    }
+  }
+`;
+
+/** Activa o desactiva una cuenta. No borra: la auditoría la referencia. */
+export const SET_PLATFORM_USER_ACTIVE = gql`
+  mutation SetPlatformUserActive($input: SetPlatformUserActiveInput!) {
+    setPlatformUserActive(input: $input) {
+      status
+      message
+    }
+  }
+`;
+
+// ─── Plataforma · Auditoría ─────────────────────────────────────────────────
+
+/** El registro completo, sin acotar a una tienda. */
+export const PLATFORM_AUDIT_LOGS = gql`
+  query PlatformAuditLogs(
+    $page: Int
+    $take: Int
+    $search: String
+    $action: AuditAction
+    $entityType: String
+    $storeUuid: String
+    $dateFrom: String
+    $dateTo: String
+  ) {
+    platformAuditLogs(
+      page: $page
+      take: $take
+      search: $search
+      action: $action
+      entityType: $entityType
+      storeUuid: $storeUuid
+      dateFrom: $dateFrom
+      dateTo: $dateTo
+    ) {
+      total
+      currentPage
+      lastPage
+      data {
+        uuid
+        action
+        actorType
+        entityType
+        entityId
+        description
+        userUuid
+        userName
+        userEmail
+        storeUuid
+        storeName
+        ipAddress
+        createdAt
+        changeCount
+      }
+    }
+  }
+`;
+
+/** Una entrada con su diff campo a campo. */
+export const PLATFORM_AUDIT_LOG = gql`
+  query PlatformAuditLog($uuid: String!) {
+    platformAuditLog(uuid: $uuid) {
+      uuid
+      action
+      actorType
+      entityType
+      entityId
+      description
+      userName
+      userEmail
+      storeName
+      ipAddress
+      createdAt
+      changeCount
+      changes {
+        fieldName
+        oldValue
+        newValue
+      }
+    }
+  }
+`;
+
+/** Los tipos de entidad presentes, para poblar el filtro. */
+export const AUDIT_ENTITY_TYPES = gql`
+  query AuditEntityTypes {
+    auditEntityTypes
+  }
+`;

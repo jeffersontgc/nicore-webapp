@@ -4,10 +4,11 @@ Inventario de lo que administra el superadministrador. Define **el alcance**, no
 el orden de construcción: cada módulo se implementa por separado y ahí se
 escriben sus consultas y mutaciones.
 
-> **Estado: panel, tiendas y cobranza implementados.** El login, el shell, el
-> panel, el módulo de tiendas y el de cobranza —mora, cargos y pagos, y
-> recaudación— funcionan contra el backend. Quedan Planes, Catálogos, Usuarios,
-> Auditoría y Reportes.
+> **Estado: todo el console implementado salvo Planes.** El login, el shell, el
+> panel, tiendas, cobranza —mora, cargos y pagos, recaudación— y plataforma
+> —catálogos, usuarios, auditoría y reportes— funcionan contra el backend.
+> Queda Planes y las cuatro sub-páginas del detalle de tienda, que esperan las
+> mutaciones del ciclo posterior al alta.
 
 ## El trabajo que soporta
 
@@ -142,10 +143,11 @@ Tablas: `plans`, `plan_modules`, `plan_limits`.
 
 ## 5 · Catálogos
 
-| Ruta | Contenido |
-|---|---|
-| `/catalogos/modulos` | Los 17 módulos del sistema y cuáles son `is_core` |
-| `/catalogos/tipos-de-negocio` | Los 6 giros y la plantilla que precarga cada uno |
+| Ruta | Contenido | Estado |
+|---|---|---|
+| `/catalogos` | Portada de los dos catálogos | ✅ |
+| `/catalogos/modulos` | Los 17 módulos del sistema y cuáles son `is_core` | ✅ |
+| `/catalogos/tipos-de-negocio` | Los 6 giros y la plantilla que precarga cada uno, editable | ✅ |
 
 Tablas: `modules`, `business_types`, `business_type_modules`.
 
@@ -155,8 +157,14 @@ Tablas: `modules`, `business_types`, `business_type_modules`.
 
 `/usuarios`
 
-Personal de Nicore con acceso al console. Existe para no depender del seeder
-(`yarn seed:system`) cuando haya alguien más.
+Personal de Nicore con acceso al console. **Implementado**: listado, alta y
+dar o quitar acceso. Existe para no depender del seeder (`yarn seed:system`)
+cuando haya alguien más.
+
+La contraseña mínima es de doce caracteres y no de ocho como la de un dueño de
+tienda: esta cuenta abre la administración de todos los negocios a la vez. No se
+puede desactivar la propia cuenta ni la última activa, que dejaría el console
+sin acceso.
 
 Tablas: `users`, `users_tenants`, `roles` de alcance `SYSTEM`.
 
@@ -169,6 +177,13 @@ Tablas: `users`, `users_tenants`, `roles` de alcance `SYSTEM`.
 Quién suspendió qué, quién cambió un plan, quién registró un pago. En un módulo
 donde se le corta el servicio a un cliente, poder responder *"¿quién hizo esto y
 cuándo?"* no es opcional.
+
+**Implementado**, y con él lo que faltaba para que sirviera: la tabla estaba y
+nadie la llenaba, así que el registro habría salido vacío para siempre. Ahora
+las acciones de plataforma se anotan al ocurrir, con su diff campo a campo.
+
+Es solo lectura a propósito: un registro que se puede editar no sirve para
+responder esa pregunta.
 
 Tablas: `audit_logs`, `audit_log_changes`.
 

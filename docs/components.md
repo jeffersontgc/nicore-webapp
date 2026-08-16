@@ -172,6 +172,29 @@ regularizar.
 `GenerateChargesPanel` va en dos pasos —ensayo y confirmación— porque emite
 deuda a nombre de clientes reales.
 
+### `plataforma/`
+
+| Componente | Consulta | Rol |
+|---|---|---|
+| `ModulesView` | `platformModules` + `setModuleActive` | Catálogo de módulos |
+| `BusinessTypesView` | `platformBusinessTypes` + `setBusinessTypeModules` | Giros y sus plantillas |
+| `UsersView` | `platformUsers` + `setPlatformUserActive` | Personal de Nicore |
+| `PlatformUserDialog` | `createPlatformUser` | Alta de una cuenta |
+| `AuditView` | `platformAuditLogs` | Registro con filtros |
+| `AuditDetailDialog` | `platformAuditLog` | El diff campo a campo |
+| `ReportsView` | `consolePortfolio` | Cartera por estado, plan y giro |
+
+`BusinessTypesView` edita **en local hasta que se guarda**: marcar y desmarcar
+casillas disparando una mutación por clic dejaría plantillas a medio aplicar si
+algo falla en el medio. Se manda la lista entera y la tarjeta se remonta con la
+plantilla nueva.
+
+Los módulos `is_core` se muestran como texto y no como casilla: ofrecer un
+interruptor que el backend va a rechazar es ofrecer una decisión que no existe.
+
+`ReportsView` reutiliza `GrowthBlock` del panel en vez de duplicar el gráfico:
+es la misma serie, y dos copias son dos cosas que un día dejan de coincidir.
+
 ### `auth/`
 
 `LoginForm` — usa `signInConsole` de `@nicore/data` con `fetch` directo, sin
