@@ -102,6 +102,34 @@ Las de la tienda, previstas:
 
 Las operaciones ligadas a un solo componente pueden ir inline con `gql`.
 
+### El store todavía no usa Apollo
+
+Las pantallas escritas del store —login, sucursales, auditoría y **reportes**—
+consultan con `fetch` directo desde módulos de `@nicore/data`
+(`audit.ts`, `branches.ts`, `shell-context.ts`, `store-reports.ts`), no con
+`useQuery`. No es una decisión distinta de la de arriba: es que todavía no hay
+ninguna pantalla del store que gane algo con la caché normalizada, y montar
+Apollo para esto lo cargaría en el primer render de cada ruta.
+
+`store-reports.ts` exporta las ocho consultas del dueño —`fetchReportSummary`,
+`fetchSalesBreakdown`, `fetchProductPerformance`, `fetchInventoryReport`,
+`fetchCreditReport`, `fetchCashReport`, `fetchExpensesReport`,
+`fetchSalesTrend`— con sus tipos. Los tipos se escriben a mano mientras no esté
+`graphql-codegen`; cuando lo esté, salen de `graphql/generated/`.
+
+Dos detalles de esas funciones:
+
+- **Los filtros vacíos se quitan antes de enviarlos.** Mandar `branchUuid: ""`
+  no es lo mismo que no filtrar: el backend lo valida como uuid y rechazaría la
+  cadena vacía.
+- **`storeUuid` es obligatorio** y no es un descuido del esquema: los reportes
+  agrupan las fechas en la zona de esa tienda, y con varias no habría una sola
+  zona que aplicar. Ver `pos-be/docs/dashboards.md`.
+
+Quien reemplaza a `fetchPolicy` en el store es `hooks/useReport.ts`: no cachea
+entre montajes, y dentro de la pantalla no vuelve a pedir nada si la clave de la
+petición no cambió.
+
 **El inicio de sesión es la excepción y no va por aquí.** `signIn` y
 `signInConsole` viven en `packages/data/src/sign-in.ts` con `fetch` directo: no
 hay token que adjuntar, no hay nada que cachear, y el error link dispararía una

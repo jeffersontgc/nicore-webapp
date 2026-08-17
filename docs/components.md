@@ -317,7 +317,7 @@ se lee.
 Apollo, y navega con `window.location.assign`. El porqué de las dos cosas está
 en [`auth.md`](./auth.md).
 
-## Tipos de interfaz
+## Tipos del console
 
 En `apps/console/types/`: `NavItem`, `NavGroup`, `NavBadgeTone`, `SessionUser`
 (`layout.ts`) y las formas del panel (`dashboard.ts`).
@@ -335,9 +335,10 @@ El resto está planificado.
 
 | Archivo | Estado |
 |---|---|
-| `ui/` — `button`, `text-field`, `money`, `scroller`, `modal`, `select`, `status-chip`, `pagination`, `inherit-toggle`, `date-range-field` | Escrito |
+| `ui/` — `button`, `text-field`, `money`, `scroller`, `modal`, `select`, `status-chip`, `pagination`, `inherit-toggle`, `date-range-field`, `card`, `section`, `stat-card`, `table`, `bar-chart`, `empty-state`, `error-note` | Escrito |
 | `auditoria/` — vista y diálogo de detalle | Escrito |
 | `config/` — sucursales y su configuración | Escrito |
+| `reportes/` — las ocho secciones del reporte | Escrito |
 | `layout/` — `app-shell`, `sidebar`, `topbar`, `user-menu`, `logo`, `nav.ts`, `shell-provider` | Escrito |
 | `search/command-palette.tsx` | Escrito, con datos de ejemplo |
 | `auth/` — login, recuperar y restablecer contraseña | Escrito |
@@ -396,10 +397,35 @@ pesaba: que nadie tenga que aprender dónde está nada.
 | `Table` | `table.tsx` | `columns`, `rows`, `align` por columna; cifras a la derecha y tabulares |
 | `StatusChip` | `status-chip.tsx` | `tone` (exito/aviso/error/info), `label` — color de estado, nunca de marca |
 | `Modal` | `modal.tsx` | `open`, `onClose`, `title?`, `size?` (sm/md/lg) |
-| `EmptyState` | `empty-state.tsx` | `icon`, `title`, `description?`, `action?` |
+| `EmptyState` | `empty-state.tsx` | `icon?`, `title`, `description?` |
+| `Card` | `card.tsx` | `children`, `className?` — borde, sin sombra |
+| `Section` | `section.tsx` | `title`, `description?`, `aside?`, `flush?`, `children` |
+| `StatCard` | `stat-card.tsx` | `label`, `value` (ya formateado), `hint?`, `tone?`, `icon?` |
+| `ErrorNote` | `error-note.tsx` | `message`, `onRetry?` — dice qué pasó y ofrece la salida |
+| `BarChart` | `bar-chart.tsx` | `points`, `title`, `height?`, `labelEvery?` |
 
-`Card`, `Loader` y `Money` no se rehacen: se promueven desde el console a
-`@nicore/ui`.
+`Card`, `Section`, `StatCard` y `ErrorNote` se escribieron en el store para los
+reportes en vez de esperar a promoverlos: son cuatro archivos de veinte líneas y
+las medidas del store no son las del console. Cuando suban a `@nicore/ui`
+tendrán que llevar el tamaño como prop.
+
+`Table` es genérico (`Column<T>` con `header`, `align`, `hideBelow` y `render`) y
+lleva **su propio scroll horizontal**, para que el cuerpo de la página nunca se
+desplace de lado.
+
+`BarChart` dibuja con divs y no con una librería de gráficos: son treinta barras
+como mucho, y una dependencia de gráficos pesaría más que toda la pantalla. Los
+períodos en cero **se dibujan** —una línea mínima— porque si desaparecieran el
+gráfico trazaría una recta entre los dos vecinos y sugeriría una continuidad que
+no existió. Lleva un resumen `sr-only` con todos los valores: un gráfico a secas
+no es accesible.
+
+Hay dos componentes de vacío porque son dos situaciones distintas: `EmptyState`
+es "no hay nada, y está bien"; `ErrorNote` es "no se pudo cargar". Mostrar un
+fallo de red como una lista vacía hace creer al dueño que perdió datos.
+
+`Loader` y `Money` no se rehacen: `Money` ya existe en el store y `Loader` se
+promueve desde el console a `@nicore/ui`.
 
 `NumberField` acepta decimales porque se vende 1,5 lb de arroz; forzar enteros
 rompe la venta por peso, que ya soportan `units.decimal_allowed` y
@@ -546,7 +572,53 @@ nunca antes: si el cajero ve el esperado primero, escribe ese número.
   `PaymentDialog` (abono).
 - **`components/inventario/`** — `BalanceList` (por sucursal), `MovementsList`,
   `LowStockList`.
-- **`components/reportes/`** — `SalesReport`, `ProfitReport`, `TopProducts`.
+### Reportes — `components/reportes/`
+
+**Escrito.** Ocho pestañas sobre las ocho consultas del backend
+(`pos-be/docs/dashboards.md`).
+
+| Componente | Consulta | Rol |
+|---|---|---|
+| `ReportsView` | — | Orquesta: filtros, barra de pestañas y panel |
+| `ReportFilters` | — | Período y sucursal. Afectan a todas las pestañas |
+| `ReportState` | — | Los tres estados de una sección: cargando, con fallo y con datos |
+| `SummaryTab` | `storeReportSummary` | Seis cifras, la serie diaria y el desglose |
+| `SalesTab` | `storeSalesBreakdown` | Formas de pago, personas, sucursales, horas punta |
+| `ProductsTab` | `storeProductPerformance` | Los tres rankings y las categorías |
+| `InventoryTab` | `storeInventoryReport` | Valor, reposición y lo que no rota |
+| `CreditTab` | `storeCreditReport` | Saldo, antigüedad y deudores |
+| `CashTab` | `storeCashReport` | Turnos y diferencias |
+| `ExpensesTab` | `storeExpensesReport` | Gastos y compras |
+| `TrendTab` | `storeSalesTrend` | Doce meses |
+
+**Cada pestaña pide su consulta cuando se abre**, y no antes. Son ocho
+agregaciones: lanzarlas todas de golpe haría que los cuatro números que se miran
+primero esperaran por el arqueo de todos los turnos y por la lista de deudores.
+Es la misma partición que tiene el backend.
+
+Una pestaña ya visitada **se queda montada y oculta** (`hidden`), así que volver
+a ella enseña lo que ya se trajo en vez de recargarlo. El gancho `useReport`
+—`hooks/useReport.ts`— cierra el círculo: no vuelve a pedir nada si la clave de
+la petición no cambió.
+
+Tres decisiones que vienen del backend y que las pestañas respetan:
+
+- `SummaryTab` muestra **vendido y cobrado por separado**, nunca uno solo. Un
+  día puede cerrar con C$5.000 vendidos y C$3.000 en caja porque C$2.000 se
+  fiaron; con un número el dueño cree que le falta plata.
+- Cuando `profit.linesWithoutCost` es mayor que cero, sale un aviso ámbar
+  diciendo que **la utilidad está más alta de lo que es**. Callarlo la
+  convertiría en mentira.
+- `CashTab` no enseña **ningún total de efectivo**, solo diferencias: los
+  billetes con que abre un turno son los que dejó el anterior.
+
+`InventoryTab` y `TrendTab` no reciben el rango de fechas de la cabecera, y lo
+dicen en pantalla: las existencias son la foto de hoy —no hay histórico de
+saldos— y la evolución son siempre los últimos doce meses.
+
+Las etiquetas —tramos de antigüedad, tipos de pago, días de la semana, formatos
+de fecha y de cantidad— viven en `lib/report-labels.ts`, fuera de los
+componentes, por lo mismo que `audit-labels.ts`.
 - **`components/config/`** — `StoreForm`, `BranchList`, `UserList`,
   `SellerForm`, `SettingsForm`.
 - **`components/auth/`** — `LoginForm`, `SuspensionNotice`. No hay

@@ -31,6 +31,7 @@ Montado y verificado: Apollo Client 4, la sesión de borde (`proxy.ts`), los
 tokens de marca en `globals.css` y, en el console, el login, el shell y el panel
 contra el backend.
 
-**El store todavía no tiene una sola pantalla escrita** y el resto del console
-son esqueletos. Los documentos de rutas y componentes fijan el plan antes de
+Del store están escritas la sesión (login y recuperación de contraseña), el
+armazón, sucursales, auditoría y **reportes**. El resto del store y del console
+son esqueletos; los documentos de rutas y componentes fijan el plan antes de
 escribirlas.

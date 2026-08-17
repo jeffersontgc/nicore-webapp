@@ -3,8 +3,9 @@
 App Router de Next.js.
 
 > **Estado: estructura creada.** Las 51 `page.tsx` existen con su contenedor y su
-> encabezado. Escritas de verdad: el login y el panel del console. El resto son
-> esqueletos.
+> encabezado. Escritas de verdad: el login y el panel del console, y en el store
+> el login, la recuperación de contraseña, sucursales, auditoría y **reportes**.
+> El resto son esqueletos.
 
 Son **dos apps**: `apps/store` (:3001) para dueños y vendedores, y
 `apps/console` (:3002) para el superadministrador. Cada una tiene su propio
@@ -106,7 +107,7 @@ Layout `(store)/layout.tsx`: `ApolloWrapper` y, pendiente, el `AppShell`.
 | `/fiado` | Cuentas por cobrar y morosos |
 | `/compras` | Órdenes, recepciones y facturas de proveedor |
 | `/proveedores` | Proveedores y cuentas por pagar |
-| `/reportes` | Ventas, utilidad, productos más vendidos |
+| `/reportes` | **Implementada.** Ocho pestañas: resumen, ventas, productos, existencias, fiado, caja, gastos y evolución. Solo el dueño |
 | `/config` | Tienda y ajustes de operación |
 | `/config/sucursales` | Sucursales y sus ajustes propios |
 | `/config/usuarios` | Vendedores con acceso al punto de venta |
