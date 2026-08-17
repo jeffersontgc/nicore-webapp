@@ -15,6 +15,21 @@ export {
 export { fetchMySuspension } from "./suspension";
 export type { SuspensionDetail } from "./suspension";
 export {
+  createCashRegister,
+  fetchCashMovements,
+  fetchCashRegisterList,
+  fetchCashShifts,
+  updateCashRegister,
+} from "./cash";
+export type {
+  CashMovement,
+  CashMovementType,
+  CashRegister,
+  CashRegisterPage,
+  CashShift,
+  CashShiftPage,
+} from "./cash";
+export {
   createBranch,
   fetchBranches,
   setBranchStatus,
@@ -76,6 +91,37 @@ export type {
   SupplierRow,
   WeekdayRow,
 } from "./store-reports";
+export {
+  cancelSale,
+  closeCashSession,
+  createSale,
+  discardParkedSale,
+  fetchCashRegisters,
+  fetchCashSession,
+  fetchCashSummary,
+  fetchCatalog,
+  fetchCategories,
+  fetchCustomers,
+  fetchParkedSale,
+  fetchParkedSales,
+  fetchPaymentMethods,
+  openCashSession,
+  parkSale,
+  registerCashMovement,
+} from "./pos";
+export type {
+  CashRegisterOption,
+  CashSession,
+  CashSessionSummary,
+  CatalogItem,
+  CatalogPage,
+  CreateSaleInput,
+  ParkedSale,
+  PaymentMethod,
+  PosCustomer,
+  SaleItemInput,
+  SaleReceipt,
+} from "./pos";
 export { fetchShellContext } from "./shell-context";
 export type {
   ShellBranch,

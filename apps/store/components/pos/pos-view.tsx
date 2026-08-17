@@ -1,0 +1,840 @@
+"use client";
+
+import React from "react";
+import {
+  cancelSale,
+  closeCashSession,
+  createSale,
+  discardParkedSale,
+  fetchCashRegisters,
+  fetchCashSession,
+  fetchCashSummary,
+  fetchCatalog,
+  fetchCategories,
+  fetchCustomers,
+  fetchParkedSale,
+  fetchParkedSales,
+  fetchPaymentMethods,
+  openCashSession,
+  parkSale,
+  registerCashMovement,
+  type CashRegisterOption,
+  type CashSession,
+  type CashSessionSummary,
+  type CatalogItem,
+  type ParkedSale,
+  type PaymentMethod,
+  type PosCustomer,
+  type SaleReceipt,
+} from "@nicore/data";
+import { LogOut, TriangleAlert } from "lucide-react";
+
+import CartPanel, {
+  discountAmount,
+  type CartLine,
+  type Discount,
+} from "@/components/pos/cart-panel";
+import CatalogGrid from "@/components/pos/catalog-grid";
+import CheckoutDialog, {
+  type ChargeChoice,
+} from "@/components/pos/checkout-dialog";
+import {
+  DiscountDialog,
+  NoteDialog,
+  ParkedSalesDialog,
+  ReceiptDialog,
+} from "@/components/pos/extras-dialogs";
+import {
+  CashCountDialog,
+  CashMovementDialog,
+  ClosedRegisterWall,
+  CloseShiftDialog,
+  OpenRegisterDialog,
+} from "@/components/pos/shift-dialogs";
+import Logo from "@/components/layout/logo";
+import { useShell } from "@/components/layout/shell-provider";
+import useDebounce from "@/hooks/useDebounce";
+import { formatCordobas, formatTime } from "@/lib/pos-visual";
+
+/** Qué diálogo está abierto. Uno a la vez, siempre. */
+type Panel =
+  | null
+  | "checkout"
+  | "openRegister"
+  | "cashCount"
+  | "movement"
+  | "closeShift"
+  | "discount"
+  | "note"
+  | "parked"
+  | "receipt";
+
+const errorText = (error: unknown): string =>
+  error instanceof Error ? error.message : "No se pudo completar la operación.";
+
+/**
+ * El punto de venta.
+ *
+ * Va a pantalla completa y sin barra lateral: es donde se pasa el turno con el
+ * cliente esperando, y cada píxel de cromo es un píxel menos de rejilla.
+ * `AppShell` lo deja sin armazón; la salida la pone esta pantalla.
+ *
+ * **El estado del turno gobierna todo.** Sin caja abierta la pantalla se tapa
+ * con una pared en vez de dejar intentarlo: una venta sin turno quedaría fuera
+ * del arqueo y del corte del día.
+ *
+ * Los totales del carrito son una **previsión**. El impuesto por variante y el
+ * prorrateo del descuento los resuelve el servidor al cobrar, y el ticket que
+ * vuelve es el que manda. Se calculan aquí igual porque el cajero tiene que
+ * poder decir cuánto es antes de tocar nada.
+ */
+const PosView = () => {
+  const { context, isLoading: isShellLoading } = useShell();
+  const store = context?.stores[0] ?? null;
+  const branch = context?.branches[0] ?? null;
+
+  // ─── Catálogo ───────────────────────────────────────────────────────────
+  const [items, setItems] = React.useState<CatalogItem[]>([]);
+  const [categories, setCategories] = React.useState<
+    Array<{ uuid: string; name: string }>
+  >([]);
+  const [categoryUuid, setCategoryUuid] = React.useState<string>("");
+  const [search, setSearch] = React.useState<string>("");
+  const debouncedSearch = useDebounce(search, 300);
+
+  /**
+   * La rejilla no lleva un `isLoading` propio: lleva la clave de filtro que ya
+   * tiene pintada. Encender una bandera dentro del efecto sería un `setState`
+   * síncrono en el cuerpo del efecto —un render en cascada—, y comparar dos
+   * cadenas da exactamente la misma respuesta sin ese coste.
+   */
+  const catalogKey = `${debouncedSearch}|${categoryUuid}`;
+  const [loadedKey, setLoadedKey] = React.useState<string | null>(null);
+  const isCatalogLoading = loadedKey !== catalogKey;
+
+  // ─── Venta en curso ─────────────────────────────────────────────────────
+  const [lines, setLines] = React.useState<CartLine[]>([]);
+  const [customerUuid, setCustomerUuid] = React.useState<string>("");
+  const [discount, setDiscount] = React.useState<Discount | null>(null);
+  const [note, setNote] = React.useState<string>("");
+
+  // ─── Catálogos de apoyo ─────────────────────────────────────────────────
+  const [methods, setMethods] = React.useState<PaymentMethod[]>([]);
+  const [customers, setCustomers] = React.useState<PosCustomer[]>([]);
+  const [registers, setRegisters] = React.useState<CashRegisterOption[]>([]);
+
+  // ─── Turno ──────────────────────────────────────────────────────────────
+  const [session, setSession] = React.useState<CashSession | null>(null);
+  const [isShiftResolved, setIsShiftResolved] = React.useState<boolean>(false);
+  const [summary, setSummary] = React.useState<CashSessionSummary | null>(null);
+
+  // ─── Pausadas y resultado ───────────────────────────────────────────────
+  const [parked, setParked] = React.useState<ParkedSale[]>([]);
+  const [receipt, setReceipt] = React.useState<SaleReceipt | null>(null);
+
+  // ─── Interfaz ───────────────────────────────────────────────────────────
+  const [panel, setPanel] = React.useState<Panel>(null);
+  const [isBusy, setIsBusy] = React.useState<boolean>(false);
+  const [panelError, setPanelError] = React.useState<string | null>(null);
+  const [toast, setToast] = React.useState<string | null>(null);
+
+  const searchRef = React.useRef<HTMLInputElement | null>(null);
+
+  /**
+   * El campo de escaneo recupera el foco después de cada acción.
+   *
+   * Si lo pierde, el siguiente escaneo se escribe en la nada y el cajero lo
+   * descubre tarde: con el cliente ya pagando y una línea de menos.
+   */
+  const focusSearch = React.useCallback((): void => {
+    window.setTimeout(() => searchRef.current?.focus(), 0);
+  }, []);
+
+  /** Un aviso corto que se va solo. Los errores que exigen decisión no van aquí. */
+  const notify = React.useCallback((text: string): void => {
+    setToast(text);
+    window.setTimeout(() => setToast(null), 4000);
+  }, []);
+
+  // ─── Carga inicial ──────────────────────────────────────────────────────
+
+  React.useEffect((): (() => void) => {
+    if (!store || !branch) return () => undefined;
+    let active = true;
+
+    void (async () => {
+      const [
+        loadedCategories,
+        loadedMethods,
+        loadedCustomers,
+        loadedRegisters,
+        openShift,
+        parkedSales,
+      ] = await Promise.all([
+        fetchCategories(store.uuid).catch(() => []),
+        fetchPaymentMethods(store.uuid).catch(() => []),
+        fetchCustomers(store.uuid).catch(() => []),
+        fetchCashRegisters(store.uuid).catch(() => []),
+        fetchCashSession(store.uuid, branch.uuid).catch(() => null),
+        fetchParkedSales(store.uuid).catch(() => []),
+      ]);
+      if (!active) return;
+      setCategories(loadedCategories);
+      setMethods(loadedMethods);
+      setCustomers(loadedCustomers);
+      setRegisters(loadedRegisters);
+      setSession(openShift);
+      setParked(parkedSales);
+      setIsShiftResolved(true);
+    })();
+
+    return (): void => {
+      active = false;
+    };
+    // Solo al resolverse la tienda: los catálogos no cambian mientras se vende.
+  }, [store, branch]);
+
+  // La rejilla se vuelve a pedir con cada filtro. El texto va con retraso; el
+  // escaneo no pasa por aquí, resuelve por su cuenta con Enter.
+  React.useEffect((): (() => void) => {
+    if (!store || !branch) return () => undefined;
+    let active = true;
+
+    fetchCatalog({
+      storeUuid: store.uuid,
+      branchUuid: branch.uuid,
+      search: debouncedSearch || undefined,
+      categoryUuid: categoryUuid || undefined,
+      take: 60,
+    })
+      .then((page) => {
+        if (active) setItems(page.data);
+      })
+      .catch((error: unknown) => {
+        if (active) notify(errorText(error));
+      })
+      .finally(() => {
+        if (active) setLoadedKey(catalogKey);
+      });
+
+    return (): void => {
+      active = false;
+    };
+  }, [store, branch, debouncedSearch, categoryUuid, catalogKey, notify]);
+
+  // ─── Carrito ────────────────────────────────────────────────────────────
+
+  const addItem = React.useCallback(
+    (item: CatalogItem): void => {
+      setLines((current) => {
+        const existing = current.find(
+          (l) => l.variantUuid === item.variantUuid,
+        );
+        if (existing) {
+          return current.map((l) =>
+            l.variantUuid === item.variantUuid
+              ? { ...l, quantity: l.quantity + 1 }
+              : l,
+          );
+        }
+        return [
+          ...current,
+          {
+            variantUuid: item.variantUuid,
+            productName: item.productName,
+            variantName: item.variantName,
+            sku: item.sku,
+            categoryName: item.categoryName,
+            unit: item.unit,
+            price: item.price,
+            quantity: 1,
+            stock: item.stock,
+          },
+        ];
+      });
+      focusSearch();
+    },
+    [focusSearch],
+  );
+
+  const changeQuantity = (variantUuid: string, delta: number): void => {
+    setLines((current) =>
+      current.flatMap((l) => {
+        if (l.variantUuid !== variantUuid) return [l];
+        const next = l.quantity + delta;
+        return next > 0 ? [{ ...l, quantity: next }] : [];
+      }),
+    );
+    focusSearch();
+  };
+
+  const removeLine = (variantUuid: string): void => {
+    setLines((current) => current.filter((l) => l.variantUuid !== variantUuid));
+    focusSearch();
+  };
+
+  const clearCart = React.useCallback((): void => {
+    setLines([]);
+    setDiscount(null);
+    setNote("");
+    setCustomerUuid("");
+    focusSearch();
+  }, [focusSearch]);
+
+  /**
+   * El Enter del lector.
+   *
+   * Resuelve exacto contra lo que la rejilla ya tiene cargado y, si no está,
+   * pide el código al servidor. Sin retardo: el lector termina con Enter y
+   * meterle 300 ms es metérselos a cada producto de la cola.
+   */
+  const scan = async (): Promise<void> => {
+    const text = search.trim();
+    if (!text || !store || !branch) return;
+
+    const onScreen =
+      items.find((i) => i.sku.toLowerCase() === text.toLowerCase()) ??
+      (items.length === 1 ? items[0] : undefined);
+
+    if (onScreen) {
+      addItem(onScreen);
+      setSearch("");
+      return;
+    }
+
+    try {
+      const page = await fetchCatalog({
+        storeUuid: store.uuid,
+        branchUuid: branch.uuid,
+        search: text,
+        take: 2,
+      });
+      if (page.data.length === 1) {
+        addItem(page.data[0]);
+        setSearch("");
+        return;
+      }
+      if (page.data.length === 0) {
+        notify("Ese código no está registrado. Buscá el producto por nombre.");
+        return;
+      }
+      // Con varias coincidencias no se adivina: se dejan a la vista.
+      setItems(page.data);
+    } catch (error: unknown) {
+      notify(errorText(error));
+    }
+  };
+
+  // ─── Totales previstos ──────────────────────────────────────────────────
+
+  const gross = lines.reduce((a, l) => a + l.price * l.quantity, 0);
+  const total = gross - discountAmount(gross, discount);
+  const pieces = lines.reduce((a, l) => a + l.quantity, 0);
+  const inCart = Object.fromEntries(
+    lines.map((l) => [l.variantUuid, l.quantity]),
+  );
+  const customer = customers.find((c) => c.uuid === customerUuid) ?? null;
+
+  const saleInput = () => ({
+    storeUuid: store?.uuid ?? "",
+    branchUuid: branch?.uuid ?? "",
+    customerUuid: customerUuid || undefined,
+    items: lines.map((l) => ({
+      variantUuid: l.variantUuid,
+      quantity: l.quantity,
+      unitPrice: l.price,
+    })),
+    discount: discount ?? undefined,
+    notes: note || undefined,
+  });
+
+  /** Tras cobrar cambian las existencias y el arqueo. */
+  const refreshAfterSale = async (): Promise<void> => {
+    if (!store || !branch) return;
+    const page = await fetchCatalog({
+      storeUuid: store.uuid,
+      branchUuid: branch.uuid,
+      search: debouncedSearch || undefined,
+      categoryUuid: categoryUuid || undefined,
+      take: 60,
+    }).catch(() => null);
+    if (page) setItems(page.data);
+    setSummary(null);
+  };
+
+  // ─── Cobrar ─────────────────────────────────────────────────────────────
+
+  const charge = async (choice: ChargeChoice): Promise<void> => {
+    setIsBusy(true);
+    setPanelError(null);
+    try {
+      const issued = await createSale({
+        ...saleInput(),
+        payments:
+          choice.paymentMethodUuid && choice.amount > 0
+            ? [
+                {
+                  paymentMethodUuid: choice.paymentMethodUuid,
+                  amount: choice.amount,
+                },
+              ]
+            : [],
+        creditAmount: choice.creditAmount > 0 ? choice.creditAmount : undefined,
+        overLimitApproved: choice.overLimitApproved || undefined,
+      });
+
+      setReceipt(issued);
+      setPanel("receipt");
+      clearCart();
+      await refreshAfterSale();
+    } catch (error: unknown) {
+      // El error se queda dentro del diálogo: el carrito sigue intacto y el
+      // cajero puede corregir sin rehacer la venta.
+      setPanelError(errorText(error));
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
+  // ─── Pausar y retomar ───────────────────────────────────────────────────
+
+  const park = async (): Promise<void> => {
+    if (!store) return;
+    setIsBusy(true);
+    try {
+      await parkSale(saleInput());
+      clearCart();
+      setParked(await fetchParkedSales(store.uuid));
+      notify("Venta pausada. El carrito quedó libre.");
+    } catch (error: unknown) {
+      notify(errorText(error));
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
+  const resume = async (uuid: string): Promise<void> => {
+    if (!store) return;
+    setIsBusy(true);
+    try {
+      // Lo que hay en el carrito se pausa antes de cargar la otra: perder la
+      // venta en curso por atender a quien volvió sería el peor error posible.
+      if (lines.length > 0) await parkSale(saleInput());
+
+      const saved = await fetchParkedSale(store.uuid, uuid);
+      setLines(
+        saved.items
+          .filter((i) => i.productVariant)
+          .map((i) => {
+            const known = items.find(
+              (c) => c.variantUuid === i.productVariant?.uuid,
+            );
+            return {
+              variantUuid: i.productVariant?.uuid ?? "",
+              productName: i.productName,
+              variantName: known?.variantName ?? null,
+              sku: known?.sku ?? "",
+              categoryName: known?.categoryName ?? "",
+              unit: known?.unit ?? "u",
+              price: Number(i.unitPrice),
+              quantity: Number(i.quantity),
+              stock: known?.stock ?? 0,
+            };
+          }),
+      );
+      setCustomerUuid(saved.customer?.uuid ?? "");
+      setNote(saved.notes ?? "");
+      setDiscount(null);
+
+      await discardParkedSale(store.uuid, uuid);
+      setParked(await fetchParkedSales(store.uuid));
+      setPanel(null);
+      focusSearch();
+    } catch (error: unknown) {
+      notify(errorText(error));
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
+  const discard = async (uuid: string): Promise<void> => {
+    if (!store) return;
+    if (!confirm("¿Descartar esta venta pausada?")) return;
+    setIsBusy(true);
+    try {
+      await discardParkedSale(store.uuid, uuid);
+      const remaining = await fetchParkedSales(store.uuid);
+      setParked(remaining);
+      if (remaining.length === 0) setPanel(null);
+    } catch (error: unknown) {
+      notify(errorText(error));
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
+  // ─── Turno ──────────────────────────────────────────────────────────────
+
+  const openCashCount = async (): Promise<void> => {
+    if (!store || !session) return;
+    setPanel("cashCount");
+    setSummary(null);
+    try {
+      setSummary(await fetchCashSummary(store.uuid, session.uuid));
+    } catch (error: unknown) {
+      notify(errorText(error));
+    }
+  };
+
+  const openRegister = async (
+    cashRegisterUuid: string,
+    openingAmount: number,
+  ): Promise<void> => {
+    if (!store) return;
+    setIsBusy(true);
+    setPanelError(null);
+    try {
+      setSession(
+        await openCashSession({
+          storeUuid: store.uuid,
+          cashRegisterUuid,
+          openingAmount,
+        }),
+      );
+      setPanel(null);
+      focusSearch();
+    } catch (error: unknown) {
+      setPanelError(errorText(error));
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
+  const saveMovement = async (
+    movementType: "WITHDRAWAL" | "DEPOSIT",
+    amount: number,
+    reason: string,
+  ): Promise<void> => {
+    if (!store || !session) return;
+    setIsBusy(true);
+    setPanelError(null);
+    try {
+      await registerCashMovement({
+        storeUuid: store.uuid,
+        cashSessionUuid: session.uuid,
+        movementType,
+        amount,
+        reason,
+      });
+      await openCashCount();
+    } catch (error: unknown) {
+      setPanelError(errorText(error));
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
+  const closeShift = async (
+    countedAmount: number,
+    notes: string,
+  ): Promise<void> => {
+    if (!store || !session) return;
+    setIsBusy(true);
+    setPanelError(null);
+    try {
+      const closed = await closeCashSession({
+        storeUuid: store.uuid,
+        cashSessionUuid: session.uuid,
+        countedAmount,
+        notes: notes || undefined,
+      });
+      setSession(null);
+      setSummary(null);
+      setPanel(null);
+      clearCart();
+      notify(
+        closed.differenceAmount === 0
+          ? "Turno cerrado. La caja cuadró."
+          : `Turno cerrado con ${closed.differenceAmount < 0 ? "faltante" : "sobrante"} de ${formatCordobas(Math.abs(closed.differenceAmount))}.`,
+      );
+    } catch (error: unknown) {
+      setPanelError(errorText(error));
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
+  // ─── Anular la última ───────────────────────────────────────────────────
+
+  /**
+   * Anular en caliente, desde el mismo ticket.
+   *
+   * Solo desde aquí y solo mientras el ticket sigue en pantalla: el error que
+   * se corrige así es el de hace diez segundos —el producto equivocado, la
+   * cantidad de más—, y el servidor solo lo permite dentro del turno abierto.
+   */
+  const cancelLast = async (): Promise<void> => {
+    if (!store || !receipt) return;
+    const reason = prompt(
+      `¿Por qué se anula la venta ${receipt.saleNumber}?\nEl motivo queda en el historial.`,
+    );
+    if (!reason || reason.trim().length < 5) return;
+    setIsBusy(true);
+    try {
+      await cancelSale({
+        storeUuid: store.uuid,
+        uuid: receipt.uuid,
+        reason,
+      });
+      setPanel(null);
+      setReceipt(null);
+      await refreshAfterSale();
+      notify("Venta anulada. La mercadería volvió al estante.");
+    } catch (error: unknown) {
+      notify(errorText(error));
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
+  // ─── Pintado ────────────────────────────────────────────────────────────
+
+  if (isShellLoading || !isShiftResolved) {
+    return (
+      <div
+        className="grid min-h-dvh place-items-center bg-fondo"
+        role="status"
+        aria-live="polite"
+      >
+        <div className="w-full max-w-sm space-y-3 px-6">
+          <div className="h-12 animate-pulse rounded-tarjeta bg-superficie-2" />
+          <div className="h-40 animate-pulse rounded-tarjeta bg-superficie-2" />
+        </div>
+        <span className="sr-only">Abriendo el punto de venta…</span>
+      </div>
+    );
+  }
+
+  if (!store || !branch) {
+    return (
+      <div className="grid min-h-dvh place-items-center bg-fondo p-6 text-center">
+        <div className="max-w-sm">
+          <p className="text-lg font-semibold text-texto">
+            Todavía no hay una tienda asignada
+          </p>
+          <p className="mt-1.5 text-sm text-tenue">
+            El punto de venta necesita una tienda con al menos una sucursal.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid h-dvh grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] overflow-hidden">
+      <header className="flex h-12 items-center gap-3.5 bg-indigo px-3.5 text-[#ECEEFA]">
+        <Logo tone="dark" variant="mark" size={21} />
+        <span className="hidden text-sm text-[#ECEEFA]/80 sm:inline">
+          {store.name} · {branch.name}
+        </span>
+
+        <button
+          type="button"
+          onClick={() =>
+            session ? void openCashCount() : setPanel("openRegister")
+          }
+          className="ml-auto flex h-8.5 items-center gap-2 rounded-full px-3 text-[13px] text-[#ECEEFA]/85 transition-colors hover:bg-[#ECEEFA]/12 hover:text-[#ECEEFA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
+        >
+          <span
+            className={`h-2 w-2 shrink-0 rounded-full ${session ? "bg-exito" : "bg-error"}`}
+          />
+          {session ? (
+            <>
+              {session.cashRegister?.name ?? "Caja"} abierta
+              <span className="hidden sm:inline">
+                {" "}
+                · desde las {formatTime(session.openedAt)}
+              </span>
+            </>
+          ) : (
+            "Caja cerrada"
+          )}
+        </button>
+
+        <a
+          href="/dashboard"
+          className="flex h-9 items-center gap-2 rounded-campo px-3 text-sm text-[#ECEEFA]/85 transition-colors hover:bg-[#ECEEFA]/12 hover:text-[#ECEEFA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
+        >
+          <LogOut size={16} aria-hidden="true" />
+          Salir
+        </a>
+      </header>
+
+      <div className="grid min-h-0 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_372px]">
+        <CatalogGrid
+          items={items}
+          inCart={inCart}
+          categories={categories}
+          categoryUuid={categoryUuid}
+          onCategory={setCategoryUuid}
+          search={search}
+          onSearch={setSearch}
+          onScan={() => void scan()}
+          onAdd={addItem}
+          isLoading={isCatalogLoading}
+          searchRef={searchRef}
+        />
+
+        <CartPanel
+          lines={lines}
+          onQuantity={changeQuantity}
+          onRemove={removeLine}
+          customers={customers}
+          customerUuid={customerUuid}
+          onCustomer={setCustomerUuid}
+          discount={discount}
+          note={note}
+          parkedCount={parked.length}
+          onPark={() => void park()}
+          onViewParked={() => setPanel("parked")}
+          onDiscount={() => setPanel("discount")}
+          onNote={() => setPanel("note")}
+          onCharge={() => {
+            setPanelError(null);
+            setPanel("checkout");
+          }}
+          onClear={() => {
+            if (confirm(`¿Vaciar el carrito? Son ${pieces} artículos.`)) {
+              clearCart();
+            }
+          }}
+          isBusy={isBusy}
+        />
+      </div>
+
+      {!session ? (
+        <ClosedRegisterWall onOpen={() => setPanel("openRegister")} />
+      ) : null}
+
+      {toast ? (
+        <p
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-4 left-1/2 z-60 flex max-w-[92vw] -translate-x-1/2 items-center gap-2.5 rounded-full bg-indigo px-4 py-2.5 text-sm font-medium text-[#ECEEFA] shadow-lg"
+        >
+          <TriangleAlert size={15} aria-hidden="true" className="shrink-0" />
+          {toast}
+        </p>
+      ) : null}
+
+      {panel === "checkout" ? (
+        <CheckoutDialog
+          total={total}
+          itemCount={pieces}
+          methods={methods}
+          customer={customer}
+          onClose={() => setPanel(null)}
+          onCharge={(choice) => void charge(choice)}
+          isBusy={isBusy}
+          error={panelError}
+        />
+      ) : null}
+
+      {panel === "receipt" && receipt ? (
+        <ReceiptDialog
+          receipt={receipt}
+          onCancelSale={() => void cancelLast()}
+          isBusy={isBusy}
+          onClose={() => {
+            setPanel(null);
+            setReceipt(null);
+            focusSearch();
+          }}
+        />
+      ) : null}
+
+      {panel === "discount" ? (
+        <DiscountDialog
+          gross={gross}
+          current={discount}
+          onClose={() => setPanel(null)}
+          onApply={(applied) => {
+            setDiscount(applied);
+            setPanel(null);
+            focusSearch();
+          }}
+        />
+      ) : null}
+
+      {panel === "note" ? (
+        <NoteDialog
+          current={note}
+          onClose={() => setPanel(null)}
+          onSave={(saved) => {
+            setNote(saved);
+            setPanel(null);
+            focusSearch();
+          }}
+        />
+      ) : null}
+
+      {panel === "parked" ? (
+        <ParkedSalesDialog
+          sales={parked}
+          onClose={() => setPanel(null)}
+          onResume={(uuid) => void resume(uuid)}
+          onDiscard={(uuid) => void discard(uuid)}
+          isBusy={isBusy}
+        />
+      ) : null}
+
+      {panel === "openRegister" ? (
+        <OpenRegisterDialog
+          registers={registers}
+          onClose={() => setPanel(null)}
+          onOpen={(uuid, amount) => void openRegister(uuid, amount)}
+          isBusy={isBusy}
+          error={panelError}
+        />
+      ) : null}
+
+      {panel === "cashCount" ? (
+        <CashCountDialog
+          summary={summary}
+          onClose={() => setPanel(null)}
+          onMovement={() => {
+            setPanelError(null);
+            setPanel("movement");
+          }}
+          onCloseShift={() => {
+            setPanelError(null);
+            setPanel("closeShift");
+          }}
+        />
+      ) : null}
+
+      {panel === "movement" ? (
+        <CashMovementDialog
+          onClose={() => void openCashCount()}
+          onSave={(type, amount, reason) =>
+            void saveMovement(type, amount, reason)
+          }
+          isBusy={isBusy}
+          error={panelError}
+        />
+      ) : null}
+
+      {panel === "closeShift" && summary ? (
+        <CloseShiftDialog
+          expected={summary.expectedAmount}
+          onClose={() => setPanel("cashCount")}
+          onConfirm={(counted, notes) => void closeShift(counted, notes)}
+          isBusy={isBusy}
+          error={panelError}
+        />
+      ) : null}
+    </div>
+  );
+};
+
+export default PosView;

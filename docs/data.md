@@ -104,10 +104,10 @@ Las operaciones ligadas a un solo componente pueden ir inline con `gql`.
 
 ### El store todavía no usa Apollo
 
-Las pantallas escritas del store —login, sucursales, auditoría y **reportes**—
-consultan con `fetch` directo desde módulos de `@nicore/data`
-(`audit.ts`, `branches.ts`, `shell-context.ts`, `store-reports.ts`), no con
-`useQuery`. No es una decisión distinta de la de arriba: es que todavía no hay
+Las pantallas escritas del store —login, sucursales, auditoría, **reportes**,
+**punto de venta** y **caja**— consultan con `fetch` directo desde módulos de
+`@nicore/data` (`audit.ts`, `branches.ts`, `shell-context.ts`,
+`store-reports.ts`, `pos.ts`, `cash.ts`), no con `useQuery`. No es una decisión distinta de la de arriba: es que todavía no hay
 ninguna pantalla del store que gane algo con la caché normalizada, y montar
 Apollo para esto lo cargaría en el primer render de cada ruta.
 
@@ -125,6 +125,23 @@ Dos detalles de esas funciones:
 - **`storeUuid` es obligatorio** y no es un descuido del esquema: los reportes
   agrupan las fechas en la zona de esa tienda, y con varias no habría una sola
   zona que aplicar. Ver `pos-be/docs/dashboards.md`.
+
+`pos.ts` y `cash.ts` son los dos módulos del mostrador. `pos.ts` cubre la venta
+—`fetchCatalog`, `createSale`, `parkSale`, `cancelSale`, y el turno visto desde
+el punto de venta—; `cash.ts` cubre lo que se revisa después —`fetchCashShifts`,
+`fetchCashMovements`— y el alta de cajas registradoras.
+
+Tres cosas de esos dos módulos:
+
+- **Los errores del backend se muestran tal cual.** Están escritos para quien
+  está en el mostrador —"Solo quedan 2 de Cemento y se están vendiendo 5"—, y
+  traducirlos a un mensaje genérico pierde justo la parte accionable.
+- **`isActive` no pasa por el limpiador de filtros vacíos.** El limpiador quita
+  `undefined`, `null` y `""`; `false` es un filtro legítimo —"enseñame las
+  desactivadas"— y se pasa aparte.
+- **`storeUuid` y `branchUuid` son obligatorios en el catálogo del POS.** La
+  existencia que se pinta en la rejilla es la de esa sucursal, no la de la
+  tienda: sin sucursal no hay un número correcto que mostrar.
 
 Quien reemplaza a `fetchPolicy` en el store es `hooks/useReport.ts`: no cachea
 entre montajes, y dentro de la pantalla no vuelve a pedir nada si la clave de la

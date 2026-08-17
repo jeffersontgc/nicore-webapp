@@ -1,0 +1,325 @@
+"use client";
+
+import React from "react";
+import type { PaymentMethod, PosCustomer } from "@nicore/data";
+import { Banknote, CreditCard, HandCoins, TriangleAlert } from "lucide-react";
+
+import Button from "@/components/ui/button";
+import Modal from "@/components/ui/modal";
+import Money from "@/components/ui/money";
+import { customerName, formatCordobas } from "@/lib/pos-visual";
+
+/** Lo que la pantalla arma y el orquestador manda al servidor. */
+export interface ChargeChoice {
+  paymentMethodUuid?: string;
+  amount: number;
+  creditAmount: number;
+  overLimitApproved: boolean;
+}
+
+interface Props {
+  total: number;
+  itemCount: number;
+  methods: PaymentMethod[];
+  customer: PosCustomer | null;
+  onClose: () => void;
+  onCharge: (choice: ChargeChoice) => void;
+  isBusy: boolean;
+  /** Error del servidor. Se muestra dentro del diálogo, no en un toast. */
+  error: string | null;
+}
+
+const ICON: Record<string, React.ComponentType<{ size?: number }>> = {
+  CASH: Banknote,
+  CARD: CreditCard,
+  BANK_TRANSFER: CreditCard,
+};
+
+/** Los billetes con los que de verdad se paga en Nicaragua. */
+const BILLS = [50, 100, 200, 500, 1000];
+
+/**
+ * El cobro.
+ *
+ * Cuatro decisiones que vienen de cómo se cobra en un mostrador:
+ *
+ * - **Los atajos de billete salen del total**, no de una lista fija: ofrecer
+ *   "C$ 500" cuando la venta va en 1.200 no le sirve a nadie.
+ * - **El vuelto aparece recién al teclear el monto.** Antes muestra cero, no el
+ *   total: un "vuelto C$ 1.553" cuando no se ha recibido nada se lee mal.
+ * - **Fiar admite un abono.** "Me paga cien y le fío el resto" es la mitad de
+ *   los fiados de una pulpería; obligar a que sea todo o nada empuja al cajero
+ *   a hacer dos ventas.
+ * - **Pasarse del límite no bloquea**: pide una confirmación explícita, que es
+ *   la huella de que alguien lo autorizó.
+ */
+const CheckoutDialog = ({
+  total,
+  itemCount,
+  methods,
+  customer,
+  onClose,
+  onCharge,
+  isBusy,
+  error,
+}: Props) => {
+  const cashMethod = methods.find((m) => m.type === "CASH") ?? null;
+  const chargeable = methods.filter((m) => m.type !== "CREDIT");
+
+  const [methodUuid, setMethodUuid] = React.useState<string>(
+    cashMethod?.uuid ?? chargeable[0]?.uuid ?? "",
+  );
+  const [onCredit, setOnCredit] = React.useState<boolean>(false);
+  const [receivedText, setReceivedText] = React.useState<string>("");
+  const [downPaymentText, setDownPaymentText] = React.useState<string>("");
+  const [approved, setApproved] = React.useState<boolean>(false);
+
+  const selected = chargeable.find((m) => m.uuid === methodUuid) ?? null;
+  const isCash = selected?.type === "CASH";
+
+  const received = parseFloat(receivedText.replace(/[^\d.]/g, "")) || 0;
+  const downPayment = Math.min(
+    parseFloat(downPaymentText.replace(/[^\d.]/g, "")) || 0,
+    total,
+  );
+  const creditAmount = onCredit ? Math.max(total - downPayment, 0) : 0;
+  const due = total - creditAmount;
+  const change = received > 0 ? received - due : 0;
+  const isShort = received > 0 && change < 0;
+
+  const canCharge = onCredit
+    ? Boolean(customer)
+    : !isCash || received >= due;
+
+  const submit = (): void => {
+    if (onCredit) {
+      onCharge({
+        paymentMethodUuid: downPayment > 0 ? cashMethod?.uuid : undefined,
+        amount: downPayment,
+        creditAmount,
+        overLimitApproved: approved,
+      });
+      return;
+    }
+    onCharge({
+      paymentMethodUuid: methodUuid,
+      // Con tarjeta se cobra el total exacto; en efectivo, lo que puso el
+      // cliente: el servidor calcula el vuelto y lo saca de la gaveta.
+      amount: isCash ? Math.max(received, due) : due,
+      creditAmount: 0,
+      overLimitApproved: false,
+    });
+  };
+
+  const shortcuts = [...BILLS.filter((b) => b >= due).slice(0, 3), due];
+
+  return (
+    <Modal
+      title="Cobrar"
+      subtitle={
+        <>
+          <span className="cifra font-semibold text-texto">
+            {formatCordobas(total)}
+          </span>{" "}
+          · {itemCount} {itemCount === 1 ? "artículo" : "artículos"}
+        </>
+      }
+      size="md"
+      onClose={onClose}
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose} disabled={isBusy}>
+            Volver
+          </Button>
+          <Button
+            onClick={submit}
+            disabled={!canCharge}
+            loading={isBusy}
+            loadingText="Registrando…"
+          >
+            {onCredit ? "Fiar esta venta" : `Cobrar ${formatCordobas(due)}`}
+          </Button>
+        </>
+      }
+    >
+      <div className="space-y-5">
+        <div>
+          <span className="mb-2 block text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase">
+            Forma de pago
+          </span>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {chargeable.map((m) => {
+              const Icon = ICON[m.type] ?? Banknote;
+              const isActive = !onCredit && m.uuid === methodUuid;
+              return (
+                <button
+                  key={m.uuid}
+                  type="button"
+                  aria-pressed={isActive}
+                  onClick={() => {
+                    setOnCredit(false);
+                    setMethodUuid(m.uuid);
+                  }}
+                  className={`flex h-[74px] flex-col items-center justify-center gap-1.5 rounded-campo border text-[13.5px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
+                    isActive
+                      ? "border-violeta bg-violeta-suave font-semibold text-violeta-texto"
+                      : "border-borde bg-superficie-2 font-medium text-texto hover:border-violeta/40"
+                  }`}
+                >
+                  <Icon size={20} />
+                  {m.name}
+                </button>
+              );
+            })}
+
+            <button
+              type="button"
+              aria-pressed={onCredit}
+              onClick={() => setOnCredit(true)}
+              className={`flex h-[74px] flex-col items-center justify-center gap-1.5 rounded-campo border text-[13.5px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
+                onCredit
+                  ? "border-violeta bg-violeta-suave font-semibold text-violeta-texto"
+                  : "border-borde bg-superficie-2 font-medium text-texto hover:border-violeta/40"
+              }`}
+            >
+              <HandCoins size={20} />
+              Fiado
+            </button>
+          </div>
+        </div>
+
+        {!onCredit && isCash ? (
+          <div>
+            <label
+              htmlFor="recibido"
+              className="mb-2 block text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase"
+            >
+              Con cuánto paga
+            </label>
+            <input
+              id="recibido"
+              type="text"
+              inputMode="decimal"
+              autoComplete="off"
+              value={receivedText}
+              onChange={(e) => setReceivedText(e.target.value)}
+              className="cifra h-16 w-full rounded-campo border border-borde bg-superficie-2 px-4 text-right text-3xl font-bold text-texto focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+            />
+
+            <div className="mt-2.5 flex flex-wrap gap-2">
+              {shortcuts.map((n, i) => (
+                <button
+                  key={`${n}-${i}`}
+                  type="button"
+                  onClick={() => setReceivedText(n.toFixed(2))}
+                  className="cifra h-11 rounded-full border border-borde px-4 text-[15px] font-semibold text-texto transition-colors hover:border-violeta hover:text-violeta-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
+                >
+                  {n === due ? "Justo" : formatCordobas(n)}
+                </button>
+              ))}
+            </div>
+
+            <div
+              className={`mt-4 flex items-baseline justify-between rounded-campo px-4 py-3.5 ${
+                isShort ? "bg-error/10" : "bg-superficie-2"
+              }`}
+            >
+              <span
+                className={`text-[11px] font-semibold tracking-[0.1em] uppercase ${
+                  isShort ? "text-error" : "text-tenue"
+                }`}
+              >
+                {isShort ? "Falta" : "Vuelto"}
+              </span>
+              <span
+                className={`cifra text-3xl font-bold tracking-tight ${
+                  isShort ? "text-error" : "text-texto"
+                }`}
+              >
+                <Money amount={Math.abs(change)} />
+              </span>
+            </div>
+          </div>
+        ) : null}
+
+        {onCredit ? (
+          <div className="space-y-3">
+            {!customer ? (
+              <p
+                role="alert"
+                className="flex items-start gap-2.5 rounded-campo bg-aviso/12 px-3.5 py-3 text-[13.5px] font-medium text-aviso"
+              >
+                <TriangleAlert size={17} aria-hidden="true" className="mt-px shrink-0" />
+                Para fiar hay que elegir al cliente en el carrito. Sin nombre no
+                hay a quién cobrarle después.
+              </p>
+            ) : (
+              <>
+                <p className="rounded-campo bg-superficie-2 px-3.5 py-3 text-[13.5px] text-tenue">
+                  <b className="font-semibold text-texto">
+                    {customerName(customer)}
+                  </b>{" "}
+                  se lleva {formatCordobas(total)}. Esta venta{" "}
+                  <b className="font-semibold text-texto">no entra a la caja</b>.
+                </p>
+
+                <div>
+                  <label
+                    htmlFor="abono"
+                    className="mb-2 block text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase"
+                  >
+                    Abona ahora (opcional)
+                  </label>
+                  <input
+                    id="abono"
+                    type="text"
+                    inputMode="decimal"
+                    autoComplete="off"
+                    value={downPaymentText}
+                    onChange={(e) => setDownPaymentText(e.target.value)}
+                    placeholder="0.00"
+                    className="cifra h-14 w-full rounded-campo border border-borde bg-superficie-2 px-4 text-right text-2xl font-bold text-texto focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                  />
+                  <p className="mt-2 text-[13px] text-tenue">
+                    Queda a crédito{" "}
+                    <b className="cifra font-semibold text-texto">
+                      <Money amount={creditAmount} />
+                    </b>
+                  </p>
+                </div>
+
+                <label className="flex cursor-pointer items-start gap-2.5 rounded-campo border border-borde px-3.5 py-3 text-[13.5px] text-texto">
+                  <input
+                    type="checkbox"
+                    checked={approved}
+                    onChange={(e) => setApproved(e.target.checked)}
+                    className="mt-0.5 h-4 w-4 accent-[var(--violeta)]"
+                  />
+                  <span>
+                    El dueño autoriza pasar del límite de crédito
+                    <span className="mt-0.5 block text-xs text-tenue">
+                      Marcalo solo si hace falta. El servidor rechaza la venta si
+                      se pasa y esto no viene marcado.
+                    </span>
+                  </span>
+                </label>
+              </>
+            )}
+          </div>
+        ) : null}
+
+        {error ? (
+          <p
+            role="alert"
+            className="flex items-start gap-2.5 rounded-campo border border-error/30 bg-error/10 px-3.5 py-3 text-sm font-medium text-error"
+          >
+            <TriangleAlert size={17} aria-hidden="true" className="mt-px shrink-0" />
+            {error}
+          </p>
+        ) : null}
+      </div>
+    </Modal>
+  );
+};
+
+export default CheckoutDialog;

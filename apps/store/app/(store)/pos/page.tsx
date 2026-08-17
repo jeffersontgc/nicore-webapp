@@ -1,14 +1,11 @@
+import type { Metadata } from "next";
+
+import PosView from "@/components/pos/pos-view";
+
+export const metadata: Metadata = { title: "Punto de venta · Nicore" };
+
 const PosPage = () => {
-  return (
-    <div className="px-8 py-8 max-w-[1540px] mx-auto space-y-6">
-      <header className="space-y-1">
-        <h1 className="text-2xl font-bold tracking-tight text-texto">
-          Punto de venta
-        </h1>
-        <p className="text-sm text-tenue">Escanear, cobrar y fiar.</p>
-      </header>
-    </div>
-  );
+  return <PosView />;
 };
 
 export default PosPage;

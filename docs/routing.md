@@ -91,10 +91,8 @@ Layout `(store)/layout.tsx`: `ApolloWrapper` y, pendiente, el `AppShell`.
 | Ruta | Descripción |
 |---|---|
 | `/dashboard` | Ventas del día, caja, por cobrar y stock bajo |
-| `/pos` | **Punto de venta.** La pantalla principal |
-| `/caja` | Estado del turno, movimientos, arqueo |
-| `/caja/cierre` | Cierre de turno: conteo y diferencia |
-| `/caja/historial` | Turnos cerrados con su diferencia |
+| `/pos` | **Implementada.** Punto de venta a pantalla completa: rejilla, carrito, cobro, fiado, pausadas y el turno |
+| `/caja` | **Implementada.** El turno abierto con su arqueo y su libro, y el historial de turnos con el detalle de cada uno |
 | `/inventario` | Existencias por sucursal |
 | `/inventario/movimientos` | Libro de movimientos |
 | `/inventario/ajustes` | Corrección de existencias con su motivo |
@@ -111,7 +109,7 @@ Layout `(store)/layout.tsx`: `ApolloWrapper` y, pendiente, el `AppShell`.
 | `/config` | Tienda y ajustes de operación |
 | `/config/sucursales` | Sucursales y sus ajustes propios |
 | `/config/usuarios` | Vendedores con acceso al punto de venta |
-| `/config/cajas` | Cajas registradoras por sucursal |
+| `/config/cajas` | **Implementada.** Alta y edición de cajas registradoras. Solo el dueño escribe; sin una caja activa, el punto de venta no puede abrir turno |
 
 ## `apps/console` — superadministrador
 

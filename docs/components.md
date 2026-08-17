@@ -330,15 +330,16 @@ reescribe: una copia a mano se desincroniza en la primera migración.
 
 ## `apps/store/components/`
 
-De todo lo que sigue, **solo existen tres archivos**: los que necesitó el login.
-El resto está planificado.
+Lo marcado como escrito existe; el resto está planificado.
 
 | Archivo | Estado |
 |---|---|
 | `ui/` — `button`, `text-field`, `money`, `scroller`, `modal`, `select`, `status-chip`, `pagination`, `inherit-toggle`, `date-range-field`, `card`, `section`, `stat-card`, `table`, `bar-chart`, `empty-state`, `error-note` | Escrito |
 | `auditoria/` — vista y diálogo de detalle | Escrito |
-| `config/` — sucursales y su configuración | Escrito |
+| `config/` — sucursales, su configuración y las cajas registradoras | Escrito |
 | `reportes/` — las ocho secciones del reporte | Escrito |
+| `pos/` — rejilla, carrito y los diálogos de cobro y de turno | Escrito |
+| `caja/` — arqueo, libro de la gaveta e historial de turnos | Escrito |
 | `layout/` — `app-shell`, `sidebar`, `topbar`, `user-menu`, `logo`, `nav.ts`, `shell-provider` | Escrito |
 | `search/command-palette.tsx` | Escrito, con datos de ejemplo |
 | `auth/` — login, recuperar y restablecer contraseña | Escrito |
@@ -526,41 +527,81 @@ hora—, y para nada más.
 
 ### Punto de venta — `components/pos/`
 
-El módulo con más peso. Se usa de pie, con fila esperando.
+El módulo con más peso. Se usa de pie, con fila esperando, y por eso va a
+pantalla completa: `AppShell` lo deja sin barra lateral ni contenedor, y cada
+píxel de cromo es un píxel menos de rejilla.
 
 | Componente | Archivo | Rol |
 |---|---|---|
-| `PosView` | `pos-view.tsx` | Orquestador de la pantalla |
-| `ScanField` | `scan-field.tsx` | Campo de escaneo. **Mantiene y recupera el foco** |
-| `ProductSearch` | `product-search.tsx` | Búsqueda por nombre con debounce de 300 ms |
-| `Cart` | `cart.tsx` | Líneas de la venta |
-| `CartLine` | `cart-line.tsx` | Producto, cantidad editable, total |
-| `PaymentPanel` | `payment-panel.tsx` | Subtotal, impuesto, total y acciones |
-| `PaymentDialog` | `payment-dialog.tsx` | Cobro: método, recibido, vuelto |
-| `CreditDialog` | `credit-dialog.tsx` | Fiar: cliente, crédito disponible, vencimiento |
-| `CreditBanner` | `credit-banner.tsx` | Aviso de deuda del cliente en el carrito |
+| `PosView` | `pos-view.tsx` | Orquestador: carrito, catálogo, turno y todos los diálogos |
+| `CatalogGrid` | `catalog-grid.tsx` | Rejilla de productos, con el campo que es buscador **y** lector |
+| `CartPanel` | `cart-panel.tsx` | Líneas, cliente, totales previstos y las acciones de la venta |
+| `CheckoutDialog` | `checkout-dialog.tsx` | Cobro: método, recibido, vuelto y fiado con abono |
+| `OpenRegisterDialog`, `CashMovementDialog`, `CloseShiftDialog`, `ClosedRegisterWall` | `shift-dialogs.tsx` | El turno: abrir, mover efectivo, cerrar, y la pared cuando no hay caja |
+| `DiscountDialog`, `NoteDialog`, `ParkedSalesDialog`, `ReceiptDialog` | `extras-dialogs.tsx` | Descuento, nota, pausadas y el ticket |
 
-`ScanField` y `ProductSearch` están separados porque **se comportan al revés**:
-el escaneo dispara con el Enter del lector, sin debounce; la búsqueda por nombre
-espera 300 ms. Meterlos en un solo componente termina con un debounce aplicado
-al escaneo y una cola más lenta.
+**El buscador y el lector comparten campo pero no comportamiento.** El lector
+escribe trece caracteres en milisegundos y termina con Enter: ahí se resuelve
+exacto y se agrega sin pasar por la rejilla. Escribir un nombre a mano filtra con
+300 ms de retraso. Meterle ese retraso al escaneo es metérselo a cada producto de
+la cola.
 
-El impuesto solo se pinta si `tax_enabled` está encendido: una línea
-"IVA: C$0.00" en una pulpería de cuota fija parece un fallo del sistema. Ver
-`pos-be/docs/taxes.md`.
+**El campo de escaneo recupera el foco después de cada acción.** Si lo pierde, el
+siguiente escaneo se escribe en la nada y el cajero lo descubre tarde: con el
+cliente ya pagando y una línea de menos.
+
+**Los totales del carrito son una previsión, no la verdad.** El impuesto por
+variante y el prorrateo del descuento los resuelve el servidor al cobrar, y el
+ticket que vuelve es el que manda. Se calculan igual en la pantalla porque el
+cajero tiene que poder decir cuánto es antes de tocar nada. El impuesto solo se
+pinta si de verdad hubo: una línea "IVA C$0.00" en una pulpería de cuota fija
+parece un fallo del sistema. Ver `pos-be/docs/taxes.md`.
+
+**Sin caja abierta la pantalla se tapa con una pared**, no con un aviso. Una
+venta sin turno quedaría fuera del arqueo y del corte del día; dejar la pantalla
+usable con un cartelito encima invita a intentarlo.
 
 ### Caja — `components/caja/`
 
+Es el otro lado del punto de venta: el POS abre y cierra el turno con el cliente
+enfrente, y `/caja` es donde se **revisa**. Por eso lo que en el POS es un
+diálogo —el arqueo— aquí está desplegado sobre la página, y lo que en el POS no
+cabe —el libro de la gaveta y los turnos anteriores— aquí es el contenido.
+
 | Componente | Archivo | Rol |
 |---|---|---|
-| `SessionStatus` | `session-status.tsx` | Turno abierto, cajero, hora de apertura |
-| `OpenSessionDialog` | `open-session-dialog.tsx` | Apertura con fondo inicial |
-| `CloseSessionDialog` | `close-session-dialog.tsx` | Conteo físico y diferencia |
-| `MovementsList` | `movements-list.tsx` | Movimientos del turno |
-| `ShiftSummary` | `shift-summary.tsx` | Esperado, contado, diferencia |
+| `CashView` | `cash-view.tsx` | Orquestador: turno abierto, libro, historial |
+| `ShiftSummary` | `shift-summary.tsx` | El arqueo en dos mitades. Lo comparte con el diálogo del POS |
+| `MovementBook` | `movement-book.tsx` | El libro de la gaveta, con **saldo corrido** |
+| `ShiftHistory` | `shift-history.tsx` | Turnos anteriores con su diferencia |
+| `ShiftDetailDialog` | `shift-detail-dialog.tsx` | Un turno pasado entero: cierre, arqueo y libro |
 
-`CloseSessionDialog` muestra la diferencia **después** de teclear el conteo,
-nunca antes: si el cajero ve el esperado primero, escribe ese número.
+Los tres diálogos de acción —abrir, movimiento, cierre— son los de
+`components/pos/shift-dialogs.tsx`, importados y no copiados: abrir con un fondo
+distinto según la pantalla desde donde se abra sería el peor error posible en
+esta parte del sistema. Por lo mismo `ShiftSummary` vive aquí y lo consume el
+POS: la cuenta del arqueo no puede tener dos versiones según dónde se mire.
+
+**El arqueo está partido en dos y esa partición es el punto.** Arriba lo que
+está en la gaveta; abajo lo que se registró en el turno y no la tocó. Sumar las
+dos mitades es el error clásico del cierre —la tarjeta no se cuenta, la venta
+fiada tampoco— y por eso ni siquiera hay un total que las junte.
+
+**El libro lleva saldo corrido, y esa columna es la razón de que exista.** Sin
+ella hay una lista de importes sueltos y la pregunta que trae a alguien ahí
+—"¿de dónde salieron los C$ 3.240 que dice el arqueo?"— sigue sin respuesta. El
+signo de cada asiento sale de `lib/cash-labels.ts`, que copia el criterio del
+servidor: si se desviara, el libro dejaría de cuadrar con el arqueo y nadie
+sabría cuál de los dos miente.
+
+**El historial no lleva fila de totales.** Sumar la columna del fondo inicial
+inventaría dinero que nunca existió —si Juan abrió con C$ 500 y María también,
+son los mismos billetes— y sumar los conteos daría el mismo disparate. Lo único
+que se suma en un día son las diferencias, y eso es un reporte.
+
+`CloseShiftDialog` muestra el esperado y la diferencia **después** de teclear el
+conteo, nunca antes: si el cajero ve el esperado primero, escribe ese número y
+el arqueo deja de medir nada.
 
 ### Resto
 
