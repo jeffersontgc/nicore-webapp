@@ -1,14 +1,11 @@
+import type { Metadata } from "next";
+
+import CustomersView from "@/components/clientes/customers-view";
+
+export const metadata: Metadata = { title: "Clientes · Nicore" };
+
 const ClientesPage = () => {
-  return (
-    <div className="px-8 py-8 max-w-[1540px] mx-auto space-y-6">
-      <header className="space-y-1">
-        <h1 className="text-2xl font-bold tracking-tight text-texto">
-          Clientes
-        </h1>
-        <p className="text-sm text-tenue">Clientes de la tienda y su cuenta de crédito.</p>
-      </header>
-    </div>
-  );
+  return <CustomersView />;
 };
 
 export default ClientesPage;

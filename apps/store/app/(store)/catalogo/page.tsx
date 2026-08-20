@@ -1,14 +1,11 @@
+import type { Metadata } from "next";
+
+import CatalogView from "@/components/catalogo/catalog-view";
+
+export const metadata: Metadata = { title: "Catálogo · Nicore" };
+
 const CatalogoPage = () => {
-  return (
-    <div className="px-8 py-8 max-w-[1540px] mx-auto space-y-6">
-      <header className="space-y-1">
-        <h1 className="text-2xl font-bold tracking-tight text-texto">
-          Catálogo
-        </h1>
-        <p className="text-sm text-tenue">Productos, variantes y precios.</p>
-      </header>
-    </div>
-  );
+  return <CatalogView />;
 };
 
 export default CatalogoPage;

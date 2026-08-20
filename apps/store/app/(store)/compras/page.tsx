@@ -1,13 +1,27 @@
+import { Suspense } from "react";
+import type { Metadata } from "next";
+
+import PurchasesView from "@/components/compras/purchases-view";
+
+export const metadata: Metadata = { title: "Compras · Nicore" };
+
+/**
+ * La vista lee `?proveedor=` de la URL —de ahí entra el enlace de la ficha del
+ * proveedor—, y `useSearchParams` obliga a envolverla en `Suspense`.
+ */
 const ComprasPage = () => {
   return (
-    <div className="px-8 py-8 max-w-[1540px] mx-auto space-y-6">
-      <header className="space-y-1">
-        <h1 className="text-2xl font-bold tracking-tight text-texto">
-          Compras
-        </h1>
-        <p className="text-sm text-tenue">Órdenes, recepciones y facturas de proveedor.</p>
-      </header>
-    </div>
+    <Suspense
+      fallback={
+        <div className="space-y-4" role="status" aria-live="polite">
+          <div className="h-24 animate-pulse rounded-tarjeta bg-superficie-2" />
+          <div className="h-72 animate-pulse rounded-tarjeta bg-superficie-2" />
+          <span className="sr-only">Cargando compras…</span>
+        </div>
+      }
+    >
+      <PurchasesView />
+    </Suspense>
   );
 };
 

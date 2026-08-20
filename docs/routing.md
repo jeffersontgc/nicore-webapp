@@ -2,10 +2,12 @@
 
 App Router de Next.js.
 
-> **Estado: estructura creada.** Las 51 `page.tsx` existen con su contenedor y su
+> **Estado: en construcción.** Las `page.tsx` existen con su contenedor y su
 > encabezado. Escritas de verdad: el login y el panel del console, y en el store
-> el login, la recuperación de contraseña, sucursales, auditoría y **reportes**.
-> El resto son esqueletos.
+> el login, la recuperación de contraseña, sucursales, auditoría, **reportes**,
+> **punto de venta**, **caja**, **cajas registradoras**, **catálogo**,
+> **inventario**, **compras**, **proveedores**, **clientes**, **fiado**,
+> **entregas**, **gastos** y **tipo de cambio**. El resto son esqueletos.
 
 Son **dos apps**: `apps/store` (:3001) para dueños y vendedores, y
 `apps/console` (:3002) para el superadministrador. Cada una tiene su propio
@@ -93,18 +95,22 @@ Layout `(store)/layout.tsx`: `ApolloWrapper` y, pendiente, el `AppShell`.
 | `/dashboard` | Ventas del día, caja, por cobrar y stock bajo |
 | `/pos` | **Implementada.** Punto de venta a pantalla completa: rejilla, carrito, cobro, fiado, pausadas y el turno |
 | `/caja` | **Implementada.** El turno abierto con su arqueo y su libro, y el historial de turnos con el detalle de cada uno |
-| `/inventario` | Existencias por sucursal |
-| `/inventario/movimientos` | Libro de movimientos |
-| `/inventario/ajustes` | Corrección de existencias con su motivo |
-| `/inventario/traslados` | Envíos entre sucursales |
-| `/catalogo` | Productos y variantes |
-| `/catalogo/[uuid]` | Detalle del producto, con sus códigos de barras |
-| `/catalogo/nuevo` | Alta de producto |
-| `/clientes` | Clientes |
-| `/clientes/[uuid]` | Detalle, con su cuenta de fiado |
-| `/fiado` | Cuentas por cobrar y morosos |
-| `/compras` | Órdenes, recepciones y facturas de proveedor |
-| `/proveedores` | Proveedores y cuentas por pagar |
+| `/inventario` | **Implementada.** Existencias de menos a más, con valor, mínimos y filtros de agotado y por acabarse |
+| `/inventario/movimientos` | **Implementada.** El libro, con el documento que originó cada asiento y el saldo antes y después |
+| `/inventario/ajustes` | **Implementada.** Conteo físico: se escribe lo que hay y el sistema asienta la diferencia. Solo el dueño |
+| `/inventario/traslados` | **Implementada.** Armar, enviar, recibir y cancelar. Recibir lo puede hacer quien atiende el destino |
+| `/catalogo` | **Implementada.** Tabla con búsqueda por nombre, SKU o código, filtros por categoría y estado, y el de “por acabarse” |
+| `/catalogo/[uuid]` | **Implementada.** Variantes con precio, costo, margen y existencia; códigos de barras; existencia por sucursal |
+| `/catalogo/nuevo` | **Implementada.** Alta con precio, código y existencia inicial. Solo el dueño |
+| `/clientes` | **Implementada.** Directorio con saldo y disponible; alta rápida y filtros |
+| `/clientes/[uuid]` | **Implementada.** La ficha: fiado, sus compras y direcciones |
+| `/fiado` | **Implementada.** La cobranza: antigüedad de la cartera y abono desde la lista |
+| `/entregas` | **Implementada.** La pizarra de reparto: dieciséis filtros, el recorrido de estados y el cobro contra entrega |
+| `/gastos` | **Implementada.** En qué se va la plata: reparto por categoría, doce filtros y el ciclo de aprobar y pagar |
+| `/tipo-de-cambio` | **Implementada.** La oficial y la del negocio con su brecha, la serie del par, el convertidor y el histórico con nueve filtros. Borrar, solo el dueño |
+| `/compras` | **Implementada.** Cinco pestañas: por pagar, facturas, pedidos, entradas y devoluciones. Abre en “por pagar” |
+| `/proveedores` | **Implementada.** Directorio ordenado por lo vencido, con alta y filtros |
+| `/proveedores/[uuid]` | **Implementada.** La ficha: estado de cuenta, qué surte, contactos y direcciones |
 | `/reportes` | **Implementada.** Ocho pestañas: resumen, ventas, productos, existencias, fiado, caja, gastos y evolución. Solo el dueño |
 | `/config` | Tienda y ajustes de operación |
 | `/config/sucursales` | Sucursales y sus ajustes propios |

@@ -1,22 +1,11 @@
 import type { Metadata } from "next";
 
-import ModuleStub from "@/components/layout/module-stub";
+import AccountingView from "@/components/contabilidad/accounting-view";
 
 export const metadata: Metadata = { title: "Contabilidad · Nicore" };
 
-const Page = () => {
-  return (
-    <ModuleStub
-      title="Contabilidad"
-      description="Cuentas, asientos y saldos, para quien lleva libros."
-      available={[
-        "accounts — catálogo de cuentas",
-        "financialAccounts — cuentas financieras",
-        "journalEntries — asientos",
-        "journalEntry — detalle de un asiento",
-      ]}
-    />
-  );
+const ContabilidadPage = () => {
+  return <AccountingView />;
 };
 
-export default Page;
+export default ContabilidadPage;

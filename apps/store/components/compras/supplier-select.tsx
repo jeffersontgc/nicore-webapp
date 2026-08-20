@@ -1,0 +1,100 @@
+"use client";
+
+import React from "react";
+import {
+  fetchSuppliers,
+  supplierName,
+  type SupplierOption,
+} from "@nicore/data";
+
+interface Props {
+  storeUuid: string;
+  value: string;
+  onChange: (uuid: string, supplier: SupplierOption | null) => void;
+  label?: string;
+  /** Deja elegir "todos". En un formulario de alta no tiene sentido. */
+  allowEmpty?: boolean;
+  disabled?: boolean;
+}
+
+const FIELD =
+  "h-12 w-full rounded-campo border border-borde bg-superficie-2 px-3.5 text-[15px] text-texto disabled:opacity-60 focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta";
+
+/**
+ * El selector de proveedor.
+ *
+ * Es un desplegable y no un buscador porque una tienda tiene diez o veinte
+ * proveedores, no quinientos: con esa cantidad, ver la lista entera es más
+ * rápido que teclear. El día que sean cientos, esto se cambia por el mismo
+ * buscador con saldo que usa inventario.
+ *
+ * Enseña los **días de plazo** junto al nombre porque es lo que decide el
+ * vencimiento de la factura, y verlo al elegir evita la sorpresa después.
+ */
+const SupplierSelect = ({
+  storeUuid,
+  value,
+  onChange,
+  label = "Proveedor",
+  allowEmpty = false,
+  disabled = false,
+}: Props) => {
+  const [suppliers, setSuppliers] = React.useState<SupplierOption[]>([]);
+
+  React.useEffect((): (() => void) => {
+    let active = true;
+
+    fetchSuppliers({ storeUuid, status: "ACTIVE", take: 100 })
+      .then((page) => {
+        if (active) setSuppliers(page.data);
+      })
+      .catch(() => undefined);
+
+    return (): void => {
+      active = false;
+    };
+  }, [storeUuid]);
+
+  return (
+    <div>
+      <label
+        htmlFor="supplier-select"
+        className="mb-1.5 block text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase"
+      >
+        {label}
+      </label>
+      <select
+        id="supplier-select"
+        value={value}
+        disabled={disabled}
+        onChange={(e) =>
+          onChange(
+            e.target.value,
+            suppliers.find((s) => s.uuid === e.target.value) ?? null,
+          )
+        }
+        className={FIELD}
+      >
+        <option value="">
+          {allowEmpty ? "Todos los proveedores" : "Elegí un proveedor"}
+        </option>
+        {suppliers.map((supplier) => (
+          <option key={supplier.uuid} value={supplier.uuid}>
+            {supplierName(supplier)}
+            {supplier.paymentTermsDays > 0
+              ? ` · ${supplier.paymentTermsDays} días`
+              : ""}
+          </option>
+        ))}
+      </select>
+
+      {suppliers.length === 0 ? (
+        <p className="mt-1.5 text-xs text-tenue">
+          Todavía no hay proveedores activos. Se dan de alta en Proveedores.
+        </p>
+      ) : null}
+    </div>
+  );
+};
+
+export default SupplierSelect;

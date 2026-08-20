@@ -1,23 +1,11 @@
 import type { Metadata } from "next";
 
-import ModuleStub from "@/components/layout/module-stub";
+import RatesView from "@/components/tipo-de-cambio/rates-view";
 
 export const metadata: Metadata = { title: "Tipo de cambio · Nicore" };
 
-const Page = () => {
-  return (
-    <ModuleStub
-      title="Tipo de cambio"
-      description="La tasa córdoba–dólar con la que se convierte, y su histórico."
-      available={[
-        "exchangeRates — histórico de tasas",
-        "exchangeRate — tasa de una fecha",
-        "currencies — monedas",
-        "convertCurrency — convertir un monto",
-        "registerExchangeRate — registrar la tasa del día",
-      ]}
-    />
-  );
+const TipoDeCambioPage = () => {
+  return <RatesView />;
 };
 
-export default Page;
+export default TipoDeCambioPage;

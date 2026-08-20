@@ -1,0 +1,234 @@
+"use client";
+
+import React from "react";
+import {
+  fetchPaymentMethods,
+  type PaymentMethod,
+  type PurchaseInvoiceRow,
+} from "@nicore/data";
+import { TriangleAlert } from "lucide-react";
+
+import Button from "@/components/ui/button";
+import Modal from "@/components/ui/modal";
+import Money from "@/components/ui/money";
+import { formatDate, toNumber } from "@/lib/purchase-labels";
+
+interface Props {
+  storeUuid: string;
+  invoice: PurchaseInvoiceRow;
+  onClose: () => void;
+  onConfirm: (values: {
+    amount: number;
+    paymentMethodUuid?: string;
+    reference: string;
+  }) => void;
+  isBusy: boolean;
+  error: string | null;
+}
+
+const FIELD =
+  "h-12 w-full rounded-campo border border-borde bg-superficie-2 px-3.5 text-base text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta";
+const LABEL =
+  "mb-1.5 block text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase";
+
+/**
+ * Pagarle al proveedor.
+ *
+ * **Viene puesto el saldo completo**, porque pagar la factura entera es lo que
+ * se hace nueve de cada diez veces. El abono parcial es la excepción, y para eso
+ * se borra el número.
+ *
+ * Avisa cuando el pago sale de la gaveta: es la operación que descuadra el
+ * arqueo de la noche si nadie la registró, y decirlo antes de confirmar es más
+ * útil que explicarlo después.
+ */
+const PayDialog = ({
+  storeUuid,
+  invoice,
+  onClose,
+  onConfirm,
+  isBusy,
+  error,
+}: Props) => {
+  const [amount, setAmount] = React.useState<string>(String(invoice.pending));
+  const [methodUuid, setMethodUuid] = React.useState<string>("");
+  const [reference, setReference] = React.useState<string>("");
+  const [methods, setMethods] = React.useState<PaymentMethod[]>([]);
+
+  React.useEffect((): (() => void) => {
+    let active = true;
+    fetchPaymentMethods(storeUuid)
+      .then((list) => {
+        if (active) setMethods(list.filter((m) => m.type !== "CREDIT"));
+      })
+      .catch(() => undefined);
+    return (): void => {
+      active = false;
+    };
+  }, [storeUuid]);
+
+  const value = toNumber(amount);
+  const tooMuch = value > invoice.pending;
+  const isCash = methods.find((m) => m.uuid === methodUuid)?.type === "CASH";
+  const left = invoice.pending - value;
+
+  return (
+    <Modal
+      title={`Pagar ${invoice.purchaseNumber}`}
+      subtitle={`${invoice.supplierName}${invoice.supplierInvoiceNumber ? ` · factura ${invoice.supplierInvoiceNumber}` : ""}`}
+      onClose={onClose}
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose} disabled={isBusy}>
+            Volver
+          </Button>
+          <Button
+            onClick={() =>
+              onConfirm({
+                amount: value,
+                ...(methodUuid && { paymentMethodUuid: methodUuid }),
+                reference: reference.trim(),
+              })
+            }
+            disabled={value <= 0 || tooMuch}
+            loading={isBusy}
+            loadingText="Pagando…"
+          >
+            Registrar el pago
+          </Button>
+        </>
+      }
+    >
+      <div className="space-y-4">
+        <div className="grid gap-px overflow-hidden rounded-campo border border-borde bg-borde">
+          {[
+            ["Total de la factura", invoice.total],
+            ["Ya pagado", invoice.paidTotal],
+            ["Pendiente", invoice.pending],
+          ].map(([label, figure], index) => (
+            <div
+              key={label as string}
+              className={`flex items-baseline justify-between gap-3 px-3.5 py-2.5 ${
+                index === 2 ? "bg-superficie-2" : "bg-superficie"
+              }`}
+            >
+              <span
+                className={
+                  index === 2
+                    ? "text-sm font-semibold text-texto"
+                    : "text-sm text-tenue"
+                }
+              >
+                {label}
+              </span>
+              <b
+                className={`cifra ${index === 2 ? "text-lg font-bold" : "font-semibold"} text-texto`}
+              >
+                <Money amount={figure as number} />
+              </b>
+            </div>
+          ))}
+        </div>
+
+        {invoice.dueDate ? (
+          <p className="text-[13px] text-tenue">
+            {invoice.daysOverdue !== null && invoice.daysOverdue > 0 ? (
+              <span className="font-medium text-error">
+                Venció el {formatDate(invoice.dueDate)}, hace{" "}
+                {invoice.daysOverdue}{" "}
+                {invoice.daysOverdue === 1 ? "día" : "días"}.
+              </span>
+            ) : (
+              <>Vence el {formatDate(invoice.dueDate)}.</>
+            )}
+          </p>
+        ) : null}
+
+        <div>
+          <label htmlFor="pay-amount" className={LABEL}>
+            Cuánto se paga
+          </label>
+          <input
+            id="pay-amount"
+            type="text"
+            inputMode="decimal"
+            autoComplete="off"
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+            className={`cifra text-right text-xl font-bold ${FIELD}`}
+          />
+          {tooMuch ? (
+            <p role="alert" className="mt-1.5 text-xs font-medium text-error">
+              No se puede pagar más de lo que se debe.
+            </p>
+          ) : left > 0 ? (
+            <p className="mt-1.5 text-xs text-tenue">
+              Quedarían debiéndose C$ {left.toFixed(2)}.
+            </p>
+          ) : (
+            <p className="mt-1.5 text-xs text-exito">
+              Con esto la factura queda pagada.
+            </p>
+          )}
+        </div>
+
+        <div>
+          <label htmlFor="pay-method" className={LABEL}>
+            Con qué se paga
+          </label>
+          <select
+            id="pay-method"
+            value={methodUuid}
+            onChange={(e) => setMethodUuid(e.target.value)}
+            className={FIELD}
+          >
+            <option value="">Sin especificar</option>
+            {methods.map((method) => (
+              <option key={method.uuid} value={method.uuid}>
+                {method.name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {isCash ? (
+          <p className="rounded-campo bg-aviso/12 px-3.5 py-2.5 text-[13px] font-medium text-aviso">
+            El dinero sale de la caja abierta y queda como retiro en el arqueo.
+            Hace falta tener la caja abierta.
+          </p>
+        ) : null}
+
+        <div>
+          <label htmlFor="pay-reference" className={LABEL}>
+            Referencia (opcional)
+          </label>
+          <input
+            id="pay-reference"
+            type="text"
+            autoComplete="off"
+            value={reference}
+            onChange={(e) => setReference(e.target.value)}
+            placeholder="Número de transferencia, cheque…"
+            className={FIELD}
+          />
+        </div>
+
+        {error ? (
+          <p
+            role="alert"
+            className="flex items-start gap-2.5 rounded-campo border border-error/30 bg-error/10 px-3.5 py-3 text-sm font-medium text-error"
+          >
+            <TriangleAlert
+              size={17}
+              aria-hidden="true"
+              className="mt-px shrink-0"
+            />
+            {error}
+          </p>
+        ) : null}
+      </div>
+    </Modal>
+  );
+};
+
+export default PayDialog;

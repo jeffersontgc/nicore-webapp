@@ -340,6 +340,15 @@ Lo marcado como escrito existe; el resto está planificado.
 | `reportes/` — las ocho secciones del reporte | Escrito |
 | `pos/` — rejilla, carrito y los diálogos de cobro y de turno | Escrito |
 | `caja/` — arqueo, libro de la gaveta e historial de turnos | Escrito |
+| `catalogo/` — tabla, alta de producto, detalle, variantes y códigos | Escrito |
+| `inventario/` — existencias, libro, ajustes por conteo y traslados | Escrito |
+| `compras/` — pedidos, entradas, facturas, pagos y devoluciones | Escrito |
+| `proveedores/` — directorio, ficha, agenda y qué surte cada uno | Escrito |
+| `clientes/` — directorio, ficha, fiado, abono y direcciones | Escrito |
+| `fiado/` — la cobranza y la antigüedad de la cartera | Escrito |
+| `entregas/` — la pizarra de reparto, el recorrido y el cobro | Escrito |
+| `gastos/` — la lista, el reparto por categoría y el ciclo de pago | Escrito |
+| `tipo-de-cambio/` — el resumen del par, la serie, el convertidor y el histórico | Escrito |
 | `layout/` — `app-shell`, `sidebar`, `topbar`, `user-menu`, `logo`, `nav.ts`, `shell-provider` | Escrito |
 | `search/command-palette.tsx` | Escrito, con datos de ejemplo |
 | `auth/` — login, recuperar y restablecer contraseña | Escrito |
@@ -605,14 +614,376 @@ el arqueo deja de medir nada.
 
 ### Resto
 
-- **`components/catalogo/`** — `ProductList`, `ProductForm`, `VariantList`,
-  `BarcodeManager` (varios códigos por variante, con el principal marcado),
-  `PriceHistory`.
 - **`components/clientes/`** — `CustomerList`, `CustomerForm`,
   `CreditAccountCard` (límite, saldo, disponible), `CreditTransactions`,
   `PaymentDialog` (abono).
-- **`components/inventario/`** — `BalanceList` (por sucursal), `MovementsList`,
-  `LowStockList`.
+### Catálogo — `components/catalogo/`
+
+| Componente | Archivo | Rol |
+|---|---|---|
+| `CatalogView` | `catalog-view.tsx` | La tabla con sus filtros |
+| `ProductForm` | `product-form.tsx` | El alta, con existencia inicial |
+| `VariantFields` | `variant-fields.tsx` | Los campos de una variante. Exporta `suggestSku` |
+| `ProductDetailView` | `product-detail-view.tsx` | Variantes, márgenes y existencia por sucursal |
+| `VariantDialog` | `variant-dialog.tsx` | Editar precio, costo, SKU y unidad |
+| `BarcodeDialog` | `barcode-dialog.tsx` | Los códigos de una variante |
+| `QuickCreateDialog` | `quick-create-dialog.tsx` | Categoría o unidad sin salir del alta |
+
+**El alta arranca como producto simple.** El modelo tiene variantes, pero la
+mayoría de lo que vende una pulpería no las tiene: el producto *es* su variante.
+La pantalla lo trata así por defecto y solo enseña la máquina de variantes a
+quien marca la casilla. Empezar mostrándola obliga a todos a aprender un
+concepto que casi nadie necesita.
+
+**La existencia inicial va en el mismo formulario.** Un producto sin existencia
+no se puede vender —la tienda no admite saldo negativo—, así que separarlo en
+otra pantalla garantiza que la mitad del catálogo nazca inservible.
+
+**El margen se calcula a la vista, mientras se escribe el precio.** La pregunta
+que sigue siempre al precio es cuánto queda, y hacerla mentalmente cincuenta
+veces seguidas es donde se cuelan los errores. Si el precio baja del costo, deja
+de ser un dato y pasa a ser una alerta.
+
+**El SKU se sugiere del nombre y se manda tal cual se ve.** El servidor sabe
+generar uno, pero le pone sufijo numérico: la pantalla enseñaría `CEMENTO` y se
+guardaría `CEMENTO-1`. Un SKU va impreso en la etiqueta y se busca de memoria.
+
+**El campo de código de barras es un campo normal.** El lector emula un teclado:
+se pone el cursor y se escanea. En `BarcodeDialog` el Enter agrega, para pasar
+códigos uno tras otro sin tocar el ratón.
+
+**Las categorías y unidades se crean desde el alta.** La primera vez no hay
+ninguna, y mandar a configuración a mitad del formulario pierde lo escrito.
+
+### Inventario — `components/inventario/`
+
+| Componente | Archivo | Rol |
+|---|---|---|
+| `StockView` | `stock-view.tsx` | Existencias con su valor y sus filtros |
+| `LedgerView` | `ledger-view.tsx` | El libro de movimientos |
+| `AdjustmentsView` | `adjustments-view.tsx` | Los conteos registrados |
+| `AdjustmentDialog` | `adjustment-dialog.tsx` | Contar el estante |
+| `TransfersView` | `transfers-view.tsx` | Traslados y su ciclo |
+| `TransferDialog` | `transfer-dialog.tsx` | Armar un traslado |
+| `ReceiveDialog` | `receive-dialog.tsx` | Recibir lo que llegó |
+| `DocumentLinesDialog` | `document-lines-dialog.tsx` | Las líneas de un ajuste o un traslado |
+| `VariantPicker` | `variant-picker.tsx` | Buscar producto **enseñando su saldo** |
+| `StockLevelsDialog` | `stock-levels-dialog.tsx` | Mínimo y cantidad a pedir |
+
+**Las existencias van de menos a más**, y esa decisión es la pantalla entera:
+nadie abre el inventario para ver lo que sobra. Lo agotado y lo que se está
+acabando queda arriba sin tocar un filtro.
+
+**El valor del inventario lo calcula el servidor sobre todo el filtro**, no
+sobre la página. Sumar las cincuenta filas visibles daría el valor de la página
+y lo llamaría el valor del inventario.
+
+**En el conteo se escribe lo que hay, no la diferencia.** Nadie cuenta un
+estante y calcula de cabeza cuánto falta. Lo que la pantalla enseña como "el
+sistema dice" es la foto de ese momento y **se dice que lo es**: el servidor
+recalcula contra el saldo que bloquea al guardar, así que una venta hecha
+mientras se contaba no se convierte en un faltante inventado.
+
+**`VariantPicker` enseña el saldo junto a cada resultado**, y esa columna es la
+razón de que sea un buscador y no un desplegable: quien arma un traslado
+necesita saber si hay treinta antes de escribir treinta.
+
+**El estado de un traslado es la acción disponible.** Sin enviar se envía, en
+camino se recibe, recibido no se toca. El botón de cada fila cambia con el
+estado en vez de ofrecer siempre las tres cosas y fallar en dos.
+
+**Recibir viene preparado con lo enviado.** El caso corriente es que llegue
+completo, y hacer teclear treinta líneas iguales entrena a teclear sin mirar. Lo
+que falta se marca y la pantalla avisa de que **no vuelve al origen**: se perdió
+en el camino, y el libro dice eso.
+
+### Compras — `components/compras/`
+
+| Componente | Archivo | Rol |
+|---|---|---|
+| `PurchasesView` | `purchases-view.tsx` | Las cinco pestañas y todos los diálogos |
+| `OrderDialog` | `order-dialog.tsx` | Armar un pedido |
+| `ReceiveDialog` | `receive-dialog.tsx` | Registrar lo que llegó y a qué costo |
+| `InvoiceDialog` | `invoice-dialog.tsx` | La factura del proveedor |
+| `PayDialog` | `pay-dialog.tsx` | Pagar total o parcialmente |
+| `ReturnDialog` | `return-dialog.tsx` | Devolver mercadería |
+| `PurchaseLinesDialog` | `purchase-lines-dialog.tsx` | Las líneas de cualquier documento, y los pagos de la factura |
+| `SupplierSelect` | `supplier-select.tsx` | Elegir proveedor, con sus días de plazo |
+
+**Abre en "por pagar"** y no en la lista de pedidos, porque esa es la pregunta
+con la que alguien entra el lunes por la mañana: a quién hay que pagarle y
+cuánto está vencido. Las cinco pestañas son las cinco patas del ciclo en el
+orden en que se preguntan: se debe → se facturó → se pidió → llegó → se
+devolvió.
+
+**Cada alta aterriza en su pestaña.** Quien arma un pedido desde "por pagar"
+recibiría si no un aviso de éxito y una tabla donde el pedido no está: el sitio
+donde quedó lo que acabás de hacer es parte de haberlo hecho.
+
+**El pedido sugiere la cantidad** cuando el producto tiene mínimo fijado: pedir
+hasta el mínimo es la respuesta correcta casi siempre, y tenerla escrita ahorra
+la resta mental en cada uno de los treinta renglones.
+
+**La recepción viene puesta con lo que falta del pedido** y pide el costo real
+del papel que trae la camioneta. Guardar el estimado hace que la utilidad de
+todo lo que se venda de ese lote salga mal.
+
+**La factura avisa de que no vuelve a mover inventario.** Es lo primero que
+preocupa a quien la usa por primera vez, y decirlo cuesta una línea.
+
+**El pago viene puesto con el saldo completo**, porque pagar la factura entera
+es lo que se hace nueve de cada diez veces. Y avisa cuando sale de la gaveta:
+es la operación que descuadra el arqueo si nadie la registró.
+
+`SupplierSelect` es un desplegable y no un buscador porque una tienda tiene
+diez o veinte proveedores, no quinientos. Enseña los días de plazo junto al
+nombre porque son los que deciden el vencimiento de la factura.
+
+### Clientes — `components/clientes/` y `components/fiado/`
+
+| Componente | Archivo | Rol |
+|---|---|---|
+| `CustomersView` | `clientes/customers-view.tsx` | El directorio con sus filtros y el alta |
+| `CustomerDetailView` | `clientes/customer-detail-view.tsx` | La ficha y sus tres pestañas |
+| `CustomerForm` | `clientes/customer-form.tsx` | Alta y edición |
+| `PaymentDialog` | `clientes/payment-dialog.tsx` | Recibir un abono. Se usa desde la ficha y desde la cobranza |
+| `CreditTermsDialog` | `clientes/credit-terms-dialog.tsx` | A quién se le fía y hasta cuánto |
+| `AdjustDialog` | `clientes/adjust-dialog.tsx` | Perdonar o corregir deuda |
+| `DueDateDialog` | `clientes/due-date-dialog.tsx` | Cuándo se espera el pago de un fiado |
+| `AddressDialog` | `clientes/address-dialog.tsx` | Una dirección |
+| `CollectionsView` | `fiado/collections-view.tsx` | La cartera por cobrar |
+
+**`/clientes` y `/fiado` leen lo mismo con dos preguntas distintas.** El
+directorio contesta "quiénes son mis clientes" y pone arriba a los que deben;
+la cobranza contesta "a quién le cobro hoy", solo trae a los que deben, ordena
+por lo vencido y su acción de fila es recibir el abono, no abrir la ficha.
+Fundirlas en una sola pantalla obligaría a la de cobrar a arrastrar filtros que
+estorban.
+
+**El alta solo exige el nombre.** Es el alta del mostrador: nombre, teléfono y
+cédula si la trae. Un formulario que pide más se salta, y el cliente acaba
+anotado como "el de la moto" en un cuaderno. La cédula lleva su propia
+explicación porque en el fiado es la garantía y porque impide que la misma
+persona termine con dos fichas y la deuda partida en dos saldos.
+
+**El abono viene puesto con el saldo completo** —es lo que se hace la mayoría
+de las veces— y, cuando hay algo vencido, ofrece el atajo de cobrar solo eso:
+es la conversación real del mostrador. Avisa de que el efectivo entra a la
+gaveta, porque es plata que no corresponde a ninguna venta del turno y quien
+cierra la caja por la noche tiene que saber de dónde salió el sobrante.
+
+**La corrección de saldo pregunta primero la dirección y después el número.**
+Escribir un negativo en un campo es la clase de cosa que se hace mal a la
+primera, y aquí equivocarse es perdonar deuda que no se quería perdonar.
+
+**La fecha de pago se pone con plazos, no con calendario.** En el mostrador se
+habla en "a la quincena", no en fechas; obligar a abrir un calendario hace que
+nadie ponga fecha, y sin fecha hay deudores pero no morosos. Se edita desde la
+propia fila del estado de cuenta.
+
+**La antigüedad de la cartera es una sola barra repartida**, no cinco cifras
+sueltas: lo que dice si la cartera está sana es la proporción de deuda vieja.
+Cada tramo es además un filtro de la lista de abajo —enseñar "más de 90 días"
+sin poder ver quiénes son deja el dato a medio camino—.
+
+### Gastos — `components/gastos/`
+
+| Componente | Archivo | Rol |
+|---|---|---|
+| `ExpensesView` | `expenses-view.tsx` | La lista, los filtros y el reparto del gasto |
+| `ExpenseForm` | `expense-form.tsx` | Alta y corrección, con sus líneas |
+| `ExpenseDetailDialog` | `expense-detail-dialog.tsx` | La ficha: líneas, pagos y qué se puede hacer |
+| `PayExpenseDialog` | `pay-expense-dialog.tsx` | Pagar, entero o en parte |
+| `CategoryDialog` | `category-dialog.tsx` | Las categorías, con lo que se lleva cada una |
+
+**Abre con el mes en curso y el resumen arriba**, porque la pregunta con la que
+se entra no es "listame los gastos" sino "en qué se me va la plata". El reparto
+por categoría contesta eso de un vistazo, y **cada tramo filtra la lista de
+abajo**: enseñar "40 % en fletes" sin poder pulsar para ver cuáles deja el dato
+a medio camino.
+
+**El total va contra el periodo anterior.** Un total suelto no dice nada;
+"42 000 en agosto" solo significa algo al lado de lo de julio. Y en un gasto
+subir es malo, así que el color va al revés que en las ventas —eso se decide en
+`changeState`, no en el JSX, que es donde se pinta mal si nadie lo decide—.
+
+**La categoría va en la línea, no en el gasto.** Un mismo recibo mezcla cosas:
+el pago al ferretero trae material y flete, y meterlo todo en una categoría hace
+que el reporte del mes diga que la tienda gasta en "varios".
+
+**El impuesto se escribe por línea, no se calcula.** Quien emite el recibo
+redondea a su manera, y un gasto que no cuadra al céntimo con su papel es una
+discusión cada mes con quien lleva la contabilidad.
+
+**El pago avisa cuando sale de la gaveta**, y la ficha marca cuáles pagos
+salieron de ahí. Es la marca que permite cruzar el gasto con el arqueo del
+turno: sin ella, un faltante de caja no se puede explicar mirando los gastos.
+
+**Las categorías van en el mismo diálogo que su lista**, y el diálogo se queda
+abierto al guardar: casi nadie lo abre para crear una a ciegas, se abre para ver
+las que hay y añadir las que faltan.
+
+**Los doce filtros avanzados se esconden y se cuentan** en el botón, igual que
+en entregas y por la misma razón: doce filtros a la vista convierten una lista
+de trabajo en un formulario, y un filtro puesto que no se ve hace que la lista
+parezca vacía.
+
+### Tipo de cambio — `components/tipo-de-cambio/`
+
+| Componente | Archivo | Rol |
+|---|---|---|
+| `RatesView` | `rates-view.tsx` | El resumen del par, los filtros y el histórico |
+| `RateChart` | `rate-chart.tsx` | La serie como línea, con eje ajustado al rango |
+| `ConverterCard` | `converter-card.tsx` | Convertir un importe, con la tasa que se aplicó |
+| `RateForm` | `rate-form.tsx` | Registrar o corregir la tasa del día |
+
+**Abre con el aviso, no con la lista.** Con el córdoba deslizándose todos los
+días, el dato que cambia decisiones no es el histórico sino "¿está registrada la
+de hoy?". Operar con la tasa de la semana pasada cuesta plata en cada cambio, y
+esa pérdida no aparece en ningún informe: se diluye en el margen de cada venta
+en dólares. Por eso el aviso va arriba de todo y con su botón al lado.
+
+**La variación no se pinta de verde ni de rojo.** En una tasa de cambio subir no
+es bueno ni malo —para quien vende en dólares es a favor y para quien compra es
+en contra—, así que la dirección la dice la flecha y no el color. Ponerle color
+sería afirmar algo que la pantalla no sabe. La única cifra con juicio es la
+**brecha**: por debajo de la oficial se está perdiendo en cada cambio, y eso sí
+es rojo.
+
+**El gráfico no reutiliza `BarChart`.** Las barras del resto del sistema
+arrancan en cero porque miden cantidades: cero ventas es cero. Una tasa no tiene
+cero —entre 36.50 y 36.70 hay dos meses de deslizamiento, y en una escala desde
+cero eso es medio píxel—, así que `RateChart` ajusta el eje al rango de la serie.
+Un eje recortado exagera el movimiento, y eso engaña si no se avisa: por eso el
+piso y el techo llevan su cifra a la vista y hay una nota que lo dice. La serie
+**se recorre con las flechas del teclado**, porque un dato que solo aparece al
+pasar el ratón no existe para quien no usa ratón.
+
+**El convertidor convierte en el servidor.** Multiplicar en el navegador por la
+tasa que se está enseñando sería más rápido, pero dejaría dos criterios
+distintos —el de la pantalla y el que aplican las ventas— sobre el mismo número.
+Y de paso el servidor contesta con **qué tasa usó**: si es de otro día, si viene
+invertida del par contrario, y si es la de la tienda o la global. Eso es la
+mitad de la respuesta, y es la parte que un cliente puede discutir en el
+mostrador.
+
+**El convertidor va en pila, no en tres columnas.** Ocupa un tercio del ancho, y
+con "importe | invertir | resultado" en fila el tercer bloque se montaba encima
+del botón: los clics caían en el resultado y el sentido no se invertía nunca. Lo
+descubrió la revisión por navegador, no el typecheck.
+
+**El alta avisa del salto y no lo bloquea.** Si el valor se aparta más de un
+tres por ciento del vigente, casi siempre es una coma mal puesta —36.6 escrito
+3.66— pero también puede ser un día de verdad malo. Se enseña la advertencia
+junto al campo y se deja guardar: el dueño sabe si el córdoba se movió o si se
+equivocó.
+
+**La oficial no se puede borrar desde aquí**, y la fila lo dice en vez de dejar
+el hueco de un botón ausente. La comparten todas las tiendas y quitarla desde
+una la quitaría de las demás; se corrige registrándola otra vez, que el alta
+sobrescribe por par, fecha y fuente.
+
+**Los decimales son seis, no dos.** Una tasa de 36.6234 redondeada a 36.62
+cambia el resultado de convertir cien mil córdobas en varias unidades, y esta
+pantalla existe para que ese número sea exacto. El separador lo pone la
+localidad: en Nicaragua el decimal es el punto y el millar la coma.
+
+### Entregas — `components/entregas/`
+
+| Componente | Archivo | Rol |
+|---|---|---|
+| `DeliveriesView` | `deliveries-view.tsx` | La pizarra, sus filtros y el resumen por repartidor |
+| `DeliveryForm` | `delivery-form.tsx` | Alta y edición del despacho |
+| `DeliveryDetailDialog` | `delivery-detail-dialog.tsx` | La ficha: artículos, línea de tiempo y qué sigue |
+| `AdvanceDialog` | `advance-dialog.tsx` | Confirmar un paso que salió mal, con su motivo |
+| `CollectDialog` | `collect-dialog.tsx` | El cobro contra entrega |
+| `RescheduleDialog` | `reschedule-dialog.tsx` | Mover la fecha prometida |
+| `CourierSelect` | `courier-select.tsx` | Elegir repartidor, con lo que ya lleva encima |
+
+**Abre en "todo el trabajo"**: por preparar, listo, en la calle y fallido. Lo
+entregado y lo cancelado ya no es trabajo, y dejarlo en la lista la llena de
+ruido en una semana.
+
+**El orden lo manda la hora prometida**, con lo atrasado arriba y lo sin fecha
+al final. Es el orden en que se reparte el trabajo de la mañana; por número de
+entrega no sirve para nada.
+
+**Cada fila lleva su siguiente paso como botón.** Preparar, alistar, mandar y
+entregar son cuatro toques sobre cuarenta entregas al día: meter un diálogo de
+confirmación en medio sería meter ciento sesenta. Los pasos que salen mal
+—fallar, cancelar, devolver— sí abren diálogo, porque exigen decir qué pasó, y
+la pregunta se hace distinta según el paso: "el motivo" a secas se contesta con
+"varios".
+
+**Los botones de paso salen del servidor.** `nextStatuses` viaja con la ficha,
+así que la pantalla nunca ofrece un botón que la mutación va a rechazar —y por
+eso el retiro en tienda no enseña "marcar que salió"—.
+
+**Los dieciséis filtros no están todos a la vista.** La barra de siempre son
+cuatro cosas —buscar, el grupo de estados, la sucursal y el repartidor—; el
+resto viven detrás de "Más filtros", que **cuenta los que están puestos**. Diez
+filtros a la vista convierten una pizarra de trabajo en un formulario, y un
+filtro puesto que no se ve hace que la lista parezca vacía.
+
+**El desplegable de repartidor enseña cuántas lleva cada uno**, y esa cifra es
+la razón de que el componente exista en vez de un `<select>` suelto: sin ella el
+reparto se le carga siempre al mismo. Va también en la propia fila, porque sin
+repartidor la entrega no puede salir y obligar a abrir la ficha para asignarlo
+es un paso de más cuarenta veces.
+
+**El teléfono es enlace `tel:` y hay atajo de WhatsApp**, porque es lo que se
+hace de verdad antes de salir: avisar que va en camino. La dirección enlaza al
+mapa —al punto con coordenadas, a la búsqueda por texto sin ellas—.
+
+**La línea de tiempo enseña cuánto duró cada paso.** Es lo que dice dónde se
+atasca el reparto: si siempre son cuatro horas entre "lista" y "salió", el
+problema no está en la moto.
+
+### Proveedores — `components/proveedores/`
+
+| Componente | Archivo | Rol |
+|---|---|---|
+| `SuppliersView` | `suppliers-view.tsx` | El directorio, con sus filtros y el alta |
+| `SupplierDetailView` | `supplier-detail-view.tsx` | La ficha entera y sus tres pestañas |
+| `SupplierForm` | `supplier-form.tsx` | Alta y edición |
+| `ContactDialog` | `contact-dialog.tsx` | Una persona de contacto |
+| `AddressDialog` | `address-dialog.tsx` | Una dirección |
+| `SuppliedProductDialog` | `supplied-product-dialog.tsx` | Vincular un producto o corregirle el precio |
+
+**El directorio abre ordenado por lo vencido**, no por nombre. Un listado
+alfabético es un fichero; lo que la tienda necesita al abrir la pantalla es
+saber a quién hay que pagarle antes de que llame.
+
+**Cada fila lleva el saldo y a quién llamar**, que son las dos cosas que se
+buscan de un proveedor, y el teléfono es un enlace `tel:`: en el móvil, que es
+donde se usa, marcar es la acción siguiente al hecho de mirarlo.
+
+**El alta empieza por si es negocio o persona** y el formulario cambia con la
+respuesta. No es adorno: pedirle razón social al señor que trae los huevos es
+pedirle un dato que no tiene, y quien llena el formulario se queda parado. El
+código no se pide —se genera del nombre— porque teniendo que inventarlo la
+mitad de las altas acabaría en `PROV-1`, `PROV-2`.
+
+**Los días de plazo van arriba y explicados en palabras** —"sus facturas
+vencerán a 30 días"— porque es el campo que decide el vencimiento de todo lo
+que se le compre, y en cero por descuido deja la pantalla de compras sin poder
+ordenar lo que hay que pagar.
+
+**La ficha abre en el estado de cuenta** y no en la lista de productos: se
+consulta casi siempre con una discusión de plata delante. El promedio de días
+que se tarda en pagarle va contra el plazo que dio, porque es la comparación que
+él hace de su lado antes de subir o bajar el crédito.
+
+**"Qué surte" enseña su precio junto al costo promedio nuestro** y la existencia
+actual: las tres cosas que se miran a la vez para decidir si conviene reponer
+con él. La columna "otros" dice cuántos proveedores más traen lo mismo —saber
+que hay con quién comparar es la mitad de poder negociar—.
+
+**"Ver sus compras" enlaza a `/compras?proveedor=<uuid>`**, y ese filtro vive en
+la URL, no en el estado de `PurchasesView`: un filtro que solo existe en memoria
+convertiría el enlace en "ver todas las compras". Compras avisa de que está
+filtrado y deja quitarlo.
+
 ### Reportes — `components/reportes/`
 
 **Escrito.** Ocho pestañas sobre las ocho consultas del backend

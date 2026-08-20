@@ -105,9 +105,13 @@ Las operaciones ligadas a un solo componente pueden ir inline con `gql`.
 ### El store todavía no usa Apollo
 
 Las pantallas escritas del store —login, sucursales, auditoría, **reportes**,
-**punto de venta** y **caja**— consultan con `fetch` directo desde módulos de
+**punto de venta**, **caja**, **catálogo**, **inventario**, **compras**,
+**proveedores**, **clientes**, **fiado**, **entregas**, **gastos** y **tipo de
+cambio**— consultan con `fetch` directo desde módulos de
 `@nicore/data` (`audit.ts`, `branches.ts`, `shell-context.ts`,
-`store-reports.ts`, `pos.ts`, `cash.ts`), no con `useQuery`. No es una decisión distinta de la de arriba: es que todavía no hay
+`store-reports.ts`, `pos.ts`, `cash.ts`, `catalog.ts`, `inventory.ts`,
+`purchases.ts`, `suppliers.ts`, `customers.ts`, `deliveries.ts`,
+`expenses.ts`, `rates.ts`), no con `useQuery`. No es una decisión distinta de la de arriba: es que todavía no hay
 ninguna pantalla del store que gane algo con la caché normalizada, y montar
 Apollo para esto lo cargaría en el primer render de cada ruta.
 
@@ -116,6 +120,20 @@ Apollo para esto lo cargaría en el primer render de cada ruta.
 `fetchCreditReport`, `fetchCashReport`, `fetchExpensesReport`,
 `fetchSalesTrend`— con sus tipos. Los tipos se escriben a mano mientras no esté
 `graphql-codegen`; cuando lo esté, salen de `graphql/generated/`.
+
+`rates.ts` exporta las consultas de tipo de cambio —`fetchRates`,
+`fetchRateSummary`, `fetchRatePairs`, `fetchCurrencyOptions`, `convertAmount`—
+y las dos escrituras, `registerRate` y `deleteRate`. Se llama `rates.ts` y no
+`exchange-rates.ts` porque el nombre largo no aporta nada dentro de la carpeta,
+y **exporta `CurrencyRow` con ese nombre y no `Currency`**: el backend ya tiene
+una entidad `Currency` y los nombres de tipo de GraphQL son únicos en todo el
+esquema.
+
+**`convertAmount` no multiplica en el cliente.** Podría —la tasa ya está en
+pantalla— pero entonces habría dos criterios de conversión, el de la pantalla y
+el que aplican las ventas, sobre el mismo número. Devuelve además `appliedRate`
+con `isExactDate`, `isInverted` y `isStoreRate`, que es lo que permite decir en
+el mostrador de dónde salió la cifra.
 
 Dos detalles de esas funciones:
 
@@ -142,6 +160,26 @@ Tres cosas de esos dos módulos:
 - **`storeUuid` y `branchUuid` son obligatorios en el catálogo del POS.** La
   existencia que se pinta en la rejilla es la de esa sucursal, no la de la
   tienda: sin sucursal no hay un número correcto que mostrar.
+
+`catalog.ts` cubre el catálogo entero: la tabla, el detalle, el alta y las listas
+de apoyo. Dos detalles suyos:
+
+- **`updateProduct` y `updateVariant` no usan el limpiador de vacíos.** Ahí la
+  cadena vacía significa "quitá la categoría", y descartarla la dejaría como
+  está; solo se descarta `undefined`.
+- **El limpiador recorre un nivel.** Aplicarlo al arreglo de variantes lo
+  dejaría intacto y mandaría `sku: ""`, que el backend valida como formato y
+  rechaza. Cada variante se limpia por separado en `cleanProductInput`.
+
+`inventory.ts` cubre las cuatro pantallas de inventario. Su detalle propio es
+`cleanWithFlags`: el limpiador general descarta los vacíos, y `lowStock` y
+`outOfStock` son booleanos legítimos en `false` —quitarlos los volvería
+imposibles de apagar—. Lo mismo pasa con el cero de `setStockLevels`, que
+significa "quitá el mínimo".
+
+Ojo con el nombre: `inventory.ts` exporta un `StockRow` y `store-reports.ts`
+exporta otro distinto —el del reporte de existencias—. El primero sale del
+paquete como **`InventoryStockRow`** para no pisarlo.
 
 Quien reemplaza a `fetchPolicy` en el store es `hooks/useReport.ts`: no cachea
 entre montajes, y dentro de la pantalla no vuelve a pedir nada si la clave de la
