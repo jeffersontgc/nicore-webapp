@@ -349,6 +349,7 @@ Lo marcado como escrito existe; el resto está planificado.
 | `entregas/` — la pizarra de reparto, el recorrido y el cobro | Escrito |
 | `gastos/` — la lista, el reparto por categoría y el ciclo de pago | Escrito |
 | `tipo-de-cambio/` — el resumen del par, la serie, el convertidor y el histórico | Escrito |
+| `contabilidad/` — las nueve secciones del libro y los estados | Escrito |
 | `layout/` — `app-shell`, `sidebar`, `topbar`, `user-menu`, `logo`, `nav.ts`, `shell-provider` | Escrito |
 | `search/command-palette.tsx` | Escrito, con datos de ejemplo |
 | `auth/` — login, recuperar y restablecer contraseña | Escrito |
@@ -827,6 +828,73 @@ las que hay y añadir las que faltan.
 en entregas y por la misma razón: doce filtros a la vista convierten una lista
 de trabajo en un formulario, y un filtro puesto que no se ve hace que la lista
 parezca vacía.
+
+### Contabilidad — `components/contabilidad/`
+
+| Componente | Archivo | Rol |
+|---|---|---|
+| `AccountingView` | `accounting-view.tsx` | El armazón: la activación, el rango y las nueve pestañas |
+| `OverviewTab` | `overview-tab.tsx` | ¿Está al día? ¿Cuadra? ¿Dónde está la plata? |
+| `PostingDialog` | `posting-dialog.tsx` | El barrido: qué va a hacer y qué hizo |
+| `JournalTab` | `journal-tab.tsx` | El libro diario con once filtros |
+| `EntryDetailDialog` | `entry-detail-dialog.tsx` | La ficha de un asiento, con el cuadre al pie |
+| `EntryForm` | `entry-form.tsx` | Un asiento a mano, con el descuadre en vivo |
+| `LedgerTab` | `ledger-tab.tsx` | El mayor de una cuenta |
+| `TrialBalanceTab` | `trial-balance-tab.tsx` | La balanza de sumas y saldos |
+| `IncomeStatementTab` | `income-statement-tab.tsx` | El estado de resultados |
+| `BalanceSheetTab` | `balance-sheet-tab.tsx` | El balance general |
+| `ChartTab` | `chart-tab.tsx` | El plan de cuentas y los enlaces del motor |
+| `BanksTab` | `banks-tab.tsx` | Cuentas, movimientos y conciliación |
+| `PeriodsTab` | `periods-tab.tsx` | Abrir, cerrar, reabrir y bloquear |
+
+**Se activa a mano, y mientras no se active la ruta explica qué hace.** La
+mayoría de las pulperías no lleva libros, y sembrarle treinta y seis cuentas a
+quien nunca las va a mirar añade una pantalla y ninguna respuesta. La pantalla de
+alta dice, además, que **la contabilidad lee las operaciones y no las modifica**:
+es la primera pregunta de cualquiera al ver un botón que promete tocar los libros.
+
+**El rango vive en el armazón, no en cada pestaña.** Es la misma pregunta para
+las nueve, y tenerlo por pestaña permitiría comparar un estado de resultados de
+agosto contra un balance de julio sin darse cuenta.
+
+**Las dos preguntas del resumen van juntas y en ese orden: ¿está al día? y
+¿cuadra?** Un balance cuadrado con doscientas ventas sin contabilizar cuadra por
+casualidad, así que enseñar "cuadra" sin enseñar "faltan doscientas" es
+tranquilizar sin motivo.
+
+**El barrido enseña qué va a hacer antes de hacerlo, y qué hizo origen por
+origen.** Un botón que escribe cuatrocientos asientos sin avisar es un botón que
+nadie pulsa dos veces con confianza. Y el resultado es una tabla y no un "listo"
+porque cada origen corre en su propia transacción: hay que poder ver cuál falló.
+
+**En el asiento a mano, el debe y el haber son dos columnas, no un importe con
+signo.** Es como un contador escribe y lee un asiento, y permite comprobar de un
+vistazo que las dos suman igual; con un importe firmado, un signo mal puesto pasa
+desapercibido hasta que el balance no cuadra. Escribir en una columna **vacía la
+otra**, porque una línea cargada y abonada a la vez no significa nada. Y el
+descuadre se enseña mientras se teclea, con la diferencia y de qué lado falta:
+con doce líneas, encontrar dónde sobran ochenta córdobas es el trabajo, y la
+pantalla lo puede hacer.
+
+**El único sitio donde el rojo significa "algo está roto"** es el cuadre. En el
+resto del sistema el rojo es "revisá esto"; un balance descuadrado no es un dato
+que mirar.
+
+**Una cuenta de activo con saldo acreedor se presenta en el haber**, no neteada
+contra el debe: es la anomalía que un contador viene a buscar —una caja en
+descubierto— y netearla la esconde. La balanza lo dice al pie, junto a la nota de
+que los totales suman solo las cuentas de detalle.
+
+**Los dos estados financieros avisan cuando falta contabilizar algo.** Presentar
+una utilidad con doscientas ventas fuera del libro y no decirlo es enseñar un
+número falso con cara de exacto.
+
+**El balance general dice que es a una fecha.** Un balance "de agosto" no existe:
+los saldos son acumulados hasta el corte, así que solo se usa el "hasta" del
+rango. Y explica por qué el resultado puede seguir apareciendo abierto después de
+cerrar el período: el asiento de cierre lleva la fecha del último día, así que un
+balance cortado antes de ese día enseña el resultado abierto —y a esa fecha lo
+estaba—.
 
 ### Tipo de cambio — `components/tipo-de-cambio/`
 
