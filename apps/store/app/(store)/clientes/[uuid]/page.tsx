@@ -11,7 +11,7 @@ interface Props {
 }
 
 /** En Next 16 los `params` llegan como promesa y hay que esperarlos. */
-const ClienteDetallePage = async ({ params }: Props) => {
+const CustomerDetailPage = async ({ params }: Props) => {
   const { uuid } = await params;
 
   return (
@@ -29,4 +29,4 @@ const ClienteDetallePage = async ({ params }: Props) => {
   );
 };
 
-export default ClienteDetallePage;
+export default CustomerDetailPage;

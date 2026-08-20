@@ -350,6 +350,8 @@ Lo marcado como escrito existe; el resto está planificado.
 | `gastos/` — la lista, el reparto por categoría y el ciclo de pago | Escrito |
 | `tipo-de-cambio/` — el resumen del par, la serie, el convertidor y el histórico | Escrito |
 | `contabilidad/` — las nueve secciones del libro y los estados | Escrito |
+| `comisiones/` — resumen por persona, comisiones, planes y liquidaciones | Escrito |
+| `empleados/` — directorio, ficha, asistencia, permisos y catálogos | Escrito |
 | `layout/` — `app-shell`, `sidebar`, `topbar`, `user-menu`, `logo`, `nav.ts`, `shell-provider` | Escrito |
 | `search/command-palette.tsx` | Escrito, con datos de ejemplo |
 | `auth/` — login, recuperar y restablecer contraseña | Escrito |
@@ -955,6 +957,106 @@ sobrescribe por par, fecha y fuente.
 cambia el resultado de convertir cien mil córdobas en varias unidades, y esta
 pantalla existe para que ese número sea exacto. El separador lo pone la
 localidad: en Nicaragua el decimal es el punto y el millar la coma.
+
+### Comisiones — `components/comisiones/`
+
+| Componente | Archivo | Rol |
+|---|---|---|
+| `CommissionsView` | `commissions-view.tsx` | El armazón: los avisos, las cifras, el rango y las cuatro pestañas |
+| `EntriesTab` | `entries-tab.tsx` | Las comisiones una por una, con trece filtros |
+| `PlansTab` | `plans-tab.tsx` | Planes, reglas y a quién se le aplican |
+| `RuleForm` | `rule-form.tsx` | Una regla, con el formulario que cambia según el tipo |
+| `SettlementsTab` | `settlements-tab.tsx` | Los documentos de pago y deshacer una autorización |
+
+**El primer aviso no es una cifra, es alguien esperando su dinero.** Mientras
+haya ventas cobradas sin comisión calculada, el vendedor no ve plata que ya ganó.
+Va sobre las pestañas, con su botón al lado y con esas palabras. El segundo es
+quién vende sin plan: alguien sin plan no comisiona nada y nadie se entera hasta
+que reclama.
+
+**Cada comisión enseña qué porcentaje de su venta estaba cobrado.** Es la única
+respuesta a la única pregunta que un vendedor hace de verdad —"vendí diez mil,
+¿por qué me pagan la mitad?"—. Sin eso la respuesta es "así lo calculó el
+sistema", que no es una respuesta.
+
+**Cada regla dice si se suma o si compite**, en la tarjeta y en el formulario. Es
+lo único de este módulo que nadie adivina: con "5 % en todo" y "8 % en
+ferretería", una llave paga 8 % y no 13 %. La distinción vive en el `stacks` de
+`RULE_TYPE`, en `lib/commission-labels.ts`, no repartida por los componentes.
+
+**El formulario de la regla se elige por el tipo, primero.** Pedir porcentaje,
+monto, meta, producto y categoría a la vez —y dejar cinco campos vacíos— es la
+forma más rápida de que alguien ponga el 5 % en la casilla del monto fijo y pague
+cinco córdobas por venta. Cuando falta algo, se dice **una** cosa, no una lista.
+
+**Los ajustes en contra van en rojo y con su signo.** Un ajuste presentado como
+un importe más, sin signo, es la clase de línea que alguien suma a mano y le sale
+otra cifra que la del total. Los totales del filtro separan siempre lo ganado, los
+ajustes y el neto.
+
+**Pagar en efectivo avisa de que sale de la caja** antes de pagar, no después, y
+dice por qué se registra el retiro: sin él, al cerrar caja falta esa plata y nadie
+sabe por qué. Con transferencia el aviso cambia y dice que el conteo no se toca.
+
+Una nota del recorrido: `collectedRatio` llega **ya en porcentaje** desde el
+servidor. La pantalla lo multiplicaba otra vez por cien y una venta cobrada al
+cuarenta se leía "4000 %". Lo encontró la revisión por navegador.
+
+### Personal — `components/empleados/`
+
+| Componente | Archivo | Rol |
+|---|---|---|
+| `StaffView` | `staff-view.tsx` | El armazón: lo que hay que hacer, las cifras y las cuatro pestañas |
+| `DirectoryTab` | `directory-tab.tsx` | El directorio con catorce filtros y el reloj en cada fila |
+| `StaffForm` | `staff-form.tsx` | Alta y edición de una persona |
+| `AttendanceTab` | `attendance-tab.tsx` | Las jornadas y la corrección de las que quedaron abiertas |
+| `LeavesTab` | `leaves-tab.tsx` | Los permisos y su recorrido |
+| `OrgTab` | `org-tab.tsx` | Áreas, cargos y clases de permiso |
+| `ProfileView` | `profile-view.tsx` | El expediente completo, en su propia ruta |
+| `ScheduleForm` | `schedule-form.tsx` | El horario semanal, con el total a la vista |
+
+**Lo primero que se ve es quién está adentro ahora**, no la nómina. Es la
+pregunta con la que alguien abre esta pantalla un martes cualquiera; la nómina se
+consulta una vez al mes.
+
+**Los avisos son cosas que hay que hacer, no cifras.** Un permiso esperando
+respuesta es alguien que no sabe si puede faltar el jueves; un contrato a treinta
+días de vencer es una firma que hay que juntar; un turno abierto de ayer es un
+fichaje que nadie cerró y que va a dar horas falsas. Los tres son botones que
+llevan a su pestaña.
+
+**Fichar se hace desde la lista.** El reloj es lo que más se usa del módulo, y
+esconderlo en la ficha de cada persona convertiría un gesto en tres.
+
+**Un turno abierto de un día anterior se pinta como error, no como dato.** Va en
+rojo, se cuenta aparte y tiene el botón de cerrarlo en su propia fila: quien lo
+nota es quien puede arreglarlo. La corrección pide motivo y avisa de que queda
+escrito quién la hizo — un registro de horas sin huella no sirve para discutir un
+pago.
+
+**La ficha es una ruta y no un diálogo.** Se comparte por enlace, se abre desde
+una notificación y aguanta el botón de atrás; un modal con doce bloques dentro no
+hace ninguna de las tres cosas. Su orden es el de las preguntas que se hacen
+sobre alguien, no el de las tablas: qué está haciendo ahora, cuánto cobra, qué
+horario tiene, cómo ha venido, qué papeles le faltan, y al final el historial.
+
+**Terminar a alguien avisa de que se le quita el acceso**, antes de confirmar:
+alguien despedido con la cuenta abierta puede entrar al punto de venta y vender.
+Y el alta aclara lo contrario —registrar a una persona **no** le da cuenta—
+para que nadie espere que el vendedor nuevo ya pueda vender.
+
+**En el horario, un día de descanso se marca; no se deja en blanco.** En blanco
+es ambiguo, y de esa diferencia depende que faltar un domingo sea una ausencia o
+no. La semana empieza en lunes, y el diálogo no deja guardar un día que quede en
+cero horas.
+
+**Los permisos pendientes ignoran el rango de arriba.** El aviso del encabezado
+decía "2 permisos esperan respuesta", se entraba y aparecía uno: el otro era del
+jueves siguiente, fuera de un rango que termina hoy. Un contador que no cuadra con
+su propia lista es peor que no tenerlo.
+
+Los formatos —antigüedad en años y meses, duraciones en horas y minutos, los
+umbrales de vencimiento— viven en `lib/staff-labels.ts`, fuera de los componentes.
 
 ### Entregas — `components/entregas/`
 

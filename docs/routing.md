@@ -7,8 +7,8 @@ App Router de Next.js.
 > el login, la recuperación de contraseña, sucursales, auditoría, **reportes**,
 > **punto de venta**, **caja**, **cajas registradoras**, **catálogo**,
 > **inventario**, **compras**, **proveedores**, **clientes**, **fiado**,
-> **entregas**, **gastos**, **tipo de cambio** y **contabilidad**. El resto son
-> esqueletos.
+> **entregas**, **gastos**, **tipo de cambio**, **contabilidad**, **personal** y
+> **comisiones**. El resto son esqueletos.
 
 Son **dos apps**: `apps/store` (:3001) para dueños y vendedores, y
 `apps/console` (:3002) para el superadministrador. Cada una tiene su propio
@@ -80,10 +80,11 @@ auditoría y mi plan— y estaban invisibles aunque su API existiera desde el
 principio. `attachments` y `notifications` no aparecen a propósito: son
 transversales.
 
-De esos módulos, **solo Sucursales tiene pantalla**. Los ocho nuevos usan
-`ModuleStub`, que dice que falta la interfaz y enumera las operaciones que el
-servidor ya responde. Enlazar a un 404 sería peor, y esconderlos volvería a
-dejarlos invisibles.
+De los ocho que faltaban, ya tienen pantalla entregas, gastos, tipo de cambio,
+contabilidad, empleados y comisiones. Los que siguen sin ella usan `ModuleStub`,
+que dice que falta la interfaz y enumera las operaciones que el servidor ya
+responde. Enlazar a un 404 sería peor, y esconderlos volvería a dejarlos
+invisibles.
 
 Al añadir un módulo hay que tocar **dos sitios**: `components/layout/nav.ts` y la
 lista `PROTECTED` de `proxy.ts`. Fuera de esa lista la ruta se sirve sin sesión.
@@ -110,6 +111,9 @@ Layout `(store)/layout.tsx`: `ApolloWrapper` y, pendiente, el `AppShell`.
 | `/gastos` | **Implementada.** En qué se va la plata: reparto por categoría, doce filtros y el ciclo de aprobar y pagar |
 | `/contabilidad` | **Implementada.** Nueve secciones: resumen, libro diario, libro mayor, comprobación, resultados, balance general, plan de cuentas, bancos y períodos. Se activa a mano; solo el dueño |
 | `/tipo-de-cambio` | **Implementada.** La oficial y la del negocio con su brecha, la serie del par, el convertidor y el histórico con nueve filtros. Borrar, solo el dueño |
+| `/empleados` | **Implementada.** Cuatro pestañas: personas (catorce filtros, fichar entrada y salida desde la lista), asistencia, permisos y áreas y cargos. Solo el dueño |
+| `/empleados/[uuid]` | **Implementada.** El expediente: datos, contratos, lo que cobra, horario, jornadas, permisos, papeles e historial. Ruta propia y no diálogo: se comparte por enlace y aguanta el botón de atrás |
+| `/comisiones` | **Implementada.** Cuatro pestañas: resumen por persona, comisiones (trece filtros), planes y liquidaciones. Se ganan al cobrar; el aviso de lo que falta calcular va sobre las pestañas. Solo el dueño |
 | `/compras` | **Implementada.** Cinco pestañas: por pagar, facturas, pedidos, entradas y devoluciones. Abre en “por pagar” |
 | `/proveedores` | **Implementada.** Directorio ordenado por lo vencido, con alta y filtros |
 | `/proveedores/[uuid]` | **Implementada.** La ficha: estado de cuenta, qué surte, contactos y direcciones |

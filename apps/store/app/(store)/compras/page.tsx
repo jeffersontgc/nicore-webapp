@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Compras · Nicore" };
  * La vista lee `?proveedor=` de la URL —de ahí entra el enlace de la ficha del
  * proveedor—, y `useSearchParams` obliga a envolverla en `Suspense`.
  */
-const ComprasPage = () => {
+const PurchasesPage = () => {
   return (
     <Suspense
       fallback={
@@ -25,4 +25,4 @@ const ComprasPage = () => {
   );
 };
 
-export default ComprasPage;
+export default PurchasesPage;

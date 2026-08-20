@@ -1,22 +1,11 @@
 import type { Metadata } from "next";
 
-import ModuleStub from "@/components/layout/module-stub";
+import StaffView from "@/components/empleados/staff-view";
 
-export const metadata: Metadata = { title: "Empleados · Nicore" };
+export const metadata: Metadata = { title: "Personal · Nicore" };
 
-const Page = () => {
-  return (
-    <ModuleStub
-      title="Empleados"
-      description="La ficha de quien trabaja en la tienda: puesto, área y datos de contacto."
-      available={[
-        "employees — listado paginado",
-        "employee — ficha",
-        "departments — áreas",
-        "positions — puestos",
-      ]}
-    />
-  );
+const EmployeesPage = () => {
+  return <StaffView />;
 };
 
-export default Page;
+export default EmployeesPage;

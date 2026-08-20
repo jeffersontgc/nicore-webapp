@@ -1,21 +1,11 @@
 import type { Metadata } from "next";
 
-import ModuleStub from "@/components/layout/module-stub";
+import CommissionsView from "@/components/comisiones/commissions-view";
 
 export const metadata: Metadata = { title: "Comisiones · Nicore" };
 
-const Page = () => {
-  return (
-    <ModuleStub
-      title="Comisiones"
-      description="Cuánto gana cada vendedor por lo que vende, y lo acumulado del período."
-      available={[
-        "commissionPlans — planes",
-        "commissionPlan — detalle",
-        "commissionEntries — devengado",
-      ]}
-    />
-  );
+const CommissionsPage = () => {
+  return <CommissionsView />;
 };
 
-export default Page;
+export default CommissionsPage;

@@ -4,8 +4,8 @@ import AccountingView from "@/components/contabilidad/accounting-view";
 
 export const metadata: Metadata = { title: "Contabilidad · Nicore" };
 
-const ContabilidadPage = () => {
+const AccountingPage = () => {
   return <AccountingView />;
 };
 
-export default ContabilidadPage;
+export default AccountingPage;

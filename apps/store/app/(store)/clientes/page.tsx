@@ -4,8 +4,8 @@ import CustomersView from "@/components/clientes/customers-view";
 
 export const metadata: Metadata = { title: "Clientes · Nicore" };
 
-const ClientesPage = () => {
+const CustomersPage = () => {
   return <CustomersView />;
 };
 
-export default ClientesPage;
+export default CustomersPage;

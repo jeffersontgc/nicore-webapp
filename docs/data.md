@@ -107,11 +107,12 @@ Las operaciones ligadas a un solo componente pueden ir inline con `gql`.
 Las pantallas escritas del store —login, sucursales, auditoría, **reportes**,
 **punto de venta**, **caja**, **catálogo**, **inventario**, **compras**,
 **proveedores**, **clientes**, **fiado**, **entregas**, **gastos**, **tipo de
-cambio** y **contabilidad**— consultan con `fetch` directo desde módulos de
+cambio**, **contabilidad**, **personal** y **comisiones**— consultan con `fetch`
+directo desde módulos de
 `@nicore/data` (`audit.ts`, `branches.ts`, `shell-context.ts`,
 `store-reports.ts`, `pos.ts`, `cash.ts`, `catalog.ts`, `inventory.ts`,
 `purchases.ts`, `suppliers.ts`, `customers.ts`, `deliveries.ts`,
-`expenses.ts`, `rates.ts`, `accounting.ts`), no con `useQuery`. No es una decisión distinta de la de arriba: es que todavía no hay
+`expenses.ts`, `rates.ts`, `accounting.ts`, `staff.ts`, `commissions.ts`), no con `useQuery`. No es una decisión distinta de la de arriba: es que todavía no hay
 ninguna pantalla del store que gane algo con la caché normalizada, y montar
 Apollo para esto lo cargaría en el primer render de cada ruta.
 
@@ -152,6 +153,23 @@ Dos detalles de esas funciones:
 - **`storeUuid` es obligatorio** y no es un descuido del esquema: los reportes
   agrupan las fechas en la zona de esa tienda, y con varias no habría una sola
   zona que aplicar. Ver `pos-be/docs/dashboards.md`.
+
+`commissions.ts` y `staff.ts` cubren personal y comisiones. **Todos sus tipos
+llevan prefijo `Staff*`** —`StaffRow`, `StaffContract`, `StaffLeave`— por la misma
+razón que el renombrado de contabilidad: los nombres son únicos en todo el
+paquete y `Contract`, `Document` o `Position` a secas chocan con lo que ya hay o
+con lo que va a haber. Se comprobó con un barrido de nombres exportados antes de
+añadirlos al `index.ts`.
+
+Dos cosas de esas funciones que conviene saber al usarlas:
+
+- **`collectedRatio` viene en porcentaje** (0 a 100), no en fracción. La primera
+  versión de la pantalla lo multiplicaba por cien y una venta cobrada al cuarenta
+  se leía "4000 %".
+- **`accrueCommissions` devuelve una tabla por persona**, no un "listo": creadas,
+  ajustes, sin cambios e importe. Cada empleado corre por separado, así que si el
+  plan de uno está mal configurado los demás sí se calculan — y hay que poder ver
+  cuál falló.
 
 `pos.ts` y `cash.ts` son los dos módulos del mostrador. `pos.ts` cubre la venta
 —`fetchCatalog`, `createSale`, `parkSale`, `cancelSale`, y el turno visto desde
