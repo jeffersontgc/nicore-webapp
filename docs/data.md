@@ -106,12 +106,12 @@ Las operaciones ligadas a un solo componente pueden ir inline con `gql`.
 
 Las pantallas escritas del store —login, sucursales, auditoría, **reportes**,
 **punto de venta**, **caja**, **catálogo**, **inventario**, **compras**,
-**proveedores**, **clientes**, **fiado**, **entregas**, **gastos** y **tipo de
-cambio**— consultan con `fetch` directo desde módulos de
+**proveedores**, **clientes**, **fiado**, **entregas**, **gastos**, **tipo de
+cambio** y **contabilidad**— consultan con `fetch` directo desde módulos de
 `@nicore/data` (`audit.ts`, `branches.ts`, `shell-context.ts`,
 `store-reports.ts`, `pos.ts`, `cash.ts`, `catalog.ts`, `inventory.ts`,
 `purchases.ts`, `suppliers.ts`, `customers.ts`, `deliveries.ts`,
-`expenses.ts`, `rates.ts`), no con `useQuery`. No es una decisión distinta de la de arriba: es que todavía no hay
+`expenses.ts`, `rates.ts`, `accounting.ts`), no con `useQuery`. No es una decisión distinta de la de arriba: es que todavía no hay
 ninguna pantalla del store que gane algo con la caché normalizada, y montar
 Apollo para esto lo cargaría en el primer render de cada ruta.
 
@@ -134,6 +134,15 @@ pantalla— pero entonces habría dos criterios de conversión, el de la pantall
 el que aplican las ventas, sobre el mismo número. Devuelve además `appliedRate`
 con `isExactDate`, `isInverted` y `isStoreRate`, que es lo que permite decir en
 el mostrador de dónde salió la cifra.
+
+`accounting.ts` es el módulo más grande del paquete: catorce consultas y
+diecinueve escrituras. **Renombra dos cosas al exportarlas** porque los nombres
+son únicos en todo el paquete y ya estaban tomados por inventario:
+`fetchGeneralLedger` en vez de `fetchLedger` —el mayor contable no es el libro de
+inventario— y el tipo `LedgerView` sale como `GeneralLedgerView`. Lo mismo pasó
+en el backend con el `ObjectType` `LedgerRow`, que allí se llama
+`GeneralLedgerRow`: los nombres de tipo de GraphQL son únicos en todo el esquema y
+el arranque falla, no se resuelve por módulo.
 
 Dos detalles de esas funciones:
 

@@ -7,7 +7,8 @@ App Router de Next.js.
 > el login, la recuperación de contraseña, sucursales, auditoría, **reportes**,
 > **punto de venta**, **caja**, **cajas registradoras**, **catálogo**,
 > **inventario**, **compras**, **proveedores**, **clientes**, **fiado**,
-> **entregas**, **gastos** y **tipo de cambio**. El resto son esqueletos.
+> **entregas**, **gastos**, **tipo de cambio** y **contabilidad**. El resto son
+> esqueletos.
 
 Son **dos apps**: `apps/store` (:3001) para dueños y vendedores, y
 `apps/console` (:3002) para el superadministrador. Cada una tiene su propio
@@ -107,6 +108,7 @@ Layout `(store)/layout.tsx`: `ApolloWrapper` y, pendiente, el `AppShell`.
 | `/fiado` | **Implementada.** La cobranza: antigüedad de la cartera y abono desde la lista |
 | `/entregas` | **Implementada.** La pizarra de reparto: dieciséis filtros, el recorrido de estados y el cobro contra entrega |
 | `/gastos` | **Implementada.** En qué se va la plata: reparto por categoría, doce filtros y el ciclo de aprobar y pagar |
+| `/contabilidad` | **Implementada.** Nueve secciones: resumen, libro diario, libro mayor, comprobación, resultados, balance general, plan de cuentas, bancos y períodos. Se activa a mano; solo el dueño |
 | `/tipo-de-cambio` | **Implementada.** La oficial y la del negocio con su brecha, la serie del par, el convertidor y el histórico con nueve filtros. Borrar, solo el dueño |
 | `/compras` | **Implementada.** Cinco pestañas: por pagar, facturas, pedidos, entradas y devoluciones. Abre en “por pagar” |
 | `/proveedores` | **Implementada.** Directorio ordenado por lo vencido, con alta y filtros |
