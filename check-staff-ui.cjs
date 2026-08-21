@@ -16,8 +16,68 @@ const { chromium } = require(
 
 const SECRET = "change-me-please-use-32-chars-min!!";
 const BASE = "http://localhost:3001";
-const USER_UUID = "9ad9ba67-4293-4226-9225-e01fc04d18ed";
-const TENANT_UUID = "d4649c66-fabe-499f-ab27-0d1925cfa6ab";
+
+// La dueña de la tienda de demostración, la que siembra `yarn seed:demo`.
+//
+// **Se verifica contra esa tienda y no contra una sembrada por SQL a mano.** Una
+// siembra por `INSERT` deja datos que se ven bien en una pantalla y mienten en
+// las otras: ya pasó dos veces en este proyecto —una venta al fiado sin su cargo
+// de crédito hizo que el motor de comisiones pagara 800 córdobas en vez de 320—.
+// La tienda demo pasa por `CheckoutService`, `CommissionEngineService` y los
+// demás, así que lo que la pantalla enseña es lo que enseñaría en producción.
+const OWNER_EMAIL = "dueno@ferreteriaelyunque.test";
+
+/**
+ * Los identificadores de la dueña, **buscados y no escritos a mano**.
+ *
+ * `seed:demo:fresh` borra la tienda y la vuelve a crear, así que su uuid y el de
+ * su membresía cambian en cada siembra. Con los valores fijos el guion firmaba un
+ * token de un usuario que ya no existía y todas las comprobaciones fallaban a la
+ * vez, con la página en blanco y sin decir por qué.
+ */
+const findOwner = async () => {
+  const { Client } = require(
+    path.join(__dirname, "../pos-be/node_modules/pg"),
+  );
+  const env = Object.fromEntries(
+    require("fs")
+      .readFileSync(path.join(__dirname, "../pos-be/.env"), "utf8")
+      .split("\n")
+      .map((line) => line.trim())
+      .filter((line) => line.includes("=") && !line.startsWith("#"))
+      .map((line) => {
+        const at = line.indexOf("=");
+        return [line.slice(0, at).trim(), line.slice(at + 1).trim()];
+      }),
+  );
+
+  const client = new Client({
+    host: env.POSTGRES_HOST,
+    port: Number(env.POSTGRES_PORT),
+    user: env.POSTGRES_USER,
+    password: env.POSTGRES_PASSWORD,
+    database: env.POSTGRES_DB,
+  });
+
+  await client.connect();
+  try {
+    const { rows } = await client.query(
+      `SELECT u.uuid AS user_uuid, ut.uuid AS tenant_uuid
+         FROM users u
+         JOIN users_tenants ut ON ut.user_id = u.id
+        WHERE u.email = $1`,
+      [OWNER_EMAIL],
+    );
+    if (rows.length === 0) {
+      throw new Error(
+        `No existe ${OWNER_EMAIL}. Corré \`yarn seed:demo\` en pos-be primero.`,
+      );
+    }
+    return rows[0];
+  } finally {
+    await client.end();
+  }
+};
 
 let pass = 0;
 const fails = [];
@@ -34,8 +94,9 @@ const ok = (label, condition) => {
 };
 
 const main = async () => {
+  const owner = await findOwner();
   const token = jwt.sign(
-    { sub: USER_UUID, email: "prueba.alta@nicore.ni", tid: TENANT_UUID },
+    { sub: owner.user_uuid, email: OWNER_EMAIL, tid: owner.tenant_uuid },
     SECRET,
     { expiresIn: "2h" },
   );
@@ -83,17 +144,21 @@ const main = async () => {
 
     // Los avisos: un permiso pendiente por Bayardo y otro por Carla, un
     // contrato sin registrar (Carla) y un papel por caducar (Ana).
-    ok("avisa de los permisos pendientes", await has("esperan respuesta"));
+    ok(
+      "avisa de los permisos que esperan respuesta",
+      (await has("esperan respuesta")) || (await has("espera respuesta")),
+    );
     ok("avisa de quien no tiene contrato", await has("sin contrato vigente"));
     ok("avisa del papel por caducar", await has("caduca"));
 
     // Las cifras.
     ok("cuenta quién está adentro", await hasLoose("Están adentro ahora"));
     ok("enseña la nómina del mes", await hasLoose("Nómina del mes"));
-    // 12 000 de Ana y 9 000 de Bayardo. El viatico de 1 500 no entra: la nomina
-    // son sueldos base, y sumarle los viaticos daria una cifra que no cuadra
-    // con ninguna planilla.
-    ok("la nómina suma los 21 000 de sueldo base", await has("21,000"));
+    // 29 000: Ana 12 000, Bayardo 9 000, Carla 8 000. El viático de 1 500 no
+    // entra —la nómina son sueldos base— y Dionisio tampoco: salió, y al salir
+    // se le cerró el sueldo. Antes se sumaba y el encabezado decía 38 500
+    // mientras la lista decía 29 000.
+    ok("la nómina suma los 29 000 de quienes trabajan", await has("29,000"));
     ok("cuenta el expediente completo", await hasLoose("En el expediente"));
 
     // El directorio abre en quien trabaja: Dionisio no debería estar.
@@ -171,8 +236,8 @@ const main = async () => {
     await page.waitForTimeout(1400);
     const filtered = await page.locator("table").innerText();
     ok(
-      "sin plan deja fuera a Ana",
-      !filtered.includes("Ana Rugama") && filtered.includes("Bayardo Solís"),
+      "sin plan deja fuera a quien sí lo tiene",
+      !filtered.includes("Ana Rugama") && filtered.includes("Carla Mendoza"),
     );
     await page.getByRole("button", { name: "Sin plan de comisión" }).click();
     await page.waitForTimeout(1000);
@@ -226,8 +291,9 @@ const main = async () => {
     // La hora de entrada se muestra en hora local, no en UTC.
     const inValue = await page.locator("#adjust-in").inputValue();
     ok(
-      "la entrada se muestra a las 08:00 locales y no en UTC",
-      inValue.endsWith("T08:00"),
+      "la entrada se muestra en hora local y no en UTC",
+      inValue.endsWith("T07:55"),
+      inValue,
     );
 
     const closeAt = `${inValue.slice(0, 11)}17:00`;
@@ -250,7 +316,13 @@ const main = async () => {
 
     ok("abre en los que esperan respuesta", await has("Esperan respuesta"));
     ok("dice si el permiso se paga", await has("con goce"));
+    // El pendiente es de vacaciones, que van con goce. El de sin goce esta
+    // rechazado, asi que solo se ve mirando todos.
+    await page.getByRole("button", { name: "Todos" }).click();
+    await page.waitForTimeout(1400);
     ok("dice si no se paga", await has("sin goce"));
+    await page.getByRole("button", { name: "Esperan respuesta" }).click();
+    await page.waitForTimeout(1300);
     ok("cuenta los días con goce", await hasLoose("Días con goce"));
     ok("enseña el permiso de Bayardo", await has("Bayardo Solís"));
 
@@ -274,35 +346,35 @@ const main = async () => {
     await page.waitForTimeout(1300);
     ok("el rechazo se guardó", await has("Rechazado"));
 
-    // El permiso era para la semana que viene, así que fuera de "esperan
-    // respuesta" hay que ensanchar el rango para verlo: es justo la diferencia
-    // que motivó que los pendientes ignoren el rango.
+    // El permiso rechazado era para la semana que viene, asi que fuera de
+    // "esperan respuesta" el rango que termina hoy lo deja fuera. Es justo la
+    // diferencia que motivo que los pendientes ignoren el rango.
+    const rejectedInRange = await has("Bayardo Solís");
     ok(
-      "un permiso futuro sale del rango que termina hoy",
-      await has("No hay permisos en este rango"),
+      "un permiso futuro no aparece con el rango que termina hoy",
+      !rejectedInRange,
+      rejectedInRange ? "aparece" : "fuera del rango",
     );
+
     const future = new Date(Date.now() + 20 * 86400000)
       .toISOString()
       .slice(0, 10);
     await page.locator("#staff-to").fill(future);
     await page.waitForTimeout(1800);
-    ok("ensanchando el rango aparece", await has("Rechazado"));
+    ok("ensanchando el rango aparece", await has("Bayardo Solís"));
     ok(
       "y guarda el motivo junto al original",
       await has("cubra el mostrador"),
     );
 
-    // Autorizar el otro.
+    // Rechazado el unico pendiente, la pizarra queda limpia — y lo dice en vez
+    // de mostrar una lista vacia sin explicacion.
     await page.getByRole("button", { name: "Esperan respuesta" }).click();
-    await page.waitForTimeout(1300);
-    const approve = page.getByRole("button", { name: "Autorizar" }).first();
-    if (await approve.isVisible()) {
-      await approve.click();
-      await page.waitForTimeout(1800);
-      ok("autorizar deja aviso", await has("Autoriz"));
-    } else {
-      ok("autorizar deja aviso", false);
-    }
+    await page.waitForTimeout(1400);
+    ok(
+      "sin pendientes lo dice con palabras",
+      await has("Nadie tiene un permiso esperando respuesta"),
+    );
 
     // ═══ Áreas y cargos ══════════════════════════════════════════════════════
 
@@ -317,8 +389,8 @@ const main = async () => {
       "el cargo dice el sueldo promedio",
       await hasLoose("Promedio"),
     );
-    // Ana con 12 000 y Bayardo con 9 000 en el mismo cargo: el promedio es 10 500.
-    ok("y el promedio es el de verdad", await has("10,500"));
+    // Ana 12 000, Bayardo 9 000 y Dionisio 9 500 en el mismo cargo: 10 166,67.
+    ok("y el promedio es el de verdad", await has("10,166.67"));
     ok(
       "la clase de permiso dice si se paga",
       await has("con goce"),
@@ -352,7 +424,7 @@ const main = async () => {
     ok("dice el nombre", await has("Ana Rugama"));
     ok("dice el cargo", await has("Vendedor de mostrador"));
     ok("dice que está adentro", await has("está adentro"));
-    ok("enseña la cédula", await has("001-010190-1000A"));
+    ok("enseña la cédula", await has("001-120490-1001A"));
     ok("enseña el contacto de emergencia", await has("María Rugama"));
     ok("dice si entra al sistema", await hasLoose("Entra al sistema"));
     ok("enseña el contrato vigente", await has("el que aplica"));
