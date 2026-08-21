@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { DateRangeField } from "@nicore/ui";
 import Link from "next/link";
 import { useQuery } from "@apollo/client/react";
 import { HandCoins, Receipt } from "lucide-react";
@@ -122,36 +123,18 @@ const CollectionsView = () => {
 
       <Card>
         <div className="flex flex-wrap items-end gap-3 border-b border-borde px-5 py-4">
-          <div className="w-[160px] space-y-1.5">
-            <label
-              htmlFor="desde"
-              className="block text-xs font-semibold text-texto"
-            >
-              Desde
-            </label>
-            <input
-              id="desde"
-              type="date"
-              value={from}
-              onChange={(e) => reset(() => setFrom(e.target.value))}
-              className="h-10 w-full rounded-campo border border-borde bg-superficie px-3 text-sm text-texto focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-            />
-          </div>
-
-          <div className="w-[160px] space-y-1.5">
-            <label
-              htmlFor="hasta"
-              className="block text-xs font-semibold text-texto"
-            >
-              Hasta
-            </label>
-            <input
-              id="hasta"
-              type="date"
-              value={to}
-              min={from}
-              onChange={(e) => reset(() => setTo(e.target.value))}
-              className="h-10 w-full rounded-campo border border-borde bg-superficie px-3 text-sm text-texto focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+          <div className="w-[190px]">
+            <DateRangeField
+              label="Cuándo"
+              size="sm"
+              from={from}
+              to={to}
+              onChange={(range) =>
+                reset(() => {
+                  setFrom(range.from);
+                  setTo(range.to);
+                })
+              }
             />
           </div>
 

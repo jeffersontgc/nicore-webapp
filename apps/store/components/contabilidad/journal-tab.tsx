@@ -651,7 +651,7 @@ const JournalTab = ({ storeUuid, from, to, reload }: TabProps) => {
           className={isLoading ? "opacity-60 transition-opacity" : ""}
           aria-busy={isLoading}
         >
-          {view && view.data.length === 0 && !isLoading ? (
+          {view && view.data.length === 0 ? (
             <EmptyState
               icon={BookOpen}
               title={

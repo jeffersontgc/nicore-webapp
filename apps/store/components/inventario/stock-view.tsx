@@ -64,6 +64,14 @@ const StockView = () => {
   const filterKey = `${debouncedSearch}|${selectedBranch}|${categoryUuid}|${filter}`;
   const [loadedKey, setLoadedKey] = React.useState<string | null>(null);
   const isLoading = loadedKey !== filterKey;
+  // `isLoading` también es cierto en la primera carga, cuando todavía no se puede
+  // decir "no hay nada". Este distingue las dos cosas, y hace falta: con solo
+  // `!isLoading`, al cambiar un filtro desde una lista vacía la vista soltaba el
+  // aviso de vacío y pintaba una tabla sin filas —más baja— hasta que llegaban
+  // los datos. La página encogía y volvía a crecer en dos fotogramas, y como el
+  // navegador recorta el scroll cuando la página se acorta por debajo de donde
+  // estabas, se veía un tirón hacia abajo y otro hacia arriba.
+  const hasLoadedOnce = loadedKey !== null;
 
   const [reloadToken, setReloadToken] = React.useState<number>(0);
   const reload = (): void => setReloadToken((token) => token + 1);
@@ -407,7 +415,7 @@ const StockView = () => {
           className={isLoading ? "opacity-60 transition-opacity" : ""}
           aria-busy={isLoading}
         >
-          {rows.length === 0 && !isLoading ? (
+          {rows.length === 0 && hasLoadedOnce ? (
             <EmptyState
               icon={PackageSearch}
               title={

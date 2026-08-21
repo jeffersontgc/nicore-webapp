@@ -238,6 +238,40 @@ export type {
   SettlementRange,
   SettlementStatus,
 } from "./commissions";
+
+export {
+  createSeller,
+  fetchStoreConfig,
+  fetchStoreUsers,
+  setStoreUserAccess,
+  updateStoreProfile,
+  updateStoreSettings,
+} from "./store-config";
+export type {
+  CreateSellerInput,
+  FetchStoreUsersArgs,
+  StoreConfig,
+  StoreConfigSuccess,
+  StoreUser,
+  StoreUsersView,
+  UpdateStoreProfileInput,
+  UpdateStoreSettingsInput,
+} from "./store-config";
+
+export {
+  createSaleReturn,
+  fetchSaleReturns,
+  findReturnableSale,
+} from "./returns";
+export type {
+  ReturnableLine,
+  ReturnableSale,
+  SaleReturnFilters,
+  SaleReturnResult,
+  SaleReturnRow,
+  SaleReturnsView,
+} from "./returns";
+
 export {
   approveExpense,
   cancelExpense,

@@ -6,7 +6,7 @@ import Card from "@/components/ui/card";
 import ErrorNote from "@/components/ui/error-note";
 import Loader from "@/components/ui/loader";
 import StatusChip from "@/components/ui/status-chip";
-import Switch from "@/components/ui/switch";
+import { Switch } from "@nicore/ui";
 import { PLATFORM_MODULES, SET_MODULE_ACTIVE } from "@/utils/querys";
 import type { PlatformModuleRow, PlatformModulesData } from "@/types/platform";
 

@@ -15,6 +15,7 @@ import {
   Settings,
   ShoppingCart,
   Truck,
+  Undo2,
   Users,
   Wallet,
 } from "lucide-react";
@@ -70,6 +71,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/dashboard", label: "Inicio", icon: Home },
       { href: "/pos", label: "Vender", icon: ScanBarcode },
       { href: "/caja", label: "Caja", icon: Wallet },
+      { href: "/devoluciones", label: "Devoluciones", icon: Undo2 },
     ],
   },
   {

@@ -19,6 +19,7 @@ import {
   type StaffProfile,
   type StaffStatus,
 } from "@nicore/data";
+import { DateRangeField } from "@nicore/ui";
 import {
   ArrowLeft,
   CalendarClock,
@@ -381,38 +382,16 @@ const ProfileView = ({ employeeUuid }: { employeeUuid: string }) => {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <p className="text-sm text-tenue">Lo del rango elegido:</p>
         <div className="flex flex-wrap items-end gap-2">
-          <div className="space-y-1">
-            <label
-              htmlFor="profile-from"
-              className="block text-xs font-semibold text-tenue"
-            >
-              Desde
-            </label>
-            <input
-              id="profile-from"
-              type="date"
-              value={from}
-              max={to}
-              onChange={(e) => setFrom(e.target.value)}
-              className="cifra h-11 rounded-campo border border-borde bg-superficie px-3 text-sm text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-            />
-          </div>
-          <div className="space-y-1">
-            <label
-              htmlFor="profile-to"
-              className="block text-xs font-semibold text-tenue"
-            >
-              Hasta
-            </label>
-            <input
-              id="profile-to"
-              type="date"
-              value={to}
-              min={from}
-              onChange={(e) => setTo(e.target.value)}
-              className="cifra h-11 rounded-campo border border-borde bg-superficie px-3 text-sm text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-            />
-          </div>
+          <DateRangeField
+            label="Cuándo"
+            clearable={false}
+            from={from}
+            to={to}
+            onChange={(range) => {
+              setFrom(range.from);
+              setTo(range.to);
+            }}
+          />
         </div>
       </div>
 

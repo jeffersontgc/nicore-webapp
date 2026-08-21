@@ -21,6 +21,7 @@ import {
   type FinancialAccountType,
   type Reconciliation,
 } from "@nicore/data";
+import { DateRangeField } from "@nicore/ui";
 import { Check, Landmark, Plus, Trash2 } from "lucide-react";
 
 import type { TabProps } from "@/components/contabilidad/tab-props";
@@ -935,7 +936,12 @@ const BanksTab = ({ storeUuid, from, to, reload }: TabProps) => {
                     }),
                   )
                 }
-                disabled={isBusy || closingStatement.trim() === ""}
+                disabled={
+                  isBusy ||
+                  closingStatement.trim() === "" ||
+                  statementFrom === "" ||
+                  statementTo === ""
+                }
                 loading={isBusy}
                 loadingText="Abriendo…"
               >
@@ -953,23 +959,15 @@ const BanksTab = ({ storeUuid, from, to, reload }: TabProps) => {
           </p>
 
           <div className="mt-4 space-y-4">
-            <div className="grid gap-3 sm:grid-cols-2">
-              <TextField
-                label="El estado va desde"
-                type="date"
-                value={statementFrom}
-                onChange={(e) => setStatementFrom(e.target.value)}
-                className="cifra"
-              />
-              <TextField
-                label="Hasta"
-                type="date"
-                value={statementTo}
-                min={statementFrom}
-                onChange={(e) => setStatementTo(e.target.value)}
-                className="cifra"
-              />
-            </div>
+            <DateRangeField
+              label="El período del estado"
+              from={statementFrom}
+              to={statementTo}
+              onChange={(range) => {
+                setStatementFrom(range.from);
+                setStatementTo(range.to);
+              }}
+            />
 
             <div className="grid gap-3 sm:grid-cols-2">
               <TextField

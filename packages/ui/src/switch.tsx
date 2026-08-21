@@ -1,3 +1,5 @@
+"use client";
+
 import React from "react";
 
 interface Props
@@ -13,16 +15,16 @@ interface Props
  * Interruptor de una sola decisión.
  *
  * Se usa donde el estado es **una cosa encendida o apagada** —cobra IVA, el
- * módulo se ofrece— y no donde se eligen varios de una lista: para eso están
- * los chips de `ChipToggle`. Un interruptor comunica "esto queda así"; una
- * casilla, "esto entra en la selección".
+ * módulo se ofrece, la tienda fía— y no donde se eligen varios de una lista.
+ * Un interruptor comunica "esto queda así"; una casilla, "esto entra en la
+ * selección".
  *
  * Por dentro es un `<input type="checkbox">` con la pista dibujada encima. Se
  * hace así y no con un `<button role="switch">` para conservar gratis el
  * comportamiento nativo: entra en el formulario, se marca con la barra
  * espaciadora y el foco lo pinta el navegador.
  */
-const Switch = ({
+export const Switch = ({
   label,
   helper,
   hideLabel = false,

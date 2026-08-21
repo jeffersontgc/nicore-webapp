@@ -107,12 +107,13 @@ Las operaciones ligadas a un solo componente pueden ir inline con `gql`.
 Las pantallas escritas del store —login, sucursales, auditoría, **reportes**,
 **punto de venta**, **caja**, **catálogo**, **inventario**, **compras**,
 **proveedores**, **clientes**, **fiado**, **entregas**, **gastos**, **tipo de
-cambio**, **contabilidad**, **personal** y **comisiones**— consultan con `fetch`
+cambio**, **contabilidad**, **personal**, **comisiones** y **devoluciones**— consultan con `fetch`
 directo desde módulos de
 `@nicore/data` (`audit.ts`, `branches.ts`, `shell-context.ts`,
 `store-reports.ts`, `pos.ts`, `cash.ts`, `catalog.ts`, `inventory.ts`,
 `purchases.ts`, `suppliers.ts`, `customers.ts`, `deliveries.ts`,
-`expenses.ts`, `rates.ts`, `accounting.ts`, `staff.ts`, `commissions.ts`), no con `useQuery`. No es una decisión distinta de la de arriba: es que todavía no hay
+`expenses.ts`, `rates.ts`, `accounting.ts`, `staff.ts`, `commissions.ts`,
+`returns.ts`, `store-config.ts`), no con `useQuery`. No es una decisión distinta de la de arriba: es que todavía no hay
 ninguna pantalla del store que gane algo con la caché normalizada, y montar
 Apollo para esto lo cargaría en el primer render de cada ruta.
 
@@ -160,6 +161,25 @@ razón que el renombrado de contabilidad: los nombres son únicos en todo el
 paquete y `Contract`, `Document` o `Position` a secas chocan con lo que ya hay o
 con lo que va a haber. Se comprobó con un barrido de nombres exportados antes de
 añadirlos al `index.ts`.
+
+`store-config.ts` cubre la configuración de la tienda y sus usuarios. Dos cosas
+que conviene saber al usarlo:
+
+- **`UpdateStoreProfileInput` lleva todo opcional menos el uuid**, y la pantalla
+  manda solo lo que cambió. No es una comodidad: enviarlo entero borraría con una
+  cadena vacía un dato que nadie tocó.
+- **`StoreUser` lleva dos uuid.** `uuid` es la cuenta —la persona— y
+  `membershipUuid` su acceso a esta tienda, que es lo que `setStoreUserAccess`
+  mueve. La cuenta sigue existiendo cuando se le retira el acceso, y `status`
+  —el de la membresía— es el portero de verdad, no `accountStatus`.
+
+`returns.ts` cubre las devoluciones: `findReturnableSale`, `fetchSaleReturns` y
+`createSaleReturn`. **`findReturnableSale` devuelve `null` cuando el ticket no
+existe, y un objeto con `blockedReason` cuando existe pero no se puede
+devolver**: son dos respuestas distintas y la pantalla las dice distinto. El
+motivo lo redacta el servidor —anulada, pausada, ya devuelta entera— para que la
+pantalla no lo deduzca del estado y termine ofreciendo el botón sobre una venta
+anulada.
 
 Dos cosas de esas funciones que conviene saber al usarlas:
 

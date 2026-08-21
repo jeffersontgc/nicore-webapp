@@ -2,6 +2,7 @@
 
 import React from "react";
 import { fetchStaffDirectory, type StaffDirectory } from "@nicore/data";
+import { DateRangeField } from "@nicore/ui";
 import {
   Building2,
   CalendarCheck,
@@ -127,38 +128,16 @@ const StaffView = () => {
         </div>
 
         <div className="flex flex-wrap items-end gap-2">
-          <div className="space-y-1">
-            <label
-              htmlFor="staff-from"
-              className="block text-xs font-semibold text-tenue"
-            >
-              Desde
-            </label>
-            <input
-              id="staff-from"
-              type="date"
-              value={from}
-              max={to}
-              onChange={(e) => setFrom(e.target.value)}
-              className="cifra h-11 rounded-campo border border-borde bg-superficie px-3 text-sm text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-            />
-          </div>
-          <div className="space-y-1">
-            <label
-              htmlFor="staff-to"
-              className="block text-xs font-semibold text-tenue"
-            >
-              Hasta
-            </label>
-            <input
-              id="staff-to"
-              type="date"
-              value={to}
-              min={from}
-              onChange={(e) => setTo(e.target.value)}
-              className="cifra h-11 rounded-campo border border-borde bg-superficie px-3 text-sm text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-            />
-          </div>
+          <DateRangeField
+            label="Cuándo"
+            clearable={false}
+            from={from}
+            to={to}
+            onChange={(range) => {
+              setFrom(range.from);
+              setTo(range.to);
+            }}
+          />
         </div>
       </header>
 

@@ -8,16 +8,28 @@ convenciones de código, en [`standards.md`](./standards.md).
 > planificado, y este documento fija su inventario y sus props antes de
 > escribirlos, para que no aparezcan tres botones distintos en tres pantallas.
 
-## Dónde viven, y por qué todavía no en `@nicore/ui`
+## Dónde viven, y qué hay ya en `@nicore/ui`
 
-`packages/ui` está vacío a propósito. Un componente se promueve ahí **cuando la
-segunda app lo necesita**, no antes: extraer sobre un solo consumidor congela
-una API que nadie ha puesto a prueba, y después se rompe al primer uso real.
+Un componente se promueve a `packages/ui` **cuando la segunda app lo
+necesita**, no antes: extraer sobre un solo consumidor congela una API que nadie
+ha puesto a prueba, y después se rompe al primer uso real.
 
-Los candidatos claros a promover en cuanto arranque el store son `Card`,
-`Loader`, `Money`, `EmptyNote`, `ErrorNote` y `Logo` — no dependen de nada del
-console. `Sidebar`, `Header` y los bloques del panel no: su navegación y sus
-datos son de plataforma.
+El primero en cumplir la condición fue **`DateRangeField`**, cuando la
+recaudación y la auditoría del console dejaron sus dos campos nativos por un
+rango. Subir lo obligó a llevar como prop lo único que difiere entre las dos
+apps —el alto del campo, 48 px en el store y 40 en el console—, que es
+exactamente lo que este documento anticipaba.
+
+Subirlo tiene una trampa que no da error de compilación: **Tailwind no mira
+dentro de `node_modules`**, y `@nicore/ui` llega por enlace simbólico desde ahí.
+Sin la línea `@source "../../../packages/ui/src"` en el `globals.css` de cada
+app, las clases del paquete no se generan y el componente se dibuja sin borde y
+sin alto, con el código perfectamente tipado. Hay que añadirla en las dos apps
+cada vez que suba un componente nuevo.
+
+Los siguientes candidatos claros son `Card`, `Loader`, `Money`, `EmptyNote`,
+`ErrorNote` y `Logo` — no dependen de nada del console. `Sidebar`, `Header` y
+los bloques del panel no: su navegación y sus datos son de plataforma.
 
 ## Lo que ya existe — `apps/console/components/`
 
@@ -140,17 +152,51 @@ que es headless: el aspecto lo ponen los tokens de marca. Se pierde el selector
 propio del teléfono, y a cambio hay filas de 44 px, marca de lo elegido con
 icono además de color, y recorrido escribiendo.
 
-`DateRangeField` sustituye a dos `<input type="date">`. El nativo cambia de
-aspecto en cada navegador y, sobre todo, **no sabe que las dos fechas son un
-rango**: dejaba elegir un "hasta" anterior al "desde" sin decir nada. Va sobre
-**react-day-picker** en modo rango con el mes en español, dentro de un `Popover`
-de Base UI. Trae atajos —Hoy, Ayer, Últimos 7 días, Este mes— porque en un
-mostrador la pregunta casi siempre es "¿qué pasó hoy?", y cobrarla a seis gestos
-es cobrarla cara.
+`DateRangeField` —ya en `@nicore/ui`— sustituye a dos `<input type="date">`. El
+nativo cambia de aspecto en cada navegador y, sobre todo, **no sabe que las dos
+fechas son un rango**: dejaba elegir un "hasta" anterior al "desde" sin decir
+nada. Va sobre **react-day-picker** en modo rango con el mes en español, dentro
+de un `Popover` de Base UI. Trae atajos —Hoy, Ayer, Últimos 7 días, Este mes—
+porque en un mostrador la pregunta casi siempre es "¿qué pasó hoy?", y cobrarla
+a seis gestos es cobrarla cara.
 
 Las fechas se anclan **al mediodía local**, no a medianoche: `new Date("2026-08-16")`
 es medianoche UTC, que en Nicaragua es el día anterior a las seis de la tarde, y
 el calendario marcaría el día equivocado.
+
+Sus cuatro props opcionales existen porque cuatro pantallas pedían cosas
+distintas, y ninguna se puede adivinar leyendo el nombre:
+
+| Prop | Cuándo | Por qué |
+|---|---|---|
+| `size` | `sm` en el console | El campo del console mide 40 px y el del store 48. Es lo único que difiere entre las dos apps |
+| `hideLabel` | Barras de filtros sin rótulos | El rótulo pasa a `sr-only`, **no desaparece**: sin él el nombre accesible del botón sería "Cualquier fecha" y en una barra de cuatro filtros nadie sabría de cuál se trata |
+| `clearable={false}` | Contabilidad, comisiones, personal y los días de un permiso | Ahí el período es **obligatorio**: la consulta exige las dos fechas, así que vaciarlo no filtra "cualquier fecha", manda una petición sin período que el servidor rechaza con un 400 |
+| `allowFuture` | Entregas y los días de un permiso | Filtra la fecha **prometida**, y lo que está por repartir se prometió para mañana. Con el tope en hoy, la pizarra no puede contestar "¿qué hay que llevar el lunes?". Cambia también los atajos: Hoy, Mañana, Próximos 7 días |
+
+El calendario va con `positionMethod="fixed"` y no con el `absolute` que Base UI
+trae por defecto. Con `absolute` el panel **cuenta para la altura del
+documento**, aunque viva en un portal: abrirlo cerca del final de una página la
+estiraba y cerrarlo la soltaba de golpe, y como el navegador recorta el scroll
+cuando la página se acorta por debajo de donde estabas, se veía un tirón. Se
+medía así: con la página abajo del todo, la altura se quedaba clavada mientras el
+panel estaba abierto —no bajaba ni cuando la lista se quedaba sin filas— y caía
+de golpe al cerrar.
+
+El nombre accesible del botón es el rótulo **y** el valor —"Cuándo, 1 ago – 20
+ago"— por `aria-labelledby` con los dos ids. Con un `aria-label` a secas se
+perdería el valor, que es justo lo que hay que oír antes de decidir si se
+cambia.
+
+**No sirve para una fecha suelta**, y por eso no todas las fechas de la
+aplicación son este componente. El vencimiento de una factura, el día de un
+asiento contable, la fecha de nacimiento de un empleado o el "de qué día" del
+convertidor de tipo de cambio son **un valor**, no un período: forzarlas aquí
+obligaría a leer `from` e ignorar `to`, que es una API que se rompe sola. Esas
+siguen con su campo de fecha. Tampoco sirve para un rango con un extremo
+abierto —un contrato "desde marzo, sin fecha de fin", una asignación de plan
+indefinida—: un selector de rango no puede expresar "sin fin", porque al elegir
+un solo extremo lo interpreta como ese día suelto.
 
 `Money` es un componente y no una función de formato a propósito: garantiza que
 todo monto lleve moneda y cifras tabulares sin depender de que quien escriba la
@@ -351,6 +397,7 @@ Lo marcado como escrito existe; el resto está planificado.
 | `tipo-de-cambio/` — el resumen del par, la serie, el convertidor y el histórico | Escrito |
 | `contabilidad/` — las nueve secciones del libro y los estados | Escrito |
 | `comisiones/` — resumen por persona, comisiones, planes y liquidaciones | Escrito |
+| `devoluciones/` — el formulario de la nota y el historial | Escrito |
 | `empleados/` — directorio, ficha, asistencia, permisos y catálogos | Escrito |
 | `layout/` — `app-shell`, `sidebar`, `topbar`, `user-menu`, `logo`, `nav.ts`, `shell-provider` | Escrito |
 | `search/command-palette.tsx` | Escrito, con datos de ejemplo |
@@ -420,7 +467,14 @@ pesaba: que nadie tenga que aprender dónde está nada.
 `Card`, `Section`, `StatCard` y `ErrorNote` se escribieron en el store para los
 reportes en vez de esperar a promoverlos: son cuatro archivos de veinte líneas y
 las medidas del store no son las del console. Cuando suban a `@nicore/ui`
-tendrán que llevar el tamaño como prop.
+tendrán que llevar el tamaño como prop —que es lo que ya hace `DateRangeField`
+con su `size`, el primero en subir.
+
+`DateRangeField` y `Switch` **no están en esta carpeta**: vienen de
+`@nicore/ui`. Son los dos componentes de interfaz que las dos apps comparten de
+verdad en vez de tener una copia cada una. `Switch` nació en el console y subió
+cuando la configuración de la tienda lo necesitó; no le hizo falta prop de
+tamaño, porque un interruptor mide lo mismo en las dos.
 
 `Table` es genérico (`Column<T>` con `header`, `align`, `hideBelow` y `render`) y
 lleva **su propio scroll horizontal**, para que el cuerpo de la página nunca se
@@ -957,6 +1011,90 @@ sobrescribe por par, fecha y fuente.
 cambia el resultado de convertir cien mil córdobas en varias unidades, y esta
 pantalla existe para que ese número sea exacto. El separador lo pone la
 localidad: en Nicaragua el decimal es el punto y el millar la coma.
+
+### Configuración — `components/config/`
+
+| Componente | Archivo | Rol |
+|---|---|---|
+| `StoreDataView` | `store-data-view.tsx` | Los datos del negocio, cómo vende, y lo que ajusta Nicore |
+| `StoreUsersScreen` | `store-users-view.tsx` | Quién entra a la tienda y a quién se le quita |
+| `SellerForm` | `seller-form.tsx` | Alta de vendedor: cuenta y ficha en una |
+| `BranchesView` | `branches-view.tsx` | Las sucursales |
+| `BranchDialog` | `branch-dialog.tsx` | Alta y edición de una sucursal |
+| `CashRegistersView` | `cash-registers-view.tsx` | Las cajas registradoras |
+
+**La portada ya no marca nada como pendiente.** Tenía un `ready` que ponía en
+gris lo que faltaba, y dejó de ser cierto de la peor manera: Cajas estaba
+escrita y funcionando, la tarjeta seguía en gris y sin enlace, y la pantalla
+existía sin forma de llegar a ella. «Datos de la tienda», además, enlazaba a
+`/config`, es decir a sí misma. Una lista de secciones no necesita saber qué
+está hecho: si una sección no está lista, no se pone en la lista.
+
+**Los datos y la operación se guardan por separado.** Son dos decisiones
+distintas —los datos los corrige quien los tiene mal, la operación la cambia
+quien decide cómo se vende— y un solo botón obligaría a mandar las dos cosas
+para tocar una.
+
+**El formulario manda solo lo que cambió.** Enviarlo entero borraría con una
+cadena vacía un dato que nadie tocó, y el dueño no tiene por qué saber que abrir
+la pantalla y guardar le puede costar la razón social.
+
+**Los interruptores guardan solos y el límite al salir del campo**, sin botón:
+un interruptor con botón de guardar miente sobre lo que ya pasó. El límite lleva
+su propio borrador para no mandar una petición cada vez que el campo pierde el
+foco sin haber cambiado nada.
+
+**Lo que ajusta Nicore se enseña, no se esconde**, con candado y con la cuenta de
+ventas que hay detrás. Un «esto no se puede cambiar» sin decir cuánta historia
+hay se lee como un capricho de la aplicación. Y lo que no está conectado
+tampoco se ofrece: `cashSessionPerUser` se guarda y nadie lo lee, así que no
+tiene interruptor.
+
+**En Usuarios se da y se quita el acceso, no la cuenta.** Cada fila lleva el
+uuid de la persona y el de su membresía, que es lo que se mueve. Al dueño no se
+le ofrece quitarlo —quedaría la tienda sin nadie que pueda devolverlo— y el pie
+de la pantalla dice qué se conserva, porque hay que poder estar seguro de eso
+antes de tocar el botón.
+
+### Devoluciones — `components/devoluciones/`
+
+| Componente | Archivo | Rol |
+|---|---|---|
+| `ReturnsView` | `returns-view.tsx` | El armazón: las cuatro cifras, el rango, los filtros, la tabla y el detalle de la nota |
+| `ReturnForm` | `return-form.tsx` | Buscar la venta, marcar las líneas y ver el reparto antes de guardar |
+
+**Se busca por número de ticket, que es lo que el cliente trae en la mano.** El
+campo acepta el número tal cual, el número suelto o un trozo, y Enter busca:
+obligar a apuntar al botón con una persona esperando en el mostrador es una
+fricción sin motivo. Si no existe, la pantalla lo dice con esas palabras en vez
+de quedarse vacía.
+
+**Cada línea trae su tope y el tope no es lo vendido.** Es lo vendido menos lo
+ya devuelto en notas anteriores, y va escrito al lado del campo —"3 vendidas ·
+1 devueltas antes"—. El botón "las 2" llena el tope de un toque, porque devolver
+todo lo que queda de una línea es el caso corriente y teclear la cantidad exacta
+es un error esperando ocurrir.
+
+**El reparto se enseña antes de guardar, no después.** Tres renglones: cuánto
+baja la deuda del cliente, cuánto se le entrega y —cuando la deuda cubre todo—
+la frase "no sale plata de la caja". La cuenta la hace `splitRefund` en
+`lib/return-labels.ts`, con la misma regla que el servidor, para que el vendedor
+no descubra a dónde fue la plata leyendo el aviso de éxito. El servidor vuelve a
+calcularla: la de la pantalla es para mirar, no para mandar.
+
+**El método de pago solo aparece si hay algo que entregar.** Si la deuda absorbe
+la devolución completa, pedirlo sería preguntar con qué se paga algo que no se
+paga. Cuando aparece, el efectivo avisa de que sale de la gaveta —y sin turno
+abierto el servidor lo niega— y los demás métodos avisan de que el conteo del
+turno no cambia.
+
+**El motivo es obligatorio y pide cuatro letras.** Una devolución sin motivo es
+una pérdida que nadie puede explicar tres meses después.
+
+En el historial las cuatro cifras son lo devuelto, lo que salió de la caja, lo
+que bajó de deuda y lo que volvió al inventario, **del filtro y no de la
+página**: la pregunta es cuánto se devolvió este mes, no cuánto hay en esta
+pantalla. El rango usa `DateRangeField`, igual que el resto de la aplicación.
 
 ### Comisiones — `components/comisiones/`
 

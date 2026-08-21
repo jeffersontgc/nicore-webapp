@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Building2, ChevronRight, Store, Users, Wallet } from "lucide-react";
+import {
+  Building2,
+  ChevronRight,
+  Store,
+  Users,
+  Wallet,
+} from "lucide-react";
 
 export const metadata: Metadata = { title: "Configuración · Nicore" };
 
@@ -9,44 +15,45 @@ interface Section {
   label: string;
   detail: string;
   icon: React.ComponentType<{ size?: number; className?: string }>;
-  ready: boolean;
 }
 
 /**
- * `ready` marca lo que ya se puede usar.
+ * Las cuatro secciones, y las cuatro entran.
  *
- * Se enseña igual lo que falta, con su aviso: esconderlo dejaría al dueño sin
- * saber que la aplicación va a cubrirlo, y es lo que hacía que las sucursales
- * parecieran no existir.
+ * Antes había un `ready` que ponía en gris lo que faltaba. Se quitó porque
+ * dejó de ser cierto de la peor manera: Cajas estaba escrita y funcionando, y la
+ * tarjeta seguía marcada como pendiente y sin enlace, así que la pantalla
+ * existía y no había forma de llegar a ella. Y «Datos de la tienda» enlazaba a
+ * `/config`, es decir a sí misma.
+ *
+ * Una lista de secciones no necesita saber qué está hecho: si una sección no
+ * está lista, no se pone en la lista.
  */
 const SECTIONS: Section[] = [
+  {
+    href: "/config/datos",
+    label: "Datos de la tienda",
+    detail:
+      "Nombre, razón social, RUC y cómo opera: si se fía, con qué límite y si se comisiona.",
+    icon: Store,
+  },
   {
     href: "/config/sucursales",
     label: "Sucursales",
     detail: "Abrir, cerrar y configurar cada local. Casa matriz y códigos.",
     icon: Building2,
-    ready: true,
   },
   {
     href: "/config/cajas",
     label: "Cajas",
     detail: "Las cajas registradoras de cada sucursal.",
     icon: Wallet,
-    ready: false,
   },
   {
     href: "/config/usuarios",
     label: "Usuarios",
-    detail: "Quién entra a la tienda y con qué permisos.",
+    detail: "Quién entra a la tienda, con qué rol, y a quién se le quita.",
     icon: Users,
-    ready: false,
-  },
-  {
-    href: "/config",
-    label: "Datos de la tienda",
-    detail: "Nombre, razón social, RUC y ajustes de operación.",
-    icon: Store,
-    ready: false,
   },
 ];
 
@@ -58,57 +65,36 @@ const ConfigPage = () => {
           Configuración
         </h1>
         <p className="text-[15px] text-tenue">
-          Tienda, sucursales, usuarios y ajustes de operación.
+          Tienda, sucursales, cajas y quién tiene acceso.
         </p>
       </header>
 
       <ul className="grid gap-3 sm:grid-cols-2">
-        {SECTIONS.map(({ href, label, detail, icon: Icon, ready }) => {
-          const inner = (
-            <>
+        {SECTIONS.map(({ href, label, detail, icon: Icon }) => (
+          <li key={label}>
+            <Link
+              href={href}
+              className="flex gap-3 rounded-tarjeta border border-borde bg-superficie p-4 transition-colors hover:border-violeta/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
+            >
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-campo bg-superficie-2 text-tenue">
                 <Icon size={19} />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="flex items-center gap-2">
-                  <span className="text-[15px] font-semibold text-texto">
-                    {label}
-                  </span>
-                  {ready ? null : (
-                    <span className="rounded-full bg-aviso/15 px-2 py-0.5 text-[11px] font-semibold text-aviso">
-                      Pendiente
-                    </span>
-                  )}
+                <span className="block text-[15px] font-semibold text-texto">
+                  {label}
                 </span>
-                <span className="mt-0.5 block text-sm text-tenue">{detail}</span>
+                <span className="mt-0.5 block text-sm text-tenue">
+                  {detail}
+                </span>
               </span>
-              {ready ? (
-                <ChevronRight
-                  size={17}
-                  aria-hidden="true"
-                  className="shrink-0 self-center text-tenue"
-                />
-              ) : null}
-            </>
-          );
-
-          return (
-            <li key={label}>
-              {ready ? (
-                <Link
-                  href={href}
-                  className="flex gap-3 rounded-tarjeta border border-borde bg-superficie p-4 transition-colors hover:border-violeta/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
-                >
-                  {inner}
-                </Link>
-              ) : (
-                <div className="flex gap-3 rounded-tarjeta border border-borde bg-superficie p-4 opacity-60">
-                  {inner}
-                </div>
-              )}
-            </li>
-          );
-        })}
+              <ChevronRight
+                size={17}
+                aria-hidden="true"
+                className="shrink-0 self-center text-tenue"
+              />
+            </Link>
+          </li>
+        ))}
       </ul>
     </div>
   );

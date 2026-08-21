@@ -7,8 +7,8 @@ App Router de Next.js.
 > el login, la recuperación de contraseña, sucursales, auditoría, **reportes**,
 > **punto de venta**, **caja**, **cajas registradoras**, **catálogo**,
 > **inventario**, **compras**, **proveedores**, **clientes**, **fiado**,
-> **entregas**, **gastos**, **tipo de cambio**, **contabilidad**, **personal** y
-> **comisiones**. El resto son esqueletos.
+> **entregas**, **gastos**, **tipo de cambio**, **contabilidad**, **personal**,
+> **comisiones** y **devoluciones**. El resto son esqueletos.
 
 Son **dos apps**: `apps/store` (:3001) para dueños y vendedores, y
 `apps/console` (:3002) para el superadministrador. Cada una tiene su propio
@@ -81,13 +81,74 @@ principio. `attachments` y `notifications` no aparecen a propósito: son
 transversales.
 
 De los ocho que faltaban, ya tienen pantalla entregas, gastos, tipo de cambio,
-contabilidad, empleados y comisiones. Los que siguen sin ella usan `ModuleStub`,
+contabilidad, empleados y comisiones. A ellos se sumó **devoluciones**, que no
+estaba en la lista porque el backend tampoco la tenía: las tres tablas existían
+con cinco lectores y ningún escritor. Los que siguen sin ella usan `ModuleStub`,
 que dice que falta la interfaz y enumera las operaciones que el servidor ya
 responde. Enlazar a un 404 sería peor, y esconderlos volvería a dejarlos
 invisibles.
 
 Al añadir un módulo hay que tocar **dos sitios**: `components/layout/nav.ts` y la
 lista `PROTECTED` de `proxy.ts`. Fuera de esa lista la ruta se sirve sin sesión.
+
+### Los rangos de fechas son un solo campo
+
+Ninguna pantalla filtra por período con dos `<input type="date">`. Todas usan
+`DateRangeField` de `@nicore/ui`, que es un campo con calendario en español y
+atajos. Los doce sitios que tenían el par desde/hasta —contabilidad, comisiones,
+personal, el expediente del empleado, los días de un permiso, entregas, gastos,
+tipo de cambio, el kardex, el período del estado bancario, y en el console la
+recaudación y la auditoría de plataforma— pasaron a uno.
+
+Cuatro de esos doce no eran un cambio mecánico y conviene saber por qué:
+
+- **Entregas** filtra la fecha **prometida**, que está en el futuro: lleva
+  `allowFuture`, porque el tope en hoy dejaba la pizarra sin poder contestar qué
+  hay que repartir el lunes.
+- **Contabilidad, comisiones y personal** llevan `clearable={false}`: su período
+  es obligatorio y vaciarlo mandaba una consulta sin fechas que el servidor
+  rechaza. El campo nativo también se podía borrar, pero costaba; un botón de
+  quitar lo volvía un clic.
+- **El período del estado bancario** vive en un formulario, no en una barra de
+  filtros, y al cambiarlo hubo que añadir las dos fechas a la condición del botón
+  de abrir la conciliación, que antes solo miraba el saldo de cierre.
+- **Los días de un permiso** llevan las dos cosas, `allowFuture` y
+  `clearable={false}`: un permiso se pide para adelante y las dos fechas son
+  obligatorias. De paso el rango se llevó una regla que ahí estaba escrita a
+  mano —el «hasta» no puede quedar antes del «desde»—, que es justamente lo que
+  un par de campos nativos no sabe.
+
+### El estado vacío no se suelta mientras recarga
+
+La condición del aviso de "no hay nada" es
+`filas.length === 0 && yaCargóAlgunaVez`, **no** `&& !isLoading`. La diferencia
+se ve al filtrar desde una lista que ya estaba vacía: con `!isLoading`, en cuanto cambia el filtro la vista soltaba el
+aviso y pintaba una tabla sin filas —más baja— hasta que llegaban los datos. La
+página encogía y volvía a crecer en dos fotogramas, y con la página desplazada
+eso arrastra el scroll: un tirón hacia abajo y otro hacia arriba.
+
+`isLoading` es cierto también en la primera carga, que es la única en la que
+todavía no se puede afirmar "no hay nada"; por eso hace falta el segundo dato y
+no basta con quitar la condición. Todas las vistas lo derivan igual:
+
+```ts
+const isLoading = loadedKey !== filterKey;
+const hasLoadedOnce = loadedKey !== null;
+```
+
+Las que llevan el resultado en un objeto —`view && view.data.length === 0`— ya
+se protegían de la primera carga con ese `view &&`, así que ahí el `!isLoading`
+solo causaba el parpadeo.
+
+La regla de fondo: **mientras recarga, la vista mantiene lo que ya enseñaba**,
+atenuado con `opacity-60` y `aria-busy`. Cambiar una tabla por otra cosa a mitad
+de una recarga mueve la página dos veces por un dato que no cambió.
+
+Lo que **no** cambió son las fechas sueltas —el vencimiento de una factura, el
+día de un asiento, la fecha de ingreso de un empleado, el "de qué día" del
+convertidor—: una fecha no es un período, y un selector de rango tampoco sabe
+decir "desde marzo, sin fecha de fin". Siguen con su campo de fecha. Ver
+[components.md](./components.md).
 
 
 Layout `(store)/layout.tsx`: `ApolloWrapper` y, pendiente, el `AppShell`.
@@ -113,14 +174,16 @@ Layout `(store)/layout.tsx`: `ApolloWrapper` y, pendiente, el `AppShell`.
 | `/tipo-de-cambio` | **Implementada.** La oficial y la del negocio con su brecha, la serie del par, el convertidor y el histórico con nueve filtros. Borrar, solo el dueño |
 | `/empleados` | **Implementada.** Cuatro pestañas: personas (catorce filtros, fichar entrada y salida desde la lista), asistencia, permisos y áreas y cargos. Solo el dueño |
 | `/empleados/[uuid]` | **Implementada.** El expediente: datos, contratos, lo que cobra, horario, jornadas, permisos, papeles e historial. Ruta propia y no diálogo: se comparte por enlace y aguanta el botón de atrás |
+| `/devoluciones` | **Implementada.** Devolver mercadería de una venta ya cobrada: se busca por número de ticket, se marcan las líneas y la pantalla enseña el reparto antes de guardar —cuánto baja la deuda y cuánto se entrega. Historial con los totales del filtro y el detalle de cada nota |
 | `/comisiones` | **Implementada.** Cuatro pestañas: resumen por persona, comisiones (trece filtros), planes y liquidaciones. Se ganan al cobrar; el aviso de lo que falta calcular va sobre las pestañas. Solo el dueño |
 | `/compras` | **Implementada.** Cinco pestañas: por pagar, facturas, pedidos, entradas y devoluciones. Abre en “por pagar” |
 | `/proveedores` | **Implementada.** Directorio ordenado por lo vencido, con alta y filtros |
 | `/proveedores/[uuid]` | **Implementada.** La ficha: estado de cuenta, qué surte, contactos y direcciones |
 | `/reportes` | **Implementada.** Ocho pestañas: resumen, ventas, productos, existencias, fiado, caja, gastos y evolución. Solo el dueño |
-| `/config` | Tienda y ajustes de operación |
+| `/config` | **Implementada.** La portada: datos de la tienda, sucursales, cajas y usuarios. Las cuatro entran |
+| `/config/datos` | **Implementada.** Los datos del negocio y cómo vende. Los ajustes con efecto retroactivo —zona horaria, moneda, impuesto— se ven con candado y los cambia Nicore. Solo el dueño |
+| `/config/usuarios` | **Implementada.** Quién entra a la tienda: dar y quitar acceso, y alta de vendedor con su ficha. Solo el dueño |
 | `/config/sucursales` | Sucursales y sus ajustes propios |
-| `/config/usuarios` | Vendedores con acceso al punto de venta |
 | `/config/cajas` | **Implementada.** Alta y edición de cajas registradoras. Solo el dueño escribe; sin una caja activa, el punto de venta no puede abrir turno |
 
 ## `apps/console` — superadministrador

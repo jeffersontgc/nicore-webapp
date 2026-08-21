@@ -657,7 +657,7 @@ const EntriesTab = ({ storeUuid, from, to, overview, reload }: TabProps) => {
           className={isLoading ? "opacity-60 transition-opacity" : ""}
           aria-busy={isLoading}
         >
-          {view && view.data.length === 0 && !isLoading ? (
+          {view && view.data.length === 0 ? (
             <EmptyState
               icon={ListChecks}
               title={

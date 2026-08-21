@@ -6,7 +6,7 @@ import { useMutation, useQuery } from "@apollo/client/react";
 
 import Button from "@/components/ui/button";
 import Card from "@/components/ui/card";
-import Switch from "@/components/ui/switch";
+import { Switch } from "@nicore/ui";
 import ErrorNote from "@/components/ui/error-note";
 import Loader from "@/components/ui/loader";
 import Select from "@/components/ui/select";

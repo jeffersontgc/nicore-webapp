@@ -23,6 +23,7 @@ import {
   type DeliverySummary,
   type DeliveryType,
 } from "@nicore/data";
+import { DateRangeField } from "@nicore/ui";
 import {
   ChevronDown,
   MapPin,
@@ -223,6 +224,14 @@ const DeliveriesView = () => {
   ].join("|");
   const [loadedKey, setLoadedKey] = React.useState<string | null>(null);
   const isLoading = loadedKey !== filterKey;
+  // `isLoading` también es cierto en la primera carga, cuando todavía no se puede
+  // decir "no hay nada". Este distingue las dos cosas, y hace falta: con solo
+  // `!isLoading`, al cambiar un filtro desde una lista vacía la vista soltaba el
+  // aviso de vacío y pintaba una tabla sin filas —más baja— hasta que llegaban
+  // los datos. La página encogía y volvía a crecer en dos fotogramas, y como el
+  // navegador recorta el scroll cuando la página se acorta por debajo de donde
+  // estabas, se veía un tirón hacia abajo y otro hacia arriba.
+  const hasLoadedOnce = loadedKey !== null;
 
   React.useEffect((): (() => void) => {
     if (!store) return () => undefined;
@@ -974,44 +983,21 @@ const DeliveriesView = () => {
               </select>
             </div>
 
-            <div className="grid gap-2.5 sm:grid-cols-2">
-              <div>
-                <label
-                  htmlFor="ent-from"
-                  className="mb-1 block text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase"
-                >
-                  Prometidas desde
-                </label>
-                <input
-                  id="ent-from"
-                  type="date"
-                  value={from}
-                  onChange={(e) => {
-                    setFrom(e.target.value);
-                    setPage(1);
-                  }}
-                  className="cifra h-11 w-full rounded-campo border border-borde bg-superficie px-3 text-sm text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-                />
-              </div>
-              <div>
-                <label
-                  htmlFor="ent-to"
-                  className="mb-1 block text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase"
-                >
-                  Hasta
-                </label>
-                <input
-                  id="ent-to"
-                  type="date"
-                  value={to}
-                  onChange={(e) => {
-                    setTo(e.target.value);
-                    setPage(1);
-                  }}
-                  className="cifra h-11 w-full rounded-campo border border-borde bg-superficie px-3 text-sm text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-                />
-              </div>
-            </div>
+            {/* `allowFuture`: lo que se filtra es la fecha **prometida**, y
+                casi todo lo que está por repartir se prometió para mañana o
+                para la semana que viene. Con el tope en hoy, la pizarra no
+                podría contestar "¿qué hay que llevar el lunes?". */}
+            <DateRangeField
+              label="Prometidas"
+              allowFuture
+              from={from}
+              to={to}
+              onChange={(range) => {
+                setFrom(range.from);
+                setTo(range.to);
+                setPage(1);
+              }}
+            />
 
             <div className="flex flex-wrap gap-2">
               {CHECKS.map((item) => (
@@ -1082,7 +1068,7 @@ const DeliveriesView = () => {
           className={isLoading ? "opacity-60 transition-opacity" : ""}
           aria-busy={isLoading}
         >
-          {rows.length === 0 && !isLoading ? (
+          {rows.length === 0 && hasLoadedOnce ? (
             <EmptyState
               icon={Truck}
               title={

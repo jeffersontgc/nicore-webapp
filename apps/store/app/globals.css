@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+/* Tailwind no mira dentro de `node_modules`, y `@nicore/ui` llega por enlace
+   simbólico desde ahí: sin esta línea, las clases del paquete compartido
+   —`DateRangeField` y las que suban después— no se generarían y el componente
+   se dibujaría sin estilos. */
+@source "../../../packages/ui/src";
+
 /* Tokens de marca Nicore. Especificación en docs/brand.md. */
 
 :root {

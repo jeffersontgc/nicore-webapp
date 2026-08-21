@@ -6,6 +6,7 @@ import {
   type LedgerRow,
   type MovementType,
 } from "@nicore/data";
+import { DateRangeField } from "@nicore/ui";
 import { BookOpen, Search } from "lucide-react";
 
 import { useShell } from "@/components/layout/shell-provider";
@@ -62,6 +63,14 @@ const LedgerView = () => {
   const filterKey = `${debouncedSearch}|${branchUuid}|${movementType}|${from}|${to}`;
   const [loadedKey, setLoadedKey] = React.useState<string | null>(null);
   const isLoading = loadedKey !== filterKey;
+  // `isLoading` también es cierto en la primera carga, cuando todavía no se puede
+  // decir "no hay nada". Este distingue las dos cosas, y hace falta: con solo
+  // `!isLoading`, al cambiar un filtro desde una lista vacía la vista soltaba el
+  // aviso de vacío y pintaba una tabla sin filas —más baja— hasta que llegaban
+  // los datos. La página encogía y volvía a crecer en dos fotogramas, y como el
+  // navegador recorta el scroll cuando la página se acorta por debajo de donde
+  // estabas, se veía un tirón hacia abajo y otro hacia arriba.
+  const hasLoadedOnce = loadedKey !== null;
 
   React.useEffect((): (() => void) => {
     if (!store) return () => undefined;
@@ -240,7 +249,7 @@ const LedgerView = () => {
         }
         flush
       >
-        <div className="grid gap-2.5 border-b border-borde p-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_170px_180px_150px_150px]">
+        <div className="grid gap-2.5 border-b border-borde p-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_170px_180px_190px]">
           <div className="relative min-w-0">
             <Search
               size={18}
@@ -286,19 +295,15 @@ const LedgerView = () => {
             ))}
           </select>
 
-          <input
-            type="date"
-            value={from}
-            onChange={(e) => setFrom(e.target.value)}
-            aria-label="Desde"
-            className={`cifra ${FIELD}`}
-          />
-          <input
-            type="date"
-            value={to}
-            onChange={(e) => setTo(e.target.value)}
-            aria-label="Hasta"
-            className={`cifra ${FIELD}`}
+          <DateRangeField
+            label="Cuándo"
+            hideLabel
+            from={from}
+            to={to}
+            onChange={(range) => {
+              setFrom(range.from);
+              setTo(range.to);
+            }}
           />
         </div>
 
@@ -306,7 +311,7 @@ const LedgerView = () => {
           className={isLoading ? "opacity-60 transition-opacity" : ""}
           aria-busy={isLoading}
         >
-          {rows.length === 0 && !isLoading ? (
+          {rows.length === 0 && hasLoadedOnce ? (
             <EmptyState
               icon={BookOpen}
               title={

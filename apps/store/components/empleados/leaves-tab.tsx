@@ -14,6 +14,7 @@ import {
   type StaffLeaveType,
   type StaffRow,
 } from "@nicore/data";
+import { DateRangeField } from "@nicore/ui";
 import { CalendarOff, ChevronDown, Plus, SlidersHorizontal } from "lucide-react";
 
 import type { TabProps } from "@/components/empleados/tab-props";
@@ -523,7 +524,7 @@ const LeavesTab = ({ storeUuid, from, to, reload }: TabProps) => {
           className={isLoading ? "opacity-60 transition-opacity" : ""}
           aria-busy={isLoading}
         >
-          {view && view.data.length === 0 && !isLoading ? (
+          {view && view.data.length === 0 ? (
             <EmptyState
               icon={CalendarOff}
               title={
@@ -666,42 +667,21 @@ const LeavesTab = ({ storeUuid, from, to, reload }: TabProps) => {
               ) : null}
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="leave-start"
-                  className="block text-sm font-semibold text-texto"
-                >
-                  Desde
-                </label>
-                <input
-                  id="leave-start"
-                  type="date"
-                  value={startDate}
-                  onChange={(e) => {
-                    setStartDate(e.target.value);
-                    if (endDate < e.target.value) setEndDate(e.target.value);
-                  }}
-                  className="cifra h-12 w-full rounded-campo border border-borde bg-superficie px-3 text-base text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="leave-end"
-                  className="block text-sm font-semibold text-texto"
-                >
-                  Hasta
-                </label>
-                <input
-                  id="leave-end"
-                  type="date"
-                  value={endDate}
-                  min={startDate}
-                  onChange={(e) => setEndDate(e.target.value)}
-                  className="cifra h-12 w-full rounded-campo border border-borde bg-superficie px-3 text-base text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-                />
-              </div>
-            </div>
+            {/* Un permiso casi siempre es para adelante, de ahí `allowFuture`; y
+                las dos fechas son obligatorias, de ahí que no se pueda vaciar.
+                El rango se lleva además la regla que aquí estaba escrita a mano:
+                el «hasta» no puede quedar antes del «desde». */}
+            <DateRangeField
+              label="Los días del permiso"
+              allowFuture
+              clearable={false}
+              from={startDate}
+              to={endDate}
+              onChange={(range) => {
+                setStartDate(range.from);
+                setEndDate(range.to);
+              }}
+            />
 
             <div className="space-y-1.5">
               <label

@@ -11,6 +11,7 @@ const PROTECTED = [
   "/dashboard",
   "/pos",
   "/caja",
+  "/devoluciones",
   "/catalogo",
   "/inventario",
   "/clientes",

@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { DateRangeField } from "@nicore/ui";
 import { useQuery } from "@apollo/client/react";
 
 import Card from "@/components/ui/card";
@@ -149,36 +150,18 @@ const AuditView = () => {
             />
           </div>
 
-          <div className="w-[150px] space-y-1.5">
-            <label
-              htmlFor="audit-desde"
-              className="block text-xs font-semibold text-texto"
-            >
-              Desde
-            </label>
-            <input
-              id="audit-desde"
-              type="date"
-              value={from}
-              onChange={(e) => reset(() => setFrom(e.target.value))}
-              className="h-10 w-full rounded-campo border border-borde bg-superficie px-3 text-sm text-texto focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-            />
-          </div>
-
-          <div className="w-[150px] space-y-1.5">
-            <label
-              htmlFor="audit-hasta"
-              className="block text-xs font-semibold text-texto"
-            >
-              Hasta
-            </label>
-            <input
-              id="audit-hasta"
-              type="date"
-              value={to}
-              min={from || undefined}
-              onChange={(e) => reset(() => setTo(e.target.value))}
-              className="h-10 w-full rounded-campo border border-borde bg-superficie px-3 text-sm text-texto focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+          <div className="w-[190px]">
+            <DateRangeField
+              label="Cuándo"
+              size="sm"
+              from={from}
+              to={to}
+              onChange={(range) =>
+                reset(() => {
+                  setFrom(range.from);
+                  setTo(range.to);
+                })
+              }
             />
           </div>
 

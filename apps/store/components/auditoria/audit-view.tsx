@@ -10,7 +10,7 @@ import { RotateCcw, Search, TriangleAlert } from "lucide-react";
 
 import AuditDetailDialog from "@/components/auditoria/audit-detail-dialog";
 import Pagination from "@/components/ui/pagination";
-import DateRangeField from "@/components/ui/date-range-field";
+import { DateRangeField } from "@nicore/ui";
 import Select from "@/components/ui/select";
 import StatusChip from "@/components/ui/status-chip";
 import useDebounce from "@/hooks/useDebounce";

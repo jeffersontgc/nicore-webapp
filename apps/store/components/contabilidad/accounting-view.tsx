@@ -6,6 +6,7 @@ import {
   fetchAccountingOverview,
   type AccountingOverview,
 } from "@nicore/data";
+import { DateRangeField } from "@nicore/ui";
 import {
   BookOpen,
   Building2,
@@ -264,38 +265,16 @@ const AccountingView = () => {
         {/* El rango, arriba y una sola vez: es la misma pregunta para las nueve
             secciones. El balance general usa solo la fecha de corte. */}
         <div className="flex flex-wrap items-end gap-2">
-          <div className="space-y-1">
-            <label
-              htmlFor="acc-from"
-              className="block text-xs font-semibold text-tenue"
-            >
-              Desde
-            </label>
-            <input
-              id="acc-from"
-              type="date"
-              value={from}
-              max={to}
-              onChange={(e) => setFrom(e.target.value)}
-              className="cifra h-11 rounded-campo border border-borde bg-superficie px-3 text-sm text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-            />
-          </div>
-          <div className="space-y-1">
-            <label
-              htmlFor="acc-to"
-              className="block text-xs font-semibold text-tenue"
-            >
-              Hasta
-            </label>
-            <input
-              id="acc-to"
-              type="date"
-              value={to}
-              min={from}
-              onChange={(e) => setTo(e.target.value)}
-              className="cifra h-11 rounded-campo border border-borde bg-superficie px-3 text-sm text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-            />
-          </div>
+          <DateRangeField
+            label="El período"
+            clearable={false}
+            from={from}
+            to={to}
+            onChange={(range) => {
+              setFrom(range.from);
+              setTo(range.to);
+            }}
+          />
         </div>
       </header>
 

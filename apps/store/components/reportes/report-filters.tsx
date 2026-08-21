@@ -2,7 +2,7 @@
 
 import type { ShellBranch } from "@nicore/data";
 
-import DateRangeField from "@/components/ui/date-range-field";
+import { DateRangeField } from "@nicore/ui";
 import Select from "@/components/ui/select";
 
 export interface ReportRange {
