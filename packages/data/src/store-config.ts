@@ -70,6 +70,14 @@ export interface StoreConfig {
   defaultCreditLimit: number;
   cashSessionPerUser: boolean;
   commissionEnabled: boolean;
+  /** La disposición elegida para el punto de venta. */
+  selectedTemplate:
+    | "default_template"
+    | "template_1"
+    | "template_2"
+    | "template_3"
+    | "template_4"
+    | "template_5";
 
   // Los valores por defecto, para verlos
   defaultPriceListName: string | null;
@@ -88,7 +96,7 @@ const CONFIG_FIELDS = `
   currencyCode timezone fiscalCountryCode taxEnabled businessTypeName status
   createdAt
   allowNegativeStock allowCreditSales defaultCreditLimit
-  cashSessionPerUser commissionEnabled
+  cashSessionPerUser commissionEnabled selectedTemplate
   defaultPriceListName defaultTaxName defaultPaymentMethodName
   salesCount branchCount userCount
 `;
@@ -142,6 +150,13 @@ export interface UpdateStoreSettingsInput {
   defaultCreditLimit?: number;
   cashSessionPerUser?: boolean;
   commissionEnabled?: boolean;
+  /** La disposición del punto de venta. */
+  selectedTemplate?: StoreConfig["selectedTemplate"];
+  /**
+   * El impuesto que se le pone a un producto nuevo cuando no se le declara
+   * ninguno. `null` lo quita.
+   */
+  defaultTaxUuid?: string | null;
 }
 
 export const updateStoreSettings = (
@@ -262,3 +277,218 @@ export const createSeller = (
      }`,
     { input },
   ).then((data) => data.createSeller);
+
+// ─── Los catálogos de la tienda ─────────────────────────────────────────────
+
+/**
+ * Un impuesto, con **cuánto se usa**.
+ *
+ * Las dos cuentas no son adorno: son lo que contesta si retirarlo rompe algo.
+ * Un impuesto pegado a 34 variantes y a 649 líneas ya vendidas no se retira
+ * igual que uno que nadie llegó a usar.
+ */
+export interface StoreCatalogTax {
+  uuid: string;
+  name: string;
+  code: string;
+  /** Fracción: el 15 % es `0.15`, no `15`. */
+  rate: number;
+  /** Si el precio del estante ya lo lleva dentro. */
+  isInclusive: boolean;
+  isActive: boolean;
+  /** El que se le pone a un producto nuevo. No se puede retirar. */
+  isDefault: boolean;
+  variantCount: number;
+  soldLineCount: number;
+}
+
+export interface StoreCatalogPriceList {
+  uuid: string;
+  name: string;
+  code: string | null;
+  currencyCode: string;
+  /** La de siempre. Siempre hay una y no se puede retirar. */
+  isDefault: boolean;
+  isActive: boolean;
+  itemCount: number;
+  customerCount: number;
+  saleCount: number;
+}
+
+export type PaymentMethodKind =
+  | "CASH"
+  | "CARD"
+  | "BANK_TRANSFER"
+  | "MOBILE_PAYMENT"
+  | "CHECK"
+  | "CREDIT"
+  | "OTHER";
+
+export interface StoreCatalogPaymentMethod {
+  uuid: string;
+  name: string;
+  code: string;
+  /** Manda: solo `CASH` toca la gaveta. No se cambia después de crear. */
+  type: PaymentMethodKind;
+  requiresReference: boolean;
+  /** Lo decide el tipo, no el dueño. Se enseña, no se edita. */
+  allowsChange: boolean;
+  isActive: boolean;
+  isDefault: boolean;
+  paymentCount: number;
+}
+
+export interface StoreCatalogs {
+  taxes: StoreCatalogTax[];
+  priceLists: StoreCatalogPriceList[];
+  paymentMethods: StoreCatalogPaymentMethod[];
+  /** Si la tienda traslada impuesto. Decide si la pestaña tiene sentido. */
+  taxEnabled: boolean;
+}
+
+export const fetchStoreCatalogs = (
+  storeUuid: string,
+): Promise<StoreCatalogs> =>
+  request<{ storeCatalogs: StoreCatalogs }>(
+    `query StoreCatalogs($storeUuid: String!) {
+       storeCatalogs(storeUuid: $storeUuid) {
+         taxEnabled
+         taxes {
+           uuid name code rate isInclusive isActive isDefault
+           variantCount soldLineCount
+         }
+         priceLists {
+           uuid name code currencyCode isDefault isActive
+           itemCount customerCount saleCount
+         }
+         paymentMethods {
+           uuid name code type requiresReference allowsChange
+           isActive isDefault paymentCount
+         }
+       }
+     }`,
+    { storeUuid },
+  ).then((data) => data.storeCatalogs);
+
+export const updateTax = (input: {
+  storeUuid: string;
+  uuid: string;
+  name?: string;
+  code?: string;
+  /** Fracción, no porcentaje. */
+  rate?: number;
+  isInclusive?: boolean;
+}): Promise<StoreConfigSuccess> =>
+  request<{ updateTax: StoreConfigSuccess }>(
+    `mutation UpdateTax($input: UpdateTaxInput!) {
+       updateTax(input: $input) { status uuid message }
+     }`,
+    { input },
+  ).then((data) => data.updateTax);
+
+export const setTaxActive = (input: {
+  storeUuid: string;
+  uuid: string;
+  active: boolean;
+}): Promise<StoreConfigSuccess> =>
+  request<{ setTaxActive: StoreConfigSuccess }>(
+    `mutation SetTaxActive($input: SetTaxActiveInput!) {
+       setTaxActive(input: $input) { status uuid message }
+     }`,
+    { input },
+  ).then((data) => data.setTaxActive);
+
+export const createTax = (input: {
+  storeUuid: string;
+  name: string;
+  code: string;
+  rate: number;
+  isInclusive?: boolean;
+}): Promise<StoreConfigSuccess> =>
+  request<{ createTax: StoreConfigSuccess }>(
+    `mutation CreateTax($input: CreateTaxInput!) {
+       createTax(input: $input) { status uuid message }
+     }`,
+    { input },
+  ).then((data) => data.createTax);
+
+export const createPriceList = (input: {
+  storeUuid: string;
+  name: string;
+  code: string;
+  currencyCode?: string;
+}): Promise<StoreConfigSuccess> =>
+  request<{ createPriceList: StoreConfigSuccess }>(
+    `mutation CreatePriceList($input: CreatePriceListInput!) {
+       createPriceList(input: $input) { status uuid message }
+     }`,
+    { input },
+  ).then((data) => data.createPriceList);
+
+export const updatePriceList = (input: {
+  storeUuid: string;
+  uuid: string;
+  name?: string;
+  code?: string;
+  /** Solo se puede poner: una tienda sin lista de siempre no sabe qué cobrar. */
+  isDefault?: boolean;
+}): Promise<StoreConfigSuccess> =>
+  request<{ updatePriceList: StoreConfigSuccess }>(
+    `mutation UpdatePriceList($input: UpdatePriceListInput!) {
+       updatePriceList(input: $input) { status uuid message }
+     }`,
+    { input },
+  ).then((data) => data.updatePriceList);
+
+export const setPriceListActive = (input: {
+  storeUuid: string;
+  uuid: string;
+  active: boolean;
+}): Promise<StoreConfigSuccess> =>
+  request<{ setPriceListActive: StoreConfigSuccess }>(
+    `mutation SetPriceListActive($input: SetPriceListActiveInput!) {
+       setPriceListActive(input: $input) { status uuid message }
+     }`,
+    { input },
+  ).then((data) => data.setPriceListActive);
+
+export const createPaymentMethod = (input: {
+  storeUuid: string;
+  name: string;
+  code: string;
+  type: PaymentMethodKind;
+  requiresReference?: boolean;
+}): Promise<StoreConfigSuccess> =>
+  request<{ createPaymentMethod: StoreConfigSuccess }>(
+    `mutation CreatePaymentMethod($input: CreatePaymentMethodInput!) {
+       createPaymentMethod(input: $input) { status uuid message }
+     }`,
+    { input },
+  ).then((data) => data.createPaymentMethod);
+
+/** **No lleva `type`**: cambiarlo reescribiría arqueos ya cerrados. */
+export const updatePaymentMethod = (input: {
+  storeUuid: string;
+  uuid: string;
+  name?: string;
+  code?: string;
+  requiresReference?: boolean;
+}): Promise<StoreConfigSuccess> =>
+  request<{ updatePaymentMethod: StoreConfigSuccess }>(
+    `mutation UpdatePaymentMethod($input: UpdatePaymentMethodInput!) {
+       updatePaymentMethod(input: $input) { status uuid message }
+     }`,
+    { input },
+  ).then((data) => data.updatePaymentMethod);
+
+export const setPaymentMethodActive = (input: {
+  storeUuid: string;
+  uuid: string;
+  active: boolean;
+}): Promise<StoreConfigSuccess> =>
+  request<{ setPaymentMethodActive: StoreConfigSuccess }>(
+    `mutation SetPaymentMethodActive($input: SetPaymentMethodActiveInput!) {
+       setPaymentMethodActive(input: $input) { status uuid message }
+     }`,
+    { input },
+  ).then((data) => data.setPaymentMethodActive);

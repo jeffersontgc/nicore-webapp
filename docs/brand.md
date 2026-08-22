@@ -71,6 +71,106 @@ veinte pestañas abiertas.
 | Violeta hondo | `#3527C4` | Estado `hover` y `pressed` del violeta |
 | Violeta suave | `#ECEBFF` | Fondo de chips, avisos y filas seleccionadas |
 
+**El violeta es el valor por defecto, no una constante.** Desde
+`/config/personalizacion` una tienda elige su propio color y toda la familia lo
+sigue: en `globals.css`, `--violeta` deriva de `--primary`, y `hondo`, `suave` y
+`texto` salen de ahí con `color-mix`. Los 660 usos de `violeta` que ya tenía la
+aplicación se personalizan sin tocar una clase.
+
+Escribir un color nuevo **en la familia `violeta`** es lo correcto; inventar un
+token paralelo para lo personalizable no lo es — se probó y no pintó casi nada,
+porque los componentes seguían usando `violeta`.
+
+**El índigo también se tiñe**, y esto se corrigió después de verlo: dejarlo
+fijo hacía que personalizar «no cambiara prácticamente nada», porque la barra
+lateral es *la* superficie grande de la aplicación y no se movía. Cambiar cuatro
+acentos no se lee como un cambio de marca.
+
+Se tiñe **fijando la luminosidad**, no mezclando con negro:
+
+```css
+--indigo: oklch(from var(--primary) 0.235 calc(c * 0.55) h);
+```
+
+Mezclar con negro no sirve acá porque el resultado depende de lo claro que sea
+el color de partida: un amarillo daría una barra lateral legible y un azul una
+casi negra. Fijando la luminosidad, **cualquier** tono cae en una barra oscura y
+cómoda con su matiz reconocible — medido con los tres extremos, ninguno pasa de
+0.06 de luminancia. El croma se recorta a la mitad porque una barra lateral a
+saturación plena compite con el contenido, que es lo que hay que leer.
+
+Va dentro de `@supports (color: oklch(from red l c h))` con el índigo de siempre
+como respaldo: la sintaxis de color relativo es reciente y un navegador que no
+la entienda tiene que ver la aplicación bien igual, solo que sin teñir.
+
+Los tonos derivados se calculan en CSS y no en JavaScript **porque el modo
+oscuro los quiere distintos**: el mismo color necesita un fondo suave más
+profundo y un texto de acento levantado sobre fondo oscuro. `color-mix` ya sabe
+en qué tema está.
+
+#### El fondo: cinco, no un color libre
+
+`--fondo`, `--superficie`, `--superficie-2` y `--borde` no se escriben a mano:
+salen del fondo elegido, que es uno de cinco. Los colores de marca pintan
+acentos y un acento feo es un botón feo; el fondo arrastra los textos y los
+bordes, y a media luz deja la aplicación sin contraste en ningún lado.
+
+Se aplica con `data-tema` en `<html>`, y el bloque oscuro **está escrito dos
+veces a propósito**: bajo `prefers-color-scheme` para quien deja «según el
+dispositivo» —y para el primer fotograma—, y bajo `[data-tema]` para quien lo
+eligió a mano. Sin la segunda, elegir «oscuro» en un equipo claro no haría
+nada; sin la primera, quien sigue al aparato vería un destello blanco. CSS no
+deja compartir un bloque entre un `@media` y un selector.
+
+El tema se recuerda en `localStorage` y lo aplica un script en línea en
+`app/layout.tsx` **antes del primer píxel**. Sin eso, cada carga de una tienda
+oscura empieza en blanco: la apariencia se pide al servidor y hasta que llega
+manda el CSS. Por eso el `<html>` lleva `suppressHydrationWarning` — el
+servidor lo manda sin `data-tema` y el cliente lo encuentra con él, que es
+exactamente la diferencia que se busca.
+
+#### La cabecera es armazón, no contenido
+
+La barra lateral y la cabecera son **la misma pieza** y van del mismo color.
+Estaban separadas —la barra oscura, la cabecera blanca— y con la
+personalización eso se leía como un trabajo a medias: la barra tomaba el color
+de la tienda y la cabecera de al lado seguía en blanco.
+
+Lo que va encima usa `--sobre-armazon`, `--armazon-tenue`, `--armazon-2` y
+`--borde-armazon`, que **no siguen al tema**: el armazón es oscuro con los
+cinco fondos, así que su tinta es clara siempre.
+
+#### El rojo choca con los errores
+
+El rojo significa «algo falló», acá y en todas partes. Una tienda con la marca
+en rojo tiene la barra lateral, los acentos y los avisos de error del mismo
+color, y entonces el aviso de que una venta no se guardó **deja de saltar a la
+vista**. Con la aplicación entera teñida, además, se lee como una alarma
+permanente.
+
+No se prohíbe —es la marca del negocio— pero:
+
+- **No hay un rojo en la paleta sugerida.** Había un carmesí `#BE123C` y estaba
+  mal puesto: queda a 15° del rojo de error, y la paleta se ofrece como
+  «cualquiera es una elección segura». Quedan ocho.
+- **Escribirlo avisa**, con `looksLikeError()` en `lib/branding.ts`.
+
+El umbral son **15° de matiz**, y sale de una medida, no del ojo: separa un
+carmesí (15°) de un naranja quemado (17°), que sí es un color de marca legítimo.
+
+El verde de «al día» y el ámbar de los avisos también pueden quedar cerca de una
+marca verde o naranja, y ahí **no** se avisa: esos estados vienen con su texto al
+lado —«Al día», «Vencido»—, así que perder el color molesta pero no esconde
+nada. Un error que no se ve, sí.
+
+#### El color del texto de encima no se elige
+
+`--on-primary` y `--on-button` se **calculan** por luminancia WCAG: blanco o
+`#1B1E33`, el que más contraste dé. Dejarlo configurar es dejar construir una
+tienda ilegible, y quien la construye no se entera hasta que un cliente no puede
+leer su total. Por debajo de 4.5:1 se avisa, pero no se bloquea: la marca es del
+negocio.
+
 ### Neutros
 
 | Token | Claro | Oscuro |
@@ -141,6 +241,23 @@ punto de venta:
 Su punto flojo, dicho de frente: **como wordmark es correcta, no memorable.** Si en algún momento la
 marca necesita más carácter, la salida es meter una segunda familia solo para el logo y los
 titulares — no cambiar la de interfaz, que está bien elegida.
+
+### Las otras cinco
+
+Geist es la de Nicore y la que trae toda tienda sin personalizar. Desde
+`/config/personalizacion` se puede cambiar por **Inter, IBM Plex Sans, Source
+Sans, Nunito Sans o Rubik**, y ninguna entró por gusto: las cinco cumplen los
+mismos cuatro criterios de arriba. Una decorativa no entra — la marca de la
+tienda no puede costar una venta.
+
+Se cargan con `next/font/google`, que **las descarga en tiempo de compilación y
+las sirve desde el propio dominio**: cero petición a un CDN externo, cero salto
+de maquetación, subconjunto latino hecho. Por eso **no hacen falta archivos en
+`public/fonts`**; `next/font/local` sí los admitiría, y es la salida el día que
+haga falta una fuente comprada o la de un cliente.
+
+Solo Geist lleva `preload`. Precargar las seis haría que toda tienda pagara la
+descarga de cinco fuentes que no usa, en cada carga.
 
 ### Escala
 

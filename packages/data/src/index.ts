@@ -240,16 +240,42 @@ export type {
 } from "./commissions";
 
 export {
+  fetchStoreBranding,
+  resetStoreBranding,
+  updateStoreBranding,
+} from "./branding";
+export type {
+  BrandingSuccess,
+  StoreBranding,
+  UpdateStoreBrandingInput,
+} from "./branding";
+
+export {
+  createPaymentMethod,
+  createPriceList,
   createSeller,
+  createTax,
+  fetchStoreCatalogs,
   fetchStoreConfig,
   fetchStoreUsers,
+  setPaymentMethodActive,
+  setPriceListActive,
   setStoreUserAccess,
+  setTaxActive,
+  updatePaymentMethod,
+  updatePriceList,
   updateStoreProfile,
   updateStoreSettings,
+  updateTax,
 } from "./store-config";
 export type {
   CreateSellerInput,
   FetchStoreUsersArgs,
+  PaymentMethodKind,
+  StoreCatalogPaymentMethod,
+  StoreCatalogPriceList,
+  StoreCatalogTax,
+  StoreCatalogs,
   StoreConfig,
   StoreConfigSuccess,
   StoreUser,
@@ -559,6 +585,7 @@ export {
   fetchParkedSale,
   fetchParkedSales,
   fetchPaymentMethods,
+  fetchPosTemplate,
   openCashSession,
   parkSale,
   registerCashMovement,

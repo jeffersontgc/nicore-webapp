@@ -13,6 +13,11 @@ interface Props {
 /**
  * Barra superior.
  *
+ * **Va del color del armazón, igual que la barra lateral.** Antes era una
+ * superficie clara, y con la personalización eso se veía como un trabajo a
+ * medias: la barra lateral tomaba el color de la tienda y la cabecera de al
+ * lado seguía blanca. Son la misma pieza y se pintan igual.
+ *
  * **No lleva `backdrop-blur`.** Lo llevaba, y costó caro: `backdrop-filter`
  * crea bloque contenedor para los descendientes `fixed`, así que la capa de la
  * paleta —que nace aquí— resolvía su `inset-0` contra esta barra de 56 px en
@@ -27,12 +32,12 @@ const Topbar = ({ onOpenMenu }: Props) => {
     context?.branches.find((b) => b.isMain) ?? context?.branches[0];
 
   return (
-    <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-borde bg-superficie px-3 sm:gap-3 sm:px-4">
+    <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-borde-armazon bg-indigo px-3 sm:gap-3 sm:px-4">
       <button
         type="button"
         aria-label="Abrir menú"
         onClick={onOpenMenu}
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-campo text-tenue transition-colors hover:bg-superficie-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta lg:hidden"
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-campo text-armazon-tenue transition-colors hover:bg-armazon-2 hover:text-sobre-armazon focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sobre-armazon lg:hidden"
       >
         <Menu size={20} aria-hidden="true" />
       </button>
@@ -40,15 +45,15 @@ const Topbar = ({ onOpenMenu }: Props) => {
       {/* Tienda y sucursal. Pendiente: al haber más de una, esto pasa a ser el
           `StoreSwitcher`, que tiene que resetear la caché al cambiar. */}
       {isLoading ? (
-        <div className="h-10 w-44 animate-pulse rounded-campo bg-superficie-2" />
+        <div className="h-10 w-44 animate-pulse rounded-campo bg-armazon-2" />
       ) : store ? (
-        <div className="flex h-10 min-w-0 items-center gap-2 rounded-campo border border-borde px-3">
-          <Store size={15} aria-hidden="true" className="shrink-0 text-tenue" />
-          <span className="truncate text-sm font-semibold text-texto">
+        <div className="flex h-10 min-w-0 items-center gap-2 rounded-campo border border-borde-armazon px-3">
+          <Store size={15} aria-hidden="true" className="shrink-0 text-armazon-tenue" />
+          <span className="truncate text-sm font-semibold text-sobre-armazon">
             {store.name}
           </span>
           {branch ? (
-            <span className="hidden truncate text-sm text-tenue sm:inline">
+            <span className="hidden truncate text-sm text-armazon-tenue sm:inline">
               · {branch.name}
             </span>
           ) : null}
@@ -61,7 +66,7 @@ const Topbar = ({ onOpenMenu }: Props) => {
         <button
           type="button"
           aria-label="Avisos"
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-campo text-tenue transition-colors hover:bg-superficie-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-campo text-armazon-tenue transition-colors hover:bg-armazon-2 hover:text-sobre-armazon focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sobre-armazon"
         >
           <Bell size={18} aria-hidden="true" />
         </button>

@@ -439,3 +439,17 @@ export const cancelSale = (input: {
     }`,
     { input },
   ).then(() => undefined);
+
+/**
+ * La plantilla que la tienda eligió para el punto de venta.
+ *
+ * Consulta aparte de `storeConfig` y no un campo del contexto del armazón: el
+ * mostrador lo abre un **vendedor**, que no puede leer la configuración de la
+ * tienda, y una sola cadena no justifica cargar veinte campos. Va en paralelo
+ * con las demás cargas de arranque, así que no cuesta tiempo de pantalla.
+ */
+export const fetchPosTemplate = (storeUuid: string): Promise<string> =>
+  request<{ posTemplate: string }>(
+    `query PosTemplate($storeUuid: String!) { posTemplate(storeUuid: $storeUuid) }`,
+    { storeUuid },
+  ).then((data) => data.posTemplate);

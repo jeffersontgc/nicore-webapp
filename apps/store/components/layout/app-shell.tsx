@@ -3,6 +3,7 @@
 import React from "react";
 import { usePathname } from "next/navigation";
 
+import BrandingProvider from "@/components/layout/branding-provider";
 import ShellProvider from "@/components/layout/shell-provider";
 import Sidebar from "@/components/layout/sidebar";
 import Topbar from "@/components/layout/topbar";
@@ -59,13 +60,17 @@ const Inner = ({ children }: { children: React.ReactNode }) => {
 /**
  * Envoltura de las pantallas con sesión.
  *
- * El proveedor está por fuera del armazón para que el punto de venta —que se
- * pinta sin barra ni cabecera— siga teniendo a mano el usuario y la tienda.
+ * Los proveedores están por fuera del armazón para que el punto de venta —que
+ * se pinta sin barra ni cabecera— siga teniendo a mano el usuario, la tienda y
+ * la marca. `BrandingProvider` va dentro de `ShellProvider` porque necesita
+ * saber de qué tienda son los colores.
  */
 const AppShell = ({ children }: { children: React.ReactNode }) => {
   return (
     <ShellProvider>
-      <Inner>{children}</Inner>
+      <BrandingProvider>
+        <Inner>{children}</Inner>
+      </BrandingProvider>
     </ShellProvider>
   );
 };

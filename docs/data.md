@@ -113,9 +113,14 @@ directo desde módulos de
 `store-reports.ts`, `pos.ts`, `cash.ts`, `catalog.ts`, `inventory.ts`,
 `purchases.ts`, `suppliers.ts`, `customers.ts`, `deliveries.ts`,
 `expenses.ts`, `rates.ts`, `accounting.ts`, `staff.ts`, `commissions.ts`,
-`returns.ts`, `store-config.ts`), no con `useQuery`. No es una decisión distinta de la de arriba: es que todavía no hay
+`returns.ts`, `store-config.ts`, `branding.ts`), no con `useQuery`. No es una decisión distinta de la de arriba: es que todavía no hay
 ninguna pantalla del store que gane algo con la caché normalizada, y montar
 Apollo para esto lo cargaría en el primer render de cada ruta.
+
+`branding.ts` son tres llamadas cortas —`fetchStoreBranding`,
+`updateStoreBranding`, `resetStoreBranding`, con los dos colores, la letra y el fondo—, pero la de lectura se hace **en
+cada carga de página, para cualquier usuario**: la dispara `BrandingProvider`
+dentro de `AppShell`, no una pantalla. Es la única del store con esa forma.
 
 `store-reports.ts` exporta las ocho consultas del dueño —`fetchReportSummary`,
 `fetchSalesBreakdown`, `fetchProductPerformance`, `fetchInventoryReport`,
@@ -172,6 +177,19 @@ que conviene saber al usarlo:
   `membershipUuid` su acceso a esta tienda, que es lo que `setStoreUserAccess`
   mueve. La cuenta sigue existiendo cuando se le retira el acceso, y `status`
   —el de la membresía— es el portero de verdad, no `accountStatus`.
+
+`store-config.ts` cubre también los catálogos —`fetchStoreCatalogs` y las nueve
+mutaciones de impuestos, listas y formas de cobro—. **Los tipos llevan prefijo
+`StoreCatalog*`** (`StoreCatalogTax`, `StoreCatalogPriceList`,
+`StoreCatalogPaymentMethod`) porque `CatalogTax` ya existe en `catalog.ts` y es
+otra cosa: aquel es el impuesto tal como lo pide el alta de un producto, este es
+la fila de la pantalla de configuración con su uso. Los nombres son únicos en
+todo el paquete y el choque se descubre al exportarlos, no antes.
+
+`store-config.ts` lleva además `selectedTemplate` —la disposición del
+mostrador— y `pos.ts` expone `fetchPosTemplate`, una consulta de **una sola
+cadena**. Son dos porque las lee gente distinta: la configuración la abre el
+dueño y el mostrador un vendedor, que no puede leer `storeConfig`.
 
 `returns.ts` cubre las devoluciones: `findReturnableSale`, `fetchSaleReturns` y
 `createSaleReturn`. **`findReturnableSale` devuelve `null` cuando el ticket no

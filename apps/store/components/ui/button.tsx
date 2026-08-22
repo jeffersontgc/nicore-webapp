@@ -18,7 +18,7 @@ interface Props extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT: Record<Variant, string> = {
   primary:
-    "bg-violeta text-sobre-violeta hover:bg-violeta-hondo active:bg-violeta-hondo disabled:bg-violeta/50",
+    "bg-button text-on-button hover:bg-button-hondo active:bg-button-hondo disabled:bg-button/50",
   secondary:
     "border border-borde bg-superficie text-texto hover:bg-superficie-2 active:bg-superficie-2",
   ghost: "text-tenue hover:bg-superficie-2 hover:text-texto",

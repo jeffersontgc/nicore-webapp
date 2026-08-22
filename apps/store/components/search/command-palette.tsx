@@ -239,12 +239,12 @@ const CommandPalette = () => {
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="flex h-10 min-w-0 items-center gap-2 rounded-campo border border-borde bg-superficie-2 px-3 text-sm text-tenue transition-colors hover:border-violeta/40 hover:text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta sm:w-56 md:w-64"
+        className="flex h-10 min-w-0 items-center gap-2 rounded-campo border border-borde-armazon bg-armazon-2 px-3 text-sm text-armazon-tenue transition-colors hover:border-sobre-armazon/40 hover:text-sobre-armazon focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sobre-armazon sm:w-56 md:w-64"
       >
         <Search size={16} aria-hidden="true" className="shrink-0" />
         <span className="truncate">Buscar</span>
         {/* El atajo solo donde hay teclado. En una tableta sería ruido. */}
-        <kbd className="ml-auto hidden shrink-0 rounded border border-borde bg-superficie px-1.5 py-0.5 font-sans text-[11px] font-semibold text-tenue lg:inline">
+        <kbd className="ml-auto hidden shrink-0 rounded border border-borde-armazon px-1.5 py-0.5 font-sans text-[11px] font-semibold text-armazon-tenue lg:inline">
           Ctrl K
         </kbd>
       </button>

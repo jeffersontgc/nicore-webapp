@@ -182,7 +182,10 @@ Layout `(store)/layout.tsx`: `ApolloWrapper` y, pendiente, el `AppShell`.
 | `/reportes` | **Implementada.** Ocho pestañas: resumen, ventas, productos, existencias, fiado, caja, gastos y evolución. Solo el dueño |
 | `/config` | **Implementada.** La portada: datos de la tienda, sucursales, cajas y usuarios. Las cuatro entran |
 | `/config/datos` | **Implementada.** Los datos del negocio y cómo vende. Los ajustes con efecto retroactivo —zona horaria, moneda, impuesto— se ven con candado y los cambia Nicore. Solo el dueño |
+| `/config/punto-de-venta` | **Implementada.** Elegir entre seis disposiciones del mostrador, con boceto y vista previa a pantalla completa donde se puede cargar el carrito, cobrar y fiar con datos de mentira. Solo el dueño |
+| `/config/catalogos` | **Implementada.** Tres pestañas: impuestos, listas de precios y formas de cobro. Cada fila dice cuánto se usa, porque es lo que contesta si retirarla duele. Nada se borra. Solo el dueño |
 | `/config/usuarios` | **Implementada.** Quién entra a la tienda: dar y quitar acceso, y alta de vendedor con su ficha. Solo el dueño |
+| `/config/personalizacion` | **Implementada.** Los colores y la letra de la tienda, con vista previa en vivo sobre la aplicación entera —no una maqueta—. El texto de encima se calcula solo. Solo el dueño |
 | `/config/sucursales` | Sucursales y sus ajustes propios |
 | `/config/cajas` | **Implementada.** Alta y edición de cajas registradoras. Solo el dueño escribe; sin una caja activa, el punto de venta no puede abrir turno |
 

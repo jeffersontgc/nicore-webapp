@@ -15,6 +15,7 @@ import {
   fetchParkedSale,
   fetchParkedSales,
   fetchPaymentMethods,
+  fetchPosTemplate,
   openCashSession,
   parkSale,
   registerCashMovement,
@@ -29,12 +30,13 @@ import {
 } from "@nicore/data";
 import { LogOut, TriangleAlert } from "lucide-react";
 
-import CartPanel, {
+import {
   discountAmount,
   type CartLine,
   type Discount,
 } from "@/components/pos/cart-panel";
-import CatalogGrid from "@/components/pos/catalog-grid";
+import { templateById } from "@/components/pos/templates";
+import type { PosLayoutProps } from "@/components/pos/templates/types";
 import CheckoutDialog, {
   type ChargeChoice,
 } from "@/components/pos/checkout-dialog";
@@ -132,6 +134,15 @@ const PosView = () => {
   const [parked, setParked] = React.useState<ParkedSale[]>([]);
   const [receipt, setReceipt] = React.useState<SaleReceipt | null>(null);
 
+  /**
+   * La disposición elegida por la tienda.
+   *
+   * Arranca en la de siempre y no en `null`: así el mostrador pinta algo desde
+   * el primer fotograma en vez de esperar a una consulta para saber **cómo**
+   * dibujar lo que ya tiene. Si la tienda eligió otra, entra al llegar.
+   */
+  const [templateId, setTemplateId] = React.useState<string>("default_template");
+
   // ─── Interfaz ───────────────────────────────────────────────────────────
   const [panel, setPanel] = React.useState<Panel>(null);
   const [isBusy, setIsBusy] = React.useState<boolean>(false);
@@ -223,6 +234,31 @@ const PosView = () => {
   }, [store, branch, debouncedSearch, categoryUuid, catalogKey, notify]);
 
   // ─── Carrito ────────────────────────────────────────────────────────────
+
+  /**
+   * La plantilla, en paralelo con todo lo demás.
+   *
+   * Su propio efecto y no dentro del de arranque: si un día falla esta consulta
+   * —una tienda vieja, un despliegue a medias— el mostrador tiene que abrir
+   * igual con la disposición de siempre, no quedarse sin catálogo.
+   */
+  React.useEffect((): (() => void) => {
+    if (!store) return () => undefined;
+    let alive = true;
+
+    void fetchPosTemplate(store.uuid)
+      .then((id) => {
+        if (alive) setTemplateId(id);
+      })
+      .catch(() => {
+        // Silencio a propósito: no hay nada que el cajero pueda hacer con este
+        // error, y la de siempre ya está puesta.
+      });
+
+    return (): void => {
+      alive = false;
+    };
+  }, [store]);
 
   const addItem = React.useCallback(
     (item: CatalogItem): void => {
@@ -630,6 +666,62 @@ const PosView = () => {
     );
   }
 
+  /**
+   * El contrato con la plantilla.
+   *
+   * Se arma acá, una sola vez, y las seis disposiciones lo consumen igual. Es
+   * lo que evita que la lógica de cobrar y fiar viva seis veces —y que la sexta
+   * copia se quede sin el arreglo de la quinta—.
+   */
+  const layoutProps: PosLayoutProps = {
+    items,
+    inCart,
+    categories,
+    categoryUuid,
+    onCategory: setCategoryUuid,
+    search,
+    onSearch: setSearch,
+    onScan: () => void scan(),
+    onAdd: addItem,
+    isCatalogLoading,
+    searchRef,
+
+    lines,
+    onQuantity: changeQuantity,
+    onRemove: removeLine,
+    onClear: () => {
+      if (confirm(`¿Vaciar el carrito? Son ${pieces} artículos.`)) {
+        clearCart();
+      }
+    },
+
+    customers,
+    customerUuid,
+    onCustomer: setCustomerUuid,
+    customer,
+
+    discount,
+    note,
+
+    gross,
+    total,
+    pieces,
+
+    onCharge: () => {
+      setPanelError(null);
+      setPanel("checkout");
+    },
+    onPark: () => void park(),
+    onViewParked: () => setPanel("parked"),
+    parkedCount: parked.length,
+    onDiscount: () => setPanel("discount"),
+    onNote: () => setPanel("note"),
+
+    isBusy,
+  };
+
+  const { Component: Layout } = templateById(templateId);
+
   return (
     <div className="grid h-dvh grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] overflow-hidden">
       <header className="flex h-12 items-center gap-3.5 bg-indigo px-3.5 text-[#ECEEFA]">
@@ -670,47 +762,7 @@ const PosView = () => {
         </a>
       </header>
 
-      <div className="grid min-h-0 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_372px]">
-        <CatalogGrid
-          items={items}
-          inCart={inCart}
-          categories={categories}
-          categoryUuid={categoryUuid}
-          onCategory={setCategoryUuid}
-          search={search}
-          onSearch={setSearch}
-          onScan={() => void scan()}
-          onAdd={addItem}
-          isLoading={isCatalogLoading}
-          searchRef={searchRef}
-        />
-
-        <CartPanel
-          lines={lines}
-          onQuantity={changeQuantity}
-          onRemove={removeLine}
-          customers={customers}
-          customerUuid={customerUuid}
-          onCustomer={setCustomerUuid}
-          discount={discount}
-          note={note}
-          parkedCount={parked.length}
-          onPark={() => void park()}
-          onViewParked={() => setPanel("parked")}
-          onDiscount={() => setPanel("discount")}
-          onNote={() => setPanel("note")}
-          onCharge={() => {
-            setPanelError(null);
-            setPanel("checkout");
-          }}
-          onClear={() => {
-            if (confirm(`¿Vaciar el carrito? Son ${pieces} artículos.`)) {
-              clearCart();
-            }
-          }}
-          isBusy={isBusy}
-        />
-      </div>
+      <Layout {...layoutProps} />
 
       {!session ? (
         <ClosedRegisterWall onOpen={() => setPanel("openRegister")} />

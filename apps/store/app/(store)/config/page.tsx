@@ -3,7 +3,10 @@ import Link from "next/link";
 import {
   Building2,
   ChevronRight,
+  MonitorSmartphone,
+  Palette,
   Store,
+  Tags,
   Users,
   Wallet,
 } from "lucide-react";
@@ -50,6 +53,27 @@ const SECTIONS: Section[] = [
     icon: Wallet,
   },
   {
+    href: "/config/personalizacion",
+    label: "Personalización",
+    detail:
+      "Los colores y la letra de tu tienda. Se ven mientras los elegís, en toda la aplicación.",
+    icon: Palette,
+  },
+  {
+    href: "/config/punto-de-venta",
+    label: "Plantillas del punto de venta",
+    detail:
+      "Cómo se ve el mostrador. Seis disposiciones que hacen lo mismo; cambia dónde está cada cosa.",
+    icon: MonitorSmartphone,
+  },
+  {
+    href: "/config/catalogos",
+    label: "Catálogos",
+    detail:
+      "Con qué se cobra, con qué impuesto y con qué precios. Nada se borra: se retira.",
+    icon: Tags,
+  },
+  {
     href: "/config/usuarios",
     label: "Usuarios",
     detail: "Quién entra a la tienda, con qué rol, y a quién se le quita.",
@@ -69,14 +93,17 @@ const ConfigPage = () => {
         </p>
       </header>
 
-      <ul className="grid gap-3 sm:grid-cols-2">
+      {/* `items-stretch` en la rejilla y `h-full` en el enlace: sin los dos, la
+          tarjeta se ajusta a su texto y las de una línea quedan más bajas que
+          las de dos. La fila se ve dentada y los bordes no alinean. */}
+      <ul className="grid items-stretch gap-3 sm:grid-cols-2">
         {SECTIONS.map(({ href, label, detail, icon: Icon }) => (
           <li key={label}>
             <Link
               href={href}
-              className="flex gap-3 rounded-tarjeta border border-borde bg-superficie p-4 transition-colors hover:border-violeta/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
+              className="flex h-full gap-3 rounded-tarjeta border border-borde bg-superficie p-4 transition-colors hover:border-violeta/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
             >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-campo bg-superficie-2 text-tenue">
+              <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-campo bg-superficie-2 text-tenue">
                 <Icon size={19} />
               </span>
               <span className="min-w-0 flex-1">
@@ -90,7 +117,7 @@ const ConfigPage = () => {
               <ChevronRight
                 size={17}
                 aria-hidden="true"
-                className="shrink-0 self-center text-tenue"
+                className="mt-3 shrink-0 self-start text-tenue"
               />
             </Link>
           </li>

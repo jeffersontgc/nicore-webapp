@@ -397,6 +397,7 @@ Lo marcado como escrito existe; el resto está planificado.
 | `tipo-de-cambio/` — el resumen del par, la serie, el convertidor y el histórico | Escrito |
 | `contabilidad/` — las nueve secciones del libro y los estados | Escrito |
 | `comisiones/` — resumen por persona, comisiones, planes y liquidaciones | Escrito |
+| `pos/templates/` — las seis disposiciones del mostrador y sus piezas | Escrito |
 | `devoluciones/` — el formulario de la nota y el historial | Escrito |
 | `empleados/` — directorio, ficha, asistencia, permisos y catálogos | Escrito |
 | `layout/` — `app-shell`, `sidebar`, `topbar`, `user-menu`, `logo`, `nav.ts`, `shell-provider` | Escrito |
@@ -1018,10 +1019,39 @@ localidad: en Nicaragua el decimal es el punto y el millar la coma.
 |---|---|---|
 | `StoreDataView` | `store-data-view.tsx` | Los datos del negocio, cómo vende, y lo que ajusta Nicore |
 | `StoreUsersScreen` | `store-users-view.tsx` | Quién entra a la tienda y a quién se le quita |
+| `CatalogsView` | `catalogs-view.tsx` | Impuestos, listas de precios y formas de cobro |
+| `PosTemplatesView` | `pos-templates-view.tsx` | Elegir la disposición del mostrador |
+| `PosPreview` | `pos-preview.tsx` | La vista previa a pantalla completa, con datos de mentira |
+| `BrandingView` | `branding-view.tsx` | Los colores y la letra de la tienda |
 | `SellerForm` | `seller-form.tsx` | Alta de vendedor: cuenta y ficha en una |
 | `BranchesView` | `branches-view.tsx` | Las sucursales |
 | `BranchDialog` | `branch-dialog.tsx` | Alta y edición de una sucursal |
 | `CashRegistersView` | `cash-registers-view.tsx` | Las cajas registradoras |
+
+`BrandingView` **previsualiza sobre la aplicación entera, no sobre una
+maqueta**: `BrandingProvider` escribe las variables en `<html>` en cuanto se
+toca un color, así que la barra, los botones y esta misma pantalla cambian con
+cada toque. Una maqueta chiquita miente sobre cómo se va a ver el mostrador.
+
+Eso obliga al proveedor a exponer **dos** valores, `branding` (lo que se está
+pintando) y `saved` (lo guardado). La pantalla compara el borrador contra
+`saved`: contra el valor activo la comparación siempre daría «iguales» —porque
+durante la previsualización el valor activo *es* el borrador— y el botón de
+guardar no se habilitaría nunca.
+
+`BrandingView` tiene tres secciones —Colores, Fondo y Letra— y el fondo se
+elige de cinco tarjetas, no con un selector de color. La muestra de cada una
+dibuja **el fondo con una tarjeta encima**, que es lo que de verdad se ve: un
+cuadrito de color suelto no dice si el contenido se va a leer.
+
+Al guardar, el proveedor recibe el valor con `commit(draft)` en lugar de volver
+a pedirlo. Pedirlo otra vez costaba un **parpadeo de color en cada guardado**:
+se limpiaba la previsualización antes de que llegara la respuesta, así que entre
+una cosa y otra la aplicación entera se pintaba con el color viejo y saltaba al
+nuevo al llegar. Se veía, y se notaba más cuanto más se guardaba.
+
+La barra de guardar **solo existe si hay algo que guardar**. Va pegada abajo, y
+una barra fija que se queda ahí para decir que no pasa nada solo ocupa sitio.
 
 **La portada ya no marca nada como pendiente.** Tenía un `ready` que ponía en
 gris lo que faltaba, y dejó de ser cierto de la peor manera: Cajas estaba
@@ -1049,6 +1079,32 @@ ventas que hay detrás. Un «esto no se puede cambiar» sin decir cuánta histor
 hay se lee como un capricho de la aplicación. Y lo que no está conectado
 tampoco se ofrece: `cashSessionPerUser` se guarda y nadie lo lee, así que no
 tiene interruptor.
+
+**Las seis plantillas del punto de venta no tienen lógica.** `PosView` sigue
+siendo el dueño del estado, del cobro y del fiado; arma un `PosLayoutProps` y la
+plantilla solo dibuja. Sin ese corte habría seis copias de la lógica de cobrar y
+el sexto arreglo se olvidaría — y no habría forma de hacer la vista previa, que
+es el mismo contrato con datos de mentira. Ver
+[pos-templates.md](./pos-templates.md).
+
+**En Catálogos, cada fila dice cuánto se usa.** «34 variantes lo llevan · 649
+líneas vendidas» no es adorno: es lo único que contesta la pregunta difícil de
+esa pantalla, que es si retirar algo va a romper lo que ya hay. Y nada se borra
+—se retira—, con el aviso arriba del todo para que no haya que descubrirlo al
+buscar el botón de borrar.
+
+**La tasa se teclea en porcentaje y se guarda en fracción.** `fromPercent` lo
+traduce en `lib/config-catalog-labels.ts`. Pedirle al dueño que escriba `0.15`
+invita al error de un cero de más, y en un impuesto ese error se paga.
+
+**Al cambiar una tasa que ya se cobró, la pantalla lo dice antes de guardar**,
+con el número de líneas detrás: cambiarla no las toca, y quien la sube tiene que
+poder estar seguro de eso sin preguntarle a nadie.
+
+**Lo que no está conectado no se ofrece.** Las formas de cobro no llevan chip de
+«por defecto» porque `store_settings.default_payment_method_id` no lo lee nadie,
+y `allowsChange` se enseña sin poder tocarse porque el vuelto ya lo decide el
+tipo en el punto de venta. Ver `pos-be/docs/store-catalogs.md`.
 
 **En Usuarios se da y se quita el acceso, no la cuenta.** Cada fila lleva el
 uuid de la persona y el de su membresía, que es lo que se mueve. Al dueño no se

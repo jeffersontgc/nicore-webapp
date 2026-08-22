@@ -9,13 +9,47 @@
 /* Tokens de marca Nicore. Especificación en docs/brand.md. */
 
 :root {
-  /* Marca */
+  /* ─── Personalización de la tienda ──────────────────────────────────────
+     `BrandingProvider` pinta **solo estas cuatro** con lo que eligió el dueño.
+     Arrancan con las de Nicore, así que una tienda sin personalizar —y el
+     primer fotograma de cualquier carga— se ve como siempre, sin parpadeo.
+
+     `on-*` es el texto que va **encima**: no se configura, se calcula por
+     luminancia. Dejarlo elegir sería dejar construir una tienda ilegible. */
+  --primary: #4a3aff;
+  --on-primary: #ffffff;
+  --button: #4a3aff;
+  --on-button: #ffffff;
+
+  /* Marca
+
+     La familia `violeta` **deriva** del color elegido en lugar de ser fija, y
+     ese es el punto entero de la personalización: hay 660 usos de `violeta` en
+     la aplicación —barra lateral, acentos, focos, la marca de agua del logo— y
+     así los 660 cambian de color sin tocar ni una clase. Un token `primary`
+     nuevo y paralelo no habría pintado casi nada.
+
+     Los tonos derivados se calculan en CSS y no en el proveedor **porque el
+     modo oscuro los quiere distintos**: el mismo color de marca necesita un
+     fondo suave más profundo y un texto más levantado sobre fondo oscuro. Con
+     `color-mix` cada tema hace su mezcla; con valores calculados en JavaScript
+     habría que enterarse del tema y recalcular en cada cambio. */
+  /* El armazón oscuro: barra lateral, cabecera del mostrador, velo de los
+     diálogos. Es **la superficie grande de la aplicación**, y por eso también
+     toma el color elegido: personalizar sin que cambie la barra lateral se
+     siente como que no cambió nada, que es exactamente lo que pasaba.
+
+     Este es el valor de respaldo; abajo se recalcula desde el color de marca. */
   --indigo: #14162e;
-  --violeta: #4a3aff;
-  --violeta-hondo: #3527c4;
-  --violeta-suave: #ecebff;
-  --violeta-texto: #4a3aff;
-  --sobre-violeta: #ffffff;
+  --violeta: var(--primary);
+  --violeta-hondo: color-mix(in srgb, var(--primary) 74%, #000);
+  --violeta-suave: color-mix(in srgb, var(--primary) 9%, #fff);
+  --violeta-texto: var(--primary);
+  --sobre-violeta: var(--on-primary);
+
+  /* El botón puede ir de otro color que la marca; su tono de pulsado sale de
+     la misma mezcla. */
+  --button-hondo: color-mix(in srgb, var(--button) 74%, #000);
 
   /* Neutros */
   --fondo: #f7f8fc;
@@ -37,12 +71,70 @@
   --info: #0284c7;
 }
 
-@media (prefers-color-scheme: dark) {
+/* El armazón, teñido con el color de la tienda.
+   
+   Se fija la **luminosidad** en lugar de mezclar con negro: así cualquier tono
+   —un amarillo, un naranja, un verde— cae siempre en una barra lateral oscura
+   y cómoda, con su matiz reconocible. Mezclar con negro no sirve acá, porque
+   el resultado depende de lo claro que sea el color de partida y un amarillo
+   quedaría legible mientras un azul quedaría casi negro.
+   
+   El croma se recorta a la mitad porque una barra lateral a saturación plena
+   compite con el contenido, que es lo que hay que leer.
+   
+   Va en `@supports` con el índigo de siempre como respaldo: `oklch(from …)`
+   es reciente, y en un navegador que no lo entienda la aplicación tiene que
+   verse bien igual, solo que sin teñir. */
+@supports (color: oklch(from red l c h)) {
   :root {
-    --violeta-suave: #23264d;
+    --indigo: oklch(from var(--primary) 0.235 calc(c * 0.55) h);
+  }
+}
+
+/* Lo que se dibuja **sobre** el armazón.
+   
+   La cabecera y la barra lateral son la misma pieza y tienen que ir del mismo
+   color: una cabecera blanca al lado de una barra teñida se lee como que la
+   personalización se aplicó a medias, que es justo lo que pasaba. Estos tokens
+   existen para que la cabecera no tenga que inventarse sus propios grises.
+   
+   Van fijos y **no siguen al tema**: el armazón es oscuro con los cinco fondos,
+   así que su tinta es clara siempre. */
+:root {
+  --sobre-armazon: #eceefa;
+  --armazon-tenue: #a9aec9;
+  --armazon-2: color-mix(in srgb, #ffffff 8%, transparent);
+  --borde-armazon: color-mix(in srgb, #ffffff 14%, transparent);
+}
+
+/* ─── El fondo de pantalla ───────────────────────────────────────────────────
+
+   Lo elige el dueño de una **lista cerrada**, al revés que los dos colores. Un
+   fondo libre arrastra todo lo demás: los textos, los bordes y las superficies
+   de las tarjetas se calculan contra él, y un fondo a media luz deja la
+   aplicación sin contraste en ningún lado. Cinco juegos probados en vez de
+   dieciséis millones de formas de romperlo.
+
+   `:root` ya trae el claro, que es el de por defecto. El resto se aplica con
+   `data-tema` en `<html>`, que escribe `BrandingProvider`.
+
+   El bloque oscuro aparece **dos veces a propósito**: una bajo
+   `prefers-color-scheme` para quien deja «según el dispositivo» —y para el
+   primer fotograma, antes de que cargue nada—, y otra bajo `data-tema` para
+   quien lo eligió a mano. Sin la segunda, elegir «oscuro» en un equipo en modo
+   claro no haría nada; sin la primera, quien sigue al dispositivo vería un
+   destello blanco en cada carga. CSS no deja compartir un bloque entre un
+   `@media` y un selector, así que se repite y se dice por qué. */
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema]),
+  :root[data-tema="system"] {
+    --violeta-suave: color-mix(in srgb, var(--primary) 24%, #12142b);
     /* El violeta de marca da 3:1 sobre índigo: insuficiente para texto.
-       Para enlaces y acentos se usa la versión levantada. */
-    --violeta-texto: #9c93ff;
+       Para enlaces y acentos se usa la versión levantada. Vale para cualquier
+       color elegido, no solo para el de Nicore: todos quedan cortos de
+       contraste sobre un fondo oscuro si no se levantan. */
+    --violeta-texto: color-mix(in srgb, var(--primary) 62%, #fff);
 
     --fondo: #0e0f1c;
     --superficie: #17192e;
@@ -61,8 +153,54 @@
   }
 }
 
+:root[data-tema="dark"],
+:root[data-tema="black"] {
+    --violeta-suave: color-mix(in srgb, var(--primary) 24%, #12142b);
+    /* El violeta de marca da 3:1 sobre índigo: insuficiente para texto.
+       Para enlaces y acentos se usa la versión levantada. Vale para cualquier
+       color elegido, no solo para el de Nicore: todos quedan cortos de
+       contraste sobre un fondo oscuro si no se levantan. */
+    --violeta-texto: color-mix(in srgb, var(--primary) 62%, #fff);
+
+    --fondo: #0e0f1c;
+    --superficie: #17192e;
+    --superficie-2: #1e2139;
+    --borde: #2a2e4a;
+    --texto: #e8eaf6;
+    --tenue: #9aa0c4;
+    /* En oscuro las dos superficies son casi el mismo tono, así que basta con
+       el propio `tenue`. */
+    --tenue-costura: #9aa0c4;
+
+    --exito: #4ade80;
+    --aviso: #fbbf24;
+    --error: #f87171;
+    --info: #38bdf8;
+}
+
+/* Negro: para pantallas OLED y para mostradores a oscuras. Solo cambia los
+   cuatro neutros de fondo; los textos y los estados son los del oscuro. */
+:root[data-tema="black"] {
+  --fondo: #000000;
+  --superficie: #0c0c0f;
+  --superficie-2: #16161b;
+  --borde: #26262e;
+}
+
+/* Gris: claro, pero sin el blanco puro que cansa bajo un fluorescente. */
+:root[data-tema="gray"] {
+  --fondo: #e8eaf0;
+  --superficie: #f6f7fa;
+  --superficie-2: #dfe2ea;
+  --borde: #ccd1de;
+}
+
 @theme inline {
   --color-indigo: var(--indigo);
+  --color-sobre-armazon: var(--sobre-armazon);
+  --color-armazon-tenue: var(--armazon-tenue);
+  --color-armazon-2: var(--armazon-2);
+  --color-borde-armazon: var(--borde-armazon);
   --color-violeta: var(--violeta);
   --color-violeta-hondo: var(--violeta-hondo);
   --color-violeta-suave: var(--violeta-suave);
@@ -76,6 +214,12 @@
   --color-texto: var(--texto);
   --color-tenue: var(--tenue);
   --color-tenue-costura: var(--tenue-costura);
+
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-button: var(--button);
+  --color-button-hondo: var(--button-hondo);
+  --color-on-button: var(--on-button);
 
   --color-exito: var(--exito);
   --color-aviso: var(--aviso);
