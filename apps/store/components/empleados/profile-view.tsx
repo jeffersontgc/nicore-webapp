@@ -248,30 +248,56 @@ const ProfileView = ({ employeeUuid }: { employeeUuid: string }) => {
           Volver a personas
         </Button>
 
-        <header className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0 space-y-1">
-            <h1 className="flex flex-wrap items-center gap-2 text-2xl font-bold tracking-tight text-texto">
-              {person.fullName}
-              <StatusChip
-                tone={STAFF_STATUS[person.status].tone}
-                label={STAFF_STATUS[person.status].label}
-              />
+        <header className="flex flex-wrap items-start justify-between gap-4 rounded-tarjeta border border-borde bg-superficie p-4 sm:p-5 shadow-2xs">
+          <div className="flex items-start gap-4 min-w-0">
+            <div className="relative shrink-0">
+              <div className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-violeta/30 bg-violeta-suave text-lg font-bold text-violeta-texto shadow-xs">
+                {person.fullName
+                  .split(" ")
+                  .filter(Boolean)
+                  .map((n) => n[0])
+                  .slice(0, 2)
+                  .join("")
+                  .toUpperCase() || "EE"}
+              </div>
               {person.isClockedIn ? (
-                <StatusChip tone="exito" label="está adentro" />
+                <span
+                  className="absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full bg-exito ring-2 ring-superficie"
+                  title="Adentro ahora"
+                />
               ) : null}
-              {person.isOnLeaveToday ? (
-                <StatusChip tone="info" label="de permiso hoy" />
-              ) : null}
-            </h1>
-            <p className="text-sm text-tenue">
-              {person.positionName ?? "Sin cargo"}
-              {person.departmentName ? ` · ${person.departmentName}` : ""}
-              {person.employeeCode ? ` · ${person.employeeCode}` : ""}
-              {person.branchNames ? ` · ${person.branchNames}` : ""}
-            </p>
-            <p className="text-xs text-tenue">
-              {STAFF_STATUS[person.status].hint}
-            </p>
+            </div>
+
+            <div className="min-w-0 space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-2xl font-bold tracking-tight text-texto">
+                  {person.fullName}
+                </h1>
+                <StatusChip
+                  tone={STAFF_STATUS[person.status].tone}
+                  label={STAFF_STATUS[person.status].label}
+                />
+                {person.isClockedIn ? (
+                  <StatusChip tone="exito" label="está adentro" />
+                ) : null}
+                {person.isOnLeaveToday ? (
+                  <StatusChip tone="info" label="de permiso hoy" />
+                ) : null}
+              </div>
+              <p className="text-sm font-medium text-tenue">
+                {person.positionName ?? "Sin cargo"}
+                {person.departmentName ? ` · ${person.departmentName}` : ""}
+                {person.employeeCode ? (
+                  <span className="ml-1.5 cifra rounded-xs bg-superficie-2 px-1.5 py-0.5 text-xs font-semibold text-texto border border-borde">
+                    {person.employeeCode}
+                  </span>
+                ) : null}
+                {person.branchNames ? ` · ${person.branchNames}` : ""}
+              </p>
+              <p className="text-xs text-tenue">
+                {STAFF_STATUS[person.status].hint}
+              </p>
+            </div>
           </div>
 
           <div className="flex flex-wrap gap-2">

@@ -272,21 +272,48 @@ const DirectoryTab = ({ storeUuid, from, to, reload }: TabProps) => {
     {
       key: "persona",
       header: "Quién",
-      render: (row) => (
-        <div className="min-w-0">
-          <Link
-            href={`/empleados/${row.uuid}`}
-            className="truncate font-medium text-texto transition-colors hover:text-violeta-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
-          >
-            {row.fullName}
-          </Link>
-          <p className="truncate text-xs text-tenue">
-            {row.positionName ?? "Sin cargo"}
-            {row.departmentName ? ` · ${row.departmentName}` : ""}
-            {row.employeeCode ? ` · ${row.employeeCode}` : ""}
-          </p>
-        </div>
-      ),
+      render: (row) => {
+        const initials = row.fullName
+          .split(" ")
+          .filter(Boolean)
+          .map((n) => n[0])
+          .slice(0, 2)
+          .join("")
+          .toUpperCase();
+
+        return (
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="relative shrink-0">
+              <div className="flex h-9 w-9 items-center justify-center rounded-full border border-violeta/20 bg-violeta-suave text-xs font-bold text-violeta-texto shadow-2xs">
+                {initials || "EE"}
+              </div>
+              {row.isClockedIn ? (
+                <span
+                  className="absolute -right-0.5 -bottom-0.5 h-2.5 w-2.5 rounded-full bg-exito ring-2 ring-superficie"
+                  title="Adentro ahora"
+                />
+              ) : null}
+            </div>
+            <div className="min-w-0">
+              <Link
+                href={`/empleados/${row.uuid}`}
+                className="truncate font-semibold text-texto transition-colors hover:text-violeta-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
+              >
+                {row.fullName}
+              </Link>
+              <div className="flex items-center gap-1.5 truncate text-xs text-tenue">
+                <span>{row.positionName ?? "Sin cargo"}</span>
+                {row.departmentName ? <span>· {row.departmentName}</span> : null}
+                {row.employeeCode ? (
+                  <span className="cifra rounded-xs bg-superficie-2 px-1 py-0.5 text-[11px] font-medium text-tenue">
+                    {row.employeeCode}
+                  </span>
+                ) : null}
+              </div>
+            </div>
+          </div>
+        );
+      },
     },
     {
       key: "ahora",
@@ -330,7 +357,7 @@ const DirectoryTab = ({ storeUuid, from, to, reload }: TabProps) => {
           <div className="min-w-0">
             {row.contractType ? (
               <>
-                <p className="truncate text-sm text-texto">
+                <p className="truncate text-sm font-medium text-texto">
                   {CONTRACT_TYPE[row.contractType].label}
                 </p>
                 {state ? (
@@ -365,7 +392,7 @@ const DirectoryTab = ({ storeUuid, from, to, reload }: TabProps) => {
       hideBelow: "lg",
       render: (row) => (
         <div className="min-w-0">
-          <p className="cifra text-sm text-texto">
+          <p className="cifra text-sm font-medium text-texto">
             {formatDuration(row.workedMinutes)}
           </p>
           <p className="cifra text-xs text-tenue">
@@ -373,11 +400,11 @@ const DirectoryTab = ({ storeUuid, from, to, reload }: TabProps) => {
               ? `+${formatDuration(row.overtimeMinutes)} extra`
               : ""}
             {row.lateCount > 0 ? ` · ${row.lateCount} tarde` : ""}
-            {row.absentCount > 0 ? ` · ${row.absentCount} sin venir` : ""}
+            {row.absentCount > 0 ? ` · ${row.absentCount} ausente` : ""}
             {row.overtimeMinutes === 0 &&
             row.lateCount === 0 &&
             row.absentCount === 0
-              ? "sin novedades"
+              ? "al día"
               : ""}
           </p>
         </div>
@@ -398,7 +425,7 @@ const DirectoryTab = ({ storeUuid, from, to, reload }: TabProps) => {
             </b>
           )}
           <p className="truncate text-xs text-tenue">
-            {row.commissionPlanName ?? "sin plan de comisión"}
+            {row.commissionPlanName ?? "sin comisión"}
           </p>
         </div>
       ),
@@ -418,7 +445,7 @@ const DirectoryTab = ({ storeUuid, from, to, reload }: TabProps) => {
       header: "",
       align: "right",
       render: (row) => (
-        <span className="flex justify-end gap-1">
+        <span className="flex justify-end gap-1.5">
           {row.status === "ACTIVE" ? (
             <Button
               size="md"
@@ -442,7 +469,7 @@ const DirectoryTab = ({ storeUuid, from, to, reload }: TabProps) => {
             </Button>
           ) : null}
           <Button size="md" variant="ghost" href={`/empleados/${row.uuid}`}>
-            Ver
+            Ficha
           </Button>
         </span>
       ),

@@ -151,6 +151,19 @@ export const fetchCashShifts = (filters: {
     clean(filters),
   ).then((d) => d.cashSessions);
 
+export const fetchCashShift = (
+  storeUuid: string,
+  sessionUuid: string,
+): Promise<CashShift> =>
+  request<{ cashSession: CashShift }>(
+    `query CashSession($storeUuid: String!, $sessionUuid: String!) {
+      cashSession(storeUuid: $storeUuid, sessionUuid: $sessionUuid) {
+        ${SHIFT_FIELDS}
+      }
+    }`,
+    { storeUuid, sessionUuid },
+  ).then((d) => d.cashSession);
+
 /** El libro de movimientos de un turno, en orden de ocurrencia. */
 export const fetchCashMovements = (
   storeUuid: string,
