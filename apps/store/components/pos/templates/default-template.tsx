@@ -20,6 +20,7 @@ const DefaultTemplate = (pos: PosLayoutProps) => (
     <CatalogGrid
       items={pos.items}
       inCart={pos.inCart}
+      allowsNegativeStock={pos.allowsNegativeStock}
       categories={pos.categories}
       categoryUuid={pos.categoryUuid}
       onCategory={pos.onCategory}
@@ -33,6 +34,7 @@ const DefaultTemplate = (pos: PosLayoutProps) => (
 
     <CartPanel
       lines={pos.lines}
+      allowsNegativeStock={pos.allowsNegativeStock}
       onQuantity={pos.onQuantity}
       onRemove={pos.onRemove}
       customers={pos.customers}

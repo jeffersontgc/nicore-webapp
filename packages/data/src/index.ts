@@ -585,6 +585,8 @@ export {
   fetchParkedSale,
   fetchParkedSales,
   fetchPaymentMethods,
+  fetchPosSettings,
+  type PosSettings,
   fetchPosTemplate,
   openCashSession,
   parkSale,

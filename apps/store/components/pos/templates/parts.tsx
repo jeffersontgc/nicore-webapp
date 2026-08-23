@@ -198,15 +198,25 @@ export const CartLineRow = ({
   isDark,
   onQuantity,
   onRemove,
+  allowsNegativeStock = false,
   density = "compacta",
 }: {
   line: CartLine;
   isDark: boolean;
   onQuantity: (variantUuid: string, delta: number) => void;
   onRemove: (variantUuid: string) => void;
+  /** Si la tienda deja vender lo que no tiene. */
+  allowsNegativeStock?: boolean;
   density?: "compacta" | "holgada";
 }) => {
   const holgada = density === "holgada";
+  /**
+   * Ya se llevan todas las que hay.
+   *
+   * El tope de verdad lo aplica `pos-view` para las seis disposiciones; esto
+   * apaga el botón para que no se pueda pulsar algo que no va a hacer nada.
+   */
+  const sinMas = !allowsNegativeStock && line.quantity >= line.stock;
 
   const escalon = (
     <div className="flex w-fit items-center gap-px rounded-full bg-superficie-2 p-0.5">
@@ -224,8 +234,13 @@ export const CartLineRow = ({
       <button
         type="button"
         onClick={() => onQuantity(line.variantUuid, 1)}
-        aria-label={`Uno más de ${line.productName}`}
-        className="grid h-11 w-11 place-items-center rounded-full text-lg text-tenue transition-colors hover:bg-violeta-suave hover:text-violeta-texto focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-violeta"
+        disabled={sinMas}
+        aria-label={
+          sinMas
+            ? `No queda más ${line.productName}`
+            : `Uno más de ${line.productName}`
+        }
+        className="grid h-11 w-11 place-items-center rounded-full text-lg text-tenue transition-colors hover:bg-violeta-suave hover:text-violeta-texto focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-violeta disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
       >
         +
       </button>
@@ -584,20 +599,31 @@ export const ProductRow = ({
   inCart,
   isDark,
   onAdd,
+  allowsNegativeStock = false,
 }: {
   item: CatalogItem;
   inCart: number;
   isDark: boolean;
   onAdd: (item: CatalogItem) => void;
+  /** Si la tienda deja vender lo que no tiene. */
+  allowsNegativeStock?: boolean;
 }) => {
   const nota = stockNote(item.stock);
+  /** Agotado, o ya se llevan todas las que hay. */
+  const sinMas = !allowsNegativeStock && inCart >= item.stock;
 
   return (
     <li>
       <button
         type="button"
         onClick={() => onAdd(item)}
-        className="flex w-full items-center gap-3 border-b border-borde px-3.5 py-2.5 text-left transition-colors hover:bg-violeta-suave/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-violeta"
+        disabled={sinMas}
+        aria-label={
+          sinMas ? `${item.productName}: no queda para agregar` : undefined
+        }
+        className={`flex w-full items-center gap-3 border-b border-borde px-3.5 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-violeta ${
+          sinMas ? "cursor-not-allowed opacity-55" : "hover:bg-violeta-suave/40"
+        }`}
       >
         <Portrait categoryName={item.categoryName} isDark={isDark} size={36} />
 

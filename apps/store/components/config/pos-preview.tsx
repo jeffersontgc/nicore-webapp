@@ -171,9 +171,17 @@ const PosPreview = ({ initialId, onClose, onChoose, selectedId }: Props) => {
     return porCategoria && porTexto;
   });
 
+  /**
+   * La vista previa respeta la existencia igual que el mostrador de verdad.
+   *
+   * Los productos de mentira traen existencias reales —hay uno agotado y dos
+   * con tres o cinco— porque el dueño está juzgando cómo se ve trabajar con la
+   * plantilla, y una que deja pasar de la existencia no se parece a la suya.
+   */
   const add = (item: CatalogItem): void => {
     setLines((current) => {
       const existe = current.find((l) => l.variantUuid === item.variantUuid);
+      if ((existe?.quantity ?? 0) + 1 > item.stock) return current;
       if (existe) {
         return current.map((l) =>
           l.variantUuid === item.variantUuid
@@ -242,6 +250,8 @@ const PosPreview = ({ initialId, onClose, onChoose, selectedId }: Props) => {
   const pos: PosLayoutProps = {
     items,
     inCart: Object.fromEntries(lines.map((l) => [l.variantUuid, l.quantity])),
+    // Como cualquier tienda: ninguna trae activada la venta sin existencia.
+    allowsNegativeStock: false,
     categories: DEMO_CATEGORIES,
     categoryUuid,
     onCategory: setCategoryUuid,
@@ -266,6 +276,7 @@ const PosPreview = ({ initialId, onClose, onChoose, selectedId }: Props) => {
         current.flatMap((l) => {
           if (l.variantUuid !== uuid) return [l];
           const siguiente = l.quantity + delta;
+          if (siguiente > l.stock && siguiente > l.quantity) return [l];
           return siguiente > 0 ? [{ ...l, quantity: siguiente }] : [];
         }),
       ),

@@ -92,11 +92,32 @@ alcance. Salieron cuatro cosas que ninguna comprobación de tipos habría visto:
 Y uno de la propia vista previa: **no bloqueaba el desplazamiento del fondo**, así
 que rodar dentro arrastraba el selector de atrás.
 
+## El tope de existencia va en el estado, no en cada plantilla
+
+Las seis disposiciones llaman a `onAdd` y `onQuantity`, que son `addItem` y
+`changeQuantity` de `pos-view`. El tope de existencia vive **ahí**: así se
+aplica a las seis y no se puede olvidar en la séptima.
+
+Lo que cada plantilla hace es solo la señal visual —apagar la baldosa y el «+»
+cuando ya se lleva todo lo que hay—, y para eso `PosLayoutProps` trae
+`allowsNegativeStock`. Si una plantilla se olvidara de apagar el botón, el
+carrito seguiría estando bien; al revés no.
+
+Esto salió de un fallo real: un producto con una sola unidad se podía agregar
+las veces que se quisiera, y uno agotado también. `isOut` estaba calculado en la
+rejilla y solo servía para pintar la etiqueta «Agotado» — la baldosa seguía
+siendo un botón.
+
 ## La vista previa
 
 Es el mostrador de verdad con datos de mentira: doce productos de ferretería,
 dos clientes —uno que fía— y tres formas de cobro. Se puede agregar al carrito,
 poner un descuento, elegir cliente, cobrar y fiar.
+
+Los doce traen existencias reales —uno agotado, dos con tres o cinco— y la vista
+previa **respeta el tope igual que el mostrador**: el dueño está juzgando cómo
+se ve trabajar con la plantilla, y una que deja pasar de la existencia no se
+parece a la suya.
 
 El cobro y el ticket son **los diálogos reales**, no una imitación. Si mañana
 cambia el flujo de fiado, la previsualización lo enseña sin que nadie tenga que

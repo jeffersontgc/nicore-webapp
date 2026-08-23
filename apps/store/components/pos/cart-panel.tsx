@@ -29,6 +29,8 @@ export interface Discount {
 
 interface Props {
   lines: CartLine[];
+  /** Si la tienda deja vender lo que no tiene: apaga o no el «+» al tope. */
+  allowsNegativeStock: boolean;
   onQuantity: (variantUuid: string, delta: number) => void;
   onRemove: (variantUuid: string) => void;
   customers: PosCustomer[];
@@ -102,6 +104,7 @@ export const discountAmount = (
  */
 const CartPanel = ({
   lines,
+  allowsNegativeStock,
   onQuantity,
   onRemove,
   customers,
@@ -231,11 +234,19 @@ const CartPanel = ({
                   <span className="cifra min-w-6.5 text-center text-[13.5px] font-bold text-texto">
                     {formatQuantity(l.quantity)}
                   </span>
+                  {/* Apagado cuando ya se llevan todas las que hay: el tope
+                      lo aplica `pos-view` de todas formas, pero un «+» que se
+                      puede pulsar y no hace nada es peor que uno apagado. */}
                   <button
                     type="button"
                     onClick={() => onQuantity(l.variantUuid, 1)}
-                    aria-label={`Uno más de ${l.productName}`}
-                    className="grid h-7 w-7 place-items-center rounded-full text-base text-tenue transition-colors hover:bg-violeta-suave hover:text-violeta-texto focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-violeta"
+                    disabled={!allowsNegativeStock && l.quantity >= l.stock}
+                    aria-label={
+                      !allowsNegativeStock && l.quantity >= l.stock
+                        ? `No queda más ${l.productName}`
+                        : `Uno más de ${l.productName}`
+                    }
+                    className="grid h-7 w-7 place-items-center rounded-full text-base text-tenue transition-colors hover:bg-violeta-suave hover:text-violeta-texto focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-violeta disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
                   >
                     +
                   </button>

@@ -11,6 +11,8 @@ interface Props {
   items: CatalogItem[];
   /** Cuántas unidades de cada variante hay ya en el carrito. */
   inCart: Record<string, number>;
+  /** Si la tienda deja vender lo que no tiene. */
+  allowsNegativeStock: boolean;
   categories: Array<{ uuid: string; name: string }>;
   categoryUuid: string;
   onCategory: (uuid: string) => void;
@@ -72,6 +74,7 @@ const Portrait = ({
 const CatalogGrid = ({
   items,
   inCart,
+  allowsNegativeStock,
   categories,
   categoryUuid,
   onCategory,
@@ -169,14 +172,32 @@ const CatalogGrid = ({
         {items.map((item) => {
           const inCartQty = inCart[item.variantUuid] ?? 0;
           const isOut = item.stock <= 0;
+          /**
+           * Ya no cabe ni una más.
+           *
+           * `isOut` estaba calculado y solo servía para pintar la etiqueta
+           * «Agotado»: la baldosa seguía siendo un botón y un producto sin
+           * existencia se podía agregar igual. Ahora apaga el botón, y lo mismo
+           * cuando en el carrito ya está todo lo que hay.
+           */
+          const sinMas = !allowsNegativeStock && inCartQty >= item.stock;
 
           return (
             <button
               key={item.variantUuid}
               type="button"
               onClick={() => onAdd(item)}
-              aria-label={`Agregar ${item.productName}, ${formatCordobas(item.price)}`}
-              className="group relative flex flex-col gap-2 rounded-tarjeta border border-borde bg-superficie p-2.5 text-left transition-[border-color,box-shadow,transform] duration-150 hover:border-violeta hover:shadow-[0_4px_14px_rgba(74,58,255,.1)] active:scale-[.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
+              disabled={sinMas}
+              aria-label={
+                sinMas
+                  ? `${item.productName}: no queda para agregar`
+                  : `Agregar ${item.productName}, ${formatCordobas(item.price)}`
+              }
+              className={`group relative flex flex-col gap-2 rounded-tarjeta border border-borde bg-superficie p-2.5 text-left transition-[border-color,box-shadow,transform] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
+                sinMas
+                  ? "cursor-not-allowed opacity-55"
+                  : "hover:border-violeta hover:shadow-[0_4px_14px_rgba(74,58,255,.1)] active:scale-[.985]"
+              }`}
             >
               {inCartQty > 0 ? (
                 <span className="cifra absolute top-2 right-2 z-10 grid h-6.5 min-w-6.5 place-items-center rounded-full bg-violeta px-2 text-[13px] font-bold text-sobre-violeta shadow-[0_2px_8px_rgba(74,58,255,.35)]">
@@ -207,6 +228,10 @@ const CatalogGrid = ({
               {isOut ? (
                 <span className="text-[11px] font-semibold text-error">
                   Agotado
+                </span>
+              ) : sinMas ? (
+                <span className="text-[11px] font-semibold text-aviso">
+                  Ya llevás todo lo que hay
                 </span>
               ) : item.stock <= 5 ? (
                 <span className="cifra text-[11px] font-semibold text-aviso">

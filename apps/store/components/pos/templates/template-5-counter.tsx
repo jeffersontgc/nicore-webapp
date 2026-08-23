@@ -50,7 +50,10 @@ const TemplateCounter = (pos: PosLayoutProps) => {
   return (
     <div className="grid min-h-0 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_380px]">
       {/* ─── Los favoritos ──────────────────────────────────────────────── */}
-      <section className="flex min-h-0 flex-col bg-fondo" aria-label="Productos">
+      <section
+        className="flex min-h-0 flex-col bg-fondo"
+        aria-label="Productos"
+      >
         <div className="border-b border-borde bg-superficie px-3.5 py-2.5">
           <SearchBar
             value={pos.search}
@@ -83,13 +86,25 @@ const TemplateCounter = (pos: PosLayoutProps) => {
               {visibles.map((item) => {
                 const nota = stockNote(item.stock);
                 const enCarrito = pos.inCart[item.variantUuid] ?? 0;
+                const sinMas =
+                  !pos.allowsNegativeStock && enCarrito >= item.stock;
 
                 return (
                   <button
                     key={item.variantUuid}
                     type="button"
                     onClick={() => pos.onAdd(item)}
-                    className="relative flex h-24 flex-col justify-between rounded-tarjeta border border-borde bg-superficie p-3 text-left transition-colors hover:border-violeta hover:bg-violeta-suave/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
+                    disabled={sinMas}
+                    aria-label={
+                      sinMas
+                        ? `${item.productName}: no queda para agregar`
+                        : undefined
+                    }
+                    className={`relative flex h-24 flex-col justify-between rounded-tarjeta border border-borde bg-superficie p-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
+                      sinMas
+                        ? "cursor-not-allowed opacity-55"
+                        : "hover:border-violeta hover:bg-violeta-suave/40"
+                    }`}
                   >
                     {enCarrito > 0 ? (
                       <b className="cifra absolute top-2 right-2 grid h-6 min-w-6 place-items-center rounded-full bg-violeta px-1.5 text-xs text-sobre-violeta">
@@ -138,18 +153,18 @@ const TemplateCounter = (pos: PosLayoutProps) => {
 
       {/* ─── El carrito, con el cobro enorme ────────────────────────────── */}
       <aside
-      /*
-       * En pantalla chica rueda **el carrito entero**, no solo su lista.
-       *
-       * Los controles miden 44 px por accesibilidad, así que el pie —totales,
-       * descuento, nota, cobrar y limpiar— pasa de 300 px. En un teléfono, con
-       * la columna partida en dos, al carrito le tocan 346 px y el pie no cabe:
-       * «Cobrar» y «Limpiar carrito» quedaban dibujados por debajo del borde,
-       * sin forma de alcanzarlos. Se midió: 16 y 49 px fuera.
-       *
-       * De `lg` para arriba vuelve a lo de siempre —solo la lista rueda y el
-       * pie queda fijo—, que es lo correcto cuando hay alto de sobra.
-       */
+        /*
+         * En pantalla chica rueda **el carrito entero**, no solo su lista.
+         *
+         * Los controles miden 44 px por accesibilidad, así que el pie —totales,
+         * descuento, nota, cobrar y limpiar— pasa de 300 px. En un teléfono, con
+         * la columna partida en dos, al carrito le tocan 346 px y el pie no cabe:
+         * «Cobrar» y «Limpiar carrito» quedaban dibujados por debajo del borde,
+         * sin forma de alcanzarlos. Se midió: 16 y 49 px fuera.
+         *
+         * De `lg` para arriba vuelve a lo de siempre —solo la lista rueda y el
+         * pie queda fijo—, que es lo correcto cuando hay alto de sobra.
+         */
         className="flex min-h-0 flex-col overflow-y-auto border-borde bg-superficie lg:overflow-visible lg:border-l"
         aria-label="Carrito"
       >
@@ -186,6 +201,7 @@ const TemplateCounter = (pos: PosLayoutProps) => {
                   line={line}
                   isDark={isDark}
                   onQuantity={pos.onQuantity}
+                  allowsNegativeStock={pos.allowsNegativeStock}
                   onRemove={pos.onRemove}
                 />
               ))}

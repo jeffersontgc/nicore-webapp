@@ -20,6 +20,14 @@ export interface PosLayoutProps {
   items: CatalogItem[];
   /** Cuántas unidades de cada variante hay ya en el carrito. */
   inCart: Record<string, number>;
+  /**
+   * Si la tienda deja vender lo que no tiene.
+   *
+   * Va en el contrato porque decide si el «+» de una línea al tope se dibuja
+   * apagado. El tope de verdad lo aplica `pos-view` para las seis
+   * disposiciones; esto es solo la señal visual.
+   */
+  allowsNegativeStock: boolean;
   categories: Array<{ uuid: string; name: string }>;
   categoryUuid: string;
   onCategory: (uuid: string) => void;

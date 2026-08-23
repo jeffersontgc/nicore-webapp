@@ -448,6 +448,32 @@ export const cancelSale = (input: {
  * tienda, y una sola cadena no justifica cargar veinte campos. Va en paralelo
  * con las demás cargas de arranque, así que no cuesta tiempo de pantalla.
  */
+export interface PosSettings {
+  selectedTemplate: string;
+  /**
+   * Si la tienda deja vender lo que no tiene.
+   *
+   * Decide hasta dónde puede subir la cantidad en el carrito. Sin esto solo
+   * caben dos comportamientos y los dos están mal: no limitar nunca —y el
+   * cajero arma un carrito que el servidor rechaza al cobrar, con el cliente
+   * enfrente— o limitar siempre, que dejaría sin vender a las tiendas que
+   * llevan la existencia floja y activaron esto a propósito.
+   */
+  allowsNegativeStock: boolean;
+}
+
+export const fetchPosSettings = (storeUuid: string): Promise<PosSettings> =>
+  request<{ posSettings: PosSettings }>(
+    `query PosSettings($storeUuid: String!) {
+       posSettings(storeUuid: $storeUuid) {
+         selectedTemplate
+         allowsNegativeStock
+       }
+     }`,
+    { storeUuid },
+  ).then((data) => data.posSettings);
+
+/** Solo la plantilla, para la pantalla de configuración. */
 export const fetchPosTemplate = (storeUuid: string): Promise<string> =>
   request<{ posTemplate: string }>(
     `query PosTemplate($storeUuid: String!) { posTemplate(storeUuid: $storeUuid) }`,

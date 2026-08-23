@@ -83,6 +83,7 @@ const TemplateSingle = (pos: PosLayoutProps) => {
           <ul className="bg-superficie">
             {pos.items.map((item) => (
               <ProductRow
+                allowsNegativeStock={pos.allowsNegativeStock}
                 key={item.variantUuid}
                 item={item}
                 inCart={pos.inCart[item.variantUuid] ?? 0}
@@ -175,6 +176,7 @@ const TemplateSingle = (pos: PosLayoutProps) => {
                           line={line}
                           isDark={isDark}
                           onQuantity={pos.onQuantity}
+                          allowsNegativeStock={pos.allowsNegativeStock}
                           onRemove={pos.onRemove}
                         />
                       ))}

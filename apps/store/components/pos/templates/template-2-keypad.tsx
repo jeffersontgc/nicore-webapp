@@ -127,6 +127,7 @@ const TemplateKeypad = (pos: PosLayoutProps) => {
               <ul>
                 {pos.items.slice(0, 12).map((item) => (
                   <ProductRow
+                    allowsNegativeStock={pos.allowsNegativeStock}
                     key={item.variantUuid}
                     item={item}
                     inCart={pos.inCart[item.variantUuid] ?? 0}
@@ -147,18 +148,18 @@ const TemplateKeypad = (pos: PosLayoutProps) => {
 
       {/* ─── El carrito, a lo ancho ─────────────────────────────────────── */}
       <aside
-      /*
-       * En pantalla chica rueda **el carrito entero**, no solo su lista.
-       *
-       * Los controles miden 44 px por accesibilidad, así que el pie —totales,
-       * descuento, nota, cobrar y limpiar— pasa de 300 px. En un teléfono, con
-       * la columna partida en dos, al carrito le tocan 346 px y el pie no cabe:
-       * «Cobrar» y «Limpiar carrito» quedaban dibujados por debajo del borde,
-       * sin forma de alcanzarlos. Se midió: 16 y 49 px fuera.
-       *
-       * De `lg` para arriba vuelve a lo de siempre —solo la lista rueda y el
-       * pie queda fijo—, que es lo correcto cuando hay alto de sobra.
-       */
+        /*
+         * En pantalla chica rueda **el carrito entero**, no solo su lista.
+         *
+         * Los controles miden 44 px por accesibilidad, así que el pie —totales,
+         * descuento, nota, cobrar y limpiar— pasa de 300 px. En un teléfono, con
+         * la columna partida en dos, al carrito le tocan 346 px y el pie no cabe:
+         * «Cobrar» y «Limpiar carrito» quedaban dibujados por debajo del borde,
+         * sin forma de alcanzarlos. Se midió: 16 y 49 px fuera.
+         *
+         * De `lg` para arriba vuelve a lo de siempre —solo la lista rueda y el
+         * pie queda fijo—, que es lo correcto cuando hay alto de sobra.
+         */
         className="flex min-h-0 flex-col overflow-y-auto bg-fondo lg:overflow-visible"
         aria-label="Carrito"
       >
@@ -193,6 +194,7 @@ const TemplateKeypad = (pos: PosLayoutProps) => {
                   line={line}
                   isDark={isDark}
                   onQuantity={pos.onQuantity}
+                  allowsNegativeStock={pos.allowsNegativeStock}
                   onRemove={pos.onRemove}
                   density="holgada"
                 />

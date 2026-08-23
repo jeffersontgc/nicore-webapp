@@ -15,7 +15,7 @@ import {
   fetchParkedSale,
   fetchParkedSales,
   fetchPaymentMethods,
-  fetchPosTemplate,
+  fetchPosSettings,
   openCashSession,
   parkSale,
   registerCashMovement,
@@ -56,7 +56,7 @@ import {
 import Logo from "@/components/layout/logo";
 import { useShell } from "@/components/layout/shell-provider";
 import useDebounce from "@/hooks/useDebounce";
-import { formatCordobas, formatTime } from "@/lib/pos-visual";
+import { formatCordobas, formatQuantity, formatTime } from "@/lib/pos-visual";
 
 /** Qué diálogo está abierto. Uno a la vez, siempre. */
 type Panel =
@@ -142,6 +142,14 @@ const PosView = () => {
    * dibujar lo que ya tiene. Si la tienda eligió otra, entra al llegar.
    */
   const [templateId, setTemplateId] = React.useState<string>("default_template");
+  /**
+   * Si la tienda deja vender lo que no tiene.
+   *
+   * Arranca en `false` a propósito: es lo que tienen todas las tiendas y el
+   * lado seguro mientras carga.
+   */
+  const [allowsNegativeStock, setAllowsNegativeStock] =
+    React.useState<boolean>(false);
 
   // ─── Interfaz ───────────────────────────────────────────────────────────
   const [panel, setPanel] = React.useState<Panel>(null);
@@ -236,19 +244,24 @@ const PosView = () => {
   // ─── Carrito ────────────────────────────────────────────────────────────
 
   /**
-   * La plantilla, en paralelo con todo lo demás.
+   * La plantilla y el permiso de vender sin existencia, en paralelo con todo.
    *
    * Su propio efecto y no dentro del de arranque: si un día falla esta consulta
    * —una tienda vieja, un despliegue a medias— el mostrador tiene que abrir
-   * igual con la disposición de siempre, no quedarse sin catálogo.
+   * igual con la disposición de siempre, no quedarse sin catálogo. Si falla, se
+   * queda en «no permite negativo», que es lo que tienen todas las tiendas y el
+   * lado seguro: como mucho limita de más y el cajero lo ve al instante, en vez
+   * de dejar armar una venta que el servidor va a rechazar al cobrar.
    */
   React.useEffect((): (() => void) => {
     if (!store) return () => undefined;
     let alive = true;
 
-    void fetchPosTemplate(store.uuid)
-      .then((id) => {
-        if (alive) setTemplateId(id);
+    void fetchPosSettings(store.uuid)
+      .then((cfg) => {
+        if (!alive) return;
+        setTemplateId(cfg.selectedTemplate);
+        setAllowsNegativeStock(cfg.allowsNegativeStock);
       })
       .catch(() => {
         // Silencio a propósito: no hay nada que el cajero pueda hacer con este
@@ -260,12 +273,48 @@ const PosView = () => {
     };
   }, [store]);
 
+  /**
+   * Hasta dónde se puede subir una línea.
+   *
+   * `null` es «sin tope»: la tienda dejó activada la venta sin existencia, y
+   * limitar ahí la dejaría sin vender. Con el ajuste apagado —que es lo que
+   * tienen todas— el tope es lo que hay en la sucursal.
+   *
+   * El tope vive **acá y no en cada plantilla**: las seis disposiciones del
+   * mostrador llaman a `addItem` y a `changeQuantity`, así que poner la regla
+   * en el estado la aplica a todas y no se puede olvidar en la próxima.
+   */
+  const topeDe = React.useCallback(
+    (stock: number): number | null => (allowsNegativeStock ? null : stock),
+    [allowsNegativeStock],
+  );
+
+  /** El aviso de que no hay más, contando lo que sí hay. */
+  const avisarSinExistencia = React.useCallback(
+    (nombre: string, stock: number, unit: string): void => {
+      notify(
+        stock > 0
+          ? `Solo quedan ${formatQuantity(stock)} ${unit} de ${nombre}.`
+          : `No queda ${nombre} en esta sucursal.`,
+      );
+    },
+    [notify],
+  );
+
   const addItem = React.useCallback(
     (item: CatalogItem): void => {
+      const tope = topeDe(item.stock);
+      let frenado = false;
+
       setLines((current) => {
         const existing = current.find(
           (l) => l.variantUuid === item.variantUuid,
         );
+        const yaEnCarrito = existing?.quantity ?? 0;
+        if (tope !== null && yaEnCarrito + 1 > tope) {
+          frenado = true;
+          return current;
+        }
         if (existing) {
           return current.map((l) =>
             l.variantUuid === item.variantUuid
@@ -288,19 +337,33 @@ const PosView = () => {
           },
         ];
       });
+
+      if (frenado) avisarSinExistencia(item.productName, item.stock, item.unit);
       focusSearch();
     },
-    [focusSearch],
+    [avisarSinExistencia, focusSearch, topeDe],
   );
 
   const changeQuantity = (variantUuid: string, delta: number): void => {
+    let frenada: CartLine | null = null;
+
     setLines((current) =>
       current.flatMap((l) => {
         if (l.variantUuid !== variantUuid) return [l];
         const next = l.quantity + delta;
+        const tope = topeDe(l.stock);
+        if (tope !== null && next > tope && next > l.quantity) {
+          frenada = l;
+          return [l];
+        }
         return next > 0 ? [{ ...l, quantity: next }] : [];
       }),
     );
+
+    if (frenada) {
+      const l: CartLine = frenada;
+      avisarSinExistencia(l.productName, l.stock, l.unit);
+    }
     focusSearch();
   };
 
@@ -676,6 +739,7 @@ const PosView = () => {
   const layoutProps: PosLayoutProps = {
     items,
     inCart,
+    allowsNegativeStock,
     categories,
     categoryUuid,
     onCategory: setCategoryUuid,
