@@ -15,6 +15,7 @@ Webapp de **Nicore**. El backend y su documentación viven en `pos-be/docs/`.
 | [components.md](./components.md) | Inventario de componentes y sus props |
 | [skeletons.md](./skeletons.md) | Pantallas de carga generadas con Boneyard: captura, fixtures y regeneración |
 | [environment.md](./environment.md) | Variables de entorno y puesta en marcha |
+| [tauri.md](./tauri.md) | **El ejecutable de escritorio**: por qué la interfaz no va dentro, el puente con las impresoras y cómo se publica |
 
 ## Por dónde empezar
 
@@ -24,6 +25,7 @@ Webapp de **Nicore**. El backend y su documentación viven en `pos-be/docs/`.
 - **Escribir una pantalla** → [brand.md](./brand.md) y [components.md](./components.md)
 - **Consultar datos** → [data.md](./data.md)
 - **Tocar la sesión** → [auth.md](./auth.md)
+- **Generar el `.exe`** → [tauri.md](./tauri.md)
 
 ## Estado
 

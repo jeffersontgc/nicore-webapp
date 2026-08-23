@@ -1,0 +1,14 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Lo que la ventana puede pedirle al proceso nativo. Las órdenes de aparatos (discover, pair, probe, print_test) no aparecen acá porque son nuestras y no del núcleo: Tauri solo exige permiso explícito para las suyas.",
+  "windows": ["main"],
+  "remote": {
+    "urls": [
+      "http://localhost:3001",
+      "https://app.nicore.ni",
+      "https://*.nicore.ni"
+    ]
+  },
+  "permissions": ["core:default"]
+}

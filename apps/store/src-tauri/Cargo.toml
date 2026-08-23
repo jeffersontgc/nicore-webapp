@@ -1,0 +1,47 @@
+[package]
+name = "nicore-pos"
+version = "0.1.0"
+description = "Punto de venta Nicore"
+authors = ["Nicore"]
+edition = "2021"
+rust-version = "1.77.2"
+
+# El binario y la biblioteca comparten código: `main.rs` solo arranca, todo lo
+# demás vive en `lib.rs` para que se pueda probar sin levantar una ventana.
+[lib]
+name = "nicore_pos_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# Los puertos serie. En Windows una impresora bluetooth emparejada aparece como
+# COM, así que este mismo camino sirve para cable y para bluetooth clásico.
+serialport = "4"
+chrono = "0.4"
+tauri-plugin-updater = "2.10.1"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.58", features = [
+  "Win32_Foundation",
+  "Win32_Devices_Bluetooth",
+  "Win32_Graphics_Printing",
+  # `PRINTER_INFO_2W` y `OpenPrinterW` están detrás de estas dos, aunque no se
+  # dibuje nada ni se toquen permisos: la cabecera de impresión de Windows las
+  # arrastra.
+  "Win32_Graphics_Gdi",
+  "Win32_Security",
+  "Win32_System_Com",
+] }
+
+[profile.release]
+# El ejecutable se descarga desde una landing: cada mega cuenta.
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

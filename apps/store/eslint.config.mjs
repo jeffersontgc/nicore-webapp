@@ -12,6 +12,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Tauri deja JavaScript generado dentro de los artefactos de Rust. No es
+    // nuestro, no se edita y se regenera en cada compilación.
+    "src-tauri/target/**",
+    "src-tauri/gen/**",
   ]),
 ]);
 

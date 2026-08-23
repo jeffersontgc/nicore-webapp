@@ -45,6 +45,18 @@ export interface DiscoveredDevice {
   transport: "bluetooth" | "usb" | "serial" | "network";
   /** Si el sistema ya lo tiene emparejado a nivel de sistema operativo. */
   paired?: boolean;
+  /**
+   * Señas sueltas para reconocerlo en el catálogo.
+   *
+   * Lo que se le pasa a `identifyDevice`, que las compara contra los
+   * `match_patterns` de cada modelo. El puente pone acá lo que el sistema sabe
+   * y no cabe en el nombre: el `vid:pid` con que se presenta por USB
+   * —`04b8:0e28`—, el nombre del fabricante, el del producto.
+   *
+   * Va aparte del nombre a propósito: mezclarlo daría «Impresora (04b8:0e28)»
+   * en la lista, que es ruido para quien está eligiendo su impresora.
+   */
+  hints?: string[];
 }
 
 export interface ProbeResult {

@@ -12,6 +12,8 @@
     "build": "turbo build",
     "build:store": "turbo build --filter=store",
     "build:console": "turbo build --filter=console",
+    "tauri:dev": "yarn workspace store tauri:dev",
+    "tauri:build": "yarn workspace store tauri:build",
     "lint": "turbo lint",
     "typecheck": "turbo typecheck"
   },

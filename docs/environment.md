@@ -82,6 +82,29 @@ yarn dev:store            # :3001
 yarn dev:console          # :3002  (en otra terminal)
 ```
 
+### Solo si vas a generar el `.exe`
+
+Lo de arriba alcanza para trabajar en el navegador. La ventana nativa pide
+además Rust, y en Windows el compilador de C++ que usa su enlazador:
+
+```bash
+# Rust (canal estable). El instalador está en https://rustup.rs
+rustup default stable
+```
+
+Visual Studio Build Tools 2022 con la carga de **Desarrollo para escritorio con
+C++**, y el SDK de Windows. WebView2 ya viene en Windows 11.
+
+```bash
+yarn dev:store            # en una terminal: Next en el 3001
+yarn tauri:dev            # en otra: la ventana nativa contra ese servidor
+```
+
+El detalle está en [tauri.md](./tauri.md), incluido por qué el ejecutable **no**
+lleva la interfaz dentro y qué hay que poner para publicarlo.
+
+## Notas
+
 **El gestor es yarn**, igual que en `pos-be`. El scaffold dejó versionados los
 dos lockfiles; se eliminó `package-lock.json` y quedó `yarn.lock`. Instalar con
 npm vuelve a crear el otro y los árboles de dependencias se separan.

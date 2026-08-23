@@ -249,7 +249,7 @@ const DevicesView = () => {
             <>
               Estás en la aplicación de escritorio:{" "}
               <b className="font-semibold text-texto">
-                se pueden discover y emparejar aparatos
+                se pueden buscar y emparejar aparatos
               </b>{" "}
               desde acá.
             </>
@@ -539,20 +539,22 @@ const AddDeviceDialog = ({
       setFound(await native.discover(transport));
     } catch (caught: unknown) {
       setError(
-        caught instanceof Error ? caught.message : "No se pudo discover.",
+        caught instanceof Error ? caught.message : "No se pudo buscar.",
       );
     } finally {
       setBusy(false);
     }
   };
 
-  /** Al pick un hallazgo, se le pregunta al catálogo qué puede ser. */
+  /** Al elegir un hallazgo, se le pregunta al catálogo qué puede ser. */
   const pick = async (item: DiscoveredDevice): Promise<void> => {
     setIdentifier(item.identifier);
     if (!name.trim()) setName(item.name);
-    const candidates = await identifyDevice([item.name, item.identifier]).catch(
-      () => [],
-    );
+    const candidates = await identifyDevice([
+      item.name,
+      item.identifier,
+      ...(item.hints ?? []),
+    ]).catch(() => []);
     setSuggested(candidates);
     if (candidates.length === 1) setModelUuid(candidates[0].uuid);
   };

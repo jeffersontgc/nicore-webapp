@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Nicore POS</title>
+    <!--
+      La pantalla de «no se pudo entrar».
+
+      Es lo único que se empaqueta dentro del ejecutable. La aplicación de
+      verdad se sirve desde la web, así que este archivo solo existe para el
+      momento en que no se puede llegar a ella: sin él, WebView2 muestra su
+      propia página de error en inglés y con jerga de navegador, que en un
+      mostrador no le dice nada a nadie.
+    -->
+    <style>
+      :root {
+        --indigo: #14162e;
+        --violet: #4a3aff;
+        --ground: #f7f8fc;
+        --surface: #ffffff;
+        --line: #e4e7f0;
+        --ink: #1b1e33;
+        --muted: #5c6377;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --ground: #0e0f1c;
+          --surface: #17192e;
+          --line: #2a2e4a;
+          --ink: #e8eaf6;
+          --muted: #9aa0c4;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background: var(--ground);
+        color: var(--ink);
+        font: 16px/1.5 ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+      }
+      .card {
+        width: 100%;
+        max-width: 30rem;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 28px;
+        text-align: center;
+      }
+      h1 { margin: 18px 0 8px; font-size: 21px; letter-spacing: -0.01em; }
+      p { margin: 0 0 8px; color: var(--muted); font-size: 14.5px; }
+      code {
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 12.5px;
+        color: var(--muted);
+        word-break: break-all;
+      }
+      button {
+        margin-top: 20px;
+        height: 42px;
+        padding: 0 22px;
+        border: 0;
+        border-radius: 10px;
+        background: var(--violet);
+        color: #fff;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:hover { filter: brightness(1.08); }
+      ul { margin: 14px 0 0; padding: 0; list-style: none; text-align: left; }
+      li {
+        color: var(--muted);
+        font-size: 14px;
+        padding: 5px 0 5px 18px;
+        position: relative;
+      }
+      li::before {
+        content: "·";
+        position: absolute;
+        left: 4px;
+        color: var(--violet);
+        font-weight: 700;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <svg width="52" height="52" viewBox="0 0 48 48" aria-hidden="true">
+        <rect width="48" height="48" rx="11" fill="var(--indigo)" />
+        <path
+          d="M10 11h6v26h-6z M32 11h6v26h-6z M16 11h5l17 25v1h-6L16 15z"
+          fill="#eceefa"
+          stroke="#eceefa"
+          stroke-width="2.5"
+          stroke-linejoin="round"
+          transform="translate(24 24) scale(0.62) translate(-24 -24)"
+        />
+        <circle cx="24" cy="24" r="4.4" fill="var(--indigo)" />
+        <circle cx="24" cy="24" r="2.8" fill="var(--violet)" />
+      </svg>
+
+      <h1>No se pudo abrir el punto de venta</h1>
+      <p>
+        La aplicación está instalada y funcionando; lo que no se alcanzó es el
+        servidor.
+      </p>
+      <ul>
+        <li>Revisá que la computadora tenga internet.</li>
+        <li>Si otras páginas abren, puede ser el servidor. Probá en un rato.</li>
+      </ul>
+
+      <button type="button" id="retry">Volver a intentar</button>
+      <p style="margin-top: 18px">
+        <code id="url"></code>
+      </p>
+    </main>
+
+    <script>
+      // La dirección la inyecta el proceso nativo antes de cargar la página.
+      var target = window.__nicoreAppUrl || "";
+      document.getElementById("url").textContent = target;
+      document.getElementById("retry").addEventListener("click", function () {
+        if (target) window.location.href = target;
+        else window.location.reload();
+      });
+    </script>
+  </body>
+</html>
