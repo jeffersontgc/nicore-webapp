@@ -712,3 +712,63 @@ export const AUDIT_FILTERS = gql`
     auditActions
   }
 `;
+
+// ─── Dispositivos ────────────────────────────────────────────────────────────
+//
+// El soporte de hardware, del lado de Nicore: la cola de aparatos que no
+// funcionaron en alguna tienda, y el catálogo de lo que sabemos manejar.
+
+export const DEVICE_REPORTS = gql`
+  query DeviceReports($status: DeviceReportStatus) {
+    deviceReports(status: $status) {
+      uuid
+      kind
+      connection
+      make
+      model
+      identifier
+      symptom
+      status
+      resolutionNotes
+      diagnostics
+      createdAt
+      resolvedAt
+    }
+  }
+`;
+
+export const DEVICE_MODELS = gql`
+  query DeviceModels($kind: DeviceKind, $search: String) {
+    deviceModels(kind: $kind, search: $search) {
+      uuid
+      kind
+      connection
+      protocol
+      make
+      model
+      supportStatus
+      paperWidthMm
+      matchPatterns
+      notes
+    }
+  }
+`;
+
+export const RESOLVE_DEVICE_REPORT = gql`
+  mutation ResolveDeviceReport($input: ResolveDeviceReportInput!) {
+    resolveDeviceReport(input: $input) {
+      status
+      message
+    }
+  }
+`;
+
+export const SAVE_DEVICE_MODEL = gql`
+  mutation SaveDeviceModel($input: SaveDeviceModelInput!) {
+    saveDeviceModel(input: $input) {
+      status
+      uuid
+      message
+    }
+  }
+`;

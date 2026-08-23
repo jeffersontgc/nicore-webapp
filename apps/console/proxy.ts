@@ -17,6 +17,7 @@ const PROTECTED = [
   "/catalogos",
   "/usuarios",
   "/auditoria",
+  "/dispositivos",
   "/reportes",
 ];
 

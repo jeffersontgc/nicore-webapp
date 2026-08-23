@@ -5,6 +5,7 @@ import {
   CreditCard,
   HandCoins,
   LayoutDashboard,
+  Printer,
   Receipt,
   ScrollText,
   TriangleAlert,
@@ -50,6 +51,7 @@ export const NAV: NavGroup[] = [
     title: "Plataforma",
     items: [
       { href: "/catalogos", label: "Catálogos", icon: Boxes },
+      { href: "/dispositivos", label: "Hardware", icon: Printer },
       { href: "/usuarios", label: "Usuarios", icon: Users },
       { href: "/auditoria", label: "Auditoría", icon: ScrollText },
       { href: "/reportes", label: "Reportes", icon: ChartColumn },

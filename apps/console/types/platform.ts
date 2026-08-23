@@ -165,3 +165,79 @@ export interface AuditFiltersData {
   auditEntityTypes: string[];
   auditActions: AuditAction[];
 }
+
+// ─── Dispositivos ────────────────────────────────────────────────────────────
+
+export type DeviceKind =
+  | "RECEIPT_PRINTER"
+  | "LABEL_PRINTER"
+  | "BARCODE_SCANNER"
+  | "SCALE"
+  | "CASH_DRAWER"
+  | "CUSTOMER_DISPLAY"
+  | "OTHER";
+
+export type DeviceConnection =
+  | "BLUETOOTH_CLASSIC"
+  | "BLUETOOTH_LE"
+  | "USB"
+  | "SERIAL"
+  | "NETWORK"
+  | "OTHER";
+
+export type DeviceProtocol =
+  | "ESC_POS"
+  | "ZPL"
+  | "TSPL"
+  | "HID_KEYBOARD"
+  | "SERIAL_TEXT"
+  | "DRAWER_KICK"
+  | "OTHER";
+
+export type DeviceSupportStatus =
+  | "SUPPORTED"
+  | "PARTIAL"
+  | "REQUESTED"
+  | "UNSUPPORTED";
+
+export type DeviceReportStatus =
+  | "OPEN"
+  | "IN_PROGRESS"
+  | "RESOLVED"
+  | "DECLINED";
+
+export interface DeviceReportRow {
+  uuid: string;
+  kind: DeviceKind;
+  connection: DeviceConnection;
+  make: string | null;
+  model: string | null;
+  identifier: string | null;
+  symptom: string;
+  status: DeviceReportStatus;
+  resolutionNotes: string | null;
+  diagnostics: Record<string, unknown> | null;
+  createdAt: string;
+  resolvedAt: string | null;
+}
+
+export interface DeviceModelRow {
+  uuid: string;
+  kind: DeviceKind;
+  connection: DeviceConnection;
+  protocol: DeviceProtocol;
+  make: string;
+  model: string;
+  supportStatus: DeviceSupportStatus;
+  paperWidthMm: number | null;
+  matchPatterns: string[];
+  notes: string | null;
+}
+
+export interface DeviceReportsData {
+  deviceReports: DeviceReportRow[];
+}
+
+export interface DeviceModelsData {
+  deviceModels: DeviceModelRow[];
+}
