@@ -15,7 +15,6 @@ import {
 
 interface Props {
   shifts: CashShift[];
-  onOpenShift: (shift: CashShift) => void;
 }
 
 /**
@@ -30,7 +29,7 @@ interface Props {
  * La diferencia es la columna que trae a alguien aquí, así que va con chip: un
  * faltante tiene que verse de un vistazo, sin leer el signo de la cifra.
  */
-const ShiftHistory = ({ shifts, onOpenShift }: Props) => {
+const ShiftHistory = ({ shifts }: Props) => {
   if (shifts.length === 0) {
     return (
       <EmptyState
@@ -149,7 +148,7 @@ const ShiftHistory = ({ shifts, onOpenShift }: Props) => {
       header: "",
       align: "right",
       render: (row) => (
-        <Button size="md" variant="ghost" onClick={() => onOpenShift(row)}>
+        <Button size="md" variant="ghost" href={`/caja/${row.uuid}`}>
           Ver
         </Button>
       ),

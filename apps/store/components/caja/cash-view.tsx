@@ -19,7 +19,7 @@ import {
 import { Lock, ScanBarcode } from "lucide-react";
 
 import MovementBook from "@/components/caja/movement-book";
-import ShiftDetailDialog from "@/components/caja/shift-detail-dialog";
+
 import ShiftHistory from "@/components/caja/shift-history";
 import ShiftSummary from "@/components/caja/shift-summary";
 import {
@@ -35,7 +35,7 @@ import Section from "@/components/ui/section";
 import { formatTime } from "@/lib/pos-visual";
 import { userName } from "@/lib/cash-labels";
 
-type Panel = null | "open" | "movement" | "close" | "detail";
+type Panel = null | "open" | "movement" | "close";
 
 const errorText = (error: unknown): string =>
   error instanceof Error ? error.message : "No se pudo completar la operación.";
@@ -70,14 +70,7 @@ const CashView = () => {
   const [panelError, setPanelError] = React.useState<string | null>(null);
   const [isBusy, setIsBusy] = React.useState<boolean>(false);
 
-  // El turno que se está mirando en el diálogo de detalle. Es otro turno que
-  // el abierto: el historial se revisa sin perder de vista el de ahora.
-  const [inspected, setInspected] = React.useState<CashShift | null>(null);
-  const [inspectedSummary, setInspectedSummary] =
-    React.useState<CashSessionSummary | null>(null);
-  const [inspectedBook, setInspectedBook] = React.useState<
-    CashMovement[] | null
-  >(null);
+
 
   /**
    * Cada acción que cambia la caja incrementa esto y la carga vuelve a correr.
@@ -203,19 +196,7 @@ const CashView = () => {
     }
   };
 
-  const inspect = async (shift: CashShift): Promise<void> => {
-    if (!store) return;
-    setInspected(shift);
-    setInspectedSummary(null);
-    setInspectedBook(null);
-    setPanel("detail");
-    const [count, book] = await Promise.all([
-      fetchCashSummary(store.uuid, shift.uuid).catch(() => null),
-      fetchCashMovements(store.uuid, shift.uuid).catch(() => []),
-    ]);
-    setInspectedSummary(count);
-    setInspectedBook(book);
-  };
+
 
   // ─── Pintado ────────────────────────────────────────────────────────────
 
@@ -352,7 +333,7 @@ const CashView = () => {
         }
         flush
       >
-        <ShiftHistory shifts={shifts} onOpenShift={(s) => void inspect(s)} />
+        <ShiftHistory shifts={shifts} />
       </Section>
 
       {panel === "open" ? (
@@ -386,17 +367,7 @@ const CashView = () => {
         />
       ) : null}
 
-      {panel === "detail" && inspected ? (
-        <ShiftDetailDialog
-          shift={inspected}
-          summary={inspectedSummary}
-          movements={inspectedBook}
-          onClose={() => {
-            setPanel(null);
-            setInspected(null);
-          }}
-        />
-      ) : null}
+
     </div>
   );
 };

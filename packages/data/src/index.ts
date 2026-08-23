@@ -502,6 +502,7 @@ export {
   createCashRegister,
   fetchCashMovements,
   fetchCashRegisterList,
+  fetchCashShift,
   fetchCashShifts,
   updateCashRegister,
 } from "./cash";
