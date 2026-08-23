@@ -15,7 +15,13 @@ import {
   type StaffRow,
 } from "@nicore/data";
 import { DateRangeField } from "@nicore/ui";
-import { CalendarOff, ChevronDown, Plus, SlidersHorizontal } from "lucide-react";
+import {
+  AlertTriangle,
+  CalendarOff,
+  ChevronDown,
+  Plus,
+  SlidersHorizontal,
+} from "lucide-react";
 
 import type { TabProps } from "@/components/empleados/tab-props";
 import Button from "@/components/ui/button";
@@ -78,7 +84,7 @@ const LeavesTab = ({ storeUuid, from, to, reload }: TabProps) => {
   const [loadError, setLoadError] = React.useState<string | null>(null);
 
   const [panel, setPanel] = React.useState<
-    null | "request" | "reject" | "cancel"
+    null | "request" | "approve" | "reject" | "cancel"
   >(null);
   const [active, setActive] = React.useState<StaffLeave | null>(null);
   const [reason, setReason] = React.useState<string>("");
@@ -93,6 +99,28 @@ const LeavesTab = ({ storeUuid, from, to, reload }: TabProps) => {
 
   const statuses =
     STATUS_GROUPS.find((item) => item.id === group)?.statuses ?? [];
+
+  /**
+   * Los que esperan respuesta, sacados de lo que ya se cargó.
+   *
+   * No se pide aparte: la pantalla ya ignora el rango cuando hay pendientes,
+   * así que vienen en la misma respuesta. Se muestran arriba **en cualquier
+   * pestaña**, porque una tarea pendiente no deja de serlo por estar mirando
+   * el historial de rechazados.
+   */
+  const pendientes = (view?.data ?? []).filter((row) =>
+    row.allowedActions.includes("APPROVE"),
+  );
+
+  /**
+   * La tabla enseña el resto: lo ya resuelto.
+   *
+   * Sin esto el mismo permiso salía dos veces —arriba como tarjeta y abajo como
+   * fila— y la fila no aportaba nada que la tarjeta no dijera mejor.
+   */
+  const filasHistorial = (view?.data ?? []).filter(
+    (row) => !row.allowedActions.includes("APPROVE"),
+  );
 
   /**
    * Los pendientes **no se recortan al rango**.
@@ -260,37 +288,14 @@ const LeavesTab = ({ storeUuid, from, to, reload }: TabProps) => {
       align: "right",
       render: (row) => (
         <span className="flex justify-end gap-1">
-          {row.allowedActions.includes("APPROVE") ? (
-            <Button
-              size="md"
-              onClick={() =>
-                run(() =>
-                  resolveStaffLeave({
-                    storeUuid,
-                    uuid: row.uuid,
-                    approve: true,
-                  }),
-                )
-              }
-              disabled={isBusy}
-            >
-              Autorizar
-            </Button>
-          ) : null}
-          {row.allowedActions.includes("REJECT") ? (
-            <Button
-              size="md"
-              variant="secondary"
-              onClick={() => {
-                setActive(row);
-                setReason("");
-                setPanelError(null);
-                setPanel("reject");
-              }}
-            >
-              Rechazar
-            </Button>
-          ) : null}
+          {/*
+            En la tabla —que es el historial— solo queda «Cancelar», que es la
+            acción administrativa. Autorizar y rechazar son **decisiones**, y
+            viven arriba en su tarjeta, con el contexto delante: quién más está
+            de permiso esos días, si se pagan y cuántos son. Un botón oscuro de
+            un clic al final de una fila es la forma más fácil de conceder
+            cuatro días pagados sin haberlos leído.
+          */}
           {row.allowedActions.includes("CANCEL") ? (
             <Button
               size="md"
@@ -496,6 +501,106 @@ const LeavesTab = ({ storeUuid, from, to, reload }: TabProps) => {
           </div>
         ) : null}
 
+        {/*
+          Los que esperan respuesta, como **tarjetas de decisión**.
+
+          Un permiso pendiente es una tarea, no un renglón de informe: quien lo
+          mira tiene que decidir, y para decidir necesita delante los días, si
+          se pagan, el motivo y —sobre todo— **quién más falta esos mismos
+          días**. Eso no cabe en una fila de tabla, y en la tabla estaba: tres
+          botones apretados al final del renglón, con «Autorizar» de un solo
+          clic. El historial sigue abajo, en la tabla, que es para lo que sirve.
+        */}
+        {pendientes.length > 0 ? (
+          <ul className="space-y-2.5 border-b border-borde p-4">
+            {pendientes.map((row) => (
+              <li
+                key={row.uuid}
+                className="rounded-tarjeta border border-aviso/40 bg-aviso/[0.06] p-3.5"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0 space-y-1">
+                    <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                      <b className="text-[15px] font-bold text-texto">
+                        {row.employeeName}
+                      </b>
+                      <span className="text-sm text-tenue">
+                        pide {row.dayCount}{" "}
+                        {row.dayCount === 1 ? "día" : "días"} de{" "}
+                        {row.leaveTypeName.toLowerCase()}
+                      </span>
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[11.5px] font-bold ${
+                          row.isPaid
+                            ? "bg-aviso/20 text-texto"
+                            : "bg-superficie-2 text-tenue"
+                        }`}
+                      >
+                        {row.isPaid ? "Se le pagan" : "No se le pagan"}
+                      </span>
+                    </p>
+                    <p className="cifra text-sm text-texto">
+                      {formatDate(row.startDate)} — {formatDate(row.endDate)}
+                    </p>
+                    {row.reason ? (
+                      <p className="text-[13px] text-tenue">
+                        «{row.reason}»
+                      </p>
+                    ) : (
+                      <p className="text-[13px] text-tenue italic">
+                        No dio motivo.
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="flex shrink-0 flex-wrap gap-2">
+                    <Button
+                      size="md"
+                      onClick={() => {
+                        setActive(row);
+                        setPanelError(null);
+                        setPanel("approve");
+                      }}
+                    >
+                      Autorizar
+                    </Button>
+                    <Button
+                      size="md"
+                      variant="secondary"
+                      onClick={() => {
+                        setActive(row);
+                        setReason("");
+                        setPanelError(null);
+                        setPanel("reject");
+                      }}
+                    >
+                      Rechazar
+                    </Button>
+                  </div>
+                </div>
+
+                {/* El dato que de verdad decide. */}
+                {row.overlappingNames.length > 0 ? (
+                  <p className="mt-2.5 flex gap-2 border-t border-aviso/30 pt-2.5 text-[12.5px] text-texto">
+                    <AlertTriangle
+                      size={14}
+                      aria-hidden="true"
+                      className="mt-0.5 shrink-0 text-aviso"
+                    />
+                    <span>
+                      Esos días también falta{" "}
+                      <b className="font-semibold">
+                        {row.overlappingNames.join(", ")}
+                      </b>
+                      . Mirá que quede alguien en el mostrador.
+                    </span>
+                  </p>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+
         {view && view.data.length > 0 ? (
           <div className="flex flex-wrap gap-4 border-b border-borde px-4 py-3 text-sm">
             <span className="text-tenue">
@@ -538,11 +643,11 @@ const LeavesTab = ({ storeUuid, from, to, reload }: TabProps) => {
                   : "Anotá un permiso cuando alguien avise que va a faltar."
               }
             />
-          ) : view ? (
+          ) : view && filasHistorial.length > 0 ? (
             <>
               <Table
                 columns={columns}
-                rows={view.data}
+                rows={filasHistorial}
                 rowKey={(row) => row.uuid}
                 caption="Permisos con su tipo, si se pagan, las fechas y en qué estado están"
                 minWidth="58rem"
@@ -700,6 +805,87 @@ const LeavesTab = ({ storeUuid, from, to, reload }: TabProps) => {
               />
             </div>
           </div>
+        </Modal>
+      ) : null}
+
+      {/*
+        Autorizar **también pregunta**.
+
+        Antes era un clic suelto en la fila. Conceder días —pagados, la mayoría
+        de las veces— es una decisión con costo y sin deshacer directo, así que
+        se dice qué se está concediendo, con el importe en días y a quién deja
+        sin relevo. Rechazar ya preguntaba porque el servidor exige motivo; la
+        asimetría hacía que el «sí» fuera más fácil que el «no», que es
+        exactamente al revés de lo que conviene.
+      */}
+      {panel === "approve" && active ? (
+        <Modal
+          title={`Autorizar el permiso de ${active.employeeName}`}
+          onClose={() => setPanel(null)}
+          footer={
+            <>
+              <Button variant="secondary" onClick={() => setPanel(null)}>
+                Volver
+              </Button>
+              <Button
+                onClick={() =>
+                  run(() =>
+                    resolveStaffLeave({
+                      storeUuid,
+                      uuid: active.uuid,
+                      approve: true,
+                    }),
+                  )
+                }
+                disabled={isBusy}
+                loading={isBusy}
+                loadingText="Autorizando…"
+              >
+                Sí, autorizar
+              </Button>
+            </>
+          }
+        >
+          {panelError ? <ErrorNote message={panelError} /> : null}
+
+          <p className="text-sm text-texto">
+            Le vas a dar{" "}
+            <b className="font-semibold">
+              {active.dayCount} {active.dayCount === 1 ? "día" : "días"}
+            </b>{" "}
+            de {active.leaveTypeName.toLowerCase()}, del{" "}
+            <b className="cifra font-semibold">{formatDate(active.startDate)}</b>{" "}
+            al{" "}
+            <b className="cifra font-semibold">{formatDate(active.endDate)}</b>.
+          </p>
+
+          <p className="mt-2 text-sm text-tenue">
+            {active.isPaid
+              ? "Son días con goce: se le pagan igual y entran en la nómina del mes."
+              : "Son días sin goce: no se le pagan, y se descuentan de la nómina del mes."}
+          </p>
+
+          {active.overlappingNames.length > 0 ? (
+            <p className="mt-3 flex gap-2 rounded-campo bg-aviso/10 px-3 py-2.5 text-[13px] text-texto">
+              <AlertTriangle
+                size={15}
+                aria-hidden="true"
+                className="mt-0.5 shrink-0 text-aviso"
+              />
+              <span>
+                Esos días también falta{" "}
+                <b className="font-semibold">
+                  {active.overlappingNames.join(", ")}
+                </b>
+                . Comprobá que quede alguien atendiendo antes de decir que sí.
+              </span>
+            </p>
+          ) : null}
+
+          <p className="mt-3 text-[12.5px] text-tenue">
+            Después se puede dar de baja desde la lista, pero los días ya
+            transcurridos se quedan como estaban.
+          </p>
         </Modal>
       ) : null}
 

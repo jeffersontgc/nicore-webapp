@@ -255,26 +255,14 @@ export const formatMoney = (value: number): string =>
     maximumFractionDigits: 2,
   });
 
-export const formatDate = (iso: string): string =>
-  new Intl.DateTimeFormat("es-NI", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(new Date(iso));
-
-export const formatShortDate = (iso: string): string =>
-  new Intl.DateTimeFormat("es-NI", {
-    day: "numeric",
-    month: "short",
-  }).format(new Date(iso));
-
-export const formatDateTime = (iso: string): string =>
-  new Intl.DateTimeFormat("es-NI", {
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(new Date(iso));
+/*
+ * Las fechas salen de `lib/fechas.ts`, que distingue un **día** de un
+ * **instante**: el permiso del 9 al 10 se presentaba como «8 sept — 9 sept»
+ * porque una fecha de calendario viaja como medianoche UTC y se formateaba en
+ * la zona del navegador. Se reexportan desde aquí para no tocar los quince
+ * sitios que ya las importan de este archivo.
+ */
+export { formatDate, formatDateTime, formatShortDate } from "@/lib/fechas";
 
 export const formatClock = (iso: string): string =>
   new Intl.DateTimeFormat("es-NI", {

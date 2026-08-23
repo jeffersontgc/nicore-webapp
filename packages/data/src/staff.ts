@@ -192,6 +192,8 @@ export interface StaffLeave {
   approvedByName: string | null;
   approvedAt: string | null;
   isActiveToday: boolean;
+  /** Quién más está de permiso autorizado en esos mismos días. */
+  overlappingNames: string[];
   allowedActions: string[];
 }
 
@@ -299,7 +301,7 @@ const STAFF_ROW = `uuid fullName employeeCode status positionName departmentName
 
 const LEAVE = `uuid employeeUuid employeeName leaveTypeName isPaid startDate
   endDate dayCount status reason approvedByName approvedAt isActiveToday
-  allowedActions`;
+  overlappingNames allowedActions`;
 
 const ATTENDANCE = `uuid employeeUuid employeeName checkIn checkOut
   workedMinutes overtimeMinutes plannedMinutes status branchName notes isOpen`;

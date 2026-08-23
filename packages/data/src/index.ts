@@ -530,7 +530,15 @@ export type {
   UpdateBranchInput,
   UpdateBranchSettingsInput,
 } from "./branches";
-export { fetchAuditCatalogs, fetchAuditLog, fetchAuditLogs } from "./audit";
+export {
+  fetchAuditCatalogs,
+  fetchAuditLog,
+  fetchAuditLogDetail,
+  fetchAuditLogs,
+  type AuditDetailChange,
+  type AuditLogDetail,
+  type AuditNeighbour,
+} from "./audit";
 export type { AuditFilters } from "./audit";
 export {
   fetchCashReport,
@@ -621,3 +629,30 @@ export type {
   SignInInput,
 } from "./types";
 export { AuthStatus } from "./types";
+
+export {
+  fetchDeviceCatalog,
+  fetchStoreDeviceReports,
+  fetchStoreDevices,
+  identifyDevice,
+  recordDeviceProbe,
+  removeStoreDevice,
+  reportDeviceProblem,
+  saveStoreDevice,
+  type DeviceConnection,
+  type DeviceKind,
+  type DeviceModelRow,
+  type DeviceReportRow,
+  type DeviceReportStatus,
+  type DeviceSupportStatus,
+  type ReportDeviceInput,
+  type SaveStoreDeviceInput,
+  type StoreDeviceRow,
+} from "./devices";
+
+export {
+  globalSearch,
+  type SearchHit,
+  type SearchKind,
+  type SearchResults,
+} from "./search";

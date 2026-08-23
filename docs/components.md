@@ -1441,3 +1441,63 @@ Y los ocho diarios se eligen por su nombre —Ventas, Compras, Gastos, Caja y
 bancos…— y no por su sigla. `VEN`, `CIE` y `NOM` solo los entiende quien ya se
 los sabe; el nombre estaba puesto, pero escondido en un `title` que no se ve al
 tocar.
+
+### Personal — `components/empleados/`
+
+**Un permiso pendiente es una tarea, no un renglón de informe**, y la pantalla
+lo trataba como lo segundo: fila de tabla con tres botones apretados al final
+—«Autorizar» oscuro, de un clic, sin preguntar nada—. Conceder cuatro días
+pagados era más fácil que rechazarlos, porque rechazar sí abría un diálogo (el
+servidor exige motivo). La asimetría empujaba al «sí».
+
+Ahora los que esperan respuesta salen arriba **como tarjetas de decisión**, con
+lo que hace falta para decidir delante: cuántos días, si se pagan, el motivo, y
+**quién más falta esos mismos días**. Autorizar abre una confirmación que dice
+qué se está concediendo y repite el aviso de solape. En la tabla de abajo —que
+es el historial— solo queda «Cancelar», que es la acción administrativa. Y los
+pendientes se sacan de la tabla para que no salgan dos veces.
+
+**Las fechas iban un día atrás**, otra vez: un permiso del 9 al 10 se
+presentaba como «8 sept — 9 sept». Ahora las fechas del módulo salen de
+`lib/fechas.ts`, que **distingue un día de un instante**: si el valor es
+exactamente medianoche UTC es una fecha de calendario y se formatea en UTC; si
+no, es un momento y va en la hora de quien mira. Así ninguna pantalla tiene que
+acordarse de cuál es cuál.
+
+Quedan **diez módulos con el mismo fallo** —entregas, gastos, compras,
+comisiones, clientes, inventario, caja, catálogo, tipos de cambio y el punto de
+venta— cada uno con su propia copia del formateador. La corrección es
+reexportar desde `lib/fechas.ts`, igual que hace `staff-labels.ts`.
+
+### Auditoría — `components/auditoria/`
+
+**Los filtros ocupaban más que los datos.** Seis desplegables etiquetados en
+una rejilla de 2×3 más la búsqueda: unos 260 px de alto antes de la primera
+fila, en una pantalla que muchas veces trae cinco registros. Ahora siguen el
+patrón que ya usa el resto de la aplicación —una línea de búsqueda, «Más
+filtros» plegado con un contador de cuántos hay puestos, y las acciones como
+fichas, que es por lo que de verdad se filtra—. De 260 px a unos 110, sin
+perder un solo filtro.
+
+**«Sobre qué» enseñaba el nombre de la tabla.** `store_settings`,
+`users_tenants`. Eso es una pista de depuración: al dueño no le dice nada y a
+quien sabe tampoco le aporta. `AUDIT_ENTITY_LABEL` nombra los trece tipos que
+el código llega a escribir —no solo los que la tienda ha producido hoy, porque
+el registro se lee tiempo después—. Lo que no esté en la lista cae a su nombre
+crudo, que es feo pero honesto.
+
+**El detalle dejó de ser un diálogo.** Ahora es `/auditoria/[uuid]`, una página
+con su propia dirección: un registro de auditoría se mira para enseñárselo a
+alguien, y con dirección propia se puede abrir aparte, marcar y pegar en un
+mensaje. Un modal no se enlaza y desaparece al recargar.
+
+Y sobre todo, la página tiene sitio para el contexto, que es la mitad del
+valor: **qué más se escribió en la misma petición** y **qué le ha pasado antes
+al mismo objeto**, las dos navegables. Los campos que cambiaron se nombran en
+castellano (`AUDIT_FIELD_LABEL`) y se apilan con el valor anterior tachado —en
+dos columnas no se pueden comparar dos textos largos sin saltar la vista—.
+
+Dos cosas que solo se vieron mirando la consola: el nombre del campo viene en
+**camelCase** (`commissionEnabled`), no en snake_case, así que la etiqueta se
+busca normalizando; y la lista de cambios anidaba un `<li>` dentro de otro, que
+es HTML inválido y daba un error de hidratación.

@@ -53,6 +53,13 @@ const SECTIONS: Section[] = [
     icon: Wallet,
   },
   {
+    href: "/config/dispositivos",
+    label: "Aparatos del mostrador",
+    detail:
+      "La impresora de tickets, el lector de códigos, la báscula y la gaveta.",
+    icon: MonitorSmartphone,
+  },
+  {
     href: "/config/personalizacion",
     label: "Personalización",
     detail:

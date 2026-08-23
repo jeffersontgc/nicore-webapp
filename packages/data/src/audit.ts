@@ -125,3 +125,69 @@ export const fetchAuditCatalogs = <T>(): Promise<T> =>
       myAuditActors { uuid name }
     }`,
   );
+
+// ─── El detalle, para su propia pantalla ─────────────────────────────────────
+
+export interface AuditDetailChange {
+  fieldName: string;
+  oldValue: string | null;
+  newValue: string | null;
+}
+
+export interface AuditNeighbour {
+  uuid: string;
+  action: string;
+  entityType: string;
+  entityId: string | null;
+  description: string | null;
+  userName: string | null;
+  changeCount: number;
+  createdAt: string;
+}
+
+export interface AuditLogDetail {
+  uuid: string;
+  action: string;
+  actorType: string;
+  entityType: string;
+  entityId: string | null;
+  description: string | null;
+  createdAt: string;
+  userUuid: string | null;
+  userName: string | null;
+  userEmail: string | null;
+  storeName: string | null;
+  branchName: string | null;
+  ipAddress: string | null;
+  userAgent: string | null;
+  requestId: string | null;
+  metadata: unknown;
+  changes: AuditDetailChange[];
+  changeCount: number;
+  /** Lo demás que se escribió en la misma petición. */
+  sameRequest: AuditNeighbour[];
+  /** Qué más le ha pasado a este mismo objeto. */
+  entityHistory: AuditNeighbour[];
+  entityTouchCount: number;
+}
+
+const DETALLE = `query AuditLogDetail($uuid: String!) {
+  auditLogDetail(uuid: $uuid) {
+    uuid action actorType entityType entityId description createdAt
+    userUuid userName userEmail storeName branchName
+    ipAddress userAgent requestId metadata
+    changeCount changes { fieldName oldValue newValue }
+    entityTouchCount
+    sameRequest {
+      uuid action entityType entityId description userName changeCount createdAt
+    }
+    entityHistory {
+      uuid action entityType entityId description userName changeCount createdAt
+    }
+  }
+}`;
+
+export const fetchAuditLogDetail = (uuid: string): Promise<AuditLogDetail> =>
+  request<{ auditLogDetail: AuditLogDetail }>(DETALLE, { uuid }).then(
+    (data) => data.auditLogDetail,
+  );

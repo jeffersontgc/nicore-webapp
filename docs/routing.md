@@ -185,6 +185,7 @@ Layout `(store)/layout.tsx`: `ApolloWrapper` y, pendiente, el `AppShell`.
 | `/config/punto-de-venta` | **Implementada.** Elegir entre seis disposiciones del mostrador, con boceto y vista previa a pantalla completa donde se puede cargar el carrito, cobrar y fiar con datos de mentira. Solo el dueño |
 | `/config/catalogos` | **Implementada.** Tres pestañas: impuestos, listas de precios y formas de cobro. Cada fila dice cuánto se usa, porque es lo que contesta si retirarla duele. Nada se borra. Solo el dueño |
 | `/config/usuarios` | **Implementada.** Quién entra a la tienda: dar y quitar acceso, y alta de vendedor con su ficha. Solo el dueño |
+| `/auditoria/[uuid]` | **Implementada.** El detalle de un registro: quién, desde qué equipo, qué campos cambiaron, y las dos vecindades —lo escrito en la misma petición y la historia del mismo objeto—. Página y no diálogo, para poder enlazarla |
 | `/config/personalizacion` | **Implementada.** Los colores y la letra de la tienda, con vista previa en vivo sobre la aplicación entera —no una maqueta—. El texto de encima se calcula solo. Solo el dueño |
 | `/config/sucursales` | Sucursales y sus ajustes propios |
 | `/config/cajas` | **Implementada.** Alta y edición de cajas registradoras. Solo el dueño escribe; sin una caja activa, el punto de venta no puede abrir turno |

@@ -139,7 +139,7 @@ const StaffView = () => {
           <div className="flex items-center gap-2.5 text-aviso">
             <AlertTriangle size={18} className="shrink-0" aria-hidden="true" />
             <span className="text-sm font-semibold text-texto">
-              Atención requerida en recursos humanos:
+              Cosas que están esperando por vos:
             </span>
           </div>
 
@@ -196,24 +196,24 @@ const StaffView = () => {
           label="Están adentro ahora"
           value={String(counters?.clockedInCount ?? 0)}
           tone={(counters?.clockedInCount ?? 0) > 0 ? "success" : "neutral"}
-          hint={`de ${counters?.activeCount ?? 0} en la nómina activa`}
+          hint={`de ${counters?.activeCount ?? 0} que están de alta`}
           icon={CalendarCheck}
         />
         <StatCard
           label="De permiso hoy"
           value={String(counters?.onLeaveCount ?? 0)}
           tone={(counters?.onLeaveCount ?? 0) > 0 ? "warning" : "neutral"}
-          hint="Ausencias programadas"
+          hint="Permisos ya autorizados para hoy"
           icon={CalendarOff}
         />
         <StatCard
           label="Nómina del mes"
           value={<Money amount={counters?.monthlyPayroll ?? 0} compact />}
-          hint="Sueldos base vigentes"
+          hint="La suma de los sueldos base, sin comisiones ni horas extra"
           icon={Wallet}
         />
         <StatCard
-          label="En expediente"
+          label="Gente en la ficha"
           value={String(counters?.total ?? 0)}
           hint={`${counters?.activeCount ?? 0} activos, ${Math.max(0, (counters?.total ?? 0) - (counters?.activeCount ?? 0))} inactivos`}
           icon={IdCard}

@@ -1,14 +1,20 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import {
   fetchAuditCatalogs,
   fetchAuditLogs,
   type AuditFilters,
 } from "@nicore/data";
-import { RotateCcw, Search, TriangleAlert } from "lucide-react";
+import {
+  ChevronDown,
+  RotateCcw,
+  Search,
+  SlidersHorizontal,
+  TriangleAlert,
+} from "lucide-react";
 
-import AuditDetailDialog from "@/components/auditoria/audit-detail-dialog";
 import Pagination from "@/components/ui/pagination";
 import { DateRangeField } from "@nicore/ui";
 import Select from "@/components/ui/select";
@@ -18,6 +24,7 @@ import { useShell } from "@/components/layout/shell-provider";
 import {
   AUDIT_ACTION_LABEL,
   AUDIT_ACTOR_LABEL,
+  entityLabel,
   formatDateTime,
 } from "@/lib/audit-labels";
 import type {
@@ -58,6 +65,14 @@ const personName = (row: AuditRow): string => {
  * de verdad —el backend los calcula—, así que no hay opciones que no devuelvan
  * nada.
  */
+/** Una ficha de filtro: la misma forma que en el resto de la aplicación. */
+const chipClass = (isOn: boolean): string =>
+  `h-9 rounded-campo border px-3 text-[13.5px] font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
+    isOn
+      ? "border-violeta bg-violeta-suave text-violeta-texto"
+      : "border-borde bg-superficie-2 text-texto hover:border-violeta"
+  }`;
+
 const AuditView = () => {
   const { context } = useShell();
 
@@ -68,7 +83,6 @@ const AuditView = () => {
   const [page, setPage] = React.useState<AuditPage | null>(null);
   const [catalogs, setCatalogs] = React.useState<Catalogs | null>(null);
   const [error, setError] = React.useState<string | null>(null);
-  const [selected, setSelected] = React.useState<string | null>(null);
 
   /**
    * "Cargando" se **deriva**, no se guarda.
@@ -131,6 +145,16 @@ const AuditView = () => {
   const set = (patch: Partial<AuditFilters>): void =>
     setFilters((current) => ({ ...current, ...patch, page: 1 }));
 
+  const [showAdvanced, setShowAdvanced] = React.useState<boolean>(false);
+
+  /** Cuántos filtros hay puestos de los que están plegados. */
+  const advancedCount: number =
+    (filters.userUuid ? 1 : 0) +
+    (filters.entityType ? 1 : 0) +
+    (filters.branchUuid ? 1 : 0) +
+    (filters.actorType ? 1 : 0) +
+    (filters.dateFrom || filters.dateTo ? 1 : 0);
+
   const hasFilters: boolean =
     Boolean(rawSearch) ||
     Object.entries(filters).some(
@@ -155,101 +179,159 @@ const AuditView = () => {
         </p>
       </header>
 
-      {/* ── Filtros ────────────────────────────────────────────────────── */}
-      <section className="rounded-tarjeta border border-borde bg-superficie p-4">
+      {/* ── Filtros ────────────────────────────────────────────────────────
+
+          Antes eran seis desplegables etiquetados en una rejilla de 2×3, más
+          la búsqueda: unos 260 px de alto **antes de la primera fila de
+          datos**, en una pantalla que muchas veces trae cinco registros. Los
+          filtros ocupaban más que lo filtrado.
+
+          Ahora siguen el patrón que ya usa el resto de la aplicación —personal,
+          contabilidad, permisos—: una línea de búsqueda, las acciones como
+          fichas (que es por lo que de verdad se filtra: «enseñame lo que se
+          borró»), y el resto plegado detrás de «Más filtros» con un contador de
+          cuántos hay puestos. De 260 px a unos 100, y sin perder ni un filtro.
+       */}
+      <section className="rounded-tarjeta border border-borde bg-superficie">
         <h2 className="sr-only">Filtros</h2>
 
-        <div className="relative mb-3">
-          <Search
-            size={16}
-            aria-hidden="true"
-            className="absolute top-1/2 left-3 -translate-y-1/2 text-tenue"
-          />
-          <input
-            type="search"
-            value={rawSearch}
-            onChange={(e) => setRawSearch(e.target.value)}
-            placeholder="Buscar en la descripción"
-            aria-label="Buscar en la auditoría"
-            className="h-11 w-full rounded-campo border border-borde bg-superficie pr-3 pl-9 text-base text-texto placeholder:text-tenue/70 focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-          />
-        </div>
+        <div className="flex flex-wrap items-center gap-2 p-3">
+          <div className="relative min-w-0 flex-1">
+            <Search
+              size={16}
+              aria-hidden="true"
+              className="absolute top-1/2 left-3 -translate-y-1/2 text-tenue"
+            />
+            <input
+              type="search"
+              value={rawSearch}
+              onChange={(e) => setRawSearch(e.target.value)}
+              placeholder="Buscar en la descripción"
+              aria-label="Buscar en la auditoría"
+              className="h-11 w-full rounded-campo border border-borde bg-superficie-2 pr-3 pl-9 text-base text-texto placeholder:text-tenue/70 focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+            />
+          </div>
 
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          <Select
-            label="Quién"
-            value={filters.userUuid ?? ""}
-            placeholder="Cualquiera"
-            onChange={(value) => set({ userUuid: value })}
-            options={(catalogs?.myAuditActors ?? []).map((actor) => ({
-              value: actor.uuid,
-              label: actor.name,
-            }))}
-          />
-
-          <Select
-            label="Sucursal"
-            value={filters.branchUuid ?? ""}
-            placeholder="Todas"
-            onChange={(value) => set({ branchUuid: value })}
-            options={branches.map((branch) => ({
-              value: branch.uuid,
-              label: branch.name,
-            }))}
-          />
-
-          <Select
-            label="Acción"
-            value={filters.action ?? ""}
-            placeholder="Cualquiera"
-            onChange={(value) => set({ action: value })}
-            options={(catalogs?.myAuditActions ?? []).map((action) => ({
-              value: action,
-              label: AUDIT_ACTION_LABEL[action]?.label ?? action,
-            }))}
-          />
-
-          <Select
-            label="Sobre qué"
-            value={filters.entityType ?? ""}
-            placeholder="Todo"
-            onChange={(value) => set({ entityType: value })}
-            options={(catalogs?.myAuditEntityTypes ?? []).map((type) => ({
-              value: type,
-              label: type,
-            }))}
-          />
-
-          <Select
-            label="Origen"
-            value={filters.actorType ?? ""}
-            placeholder="Cualquiera"
-            onChange={(value) => set({ actorType: value })}
-            options={ACTOR_TYPES.map((type) => ({
-              value: type,
-              label: AUDIT_ACTOR_LABEL[type],
-            }))}
-          />
-
-          <DateRangeField
-            label="Cuándo"
-            from={filters.dateFrom ?? ""}
-            to={filters.dateTo ?? ""}
-            onChange={(range) =>
-              set({ dateFrom: range.from, dateTo: range.to })
-            }
-          />
-        </div>
-
-        {hasFilters ? (
           <button
             type="button"
-            onClick={reset}
-            className="mt-3 inline-flex items-center gap-1.5 rounded-campo text-sm font-medium text-violeta-texto transition-colors hover:text-violeta-hondo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
+            aria-expanded={showAdvanced}
+            onClick={() => setShowAdvanced((value) => !value)}
+            className="flex h-11 shrink-0 items-center gap-2 rounded-campo border border-borde bg-superficie px-3.5 text-sm font-semibold text-texto transition-colors hover:border-violeta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
           >
-            <RotateCcw size={14} aria-hidden="true" />
-            Quitar los filtros
+            <SlidersHorizontal size={15} aria-hidden="true" />
+            Más filtros
+            {advancedCount > 0 ? (
+              <span className="cifra rounded-full bg-violeta px-1.5 text-xs font-bold text-sobre-violeta">
+                {advancedCount}
+              </span>
+            ) : null}
+            <ChevronDown
+              size={15}
+              aria-hidden="true"
+              className={showAdvanced ? "rotate-180 transition-transform" : "transition-transform"}
+            />
           </button>
+        </div>
+
+        {/* Las acciones, como fichas: es el filtro que se usa. */}
+        <div
+          role="group"
+          aria-label="Filtrar por acción"
+          className="flex flex-wrap gap-1.5 border-t border-borde px-3 py-2.5"
+        >
+          <button
+            type="button"
+            aria-pressed={!filters.action}
+            onClick={() => set({ action: "" })}
+            className={chipClass(!filters.action)}
+          >
+            Todo
+          </button>
+          {(catalogs?.myAuditActions ?? []).map((action) => (
+            <button
+              key={action}
+              type="button"
+              aria-pressed={filters.action === action}
+              onClick={() =>
+                set({ action: filters.action === action ? "" : action })
+              }
+              className={chipClass(filters.action === action)}
+            >
+              {AUDIT_ACTION_LABEL[action]?.label ?? action}
+            </button>
+          ))}
+        </div>
+
+        {showAdvanced ? (
+          <div className="grid gap-3 border-t border-borde p-3 sm:grid-cols-2 lg:grid-cols-4">
+            <Select
+              label="Quién"
+              value={filters.userUuid ?? ""}
+              placeholder="Cualquiera"
+              onChange={(value) => set({ userUuid: value })}
+              options={(catalogs?.myAuditActors ?? []).map((actor) => ({
+                value: actor.uuid,
+                label: actor.name,
+              }))}
+            />
+
+            <Select
+              label="Sobre qué"
+              value={filters.entityType ?? ""}
+              placeholder="Todo"
+              onChange={(value) => set({ entityType: value })}
+              options={(catalogs?.myAuditEntityTypes ?? []).map((type) => ({
+                value: type,
+                label: entityLabel(type),
+              }))}
+            />
+
+            <Select
+              label="Sucursal"
+              value={filters.branchUuid ?? ""}
+              placeholder="Todas"
+              onChange={(value) => set({ branchUuid: value })}
+              options={branches.map((branch) => ({
+                value: branch.uuid,
+                label: branch.name,
+              }))}
+            />
+
+            <Select
+              label="Origen"
+              value={filters.actorType ?? ""}
+              placeholder="Cualquiera"
+              onChange={(value) => set({ actorType: value })}
+              options={ACTOR_TYPES.map((type) => ({
+                value: type,
+                label: AUDIT_ACTOR_LABEL[type],
+              }))}
+            />
+
+            <div className="sm:col-span-2">
+              <DateRangeField
+                label="Cuándo"
+                from={filters.dateFrom ?? ""}
+                to={filters.dateTo ?? ""}
+                onChange={(range) =>
+                  set({ dateFrom: range.from, dateTo: range.to })
+                }
+              />
+            </div>
+
+            {hasFilters ? (
+              <div className="flex items-end">
+                <button
+                  type="button"
+                  onClick={reset}
+                  className="inline-flex h-11 items-center gap-1.5 rounded-campo text-sm font-medium text-violeta-texto transition-colors hover:text-violeta-hondo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
+                >
+                  <RotateCcw size={14} aria-hidden="true" />
+                  Quitar los filtros
+                </button>
+              </div>
+            ) : null}
+          </div>
         ) : null}
       </section>
 
@@ -367,13 +449,17 @@ const AuditView = () => {
                             así se puede pulsar en cualquier parte y sigue
                             habiendo un solo elemento enfocable por fila, en vez
                             de seis celdas que el tabulador recorre una a una. */}
-                        <button
-                          type="button"
-                          onClick={() => setSelected(row.uuid)}
+                        {/* Un enlace y no un botón: el detalle es una página
+                            con su propia dirección, así que se puede abrir en
+                            otra pestaña, marcar y compartir —«mirá este
+                            cambio»—, que es justo lo que se hace con un
+                            registro de auditoría y lo que un modal impedía. */}
+                        <Link
+                          href={`/auditoria/${row.uuid}`}
                           className="text-left text-sm font-medium text-texto after:absolute after:inset-0 after:content-[''] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-violeta"
                         >
-                          {row.description ?? row.entityType}
-                        </button>
+                          {row.description ?? entityLabel(row.entityType)}
+                        </Link>
                       </td>
 
                       <td className="px-4 py-3 align-top text-sm text-tenue">
@@ -384,8 +470,11 @@ const AuditView = () => {
                         {row.storeBranch?.name ?? "—"}
                       </td>
 
-                      <td className="cifra hidden px-4 py-3 align-top text-sm text-tenue md:table-cell">
-                        {row.entityType}
+                      <td className="hidden px-4 py-3 align-top text-sm text-tenue md:table-cell">
+                        {/* El nombre, no la tabla. «store_settings» es una
+                            pista de depuración: no le dice nada al dueño, y a
+                            quien sabe tampoco le aporta. */}
+                        {entityLabel(row.entityType)}
                       </td>
                     </tr>
                   );
@@ -408,13 +497,7 @@ const AuditView = () => {
         />
       ) : null}
 
-      {selected ? (
-        <AuditDetailDialog
-          key={selected}
-          uuid={selected}
-          onClose={() => setSelected(null)}
-        />
-      ) : null}
+
     </div>
   );
 };
