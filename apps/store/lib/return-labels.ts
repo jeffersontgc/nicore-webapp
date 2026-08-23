@@ -1,5 +1,19 @@
 import type { ChipTone } from "@/components/ui/status-chip";
 
+/*
+ * Las fechas salen de `lib/fechas.ts`, que distingue un **día** de un
+ * **instante**.
+ *
+ * Estaban definidas acá con `new Date(iso)` formateado en la zona del
+ * navegador, y eso corre un día hacia atrás cualquier fecha de calendario: la
+ * API las manda como medianoche UTC y en Nicaragua (UTC−6) el 9 se leía como
+ * el 8. Se reexportan para no tocar los sitios que ya las importan de este
+ * archivo.
+ */
+import { formatDate, formatDateTime } from "@/lib/fechas";
+
+export { formatDate, formatDateTime };
+
 /**
  * A dónde fue la plata de una devolución.
  *
@@ -45,11 +59,12 @@ export const splitRefund = (
 const round = (value: number): number => Math.round(value * 100) / 100;
 
 /** Los estados de una devolución. Hoy solo se emiten completadas. */
-export const RETURN_STATUS: Record<string, { label: string; tone: ChipTone }> = {
-  COMPLETED: { label: "Hecha", tone: "exito" },
-  DRAFT: { label: "Borrador", tone: "aviso" },
-  CANCELLED: { label: "Cancelada", tone: "neutro" },
-};
+export const RETURN_STATUS: Record<string, { label: string; tone: ChipTone }> =
+  {
+    COMPLETED: { label: "Hecha", tone: "exito" },
+    DRAFT: { label: "Borrador", tone: "aviso" },
+    CANCELLED: { label: "Cancelada", tone: "neutro" },
+  };
 
 export const formatMoney = (value: number): string =>
   value.toLocaleString("es-NI", {
@@ -68,21 +83,6 @@ export const formatQuantity = (value: number): string =>
   Number.isInteger(value)
     ? String(value)
     : value.toLocaleString("es-NI", { maximumFractionDigits: 3 });
-
-export const formatDate = (iso: string): string =>
-  new Intl.DateTimeFormat("es-NI", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(new Date(iso));
-
-export const formatDateTime = (iso: string): string =>
-  new Intl.DateTimeFormat("es-NI", {
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(new Date(iso));
 
 /** Hoy en `YYYY-MM-DD`, en hora local. */
 export const today = (): string => {

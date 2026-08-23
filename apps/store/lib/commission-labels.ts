@@ -6,6 +6,20 @@ import type {
 
 import type { ChipTone } from "@/components/ui/status-chip";
 
+/*
+ * Las fechas salen de `lib/fechas.ts`, que distingue un **día** de un
+ * **instante**.
+ *
+ * Estaban definidas acá con `new Date(iso)` formateado en la zona del
+ * navegador, y eso corre un día hacia atrás cualquier fecha de calendario: la
+ * API las manda como medianoche UTC y en Nicaragua (UTC−6) el 9 se leía como
+ * el 8. Se reexportan para no tocar los sitios que ya las importan de este
+ * archivo.
+ */
+import { formatDate, formatDateTime, formatShortDate } from "@/lib/fechas";
+
+export { formatDate, formatDateTime, formatShortDate };
+
 /**
  * Las cuatro etapas de una comisión.
  *
@@ -174,7 +188,8 @@ export const rateState = (
   if (rate > 15) {
     return { label: `${rate.toFixed(1)} % · revisá el plan`, tone: "error" };
   }
-  if (rate > 10) return { label: `${rate.toFixed(1)} % de lo cobrado`, tone: "aviso" };
+  if (rate > 10)
+    return { label: `${rate.toFixed(1)} % de lo cobrado`, tone: "aviso" };
   return { label: `${rate.toFixed(1)} % de lo cobrado`, tone: "neutro" };
 };
 
@@ -196,27 +211,6 @@ export const formatSigned = (value: number): string =>
 
 export const formatPercent = (value: number | null): string =>
   value === null ? "—" : `${value.toFixed(1)} %`;
-
-export const formatDate = (iso: string): string =>
-  new Intl.DateTimeFormat("es-NI", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(new Date(iso));
-
-export const formatShortDate = (iso: string): string =>
-  new Intl.DateTimeFormat("es-NI", {
-    day: "numeric",
-    month: "short",
-  }).format(new Date(iso));
-
-export const formatDateTime = (iso: string): string =>
-  new Intl.DateTimeFormat("es-NI", {
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(new Date(iso));
 
 export const toNumber = (text: string): number =>
   parseFloat(text.replace(/[^\d.]/g, "")) || 0;

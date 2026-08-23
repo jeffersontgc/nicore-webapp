@@ -160,15 +160,16 @@ export const DOCUMENT_TYPE: Record<StaffDocumentType, string> = {
 };
 
 /** Los días, empezando en lunes, que es como se lee un horario de trabajo. */
-export const WEEKDAYS: Array<{ value: number; label: string; short: string }> = [
-  { value: 1, label: "Lunes", short: "Lun" },
-  { value: 2, label: "Martes", short: "Mar" },
-  { value: 3, label: "Miércoles", short: "Mié" },
-  { value: 4, label: "Jueves", short: "Jue" },
-  { value: 5, label: "Viernes", short: "Vie" },
-  { value: 6, label: "Sábado", short: "Sáb" },
-  { value: 0, label: "Domingo", short: "Dom" },
-];
+export const WEEKDAYS: Array<{ value: number; label: string; short: string }> =
+  [
+    { value: 1, label: "Lunes", short: "Lun" },
+    { value: 2, label: "Martes", short: "Mar" },
+    { value: 3, label: "Miércoles", short: "Mié" },
+    { value: 4, label: "Jueves", short: "Jue" },
+    { value: 5, label: "Viernes", short: "Vie" },
+    { value: 6, label: "Sábado", short: "Sáb" },
+    { value: 0, label: "Domingo", short: "Dom" },
+  ];
 
 /**
  * Cómo se lee que a un contrato le queden días.
@@ -262,7 +263,9 @@ export const formatMoney = (value: number): string =>
  * la zona del navegador. Se reexportan desde aquí para no tocar los quince
  * sitios que ya las importan de este archivo.
  */
-export { formatDate, formatDateTime, formatShortDate } from "@/lib/fechas";
+import { formatDate, formatDateTime, formatShortDate } from "@/lib/fechas";
+
+export { formatDate, formatDateTime, formatShortDate };
 
 export const formatClock = (iso: string): string =>
   new Intl.DateTimeFormat("es-NI", {

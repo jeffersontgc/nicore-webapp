@@ -2,6 +2,20 @@ import type { ProductStatus } from "@nicore/data";
 
 import type { ChipTone } from "@/components/ui/status-chip";
 
+/*
+ * Las fechas salen de `lib/fechas.ts`, que distingue un **día** de un
+ * **instante**.
+ *
+ * Estaban definidas acá con `new Date(iso)` formateado en la zona del
+ * navegador, y eso corre un día hacia atrás cualquier fecha de calendario: la
+ * API las manda como medianoche UTC y en Nicaragua (UTC−6) el 9 se leía como
+ * el 8. Se reexportan para no tocar los sitios que ya las importan de este
+ * archivo.
+ */
+import { formatDate } from "@/lib/fechas";
+
+export { formatDate };
+
 /** El estado de un producto, dicho como lo diría el dueño. */
 export const PRODUCT_STATUS: Record<
   ProductStatus,
@@ -37,10 +51,7 @@ export const stockLabel = (quantity: number): string => {
  * puede comparar entre productos con costos muy distintos. Devuelve `null` sin
  * costo cargado, que no es lo mismo que un margen del cien por ciento.
  */
-export const margin = (
-  basePrice: number,
-  costPrice: number,
-): number | null => {
+export const margin = (basePrice: number, costPrice: number): number | null => {
   if (!costPrice || basePrice <= 0) return null;
   return ((basePrice - costPrice) / basePrice) * 100;
 };
@@ -57,14 +68,6 @@ export const toCode = (value: string, words = 2, max = 40): string =>
     .slice(0, words)
     .join("-")
     .slice(0, max);
-
-/** `12 ago 2026`. Fecha corta, sin hora: en el catálogo la hora no dice nada. */
-export const formatDate = (iso: string): string =>
-  new Intl.DateTimeFormat("es-NI", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(new Date(iso));
 
 /** Cantidades con hasta tres decimales: se vende 1,5 lb de arroz. */
 export const formatQuantity = (value: number): string =>

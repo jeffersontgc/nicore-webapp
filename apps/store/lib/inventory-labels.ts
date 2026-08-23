@@ -2,31 +2,43 @@ import type { MovementType, TransferStatus } from "@nicore/data";
 
 import type { ChipTone } from "@/components/ui/status-chip";
 
+/*
+ * Las fechas salen de `lib/fechas.ts`, que distingue un **día** de un
+ * **instante**.
+ *
+ * Estaban definidas acá con `new Date(iso)` formateado en la zona del
+ * navegador, y eso corre un día hacia atrás cualquier fecha de calendario: la
+ * API las manda como medianoche UTC y en Nicaragua (UTC−6) el 9 se leía como
+ * el 8. Se reexportan para no tocar los sitios que ya las importan de este
+ * archivo.
+ */
+import { formatDate, formatDateTime } from "@/lib/fechas";
+
+export { formatDate, formatDateTime };
+
 /**
  * Los tipos de movimiento, dichos como los diría el dueño.
  *
  * `MANUAL` y los de reserva no se traducen a jerga interna: quien lee el libro
  * quiere saber qué pasó con la mercadería, no qué constante se guardó.
  */
-export const MOVEMENT: Record<
-  MovementType,
-  { label: string; tone: ChipTone }
-> = {
-  PURCHASE_IN: { label: "Compra", tone: "exito" },
-  SALE_OUT: { label: "Venta", tone: "info" },
-  RETURN_IN: { label: "Devolución de cliente", tone: "exito" },
-  PURCHASE_RETURN_OUT: { label: "Devolución a proveedor", tone: "aviso" },
-  TRANSFER_IN: { label: "Entró por traslado", tone: "exito" },
-  TRANSFER_OUT: { label: "Salió por traslado", tone: "aviso" },
-  ADJUSTMENT_IN: { label: "Ajuste a favor", tone: "exito" },
-  ADJUSTMENT_OUT: { label: "Ajuste en contra", tone: "error" },
-  DAMAGE_OUT: { label: "Daño", tone: "error" },
-  EXPIRATION_OUT: { label: "Vencimiento", tone: "error" },
-  RESERVATION: { label: "Reserva", tone: "neutro" },
-  RESERVATION_RELEASE: { label: "Reserva liberada", tone: "neutro" },
-  STOCK_COUNT: { label: "Conteo", tone: "neutro" },
-  MANUAL: { label: "Manual", tone: "neutro" },
-};
+export const MOVEMENT: Record<MovementType, { label: string; tone: ChipTone }> =
+  {
+    PURCHASE_IN: { label: "Compra", tone: "exito" },
+    SALE_OUT: { label: "Venta", tone: "info" },
+    RETURN_IN: { label: "Devolución de cliente", tone: "exito" },
+    PURCHASE_RETURN_OUT: { label: "Devolución a proveedor", tone: "aviso" },
+    TRANSFER_IN: { label: "Entró por traslado", tone: "exito" },
+    TRANSFER_OUT: { label: "Salió por traslado", tone: "aviso" },
+    ADJUSTMENT_IN: { label: "Ajuste a favor", tone: "exito" },
+    ADJUSTMENT_OUT: { label: "Ajuste en contra", tone: "error" },
+    DAMAGE_OUT: { label: "Daño", tone: "error" },
+    EXPIRATION_OUT: { label: "Vencimiento", tone: "error" },
+    RESERVATION: { label: "Reserva", tone: "neutro" },
+    RESERVATION_RELEASE: { label: "Reserva liberada", tone: "neutro" },
+    STOCK_COUNT: { label: "Conteo", tone: "neutro" },
+    MANUAL: { label: "Manual", tone: "neutro" },
+  };
 
 /** Los que se pueden elegir en el filtro. El resto casi no aparecen. */
 export const FILTERABLE_MOVEMENTS: MovementType[] = [
@@ -75,23 +87,6 @@ export const stockState = (
     ? { label: "Por acabarse", tone: "aviso" }
     : { label: "En existencia", tone: "neutro" };
 };
-
-/** `12 ago, 14:05`. */
-export const formatDateTime = (iso: string): string =>
-  new Intl.DateTimeFormat("es-NI", {
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(new Date(iso));
-
-/** `12 ago 2026`. */
-export const formatDate = (iso: string): string =>
-  new Intl.DateTimeFormat("es-NI", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(new Date(iso));
 
 /** Cantidades con hasta tres decimales: se maneja 1,5 lb de arroz. */
 export const formatQuantity = (value: number): string =>

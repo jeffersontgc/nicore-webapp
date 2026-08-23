@@ -2,6 +2,20 @@ import type { ExpenseStatus } from "@nicore/data";
 
 import type { ChipTone } from "@/components/ui/status-chip";
 
+/*
+ * Las fechas salen de `lib/fechas.ts`, que distingue un **día** de un
+ * **instante**.
+ *
+ * Estaban definidas acá con `new Date(iso)` formateado en la zona del
+ * navegador, y eso corre un día hacia atrás cualquier fecha de calendario: la
+ * API las manda como medianoche UTC y en Nicaragua (UTC−6) el 9 se leía como
+ * el 8. Se reexportan para no tocar los sitios que ya las importan de este
+ * archivo.
+ */
+import { formatDate, formatDateTime } from "@/lib/fechas";
+
+export { formatDate, formatDateTime };
+
 /**
  * Los estados de un gasto, dichos como en la tienda.
  *
@@ -98,7 +112,8 @@ export const changeState = (
   change: number | null,
 ): { label: string; tone: ChipTone } | null => {
   if (change === null) return null;
-  if (Math.abs(change) < 0.5) return { label: "Igual que antes", tone: "neutro" };
+  if (Math.abs(change) < 0.5)
+    return { label: "Igual que antes", tone: "neutro" };
   const sign = change > 0 ? "+" : "−";
   return {
     label: `${sign}${Math.abs(change).toFixed(1)} % vs. antes`,
@@ -112,23 +127,6 @@ export const shareTone = (share: number): ChipTone => {
   if (share >= 20) return "aviso";
   return "neutro";
 };
-
-/** `12 ago 2026`. */
-export const formatDate = (iso: string): string =>
-  new Intl.DateTimeFormat("es-NI", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(new Date(iso));
-
-/** `12 ago, 14:05`. */
-export const formatDateTime = (iso: string): string =>
-  new Intl.DateTimeFormat("es-NI", {
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(new Date(iso));
 
 /** `agosto 2026` a partir de `2026-08`. */
 export const formatMonth = (label: string): string => {

@@ -2,6 +2,20 @@ import type { RateSource } from "@nicore/data";
 
 import type { ChipTone } from "@/components/ui/status-chip";
 
+/*
+ * Las fechas salen de `lib/fechas.ts`, que distingue un **día** de un
+ * **instante**.
+ *
+ * Estaban definidas acá con `new Date(iso)` formateado en la zona del
+ * navegador, y eso corre un día hacia atrás cualquier fecha de calendario: la
+ * API las manda como medianoche UTC y en Nicaragua (UTC−6) el 9 se leía como
+ * el 8. Se reexportan para no tocar los sitios que ya las importan de este
+ * archivo.
+ */
+import { formatDate, formatDateTime, formatShortDate } from "@/lib/fechas";
+
+export { formatDate, formatDateTime, formatShortDate };
+
 /**
  * De dónde sale cada tasa.
  *
@@ -57,7 +71,10 @@ export const spreadState = (
     };
   }
   if (spread < 0.5) {
-    return { label: `+${spread.toFixed(2)} % · casi sin margen`, tone: "aviso" };
+    return {
+      label: `+${spread.toFixed(2)} % · casi sin margen`,
+      tone: "aviso",
+    };
   }
   return { label: `+${spread.toFixed(2)} % de margen`, tone: "exito" };
 };
@@ -109,30 +126,6 @@ export const formatRate = (value: number): string =>
     minimumFractionDigits: 2,
     maximumFractionDigits: 6,
   });
-
-/** `12 ago 2026`. */
-export const formatDate = (iso: string): string =>
-  new Intl.DateTimeFormat("es-NI", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(new Date(iso));
-
-/** `12 ago`, sin año, para los ejes del gráfico. */
-export const formatShortDate = (iso: string): string =>
-  new Intl.DateTimeFormat("es-NI", {
-    day: "numeric",
-    month: "short",
-  }).format(new Date(iso));
-
-/** `12 ago, 14:05`. */
-export const formatDateTime = (iso: string): string =>
-  new Intl.DateTimeFormat("es-NI", {
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(new Date(iso));
 
 export const toNumber = (text: string): number =>
   parseFloat(text.replace(/[^\d.]/g, "")) || 0;
