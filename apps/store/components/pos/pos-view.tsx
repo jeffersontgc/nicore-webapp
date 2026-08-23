@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import {
   cancelSale,
   closeCashSession,
@@ -141,7 +142,8 @@ const PosView = () => {
    * el primer fotograma en vez de esperar a una consulta para saber **cómo**
    * dibujar lo que ya tiene. Si la tienda eligió otra, entra al llegar.
    */
-  const [templateId, setTemplateId] = React.useState<string>("default_template");
+  const [templateId, setTemplateId] =
+    React.useState<string>("default_template");
   /**
    * Si la tienda deja vender lo que no tiene.
    *
@@ -284,18 +286,18 @@ const PosView = () => {
    * mostrador llaman a `addItem` y a `changeQuantity`, así que poner la regla
    * en el estado la aplica a todas y no se puede olvidar en la próxima.
    */
-  const topeDe = React.useCallback(
+  const capFor = React.useCallback(
     (stock: number): number | null => (allowsNegativeStock ? null : stock),
     [allowsNegativeStock],
   );
 
   /** El aviso de que no hay más, contando lo que sí hay. */
-  const avisarSinExistencia = React.useCallback(
-    (nombre: string, stock: number, unit: string): void => {
+  const warnOutOfStock = React.useCallback(
+    (name: string, stock: number, unit: string): void => {
       notify(
         stock > 0
-          ? `Solo quedan ${formatQuantity(stock)} ${unit} de ${nombre}.`
-          : `No queda ${nombre} en esta sucursal.`,
+          ? `Solo quedan ${formatQuantity(stock)} ${unit} de ${name}.`
+          : `No queda ${name} en esta sucursal.`,
       );
     },
     [notify],
@@ -303,18 +305,20 @@ const PosView = () => {
 
   const addItem = React.useCallback(
     (item: CatalogItem): void => {
-      const tope = topeDe(item.stock);
-      let frenado = false;
+      const cap = capFor(item.stock);
+
+      const inCart =
+        lines.find((l) => l.variantUuid === item.variantUuid)?.quantity ?? 0;
+      if (cap !== null && inCart + 1 > cap) {
+        warnOutOfStock(item.productName, item.stock, item.unit);
+        focusSearch();
+        return;
+      }
 
       setLines((current) => {
         const existing = current.find(
           (l) => l.variantUuid === item.variantUuid,
         );
-        const yaEnCarrito = existing?.quantity ?? 0;
-        if (tope !== null && yaEnCarrito + 1 > tope) {
-          frenado = true;
-          return current;
-        }
         if (existing) {
           return current.map((l) =>
             l.variantUuid === item.variantUuid
@@ -338,32 +342,30 @@ const PosView = () => {
         ];
       });
 
-      if (frenado) avisarSinExistencia(item.productName, item.stock, item.unit);
       focusSearch();
     },
-    [avisarSinExistencia, focusSearch, topeDe],
+    [focusSearch, lines, warnOutOfStock, capFor],
   );
 
   const changeQuantity = (variantUuid: string, delta: number): void => {
-    let frenada: CartLine | null = null;
+    const line = lines.find((l) => l.variantUuid === variantUuid);
+    if (line) {
+      const cap = capFor(line.stock);
+      const next = line.quantity + delta;
+      if (cap !== null && next > cap && next > line.quantity) {
+        warnOutOfStock(line.productName, line.stock, line.unit);
+        focusSearch();
+        return;
+      }
+    }
 
     setLines((current) =>
       current.flatMap((l) => {
         if (l.variantUuid !== variantUuid) return [l];
         const next = l.quantity + delta;
-        const tope = topeDe(l.stock);
-        if (tope !== null && next > tope && next > l.quantity) {
-          frenada = l;
-          return [l];
-        }
         return next > 0 ? [{ ...l, quantity: next }] : [];
       }),
     );
-
-    if (frenada) {
-      const l: CartLine = frenada;
-      avisarSinExistencia(l.productName, l.stock, l.unit);
-    }
     focusSearch();
   };
 
@@ -817,13 +819,17 @@ const PosView = () => {
           )}
         </button>
 
-        <a
+        {/* `Link` y no `<a>`: un ancla suelta recarga la aplicación entera
+            —vuelve a pedir el JavaScript, el contexto y la sesión— cuando
+            bastaba con cambiar de ruta. Se nota justo al salir del mostrador,
+            que es cuando alguien tiene prisa. */}
+        <Link
           href="/dashboard"
           className="flex h-9 items-center gap-2 rounded-campo px-3 text-sm text-[#ECEEFA]/85 transition-colors hover:bg-[#ECEEFA]/12 hover:text-[#ECEEFA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
         >
           <LogOut size={16} aria-hidden="true" />
           Salir
-        </a>
+        </Link>
       </header>
 
       <Layout {...layoutProps} />

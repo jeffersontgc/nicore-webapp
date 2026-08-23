@@ -43,8 +43,8 @@ import {
 } from "@/lib/device-labels";
 import {
   bridge,
-  canPair,
   diagnostics,
+  useHasBridge,
   type DiscoveredDevice,
 } from "@/lib/device-bridge";
 
@@ -78,7 +78,7 @@ const DevicesView = () => {
   const [panel, setPanel] = React.useState<null | "add" | "report">(null);
   const [target, setTarget] = React.useState<StoreDeviceRow | null>(null);
 
-  const hasBridge = canPair();
+  const hasBridge = useHasBridge();
 
   React.useEffect((): (() => void) => {
     if (!storeUuid) return () => undefined;
@@ -232,9 +232,7 @@ const DevicesView = () => {
       */}
       <p
         className={`flex gap-2.5 rounded-campo px-3.5 py-3 text-sm ${
-          hasBridge
-            ? "bg-exito/10 text-texto"
-            : "bg-superficie-2 text-tenue"
+          hasBridge ? "bg-exito/10 text-texto" : "bg-superficie-2 text-tenue"
         }`}
       >
         {hasBridge ? (
@@ -262,10 +260,13 @@ const DevicesView = () => {
                 no se puede emparejar por Bluetooth ni por cable
               </b>
               : eso lo hace la aplicación de escritorio. Lo que sí podés hacer
-              es <b className="font-semibold text-texto">agregar el aparato a
-              mano</b> —eligiendo tu modelo de la lista— y reportar uno que no
-              funcione. El lector de códigos anda igual: se comporta como un
-              teclado y no hay nada que emparejar.
+              es{" "}
+              <b className="font-semibold text-texto">
+                agregar el aparato a mano
+              </b>{" "}
+              —eligiendo tu modelo de la lista— y reportar uno que no funcione.
+              El lector de códigos anda igual: se comporta como un teclado y no
+              hay nada que emparejar.
             </>
           )}
         </span>
@@ -497,8 +498,7 @@ const AddDeviceDialog = ({
   onSaved: (message: string) => void;
 }) => {
   const [kind, setKind] = React.useState<DeviceKind>("RECEIPT_PRINTER");
-  const [connection, setConnection] =
-    React.useState<DeviceConnection>("USB");
+  const [connection, setConnection] = React.useState<DeviceConnection>("USB");
   const [name, setName] = React.useState<string>("");
   const [identifier, setIdentifier] = React.useState<string>("");
   const [modelUuid, setModelUuid] = React.useState<string>("");
@@ -508,7 +508,7 @@ const AddDeviceDialog = ({
   const [busy, setBusy] = React.useState<boolean>(false);
   const [error, setError] = React.useState<string | null>(null);
 
-  const hasBridge = canPair();
+  const hasBridge = useHasBridge();
 
   React.useEffect((): (() => void) => {
     let alive = true;
@@ -550,10 +550,9 @@ const AddDeviceDialog = ({
   const pick = async (item: DiscoveredDevice): Promise<void> => {
     setIdentifier(item.identifier);
     if (!name.trim()) setName(item.name);
-    const candidates = await identifyDevice([
-      item.name,
-      item.identifier,
-    ]).catch(() => []);
+    const candidates = await identifyDevice([item.name, item.identifier]).catch(
+      () => [],
+    );
     setSuggested(candidates);
     if (candidates.length === 1) setModelUuid(candidates[0].uuid);
   };
@@ -572,9 +571,7 @@ const AddDeviceDialog = ({
       });
       onSaved(res.message ?? "Aparato agregado.");
     } catch (caught: unknown) {
-      setError(
-        caught instanceof Error ? caught.message : "No se pudo save.",
-      );
+      setError(caught instanceof Error ? caught.message : "No se pudo save.");
       setBusy(false);
     }
   };
@@ -627,7 +624,9 @@ const AddDeviceDialog = ({
         </label>
 
         <label className="block space-y-1">
-          <span className="text-sm font-semibold text-texto">Cómo se conecta</span>
+          <span className="text-sm font-semibold text-texto">
+            Cómo se conecta
+          </span>
           <select
             value={connection}
             onChange={(e) => setConnection(e.target.value as DeviceConnection)}
@@ -655,9 +654,18 @@ const AddDeviceDialog = ({
 
         {hasBridge ? (
           <div className="rounded-campo border border-borde bg-superficie-2 p-3">
-            <Button size="md" variant="secondary" onClick={() => void discover()} disabled={busy}>
+            <Button
+              size="md"
+              variant="secondary"
+              onClick={() => void discover()}
+              disabled={busy}
+            >
               {busy ? (
-                <Loader2 size={15} aria-hidden="true" className="animate-spin" />
+                <Loader2
+                  size={15}
+                  aria-hidden="true"
+                  className="animate-spin"
+                />
               ) : (
                 <RefreshCw size={15} aria-hidden="true" />
               )}
@@ -745,8 +753,8 @@ const AddDeviceDialog = ({
             className="cifra h-11 w-full rounded-campo border border-borde bg-superficie-2 px-3 text-sm text-texto"
           />
           <span className="block text-[12.5px] text-tenue">
-            La MAC del Bluetooth, el puerto (COM3, /dev/ttyUSB0) o la IP. Es
-            con lo que se vuelve a encontrar.
+            La MAC del Bluetooth, el puerto (COM3, /dev/ttyUSB0) o la IP. Es con
+            lo que se vuelve a encontrar.
           </span>
         </label>
       </div>
@@ -806,7 +814,9 @@ const ReportDialog = ({
   return (
     <Modal
       title={
-        device ? `Reportar ${device.name}` : "Reportar un aparato que no funciona"
+        device
+          ? `Reportar ${device.name}`
+          : "Reportar un aparato que no funciona"
       }
       onClose={onClose}
       footer={
@@ -866,8 +876,8 @@ const ReportDialog = ({
             className="w-full rounded-campo border border-borde bg-superficie-2 px-3 py-2.5 text-sm text-texto"
           />
           <span className="block text-[12.5px] text-tenue">
-            Contá qué hiciste y qué pasó. Cuanto más concreto, antes se
-            arregla. {symptom.trim().length < 20 ? (
+            Contá qué hiciste y qué pasó. Cuanto más concreto, antes se arregla.{" "}
+            {symptom.trim().length < 20 ? (
               <b className="font-semibold text-aviso">
                 Faltan {20 - symptom.trim().length} caracteres.
               </b>

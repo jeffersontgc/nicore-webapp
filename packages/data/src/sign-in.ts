@@ -43,6 +43,20 @@ const run = async (
     throw new Error("No se pudo conectar con el servidor. Revisá tu conexión.");
   }
 
+  /*
+   * El status, antes de leer el cuerpo.
+   *
+   * Un 502 del proxy devuelve HTML y `response.json()` explota con «Unexpected
+   * token <», que en la pantalla de entrar se lee como si las credenciales
+   * estuvieran mal. Aquí importa más que en ningún sitio: es la primera
+   * pantalla y quien la ve no tiene forma de saber qué pasó.
+   */
+  if (!response.ok && response.status >= 500) {
+    throw new Error(
+      "El servidor no está respondiendo. Probá de nuevo en un momento.",
+    );
+  }
+
   const json = (await response.json()) as GraphQLResponse;
 
   // El backend ya devuelve mensajes escritos para el usuario —"Credenciales

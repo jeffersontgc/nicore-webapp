@@ -46,6 +46,16 @@ export const refreshAccessToken = async (): Promise<boolean> => {
       }),
     });
 
+    /*
+     * Un servidor caído no es una sesión vencida.
+     *
+     * Sin esta comprobación, un 502 hacía explotar `res.json()`, el `catch` de
+     * abajo lo tomaba por «no se pudo renovar» y sacaba al usuario a la
+     * pantalla de entrar. Perder la sesión porque el proxy tosió es de las
+     * cosas que más rabia dan.
+     */
+    if (!res.ok) return false;
+
     const json = (await res.json()) as {
       data?: { refreshToken?: { accessToken?: string } };
     };

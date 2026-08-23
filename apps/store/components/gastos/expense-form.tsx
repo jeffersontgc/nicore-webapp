@@ -398,68 +398,83 @@ const ExpenseForm = ({
 
                 <div className="flex items-start gap-2">
                   <div>
-                    <label className="mb-1 block text-[10px] font-semibold text-tenue uppercase">
-                      Cant.
+                    {/* El campo va dentro de la etiqueta: así quedan
+                        asociados sin inventar un `id` por fila, y las filas
+                        se crean y se borran mientras alguien escribe. */}
+                    <label className="block">
+                      <span className="mb-1 block text-[10px] font-semibold text-tenue uppercase">
+                        Cant.
+                      </span>
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        value={line.quantity}
+                        aria-label={`Cantidad de la línea ${index + 1}`}
+                        onChange={(e) =>
+                          setLines((current) =>
+                            current.map((item, i) =>
+                              i === index
+                                ? { ...item, quantity: e.target.value }
+                                : item,
+                            ),
+                          )
+                        }
+                        className="cifra h-11 w-16 rounded-campo border border-borde bg-superficie-2 px-2 text-right text-sm text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                      />
                     </label>
-                    <input
-                      type="text"
-                      inputMode="decimal"
-                      value={line.quantity}
-                      aria-label={`Cantidad de la línea ${index + 1}`}
-                      onChange={(e) =>
-                        setLines((current) =>
-                          current.map((item, i) =>
-                            i === index
-                              ? { ...item, quantity: e.target.value }
-                              : item,
-                          ),
-                        )
-                      }
-                      className="cifra h-11 w-16 rounded-campo border border-borde bg-superficie-2 px-2 text-right text-sm text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-                    />
                   </div>
                   <div>
-                    <label className="mb-1 block text-[10px] font-semibold text-tenue uppercase">
-                      Precio
+                    {/* El campo va dentro de la etiqueta: así quedan
+                        asociados sin inventar un `id` por fila, y las filas
+                        se crean y se borran mientras alguien escribe. */}
+                    <label className="block">
+                      <span className="mb-1 block text-[10px] font-semibold text-tenue uppercase">
+                        Precio
+                      </span>
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        value={line.unitAmount}
+                        aria-label={`Precio de la línea ${index + 1}`}
+                        onChange={(e) =>
+                          setLines((current) =>
+                            current.map((item, i) =>
+                              i === index
+                                ? { ...item, unitAmount: e.target.value }
+                                : item,
+                            ),
+                          )
+                        }
+                        className="cifra h-11 w-24 rounded-campo border border-borde bg-superficie-2 px-2 text-right text-sm font-semibold text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                      />
                     </label>
-                    <input
-                      type="text"
-                      inputMode="decimal"
-                      value={line.unitAmount}
-                      aria-label={`Precio de la línea ${index + 1}`}
-                      onChange={(e) =>
-                        setLines((current) =>
-                          current.map((item, i) =>
-                            i === index
-                              ? { ...item, unitAmount: e.target.value }
-                              : item,
-                          ),
-                        )
-                      }
-                      className="cifra h-11 w-24 rounded-campo border border-borde bg-superficie-2 px-2 text-right text-sm font-semibold text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-                    />
                   </div>
                   <div>
-                    <label className="mb-1 block text-[10px] font-semibold text-tenue uppercase">
-                      Impuesto
+                    {/* El campo va dentro de la etiqueta: así quedan
+                        asociados sin inventar un `id` por fila, y las filas
+                        se crean y se borran mientras alguien escribe. */}
+                    <label className="block">
+                      <span className="mb-1 block text-[10px] font-semibold text-tenue uppercase">
+                        Impuesto
+                      </span>
+                      <input
+                        type="text"
+                        inputMode="decimal"
+                        value={line.taxAmount}
+                        aria-label={`Impuesto de la línea ${index + 1}`}
+                        onChange={(e) =>
+                          setLines((current) =>
+                            current.map((item, i) =>
+                              i === index
+                                ? { ...item, taxAmount: e.target.value }
+                                : item,
+                            ),
+                          )
+                        }
+                        placeholder="0"
+                        className="cifra h-11 w-20 rounded-campo border border-borde bg-superficie-2 px-2 text-right text-sm text-texto placeholder:text-tenue focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                      />
                     </label>
-                    <input
-                      type="text"
-                      inputMode="decimal"
-                      value={line.taxAmount}
-                      aria-label={`Impuesto de la línea ${index + 1}`}
-                      onChange={(e) =>
-                        setLines((current) =>
-                          current.map((item, i) =>
-                            i === index
-                              ? { ...item, taxAmount: e.target.value }
-                              : item,
-                          ),
-                        )
-                      }
-                      placeholder="0"
-                      className="cifra h-11 w-20 rounded-campo border border-borde bg-superficie-2 px-2 text-right text-sm text-texto placeholder:text-tenue focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-                    />
                   </div>
                   <button
                     type="button"
@@ -548,7 +563,10 @@ const ExpenseForm = ({
                   className={`cifra text-right ${FIELD}`}
                 />
                 {paid > total && total > 0 ? (
-                  <p role="alert" className="mt-1.5 text-xs font-medium text-error">
+                  <p
+                    role="alert"
+                    className="mt-1.5 text-xs font-medium text-error"
+                  >
                     No se puede pagar más que el total del gasto.
                   </p>
                 ) : null}

@@ -1,7 +1,4 @@
-import { getAccessToken } from "./auth-token";
-
-const GRAPHQL_URL: string =
-  process.env.NEXT_PUBLIC_GRAPHQL_URL ?? "http://localhost:3000/graphql";
+import { request } from "./graphql-client";
 
 /** Lo que el backend deja ver a una tienda suspendida. */
 export interface SuspensionDetail {
@@ -40,25 +37,7 @@ const QUERY = `query MySuspension {
  * Devuelve `null` cuando la tienda **ya no está suspendida**, que es la señal
  * que usa la pantalla para sacar al usuario de ahí.
  */
-export const fetchMySuspension = async (): Promise<SuspensionDetail | null> => {
-  const token = getAccessToken();
-  if (!token) throw new Error("Sin sesión");
-
-  const response = await fetch(GRAPHQL_URL, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
-    },
-    body: JSON.stringify({ query: QUERY }),
-  });
-
-  const json = (await response.json()) as {
-    data?: { mySuspension: SuspensionDetail | null };
-    errors?: Array<{ message: string }>;
-  };
-
-  if (json.errors?.length) throw new Error(json.errors[0].message);
-
-  return json.data?.mySuspension ?? null;
-};
+export const fetchMySuspension = (): Promise<SuspensionDetail | null> =>
+  request<{ mySuspension: SuspensionDetail | null }>(QUERY).then(
+    (data) => data.mySuspension ?? null,
+  );

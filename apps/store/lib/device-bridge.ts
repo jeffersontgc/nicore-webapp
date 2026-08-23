@@ -1,3 +1,5 @@
+import { useSyncExternalStore } from "react";
+
 /**
  * El puente con los aparatos del mostrador.
  *
@@ -60,7 +62,9 @@ export interface ProbeResult {
  */
 export interface DeviceBridge {
   /** Qué hay alrededor. `transport` acota la búsqueda. */
-  discover(transport?: DiscoveredDevice["transport"]): Promise<DiscoveredDevice[]>;
+  discover(
+    transport?: DiscoveredDevice["transport"],
+  ): Promise<DiscoveredDevice[]>;
   /** Empareja a nivel de sistema. El PIN lo pide el sistema, no nosotros. */
   pair(identifier: string): Promise<ProbeResult>;
   /** Manda algo mínimo y dice si respondió. */
@@ -83,6 +87,29 @@ export const bridge = (): DeviceBridge | null => {
 
 /** Si se puede descubrir y emparejar de verdad desde acá. */
 export const canPair = (): boolean => bridge() !== null;
+
+/**
+ * Lo mismo, pero seguro de usar en el render.
+ *
+ * `canPair()` mira `window`, que en el servidor no existe: llamarlo durante el
+ * render hace que el servidor pinte «no hay puente» y el cliente «sí lo hay»,
+ * y React se encuentra dos árboles distintos al hidratar.
+ *
+ * `useSyncExternalStore` es la herramienta exacta para esto —leer algo que vive
+ * fuera de React, con una respuesta distinta en el servidor— y evita el arreglo
+ * casero de `useState` más `useEffect`, que además chocaría con la regla del
+ * proyecto de no llamar a `setState` dentro de un efecto.
+ *
+ * La suscripción no hace nada porque **el puente no aparece a mitad de sesión**:
+ * el proceso nativo lo publica antes de cargar la página. Si algún día se
+ * inyectara más tarde, este es el sitio donde se avisaría.
+ */
+export const useHasBridge = (): boolean =>
+  useSyncExternalStore(
+    () => () => undefined,
+    () => canPair(),
+    () => false,
+  );
 
 /**
  * Lo que se sabe del equipo donde corre esto.

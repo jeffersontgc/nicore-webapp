@@ -1,5 +1,7 @@
 "use client";
 
+import React from "react";
+
 import { Select as BaseSelect } from "@base-ui-components/react/select";
 import { Check, ChevronDown } from "lucide-react";
 
@@ -42,10 +44,27 @@ const Select = ({
   disabled = false,
 }: Props) => {
   const selected = options.find((option) => option.value === value);
+  /*
+   * La etiqueta se ata al disparador con `aria-labelledby` y no con `htmlFor`.
+   *
+   * El control no es un `select` nuestro: lo pinta Base UI dentro de su propio
+   * botón. Sin la asociación, un lector de pantalla anuncia «botón, Todas» y no
+   * dice de qué campo se trata, que en un formulario de ocho desplegables es no
+   * decir nada.
+   *
+   * Se atan de las dos formas a propósito: `htmlFor` para que pulsar la
+   * etiqueta lleve el foco al desplegable —que es lo que espera cualquiera— y
+   * `aria-labelledby` porque el disparador es un botón, y un botón no toma su
+   * nombre de una etiqueta asociada como lo haría un `input`.
+   */
+  const labelId = React.useId();
+  const triggerId = React.useId();
 
   return (
     <div className="space-y-1.5">
       <label
+        id={labelId}
+        htmlFor={triggerId}
         className={
           hideLabel ? "sr-only" : "block text-sm font-semibold text-texto"
         }
@@ -59,6 +78,8 @@ const Select = ({
         disabled={disabled}
       >
         <BaseSelect.Trigger
+          id={triggerId}
+          aria-labelledby={labelId}
           aria-label={hideLabel ? label : undefined}
           className="flex h-12 w-full items-center gap-2 rounded-campo border border-borde bg-superficie px-3.5 text-base text-texto transition-colors hover:border-violeta/40 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-violeta disabled:opacity-50"
         >

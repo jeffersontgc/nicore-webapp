@@ -129,6 +129,16 @@ const Modal = ({
    * eso es suerte, no diseño: basta con abrir uno desde dentro de una tarjeta
    * animada para reproducirlo. El portal lo quita de la ecuación.
    */
+  /*
+   * Sin `document` no hay portal.
+   *
+   * Hoy ningún modal llega al render del servidor —todos se abren con un
+   * clic—, así que esto nunca se ejecuta allá. Pero basta con que alguien abra
+   * uno desde un parámetro de la URL para que `document.body` reviente el
+   * render en servidor, y el fallo aparecería lejos de la causa.
+   */
+  if (typeof document === "undefined") return null;
+
   return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-end justify-center bg-indigo/50 p-0 backdrop-blur-sm sm:items-center sm:p-4"
