@@ -253,37 +253,95 @@ const OverviewTab = ({ storeUuid, from, to, overview, reload }: TabProps) => {
         title="Cómo se llegó a la utilidad"
         description={`Del ${formatShortDate(from)} al ${formatShortDate(to)}, con lo contabilizado.`}
       >
-        <ul className="space-y-2">
-          {[
-            { label: "Ventas", amount: overview.revenue, sign: 1 },
-            { label: "Costo de la mercadería", amount: -overview.costOfGoods, sign: -1 },
-            { label: "Gastos de operación", amount: -overview.expenses, sign: -1 },
-          ].map((row) => (
-            <li
-              key={row.label}
-              className="flex items-baseline justify-between gap-3 border-b border-borde pb-2 text-sm last:border-0"
-            >
-              <span className="text-tenue">{row.label}</span>
-              <b
-                className={`cifra font-semibold ${
-                  row.sign < 0 ? "text-error" : "text-texto"
-                }`}
-              >
-                <Money amount={row.amount} />
-              </b>
-            </li>
-          ))}
-          <li className="flex items-baseline justify-between gap-3 rounded-campo bg-superficie-2 px-3 py-2.5">
-            <b className="text-sm font-semibold text-texto">Utilidad</b>
-            <b
-              className={`cifra text-lg font-bold ${
-                overview.result >= 0 ? "text-exito" : "text-error"
-              }`}
-            >
-              <Money amount={overview.result} />
-            </b>
-          </li>
-        </ul>
+        {(() => {
+          /*
+           * Cada línea muestra **lo que aporta al resultado, con su signo**, y
+           * no su importe a secas.
+           *
+           * Antes se enseñaba «Ventas 165,657 · Costo 79,206 · Gastos −5,859 ·
+           * Utilidad 239,003» y no había forma de llegar del uno al otro
+           * sumando: el costo se pintaba en rojo con su valor absoluto, y el
+           * lector restaba lo que en realidad se estaba sumando. Pasa cuando
+           * los ajustes de inventario superan a lo vendido y el costo del
+           * período sale **negativo**, que es raro pero legítimo.
+           *
+           * Con el aporte firmado, la columna se suma a ojo y da la utilidad.
+           */
+          const aportes = [
+            {
+              label: "Ventas",
+              hint: "Lo facturado, sin impuesto",
+              value: overview.revenue,
+            },
+            {
+              label: "Costo de la mercadería",
+              hint:
+                overview.costOfGoods < 0
+                  ? "Suma en vez de restar: los ajustes de inventario entraron por más de lo que salió vendido"
+                  : "Lo que costó lo que se vendió",
+              value: -overview.costOfGoods,
+            },
+            {
+              label: "Gastos de operación",
+              hint: "Lo que cuesta tener abierto",
+              value: -overview.expenses,
+            },
+          ];
+          const suma = aportes.reduce((a, r) => a + r.value, 0);
+          /* Si la suma no da el resultado, hay un término que no se está
+             enseñando —otros ingresos, por ejemplo—: se dice, en vez de
+             presentar una columna que no cuadra. */
+          const resto = overview.result - suma;
+
+          return (
+            <ul className="space-y-2">
+              {aportes.map((row) => (
+                <li
+                  key={row.label}
+                  className="flex items-baseline justify-between gap-3 border-b border-borde pb-2 last:border-0"
+                >
+                  <span className="min-w-0">
+                    <span className="block text-sm text-texto">{row.label}</span>
+                    <span className="block text-[12px] text-tenue">{row.hint}</span>
+                  </span>
+                  <b
+                    className={`cifra shrink-0 font-semibold tabular-nums ${
+                      row.value < 0 ? "text-error" : "text-texto"
+                    }`}
+                  >
+                    {row.value < 0 ? "−" : "+"} <Money amount={Math.abs(row.value)} />
+                  </b>
+                </li>
+              ))}
+
+              {Math.abs(resto) > 0.005 ? (
+                <li className="flex items-baseline justify-between gap-3 border-b border-borde pb-2">
+                  <span className="min-w-0">
+                    <span className="block text-sm text-texto">Otros ingresos</span>
+                    <span className="block text-[12px] text-tenue">
+                      Lo que entró sin ser una venta: sobrantes de caja y
+                      similares
+                    </span>
+                  </span>
+                  <b className="cifra shrink-0 font-semibold tabular-nums text-texto">
+                    {resto < 0 ? "−" : "+"} <Money amount={Math.abs(resto)} />
+                  </b>
+                </li>
+              ) : null}
+
+              <li className="flex items-baseline justify-between gap-3 rounded-campo bg-superficie-2 px-3 py-2.5">
+                <b className="text-sm font-semibold text-texto">Utilidad</b>
+                <b
+                  className={`cifra text-lg font-bold tabular-nums ${
+                    overview.result >= 0 ? "text-exito" : "text-error"
+                  }`}
+                >
+                  <Money amount={overview.result} />
+                </b>
+              </li>
+            </ul>
+          );
+        })()}
       </Section>
 
       {/* ─── Lo que falta, por origen ─────────────────────────────────────── */}

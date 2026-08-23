@@ -172,7 +172,10 @@ const IncomeStatementTab = ({ storeUuid, from, to }: TabProps) => {
               {
                 label: "Costo de la mercadería",
                 amount: view.costOfGoods,
-                hint: "lo que costó lo que salió",
+                hint:
+                  view.costOfGoods < 0
+                    ? "en negativo: entró más inventario del que salió vendido"
+                    : "lo que costó lo que se vendió",
                 negative: true,
               },
               {
@@ -184,7 +187,7 @@ const IncomeStatementTab = ({ storeUuid, from, to }: TabProps) => {
               {
                 label: "Gastos de operación",
                 amount: view.operatingExpenses,
-                hint: "lo que cuesta tener abierto",
+                hint: "lo que cuesta tener abierto, sin contar la mercadería",
                 negative: true,
               },
               {
@@ -221,9 +224,37 @@ const IncomeStatementTab = ({ storeUuid, from, to }: TabProps) => {
             ))}
           </ul>
 
+          {/*
+            Un margen por encima del 100 % no es un error de cálculo, pero
+            impreso a secas parece uno. Pasa cuando los ajustes de inventario
+            del rango entran por más de lo que salió vendido: el costo del
+            período queda en negativo y el margen se dispara. Se dice, en vez
+            de dejar al dueño mirando un 147 % sin explicación.
+          */}
+          {view.costOfGoods < 0 ? (
+            <p className="mt-3 flex gap-2 rounded-campo bg-aviso/10 px-3 py-2.5 text-[12.5px] text-texto">
+              <AlertTriangle
+                size={15}
+                aria-hidden="true"
+                className="mt-0.5 shrink-0 text-aviso"
+              />
+              <span>
+                <b className="font-semibold">
+                  El costo del rango salió en negativo.
+                </b>{" "}
+                En este rango entró más mercadería por ajustes de inventario de
+                la que salió vendida, así que el costo suma en vez de restar y
+                el margen pasa del 100 %. No es un error de cuentas: es que un
+                ajuste grande cae dentro del rango. Se ve cuál en{" "}
+                <b className="font-semibold">Libro diario</b>, filtrando por{" "}
+                <b className="font-semibold">Inventario</b>.
+              </span>
+            </p>
+          ) : null}
+
           {compare && view.previousNetResult !== null ? (
             <p className="mt-3 border-t border-borde pt-3 text-xs text-tenue">
-              El mismo largo de rango anterior dio{" "}
+              En el rango anterior del mismo largo, la utilidad fue de{" "}
               <b className="cifra font-semibold text-texto">
                 <Money amount={view.previousNetResult} />
               </b>
@@ -249,7 +280,7 @@ const IncomeStatementTab = ({ storeUuid, from, to }: TabProps) => {
 
       <Section
         title="Cuenta por cuenta"
-        description="Con lo que se lleva cada una de la venta neta."
+        description="Cuánto pone o se lleva cada cuenta, y cuánto pesa sobre la venta neta."
         aside={
           <div className="flex flex-wrap gap-1.5">
             {[

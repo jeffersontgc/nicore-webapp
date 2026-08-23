@@ -494,13 +494,17 @@ const JournalTab = ({ storeUuid, from, to, reload }: TabProps) => {
                     );
                     setPage(1);
                   }}
-                  className={`cifra h-10 rounded-campo border px-3 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
+                  className={`h-10 rounded-campo border px-3 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
                     isOn
                       ? "border-violeta bg-violeta-suave text-violeta-texto"
                       : "border-borde bg-superficie-2 text-texto hover:border-violeta"
                   }`}
                 >
-                  {item.code}
+                  {/* El nombre, no la sigla. «VEN», «CIE» y «NOM» solo los
+                      entiende quien ya sabe cuáles son los ocho diarios; el
+                      nombre estaba puesto, pero escondido en un `title` que no
+                      se ve al tocar ni lo lee nadie de paso. */}
+                  {item.label}
                 </button>
               );
             })}

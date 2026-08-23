@@ -55,21 +55,101 @@ type TabKey =
  * los tres informes que se entregan, y al final lo que se configura y se
  * cierra. Es el recorrido de un contador: mirar, revisar, presentar, cerrar.
  */
-const TABS: Array<{
-  key: TabKey;
-  label: string;
-  icon: React.ComponentType<{ size?: number; className?: string }>;
+/**
+ * Las nueve secciones, **en tres grupos**.
+ *
+ * Nueve fichas iguales en fila no dicen nada: el dueño tiene que leerlas todas
+ * para encontrar la que busca, y las últimas se salen de la pantalla sin que se
+ * note que hay más. Agrupadas contestan solas a qué vino cada quien —«cómo voy»
+ * casi siempre, «los libros» cuando hay que rastrear un número, «ajustes» una
+ * vez al mes—, y el orden deja primero lo que más se abre.
+ */
+const GRUPOS: Array<{
+  titulo: string;
+  ayuda: string;
+  tabs: Array<{
+    key: TabKey;
+    label: string;
+    /** Qué contesta esta sección, en una línea. Se ve al pasar y en lectores. */
+    ayuda: string;
+    icon: React.ComponentType<{ size?: number; className?: string }>;
+  }>;
 }> = [
-  { key: "resumen", label: "Resumen", icon: LayoutList },
-  { key: "diario", label: "Libro diario", icon: BookOpen },
-  { key: "mayor", label: "Libro mayor", icon: ListTree },
-  { key: "comprobacion", label: "Comprobación", icon: Scale },
-  { key: "resultados", label: "Resultados", icon: TrendingUp },
-  { key: "balance", label: "Balance general", icon: FileSpreadsheet },
-  { key: "cuentas", label: "Plan de cuentas", icon: Building2 },
-  { key: "bancos", label: "Bancos", icon: Landmark },
-  { key: "periodos", label: "Períodos", icon: CalendarRange },
+  {
+    titulo: "Cómo va el negocio",
+    ayuda: "Los números que se miran para decidir",
+    tabs: [
+      {
+        key: "resumen",
+        label: "Resumen",
+        ayuda: "Todo de un vistazo: si cuadra, cuánto se ganó y dónde está la plata",
+        icon: LayoutList,
+      },
+      {
+        key: "resultados",
+        label: "Resultados",
+        ayuda: "Cuánto se vendió, cuánto costó y qué quedó, contra el rango anterior",
+        icon: TrendingUp,
+      },
+      {
+        key: "balance",
+        label: "Balance general",
+        ayuda: "Qué tiene el negocio y a quién se lo debe, a una fecha",
+        icon: FileSpreadsheet,
+      },
+    ],
+  },
+  {
+    titulo: "Los libros",
+    ayuda: "Para rastrear de dónde salió un número",
+    tabs: [
+      {
+        key: "diario",
+        label: "Libro diario",
+        ayuda: "Todos los asientos, del más nuevo al más viejo",
+        icon: BookOpen,
+      },
+      {
+        key: "mayor",
+        label: "Libro mayor",
+        ayuda: "El movimiento de una cuenta, con su saldo corriendo",
+        icon: ListTree,
+      },
+      {
+        key: "comprobacion",
+        label: "Comprobación",
+        ayuda: "Si el debe y el haber cuadran, cuenta por cuenta",
+        icon: Scale,
+      },
+    ],
+  },
+  {
+    titulo: "Ajustes",
+    ayuda: "Se tocan poco, casi siempre al cerrar el mes",
+    tabs: [
+      {
+        key: "cuentas",
+        label: "Plan de cuentas",
+        ayuda: "Las cuentas de la tienda y a cuál va cada cosa",
+        icon: Building2,
+      },
+      {
+        key: "bancos",
+        label: "Bancos",
+        ayuda: "Las cuentas bancarias y la conciliación con el papel del banco",
+        icon: Landmark,
+      },
+      {
+        key: "periodos",
+        label: "Períodos",
+        ayuda: "Los meses contables: cuál acepta asientos y cuál ya se declaró",
+        icon: CalendarRange,
+      },
+    ],
+  },
 ];
+
+const TABS = GRUPOS.flatMap((g) => g.tabs);
 
 /**
  * Contabilidad.
@@ -285,7 +365,7 @@ const AccountingView = () => {
       <div
         role="tablist"
         aria-label="Secciones de contabilidad"
-        className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1"
+        className="-mx-1 flex flex-wrap items-end gap-x-4 gap-y-3 px-1 pb-1"
         onKeyDown={(event) => {
           if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
           event.preventDefault();
@@ -297,33 +377,53 @@ const AccountingView = () => {
           setTab(TABS[next].key);
         }}
       >
-        {TABS.map((item) => {
-          const isActive = tab === item.key;
-          const Icon = item.icon;
-          return (
-            <button
-              key={item.key}
-              type="button"
-              role="tab"
-              aria-selected={isActive}
-              tabIndex={isActive ? 0 : -1}
-              onClick={() => setTab(item.key)}
-              className={`flex h-11 shrink-0 items-center gap-2 rounded-campo border px-3.5 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
-                isActive
-                  ? "border-violeta bg-violeta-suave text-violeta-texto"
-                  : "border-borde bg-superficie text-texto hover:border-violeta"
-              }`}
+        {/* Se envuelve en vez de desplazarse de lado: con `overflow-x-auto`
+            las últimas secciones quedaban cortadas contra el borde y nada
+            indicaba que hubiera más. */}
+        {GRUPOS.map((grupo) => (
+          <div key={grupo.titulo} className="min-w-0">
+            <p
+              className="mb-1.5 px-0.5 text-[11px] font-semibold tracking-[0.08em] text-tenue uppercase"
+              title={grupo.ayuda}
             >
-              <Icon size={15} aria-hidden="true" />
-              {item.label}
-              {item.key === "diario" && (overview?.draftCount ?? 0) > 0 ? (
-                <span className="cifra rounded-full bg-aviso px-1.5 text-xs font-bold text-white">
-                  {overview?.draftCount}
-                </span>
-              ) : null}
-            </button>
-          );
-        })}
+              {grupo.titulo}
+            </p>
+            <div className="flex flex-wrap gap-1">
+              {grupo.tabs.map((item) => {
+                const isActive = tab === item.key;
+                const Icon = item.icon;
+                return (
+                  <button
+                    key={item.key}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    aria-label={`${item.label}. ${item.ayuda}`}
+                    title={item.ayuda}
+                    tabIndex={isActive ? 0 : -1}
+                    onClick={() => setTab(item.key)}
+                    className={`flex h-11 shrink-0 items-center gap-2 rounded-campo border px-3.5 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
+                      isActive
+                        ? "border-violeta bg-violeta-suave text-violeta-texto"
+                        : "border-borde bg-superficie text-texto hover:border-violeta"
+                    }`}
+                  >
+                    <Icon size={15} aria-hidden="true" />
+                    {item.label}
+                    {item.key === "diario" && (overview?.draftCount ?? 0) > 0 ? (
+                      <span
+                        className="cifra rounded-full bg-aviso px-1.5 text-xs font-bold text-white"
+                        title={`${overview?.draftCount} en borrador, sin contabilizar`}
+                      >
+                        {overview?.draftCount}
+                      </span>
+                    ) : null}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ))}
       </div>
 
       <div role="tabpanel">

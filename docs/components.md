@@ -1404,3 +1404,40 @@ componentes, por lo mismo que `audit-labels.ts`.
 `CreditAccountCard` muestra la deuda **de toda la tienda**, no solo de la
 sucursal actual: es el punto del modelo de fiado del backend, y verla por
 sucursal permitiría multiplicar el límite fiando en cada local.
+
+### Contabilidad — `components/contabilidad/`
+
+Nueve secciones en **tres grupos**: «Cómo va el negocio» (Resumen, Resultados,
+Balance general), «Los libros» (Diario, Mayor, Comprobación) y «Ajustes» (Plan
+de cuentas, Bancos, Períodos). Nueve fichas iguales en una fila con
+`overflow-x-auto` no daban jerarquía y además cortaban las últimas contra el
+borde sin que se notara que había más; agrupadas y envueltas, la barra contesta
+sola a qué vino cada quien. Cada ficha lleva en `title` y en `aria-label` qué
+contesta su sección.
+
+Tres arreglos que salieron de mirar la pantalla, no el código:
+
+**Las fechas iban un día atrás.** `formatDate` y `formatShortDate` hacían
+`new Date(iso)` sobre una **fecha de calendario** que la API manda como
+medianoche UTC, y la formateaban en la zona del navegador: en Nicaragua (UTC−6)
+todo el módulo mostraba el día anterior, y la misma pantalla llegaba a decir
+«1 ago – 22 ago» arriba y «del 31 jul al 21 ago» abajo. Ahora se formatean con
+`timeZone: "UTC"`. `formatDateTime` **no** cambió: un instante sí va en la zona
+de quien mira.
+
+**El desglose de la utilidad no se podía sumar.** Enseñaba el importe de cada
+línea con un color, no su aporte con un signo, así que cuando el costo del
+período salía negativo —los ajustes de inventario entraron por más de lo que
+salió vendido— el lector restaba lo que en realidad se sumaba y no llegaba al
+total. Ahora cada fila muestra `+` o `−` y la columna se suma a ojo; si queda
+un resto, se presenta como «Otros ingresos» en vez de callarlo.
+
+**Un margen del 147 % parecía un error.** No lo es —pasa cuando un ajuste grande
+cae dentro del rango— pero impreso a secas nadie lo sabe. El estado de
+resultados ahora lo explica y dice dónde mirar: Libro diario, filtrando por
+Inventario.
+
+Y los ocho diarios se eligen por su nombre —Ventas, Compras, Gastos, Caja y
+bancos…— y no por su sigla. `VEN`, `CIE` y `NOM` solo los entiende quien ya se
+los sabe; el nombre estaba puesto, pero escondido en un `title` que no se ve al
+tocar.

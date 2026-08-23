@@ -216,19 +216,36 @@ export const formatPercent = (
   return `${sign}${value.toFixed(1)} %`;
 };
 
+/**
+ * Una fecha de calendario se formatea **en UTC**, no en la zona del navegador.
+ *
+ * La API manda `entry_date` y los extremos del rango como medianoche UTC —son
+ * fechas, no instantes—. Formatearlas en la zona local las corre hacia atrás
+ * en cualquier huso al oeste de Greenwich: en Nicaragua (UTC−6) el asiento del
+ * 1 de agosto salía «31 jul», y el rango «1 ago – 22 ago» se presentaba como
+ * «del 31 jul al 21 ago» en la misma pantalla. Un libro contable con las
+ * fechas corridas un día es un libro que no sirve.
+ *
+ * Los **instantes** —cuándo se creó un registro— sí van en la zona de la
+ * tienda: eso es `formatDateTime`, que va aparte y abajo.
+ */
+const fechaEnUtc = (opciones: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat("es-NI", { ...opciones, timeZone: "UTC" });
+
 export const formatDate = (iso: string): string =>
-  new Intl.DateTimeFormat("es-NI", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(new Date(iso));
+  fechaEnUtc({ day: "numeric", month: "short", year: "numeric" }).format(
+    new Date(iso),
+  );
 
 export const formatShortDate = (iso: string): string =>
-  new Intl.DateTimeFormat("es-NI", {
-    day: "numeric",
-    month: "short",
-  }).format(new Date(iso));
+  fechaEnUtc({ day: "numeric", month: "short" }).format(new Date(iso));
 
+/**
+ * Un instante: cuándo pasó algo, con su hora.
+ *
+ * Este **sí** va en la zona del navegador, que es la de quien mira: «creado a
+ * las 3:22» tiene que decir las tres y veintidós de aquí.
+ */
 export const formatDateTime = (iso: string): string =>
   new Intl.DateTimeFormat("es-NI", {
     day: "numeric",
