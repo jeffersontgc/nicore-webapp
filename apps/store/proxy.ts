@@ -10,26 +10,24 @@ import {
 const PROTECTED = [
   "/dashboard",
   "/pos",
-  "/caja",
-  "/devoluciones",
-  "/catalogo",
-  "/inventario",
-  "/clientes",
-  "/fiado",
-  "/compras",
-  "/proveedores",
-  "/reportes",
-  "/config",
-  // Módulos que la barra ya ofrece. Añadir aquí cualquiera nuevo: fuera de esta
-  // lista, la ruta se sirve sin sesión.
-  "/entregas",
-  "/gastos",
-  "/tipo-de-cambio",
-  "/contabilidad",
-  "/empleados",
-  "/comisiones",
-  "/auditoria",
-  "/mi-plan",
+  "/cash",
+  "/returns",
+  "/catalog",
+  "/inventory",
+  "/customers",
+  "/store-credit",
+  "/purchases",
+  "/suppliers",
+  "/reports",
+  "/settings",
+  "/deliveries",
+  "/expenses",
+  "/exchange-rates",
+  "/accounting",
+  "/staff",
+  "/commissions",
+  "/audit",
+  "/billing",
 ];
 
 /**
@@ -39,14 +37,14 @@ const PROTECTED = [
 export const proxy = async (request: NextRequest) => {
   const { canContinue, status } = await authenticate(request, {
     protectedPaths: PROTECTED,
-    suspensionPath: "/suspendida",
+    suspensionPath: "/suspended",
   });
 
   if (canContinue) return NextResponse.next();
 
   // Tienda suspendida: a la pantalla que explica el motivo y el saldo.
   if (status === AuthStatus.SUSPENDED) {
-    return NextResponse.redirect(new URL("/suspendida", request.url));
+    return NextResponse.redirect(new URL("/suspended", request.url));
   }
 
   const loginUrl = new URL("/auth/login", request.url);

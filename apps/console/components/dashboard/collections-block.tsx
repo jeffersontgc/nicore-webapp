@@ -21,7 +21,7 @@ const CollectionsBlock = ({ collections }: Props) => {
     <Section
       title="Cobranza del mes"
       description={`${chargeCount} ${chargeCount === 1 ? "cargo emitido" : "cargos emitidos"}`}
-      href="/cobranza"
+      href="/billing"
     >
       <dl className="space-y-3">
         <div className="flex items-baseline justify-between gap-4">

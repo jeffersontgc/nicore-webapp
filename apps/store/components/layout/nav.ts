@@ -70,18 +70,18 @@ export const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/dashboard", label: "Inicio", icon: Home },
       { href: "/pos", label: "Vender", icon: ScanBarcode },
-      { href: "/caja", label: "Caja", icon: Wallet },
-      { href: "/devoluciones", label: "Devoluciones", icon: Undo2 },
+      { href: "/cash", label: "Caja", icon: Wallet },
+      { href: "/returns", label: "Devoluciones", icon: Undo2 },
     ],
   },
   {
     title: "Mercadería",
     items: [
-      { href: "/catalogo", label: "Catálogo", icon: Package },
-      { href: "/inventario", label: "Inventario", icon: Boxes },
-      { href: "/compras", label: "Compras", icon: ShoppingCart, ownerOnly: true },
+      { href: "/catalog", label: "Catálogo", icon: Package },
+      { href: "/inventory", label: "Inventario", icon: Boxes },
+      { href: "/purchases", label: "Compras", icon: ShoppingCart, ownerOnly: true },
       {
-        href: "/proveedores",
+        href: "/suppliers",
         label: "Proveedores",
         icon: Truck,
         ownerOnly: true,
@@ -91,22 +91,22 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     title: "Clientes",
     items: [
-      { href: "/clientes", label: "Clientes", icon: Users },
-      { href: "/fiado", label: "Fiado", icon: HandCoins },
-      { href: "/entregas", label: "Entregas", icon: Truck },
+      { href: "/customers", label: "Clientes", icon: Users },
+      { href: "/store-credit", label: "Fiado", icon: HandCoins },
+      { href: "/deliveries", label: "Entregas", icon: Truck },
     ],
   },
   {
     title: "Dinero",
     items: [
-      { href: "/gastos", label: "Gastos", icon: Receipt, ownerOnly: true },
+      { href: "/expenses", label: "Gastos", icon: Receipt, ownerOnly: true },
       {
-        href: "/tipo-de-cambio",
+        href: "/exchange-rates",
         label: "Tipo de cambio",
         icon: ArrowLeftRight,
       },
       {
-        href: "/contabilidad",
+        href: "/accounting",
         label: "Contabilidad",
         icon: ScrollText,
         ownerOnly: true,
@@ -116,9 +116,9 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     title: "Personal",
     items: [
-      { href: "/empleados", label: "Empleados", icon: IdCard, ownerOnly: true },
+      { href: "/staff", label: "Empleados", icon: IdCard, ownerOnly: true },
       {
-        href: "/comisiones",
+        href: "/commissions",
         label: "Comisiones",
         icon: Percent,
         ownerOnly: true,
@@ -128,10 +128,10 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     title: "Negocio",
     items: [
-      { href: "/reportes", label: "Reportes", icon: BarChart3, ownerOnly: true },
-      { href: "/auditoria", label: "Auditoría", icon: ClipboardList, ownerOnly: true },
-      { href: "/mi-plan", label: "Mi plan", icon: CreditCard, ownerOnly: true },
-      { href: "/config", label: "Configuración", icon: Settings, ownerOnly: true },
+      { href: "/reports", label: "Reportes", icon: BarChart3, ownerOnly: true },
+      { href: "/audit", label: "Auditoría", icon: ClipboardList, ownerOnly: true },
+      { href: "/billing", label: "Mi plan", icon: CreditCard, ownerOnly: true },
+      { href: "/settings", label: "Configuración", icon: Settings, ownerOnly: true },
     ],
   },
 ];

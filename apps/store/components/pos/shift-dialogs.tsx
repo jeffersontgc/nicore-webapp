@@ -1,10 +1,10 @@
-"use client";
+﻿"use client";
 
 import React from "react";
 import type { CashRegisterOption, CashSessionSummary } from "@nicore/data";
 import { Lock, TriangleAlert } from "lucide-react";
 
-import ShiftSummary, { SummaryRow } from "@/components/caja/shift-summary";
+import ShiftSummary, { SummaryRow } from "@/components/cash/shift-summary";
 import Button from "@/components/ui/button";
 import Modal from "@/components/ui/modal";
 import Money from "@/components/ui/money";

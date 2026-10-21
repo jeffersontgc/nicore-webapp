@@ -28,7 +28,7 @@ const PortfolioBlock = ({ portfolio }: Props) => {
     <Section
       title="Cartera"
       description={`${total} ${total === 1 ? "tienda" : "tiendas"} en total`}
-      href="/tiendas"
+      href="/stores"
     >
       {total === 0 ? (
         <p className="py-4 text-center text-sm text-tenue">

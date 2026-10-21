@@ -35,26 +35,26 @@ export const NAV: NavGroup[] = [
   {
     title: "Cartera",
     items: [
-      { href: "/tiendas", label: "Tiendas", icon: Building2 },
-      { href: "/planes", label: "Planes", icon: CreditCard },
+      { href: "/stores", label: "Tiendas", icon: Building2 },
+      { href: "/plans", label: "Planes", icon: CreditCard },
     ],
   },
   {
     title: "Cobranza",
     items: [
-      { href: "/mora", label: "Mora", icon: TriangleAlert, badgeTone: "aviso" },
-      { href: "/cobranza", label: "Cargos y pagos", icon: Receipt },
-      { href: "/recaudacion", label: "Recaudación", icon: HandCoins },
+      { href: "/overdue", label: "Mora", icon: TriangleAlert, badgeTone: "aviso" },
+      { href: "/billing", label: "Cargos y pagos", icon: Receipt },
+      { href: "/revenue", label: "Recaudación", icon: HandCoins },
     ],
   },
   {
     title: "Plataforma",
     items: [
-      { href: "/catalogos", label: "Catálogos", icon: Boxes },
-      { href: "/dispositivos", label: "Hardware", icon: Printer },
-      { href: "/usuarios", label: "Usuarios", icon: Users },
-      { href: "/auditoria", label: "Auditoría", icon: ScrollText },
-      { href: "/reportes", label: "Reportes", icon: ChartColumn },
+      { href: "/catalogs", label: "Catálogos", icon: Boxes },
+      { href: "/devices", label: "Hardware", icon: Printer },
+      { href: "/users", label: "Usuarios", icon: Users },
+      { href: "/audit", label: "Auditoría", icon: ScrollText },
+      { href: "/reports", label: "Reportes", icon: ChartColumn },
     ],
   },
 ];

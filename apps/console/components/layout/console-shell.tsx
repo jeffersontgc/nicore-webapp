@@ -35,7 +35,7 @@ const ConsoleShell = ({ children }: Props) => {
 
   // Contadores de la navegación. Van vacíos hasta que existan las consultas:
   // un número inventado en un panel de cobranza es peor que ninguno.
-  // Lo primero que conviene enchufar es `/mora`, que se mira a diario.
+  // Lo primero que conviene enchufar es `/overdue`, que se mira a diario.
   const counts: NavCounts = {};
 
   return (

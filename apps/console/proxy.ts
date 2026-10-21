@@ -9,16 +9,16 @@ import {
 /** Prefijos que exigen sesión. Al agregar una sección nueva, agregarla aquí. */
 const PROTECTED = [
   "/dashboard",
-  "/tiendas",
-  "/planes",
-  "/mora",
-  "/cobranza",
-  "/recaudacion",
-  "/catalogos",
-  "/usuarios",
-  "/auditoria",
-  "/dispositivos",
-  "/reportes",
+  "/stores",
+  "/plans",
+  "/overdue",
+  "/billing",
+  "/revenue",
+  "/catalogs",
+  "/users",
+  "/audit",
+  "/devices",
+  "/reports",
 ];
 
 /**

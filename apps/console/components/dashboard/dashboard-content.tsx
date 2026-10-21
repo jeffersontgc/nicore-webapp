@@ -48,7 +48,7 @@ const DashboardContent = ({ overview, prefetch }: Props) => {
           }
           tone={portfolio.newThisMonth > 0 ? "success" : "neutral"}
           icon={Building2}
-          href="/tiendas"
+          href="/stores"
           prefetch={prefetch}
         />
 
@@ -57,7 +57,7 @@ const DashboardContent = ({ overview, prefetch }: Props) => {
           value={<Money amount={monthlyRecurring} compact />}
           hint="Lo pactado con las tiendas vigentes"
           icon={TrendingUp}
-          href="/planes"
+          href="/plans"
           prefetch={prefetch}
         />
 
@@ -69,7 +69,7 @@ const DashboardContent = ({ overview, prefetch }: Props) => {
           } registrados`}
           tone={collections.collected > 0 ? "success" : "neutral"}
           icon={HandCoins}
-          href="/recaudacion"
+          href="/revenue"
           prefetch={prefetch}
         />
 
@@ -85,7 +85,7 @@ const DashboardContent = ({ overview, prefetch }: Props) => {
           }
           tone={overdue.storeCount > 0 ? "danger" : "success"}
           icon={TriangleAlert}
-          href="/mora"
+          href="/overdue"
           prefetch={prefetch}
         />
       </div>

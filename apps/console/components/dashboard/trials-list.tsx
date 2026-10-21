@@ -18,7 +18,7 @@ export const trialsSection = (summary?: TrialSummary) => ({
       : summary
         ? `${summary.active} en prueba`
         : undefined,
-  href: "/tiendas",
+  href: "/stores",
   hrefLabel: "Ver tiendas",
 });
 
@@ -52,7 +52,7 @@ const TrialsList = ({ rows, prefetch }: Props) => {
       {rows.map((row: TrialEndingRow) => (
         <li key={row.storeUuid}>
           <Link
-            href={`/tiendas/${row.storeUuid}`}
+            href={`/stores/${row.storeUuid}`}
             prefetch={prefetch}
             className="flex items-center justify-between gap-4 py-2.5 transition-colors hover:bg-superficie-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
           >

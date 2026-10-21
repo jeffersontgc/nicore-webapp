@@ -77,7 +77,7 @@ const UserMenu = () => {
 
           <div className="p-1.5">
             <Link
-              href="/config"
+              href="/settings"
               role="menuitem"
               onClick={() => setIsOpen(false)}
               className="flex h-10 items-center gap-2.5 rounded-campo px-2.5 text-sm text-texto transition-colors hover:bg-superficie-2"

@@ -12,7 +12,7 @@ export const GROWTH_MONTHS = 12;
 export const GROWTH_SECTION = {
   title: "Evolución",
   description: `Cobrado en los últimos ${GROWTH_MONTHS} meses`,
-  href: "/reportes",
+  href: "/reports",
 } as const;
 
 const MONTH_LABEL = [

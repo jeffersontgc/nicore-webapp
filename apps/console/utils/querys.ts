@@ -258,7 +258,7 @@ export const CREATE_STORE = gql`
 // ─── Cobranza ───────────────────────────────────────────────────────────────
 
 /**
- * Todos los cargos, de todas las tiendas. Es la pantalla de `/cobranza`.
+ * Todos los cargos, de todas las tiendas. Es la pantalla de `/billing`.
  *
  * `totalPending` viene del backend y suma **todo el filtro**, no la página:
  * sumar lo que se ve en pantalla daría el total de veinte filas.
