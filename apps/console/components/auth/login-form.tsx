@@ -32,7 +32,9 @@ const LoginFormFields = () => {
       window.location.assign("/dashboard");
     } catch (failure) {
       setError(
-        failure instanceof Error ? failure.message : "No se pudo iniciar sesión.",
+        failure instanceof Error
+          ? failure.message
+          : "No se pudo iniciar sesión.",
       );
       setIsSubmitting(false);
     }
@@ -111,8 +113,12 @@ const LoginFormFields = () => {
           />
           <button
             type="button"
-            onClick={(): void => setShowPassword((value: boolean): boolean => !value)}
-            aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
+            onClick={(): void =>
+              setShowPassword((value: boolean): boolean => !value)
+            }
+            aria-label={
+              showPassword ? "Ocultar contraseña" : "Mostrar contraseña"
+            }
             className="absolute inset-y-0 right-0 flex items-center px-3.5 text-tenue transition-colors hover:text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
           >
             {showPassword ? (
@@ -131,10 +137,6 @@ const LoginFormFields = () => {
       >
         {isSubmitting ? "Entrando…" : "Entrar"}
       </button>
-
-      <p className="text-center text-xs text-tenue">
-        ¿Sos dueño o vendedor de una tienda? Entrá por la aplicación de tienda.
-      </p>
     </form>
   );
 };
