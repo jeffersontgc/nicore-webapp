@@ -15,6 +15,7 @@ import {
   fetchCustomers,
   fetchParkedSale,
   fetchParkedSales,
+  fetchPosInvoicing,
   fetchPaymentMethods,
   fetchPosSettings,
   openCashSession,
@@ -27,6 +28,7 @@ import {
   type ParkedSale,
   type PaymentMethod,
   type PosCustomer,
+  type PosInvoicing,
   type SaleReceipt,
 } from "@nicore/data";
 import { LogOut, TriangleAlert } from "lucide-react";
@@ -55,6 +57,8 @@ import {
   OpenRegisterDialog,
 } from "@/components/pos/shift-dialogs";
 import Logo from "@/components/layout/logo";
+import SaleDocumentPrintPortal from "@/components/sale-document/sale-document-print-portal";
+import { usePrintSaleDocument } from "@/hooks/use-print-sale-document";
 import { useShell } from "@/components/layout/shell-provider";
 import useDebounce from "@/hooks/useDebounce";
 import { formatCordobas, formatQuantity, formatTime } from "@/lib/pos-visual";
@@ -128,6 +132,7 @@ const PosView = () => {
 
   // ─── Turno ──────────────────────────────────────────────────────────────
   const [session, setSession] = React.useState<CashSession | null>(null);
+  const [invoicing, setInvoicing] = React.useState<PosInvoicing | null>(null);
   const [isShiftResolved, setIsShiftResolved] = React.useState<boolean>(false);
   const [summary, setSummary] = React.useState<CashSessionSummary | null>(null);
 
@@ -191,6 +196,7 @@ const PosView = () => {
         loadedRegisters,
         openShift,
         parkedSales,
+        loadedInvoicing,
       ] = await Promise.all([
         fetchCategories(store.uuid).catch(() => []),
         fetchPaymentMethods(store.uuid).catch(() => []),
@@ -198,6 +204,8 @@ const PosView = () => {
         fetchCashRegisters(store.uuid).catch(() => []),
         fetchCashSession(store.uuid, branch.uuid).catch(() => null),
         fetchParkedSales(store.uuid).catch(() => []),
+        // Si falla, la factura queda deshabilitada; el ticket sigue funcionando.
+        fetchPosInvoicing(store.uuid, branch.uuid).catch(() => null),
       ]);
       if (!active) return;
       setCategories(loadedCategories);
@@ -206,6 +214,7 @@ const PosView = () => {
       setRegisters(loadedRegisters);
       setSession(openShift);
       setParked(parkedSales);
+      setInvoicing(loadedInvoicing);
       setIsShiftResolved(true);
     })();
 
@@ -436,6 +445,13 @@ const PosView = () => {
   );
   const customer = customers.find((c) => c.uuid === customerUuid) ?? null;
 
+  const {
+    job: printJob,
+    isLoading: isPrinting,
+    printSale,
+    clearJob: clearPrintJob,
+  } = usePrintSaleDocument(store?.uuid ?? null, notify);
+
   const saleInput = () => ({
     storeUuid: store?.uuid ?? "",
     branchUuid: branch?.uuid ?? "",
@@ -482,6 +498,9 @@ const PosView = () => {
             : [],
         creditAmount: choice.creditAmount > 0 ? choice.creditAmount : undefined,
         overLimitApproved: choice.overLimitApproved || undefined,
+        issueInvoice: choice.invoice ? true : undefined,
+        customerTaxId: choice.invoice?.customerTaxId,
+        customerName: choice.invoice?.customerName,
       });
 
       setReceipt(issued);
@@ -855,6 +874,7 @@ const PosView = () => {
           itemCount={pieces}
           methods={methods}
           customer={customer}
+          invoicing={invoicing}
           onClose={() => setPanel(null)}
           onCharge={(choice) => void charge(choice)}
           isBusy={isBusy}
@@ -862,11 +882,22 @@ const PosView = () => {
         />
       ) : null}
 
+      {printJob ? (
+        <SaleDocumentPrintPortal
+          key={printJob.id}
+          document={printJob.document}
+          format={printJob.format}
+          onDone={clearPrintJob}
+        />
+      ) : null}
+
       {panel === "receipt" && receipt ? (
         <ReceiptDialog
           receipt={receipt}
           onCancelSale={() => void cancelLast()}
+          onPrint={(format) => void printSale(receipt.uuid, format)}
           isBusy={isBusy}
+          isPrinting={isPrinting}
           onClose={() => {
             setPanel(null);
             setReceipt(null);

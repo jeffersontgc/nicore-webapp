@@ -3,6 +3,7 @@
 import React from "react";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery } from "@apollo/client/react";
+import { getRucError, normalizeRuc } from "@nicore/data";
 
 import Button from "@/components/ui/button";
 import Card from "@/components/ui/card";
@@ -108,6 +109,8 @@ const StoreForm = () => {
     (value: string | boolean): void =>
       setForm((prev: FormState) => ({ ...prev, [field]: value }));
 
+  const taxIdError: string | null = getRucError(form.taxId);
+
   const missing: boolean = REQUIRED.some(
     (f) => String(form[f]).trim() === "",
   );
@@ -121,7 +124,7 @@ const StoreForm = () => {
   ): Promise<void> => {
     event.preventDefault();
     setTouched(true);
-    if (missing) return;
+    if (missing || taxIdError) return;
 
     const input: CreateStoreInput = {
       ownerFirstname: form.ownerFirstname.trim(),
@@ -131,7 +134,7 @@ const StoreForm = () => {
       ownerPhone: form.ownerPhone.trim() || undefined,
       name: form.name.trim(),
       legalName: form.legalName.trim() || undefined,
-      taxId: form.taxId.trim() || undefined,
+      taxId: normalizeRuc(form.taxId) || undefined,
       email: form.email.trim() || undefined,
       phone: form.phone.trim() || undefined,
       address: form.address.trim() || undefined,
@@ -258,7 +261,8 @@ const StoreForm = () => {
             label="RUC o cédula"
             value={form.taxId}
             onChange={(e) => set("taxId")(e.target.value)}
-            helper="Opcional"
+            error={touched ? (taxIdError ?? undefined) : undefined}
+            helper="Opcional. 14 caracteres; los guiones se quitan solos."
           />
           <TextField
             label="Teléfono"
@@ -423,7 +427,7 @@ const StoreForm = () => {
           type="submit"
           loading={saving}
           loadingText="Creando la tienda…"
-          disabled={touched && missing}
+          disabled={touched && (missing || taxIdError !== null)}
         >
           Crear tienda
         </Button>

@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { getRucError, resolveRucForSubmit } from "@nicore/data";
 import type {
   SupplierProfile,
   SupplierStatus,
@@ -99,7 +100,8 @@ const SupplierForm = ({
     type === "BUSINESS"
       ? businessName.trim()
       : [firstname, lastname].filter(Boolean).join(" ").trim();
-  const canSave = name.length > 0;
+  const taxIdError = getRucError(taxId, supplier?.taxId ?? null);
+  const canSave = name.length > 0 && taxIdError === null;
 
   const days = Math.max(0, Math.round(toNumber(terms)));
 
@@ -126,7 +128,7 @@ const SupplierForm = ({
                 firstname: firstname.trim(),
                 lastname: lastname.trim(),
                 supplierCode: supplierCode.trim(),
-                taxId: taxId.trim(),
+                taxId: resolveRucForSubmit(taxId, supplier?.taxId ?? null),
                 email: email.trim(),
                 phone: phone.trim(),
                 paymentTermsDays: days,
@@ -262,8 +264,15 @@ const SupplierForm = ({
               value={taxId}
               onChange={(e) => setTaxId(e.target.value)}
               autoComplete="off"
+              aria-invalid={taxIdError ? true : undefined}
+              aria-describedby={taxIdError ? "prv-tax-error" : undefined}
               className={`cifra ${FIELD}`}
             />
+            {taxIdError ? (
+              <p id="prv-tax-error" className="mt-1.5 text-sm font-medium text-error">
+                {taxIdError}
+              </p>
+            ) : null}
           </div>
           {!isEditing ? (
             <div>

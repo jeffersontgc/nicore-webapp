@@ -9,9 +9,15 @@ import {
 } from "@nicore/data";
 import { TriangleAlert } from "lucide-react";
 
+import BranchInvoicingFields from "@/components/settings/branch-invoicing-fields";
 import Button from "@/components/ui/button";
 import Modal from "@/components/ui/modal";
 import TextField from "@/components/ui/text-field";
+import {
+  mapInvoicingError,
+  useBranchInvoicingForm,
+  type InvoicingFieldErrors,
+} from "@/hooks/use-branch-invoicing-form";
 
 interface Props {
   /** Ausente para dar de alta; presente para editar. */
@@ -40,11 +46,14 @@ const BranchDialog = ({ branch, storeUuid, onClose, onDone }: Props) => {
   const [phone, setPhone] = React.useState<string>(branch?.phone ?? "");
   const [isSaving, setIsSaving] = React.useState<boolean>(false);
   const [error, setError] = React.useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = React.useState<InvoicingFieldErrors>({});
+  const invoicing = useBranchInvoicingForm(branch);
 
   const isInvalid: boolean = name.trim().length < 2 || code.trim().length < 2;
 
   const handleSubmit = async (): Promise<void> => {
     setError(null);
+    setFieldErrors({});
     setIsSaving(true);
 
     try {
@@ -55,6 +64,7 @@ const BranchDialog = ({ branch, storeUuid, onClose, onDone }: Props) => {
             code: code.trim(),
             address: address.trim(),
             phone: phone.trim(),
+            ...invoicing.buildPatch(),
           })
         : await createBranch({
             storeUuid,
@@ -66,11 +76,13 @@ const BranchDialog = ({ branch, storeUuid, onClose, onDone }: Props) => {
 
       if (result.status === "ok") onDone();
     } catch (failure) {
-      setError(
+      const message =
         failure instanceof Error
           ? failure.message
-          : "No se pudo guardar la sucursal.",
-      );
+          : "No se pudo guardar la sucursal.";
+      const mapped = isEditing ? mapInvoicingError(message) : null;
+      if (mapped) setFieldErrors(mapped);
+      else setError(message);
       setIsSaving(false);
     }
   };
@@ -145,6 +157,18 @@ const BranchDialog = ({ branch, storeUuid, onClose, onDone }: Props) => {
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
         />
+
+        {isEditing ? (
+          <BranchInvoicingFields
+            series={invoicing.series}
+            authorizationNumber={invoicing.authorizationNumber}
+            authorizationDate={invoicing.authorizationDate}
+            errors={fieldErrors}
+            onSeriesChange={invoicing.setSeries}
+            onAuthorizationNumberChange={invoicing.setAuthorizationNumber}
+            onAuthorizationDateChange={invoicing.setAuthorizationDate}
+          />
+        ) : null}
       </div>
     </Modal>
   );

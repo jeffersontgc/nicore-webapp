@@ -3,6 +3,7 @@ import Link from "next/link";
 import {
   Building2,
   ChevronRight,
+  Landmark,
   MonitorSmartphone,
   Palette,
   Store,
@@ -39,6 +40,12 @@ const SECTIONS: Section[] = [
     detail:
       "Nombre, razón social, RUC y cómo opera: si se fía, con qué límite y si se comisiona.",
     icon: Store,
+  },
+  {
+    href: "/settings/fiscal-profile",
+    label: "Perfil fiscal",
+    detail: "Régimen ante la DGI, categoría, retenciones y municipio.",
+    icon: Landmark,
   },
   {
     href: "/settings/branches",

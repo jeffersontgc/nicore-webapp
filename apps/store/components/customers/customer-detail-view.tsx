@@ -24,6 +24,7 @@ import {
   MapPin,
   Pencil,
   Plus,
+  Printer,
   Receipt,
   Scale,
   Wallet,
@@ -36,6 +37,8 @@ import CustomerForm from "@/components/customers/customer-form";
 import DueDateDialog from "@/components/customers/due-date-dialog";
 import PaymentDialog from "@/components/customers/payment-dialog";
 import { useShell } from "@/components/layout/shell-provider";
+import { usePrintSaleDocument } from "@/hooks/use-print-sale-document";
+import SaleDocumentPrintPortal from "@/components/sale-document/sale-document-print-portal";
 import Button from "@/components/ui/button";
 import Card from "@/components/ui/card";
 import EmptyState from "@/components/ui/empty-state";
@@ -50,12 +53,18 @@ import {
   CUSTOMER_STATUS,
   CUSTOMER_TYPE,
   debtState,
+  getSaleStatusChip,
   dueState,
   formatDate,
   formatDateTime,
   paymentHabit,
   timeAgo,
 } from "@/lib/customer-labels";
+
+const SaleStatusChip = ({ status }: { status: string }) => {
+  const chip = getSaleStatusChip(status);
+  return chip ? <StatusChip tone={chip.tone} label={chip.label} /> : null;
+};
 
 const errorText = (error: unknown): string =>
   error instanceof Error ? error.message : "No se pudo completar la operación.";
@@ -168,6 +177,13 @@ const CustomerDetailView = ({ uuid }: { uuid: string }) => {
     setToast(message);
     window.setTimeout(() => setToast(null), 5000);
   };
+
+  const {
+    job: printJob,
+    isLoading: isPrinting,
+    printSale,
+    clearJob: clearPrintJob,
+  } = usePrintSaleDocument(store?.uuid ?? null, notify);
 
   const run = async (
     action: () => Promise<{ message: string | null }>,
@@ -335,7 +351,10 @@ const CustomerDetailView = ({ uuid }: { uuid: string }) => {
       header: "Venta",
       render: (row) => (
         <div className="min-w-0">
-          <p className="cifra font-medium text-texto">{row.saleNumber}</p>
+          <p className="flex flex-wrap items-center gap-2">
+            <span className="cifra font-medium text-texto">{row.saleNumber}</span>
+            <SaleStatusChip status={row.status} />
+          </p>
           <p className="truncate text-xs text-tenue">
             {[row.branchName, row.sellerName].filter(Boolean).join(" · ") ||
               "—"}
@@ -367,7 +386,9 @@ const CustomerDetailView = ({ uuid }: { uuid: string }) => {
       header: "Se le fió",
       align: "right",
       render: (row) =>
-        row.creditAmount > 0 ? (
+        row.status === "CANCELLED" ? (
+          <span className="text-xs text-tenue">—</span>
+        ) : row.creditAmount > 0 ? (
           <b className="cifra font-semibold whitespace-nowrap text-aviso">
             <Money amount={row.creditAmount} />
           </b>
@@ -384,6 +405,23 @@ const CustomerDetailView = ({ uuid }: { uuid: string }) => {
           <Money amount={row.total} />
         </b>
       ),
+    },
+    {
+      key: "reimprimir",
+      header: "Comprobante",
+      align: "right",
+      render: (row) =>
+        row.status === "DRAFT" ? null : (
+          <Button
+            size="md"
+            variant="ghost"
+            disabled={isPrinting}
+            onClick={() => void printSale(row.uuid, "80mm")}
+          >
+            <Printer size={16} aria-hidden="true" />
+            Reimprimir
+          </Button>
+        ),
     },
   ];
 
@@ -504,6 +542,15 @@ const CustomerDetailView = ({ uuid }: { uuid: string }) => {
           }
         />
       </div>
+
+      {printJob ? (
+        <SaleDocumentPrintPortal
+          key={printJob.id}
+          document={printJob.document}
+          format={printJob.format}
+          onDone={clearPrintJob}
+        />
+      ) : null}
 
       {toast ? (
         <p

@@ -25,6 +25,11 @@ export interface Branch {
   phone: string | null;
   status: "ACTIVE" | "INACTIVE";
   isMain: boolean;
+  /** `null` = sin serie: la sucursal no puede facturar. */
+  invoiceSeries: string | null;
+  dgiAuthorizationNumber: string | null;
+  /** `YYYY-MM-DD`. */
+  dgiAuthorizationDate: string | null;
   settings: BranchSettings | null;
 }
 
@@ -42,6 +47,9 @@ const BRANCH_FIELDS = `
   phone
   status
   isMain
+  invoiceSeries
+  dgiAuthorizationNumber
+  dgiAuthorizationDate
   settings {
     uuid
     allowNegativeStock
@@ -80,6 +88,12 @@ export interface UpdateBranchInput {
   code?: string;
   address?: string;
   phone?: string;
+  /** Ausente = no tocar; "" = quitar (solo si no emitió facturas). */
+  invoiceSeries?: string;
+  /** Ausente = no tocar; "" = quitar. */
+  dgiAuthorizationNumber?: string;
+  /** Ausente = no tocar; `null` = quitar; `YYYY-MM-DD`. */
+  dgiAuthorizationDate?: string | null;
 }
 
 export const updateBranch = (

@@ -2,12 +2,13 @@
 
 import React from "react";
 import type { ParkedSale, SaleReceipt } from "@nicore/data";
-import { Check, TriangleAlert } from "lucide-react";
+import { Check, Printer, TriangleAlert } from "lucide-react";
 
 import Button from "@/components/ui/button";
 import Modal from "@/components/ui/modal";
 import Money from "@/components/ui/money";
 import type { Discount } from "@/components/pos/cart-panel";
+import type { PrintFormat } from "@/components/sale-document/sale-document-print.helpers";
 import { customerName, formatCordobas, formatTime } from "@/lib/pos-visual";
 
 const parseAmount = (text: string): number =>
@@ -261,7 +262,10 @@ interface ReceiptProps {
   receipt: SaleReceipt;
   onClose: () => void;
   onCancelSale: () => void;
+  /** Ausente (vista previa de ajustes): no se ofrece imprimir. */
+  onPrint?: (format: PrintFormat) => void;
   isBusy: boolean;
+  isPrinting?: boolean;
 }
 
 /**
@@ -279,10 +283,16 @@ export const ReceiptDialog = ({
   receipt,
   onClose,
   onCancelSale,
+  onPrint,
   isBusy,
+  isPrinting = false,
 }: ReceiptProps) => (
   <Modal
-    title="Venta registrada"
+    title={
+      receipt.documentType === "INVOICE"
+        ? "Factura registrada"
+        : "Venta registrada"
+    }
     subtitle={receipt.saleNumber}
     badge={
       <span className="grid h-8 w-8 place-items-center rounded-full bg-exito/15 text-exito">
@@ -295,6 +305,27 @@ export const ReceiptDialog = ({
         <Button variant="ghost" onClick={onCancelSale} disabled={isBusy}>
           Anular
         </Button>
+        {onPrint ? (
+          <>
+            <Button
+              variant="secondary"
+              onClick={() => onPrint("letter")}
+              disabled={isBusy || isPrinting}
+            >
+              Imprimir en carta
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() => onPrint("80mm")}
+              disabled={isBusy}
+              loading={isPrinting}
+              loadingText="Preparando…"
+            >
+              <Printer size={16} aria-hidden="true" />
+              Imprimir
+            </Button>
+          </>
+        ) : null}
         <Button onClick={onClose} disabled={isBusy}>
           Siguiente venta
         </Button>
@@ -302,6 +333,15 @@ export const ReceiptDialog = ({
     }
   >
     <div className="space-y-4">
+      {receipt.documentType === "INVOICE" ? (
+        <p className="rounded-campo bg-superficie-2 px-3.5 py-3 text-[13.5px] text-tenue">
+          <b className="font-semibold text-texto">
+            {receipt.customerName ?? "Consumidor final"}
+          </b>
+          {receipt.customerTaxId ? ` · RUC ${receipt.customerTaxId}` : null}
+        </p>
+      ) : null}
+
       {receipt.changeTotal > 0 ? (
         <div className="rounded-campo bg-superficie-2 px-4 py-4 text-center">
           <p className="text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase">

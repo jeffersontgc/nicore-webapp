@@ -210,7 +210,7 @@ Dos cosas de esas funciones que conviene saber al usarlas:
   cuál falló.
 
 `pos.ts` y `cash.ts` son los dos módulos del mostrador. `pos.ts` cubre la venta
-—`fetchCatalog`, `createSale`, `parkSale`, `cancelSale`, y el turno visto desde
+—`fetchCatalog`, `createSale`, `parkSale`, `cancelSale`, `fetchPosInvoicing` (¿puede la sucursal facturar?), `fetchSaleDocument` (el comprobante para imprimir y reimprimir), y el turno visto desde
 el punto de venta—; `cash.ts` cubre lo que se revisa después —`fetchCashShifts`,
 `fetchCashMovements`— y el alta de cajas registradoras.
 

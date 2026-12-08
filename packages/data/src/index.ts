@@ -600,6 +600,8 @@ export {
   openCashSession,
   parkSale,
   registerCashMovement,
+  fetchPosInvoicing,
+  fetchSaleDocument,
 } from "./pos";
 export type {
   CashRegisterOption,
@@ -611,6 +613,13 @@ export type {
   ParkedSale,
   PaymentMethod,
   PosCustomer,
+  PosInvoicing,
+  SaleDocument,
+  SaleDocumentIssuer,
+  SaleDocumentLine,
+  SaleDocumentPayment,
+  SaleDocumentTax,
+  SaleDocumentType,
   SaleItemInput,
   SaleReceipt,
 } from "./pos";
@@ -656,3 +665,25 @@ export {
   type SearchKind,
   type SearchResults,
 } from "./search";
+
+export {
+  fetchStoreFiscalProfile,
+  updateStoreFiscalProfile,
+} from "./fiscal-profile";
+export type {
+  FiscalRegime,
+  StoreFiscalProfile,
+  TaxpayerPersonType,
+  TaxpayerSize,
+  UpdateStoreFiscalProfileInput,
+} from "./fiscal-profile";
+
+export {
+  RUC_FORMAT_MESSAGE,
+  getRucError,
+  inferPersonTypeFromRuc,
+  isValidRuc,
+  normalizeRuc,
+  resolveRucForSubmit,
+} from "./ruc";
+export type { RucPersonType } from "./ruc";

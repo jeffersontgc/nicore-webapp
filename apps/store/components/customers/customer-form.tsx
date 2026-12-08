@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { getRucError, resolveRucForSubmit } from "@nicore/data";
 import type {
   CustomerProfile,
   CustomerStatus,
@@ -98,6 +99,8 @@ const CustomerForm = ({
     String(defaultCreditLimit),
   );
 
+  const taxIdError = getRucError(taxId, customer?.taxId ?? null);
+
   const name =
     type === "BUSINESS"
       ? businessName.trim()
@@ -126,7 +129,7 @@ const CustomerForm = ({
                 lastname: lastname.trim(),
                 businessName: businessName.trim(),
                 identityDocument: document.trim(),
-                taxId: taxId.trim(),
+                taxId: resolveRucForSubmit(taxId, customer?.taxId ?? null),
                 email: email.trim(),
                 phone: phone.trim(),
                 status,
@@ -135,7 +138,7 @@ const CustomerForm = ({
                 creditLimit: Math.max(0, toNumber(creditLimit)),
               })
             }
-            disabled={name.length === 0}
+            disabled={name.length === 0 || taxIdError !== null}
             loading={isBusy}
             loadingText="Guardando…"
           >
@@ -280,8 +283,15 @@ const CustomerForm = ({
               onChange={(e) => setTaxId(e.target.value)}
               autoComplete="off"
               placeholder="Solo si pide factura"
+              aria-invalid={taxIdError ? true : undefined}
+              aria-describedby={taxIdError ? "cli-tax-error" : undefined}
               className={`cifra ${FIELD}`}
             />
+            {taxIdError ? (
+              <p id="cli-tax-error" className="mt-1.5 text-sm font-medium text-error">
+                {taxIdError}
+              </p>
+            ) : null}
           </div>
         </div>
 
