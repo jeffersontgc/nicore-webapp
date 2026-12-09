@@ -82,9 +82,7 @@ const MovementBook = ({ movements }: { movements: CashMovement[] }) => {
         <div className="min-w-0">
           <p className="truncate text-texto">{row.description ?? "—"}</p>
           {row.reference ? (
-            <p className="cifra truncate text-xs text-tenue">
-              {row.reference}
-            </p>
+            <p className="cifra truncate text-xs text-tenue">{row.reference}</p>
           ) : null}
         </div>
       ),
@@ -115,7 +113,7 @@ const MovementBook = ({ movements }: { movements: CashMovement[] }) => {
         return (
           <b
             className={`cifra font-semibold whitespace-nowrap ${
-              effect < 0 ? "text-error" : "text-exito"
+              effect < 0 ? "text-error-texto" : "text-exito-texto"
             }`}
           >
             {effect < 0 ? "− " : "+ "}

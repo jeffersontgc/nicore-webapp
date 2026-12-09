@@ -267,7 +267,7 @@ const ProductDetailView = ({ uuid }: { uuid: string }) => {
         }
         return (
           <b
-            className={`cifra font-semibold ${gain < 0 ? "text-error" : "text-texto"}`}
+            className={`cifra font-semibold ${gain < 0 ? "text-error-texto" : "text-texto"}`}
           >
             {gain.toFixed(1)} %
           </b>
@@ -383,7 +383,7 @@ const ProductDetailView = ({ uuid }: { uuid: string }) => {
                 onChange={(e) => void changeCategory(e.target.value)}
                 disabled={isBusy}
                 aria-label="Categoría del producto"
-                className="h-10 rounded-campo border border-borde bg-superficie-2 px-3 text-sm text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                className="h-[38px] max-sm:h-11 pointer-coarse:h-11 rounded-campo border border-borde bg-superficie px-3 text-[13px] max-sm:text-base pointer-coarse:text-base text-texto focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden"
               >
                 <option value="">Sin categoría</option>
                 {categories.map((category) => (

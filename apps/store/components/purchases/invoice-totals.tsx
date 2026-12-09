@@ -87,7 +87,7 @@ const InvoiceTotalsPanel = ({
             placeholder="0.00"
             aria-invalid={isAdjustmentValid ? undefined : true}
             aria-describedby={isAdjustmentValid ? undefined : ADJUSTMENT_ERROR_ID}
-            className="cifra h-11 w-full rounded-campo border border-borde bg-superficie-2 px-3 text-right text-[15px] text-texto placeholder:text-tenue focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+            className="cifra h-[38px] max-sm:h-11 pointer-coarse:h-11 w-full rounded-campo border border-borde bg-superficie px-3 text-right text-[13px] max-sm:text-base pointer-coarse:text-base text-texto placeholder:text-tenue-2 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden"
           />
           {isAdjustmentValid ? (
             <p className="mt-1.5 text-xs text-tenue">
@@ -97,7 +97,7 @@ const InvoiceTotalsPanel = ({
           ) : (
             <p
               id={ADJUSTMENT_ERROR_ID}
-              className="mt-1.5 text-sm font-medium text-error"
+              className="mt-1.5 text-sm font-medium text-error-texto"
             >
               El ajuste no puede pasar de C${" "}
               {MAX_VAT_ROUNDING_ADJUSTMENT.toFixed(2)}. Si la diferencia es

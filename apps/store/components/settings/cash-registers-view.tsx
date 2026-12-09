@@ -11,6 +11,7 @@ import { Calculator, TriangleAlert } from "lucide-react";
 
 import { useShell } from "@/components/layout/shell-provider";
 import Button from "@/components/ui/button";
+import PageHeader from "@/components/ui/page-header";
 import EmptyState from "@/components/ui/empty-state";
 import ErrorNote from "@/components/ui/error-note";
 import Modal from "@/components/ui/modal";
@@ -36,11 +37,7 @@ interface FormProps {
   /** Si viene, se edita; si no, se crea. */
   register: CashRegister | null;
   onClose: () => void;
-  onSave: (values: {
-    branchUuid: string;
-    name: string;
-    code: string;
-  }) => void;
+  onSave: (values: { branchUuid: string; name: string; code: string }) => void;
   isBusy: boolean;
   error: string | null;
 }
@@ -116,7 +113,7 @@ const RegisterDialog = ({
             value={branchUuid}
             onChange={(e) => setBranchUuid(e.target.value)}
             disabled={isEditing}
-            className="h-12 w-full rounded-campo border border-borde bg-superficie-2 px-3.5 text-[15px] text-texto disabled:opacity-60 focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+            className="h-11 sm:h-[38px] w-full rounded-campo border border-borde bg-superficie px-3.5 text-[15px] text-texto disabled:opacity-60 focus:border-violeta focus:outline-none focus:ring-[3px] focus:ring-violeta-suave"
           >
             {branches.map((b) => (
               <option key={b.uuid} value={b.uuid}>
@@ -140,7 +137,7 @@ const RegisterDialog = ({
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Por ejemplo: Caja principal"
-            className="h-12 w-full rounded-campo border border-borde bg-superficie-2 px-3.5 text-base text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+            className="h-11 sm:h-[38px] w-full rounded-campo border border-borde bg-superficie px-3.5 text-base sm:text-[13px] text-texto placeholder:text-tenue-2 focus:border-violeta focus:outline-none focus:ring-[3px] focus:ring-violeta-suave"
           />
         </div>
 
@@ -160,7 +157,7 @@ const RegisterDialog = ({
               setCodeTouched(true);
               setCode(e.target.value.toUpperCase());
             }}
-            className="cifra h-12 w-full rounded-campo border border-borde bg-superficie-2 px-3.5 text-base text-texto focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+            className="cifra h-11 sm:h-[38px] w-full rounded-campo border border-borde bg-superficie px-3.5 text-base sm:text-[13px] text-texto focus:border-violeta focus:outline-none focus:ring-[3px] focus:ring-violeta-suave"
           />
           <p className="mt-1.5 text-xs text-tenue">
             Único dentro de la sucursal. Sale en los reportes, así que conviene
@@ -171,7 +168,7 @@ const RegisterDialog = ({
         {error ? (
           <p
             role="alert"
-            className="flex items-start gap-2.5 rounded-campo border border-error/30 bg-error/10 px-3.5 py-3 text-sm font-medium text-error"
+            className="flex items-start gap-2.5 rounded-campo border border-error/30 bg-error-suave px-3.5 py-3 text-sm font-medium text-error-texto"
           >
             <TriangleAlert
               size={17}
@@ -369,30 +366,24 @@ const CashRegistersView = () => {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight text-texto">
-            Cajas
-          </h1>
-          <p className="text-sm text-tenue">
-            Cajas registradoras por sucursal. Sin al menos una activa, el punto
-            de venta no puede abrir turno.
-          </p>
-        </div>
-
-        {isOwner ? (
-          <Button
-            size="md"
-            onClick={() => {
-              setEditing(null);
-              setDialogError(null);
-              setIsDialogOpen(true);
-            }}
-          >
-            Nueva caja
-          </Button>
-        ) : null}
-      </header>
+      <PageHeader
+        title="Cajas"
+        description="Cajas registradoras por sucursal. Sin al menos una activa, el punto de venta no puede abrir turno."
+        actions={
+          isOwner ? (
+            <Button
+              size="md"
+              onClick={() => {
+                setEditing(null);
+                setDialogError(null);
+                setIsDialogOpen(true);
+              }}
+            >
+              Nueva caja
+            </Button>
+          ) : null
+        }
+      />
 
       {loadError ? (
         <ErrorNote message={loadError} onRetry={() => void reload()} />

@@ -7,12 +7,15 @@ import {
   type MovementType,
 } from "@nicore/data";
 import { DateRangeField } from "@nicore/ui";
-import { BookOpen, Search } from "lucide-react";
+import { BookOpen } from "lucide-react";
 
 import { useShell } from "@/components/layout/shell-provider";
 import EmptyState from "@/components/ui/empty-state";
+import SearchField from "@/components/ui/search-field";
+import PageHeader from "@/components/ui/page-header";
 import ErrorNote from "@/components/ui/error-note";
 import Money from "@/components/ui/money";
+import Select from "@/components/ui/select";
 import Section from "@/components/ui/section";
 import StatusChip from "@/components/ui/status-chip";
 import Table, { type Column } from "@/components/ui/table";
@@ -27,9 +30,6 @@ import {
 
 const errorText = (error: unknown): string =>
   error instanceof Error ? error.message : "No se pudo cargar el libro.";
-
-const FIELD =
-  "h-12 w-full rounded-campo border border-borde bg-superficie-2 px-3.5 text-[15px] text-texto focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta";
 
 /**
  * El libro de inventario.
@@ -179,7 +179,7 @@ const LedgerView = () => {
       render: (row) => (
         <b
           className={`cifra font-semibold whitespace-nowrap ${
-            row.quantity < 0 ? "text-error" : "text-exito"
+            row.quantity < 0 ? "text-error-texto" : "text-exito-texto"
           }`}
         >
           {signedQuantity(row.quantity)}
@@ -228,15 +228,10 @@ const LedgerView = () => {
 
   return (
     <div className="space-y-6">
-      <header className="space-y-1">
-        <h1 className="text-2xl font-bold tracking-tight text-texto">
-          Movimientos
-        </h1>
-        <p className="text-sm text-tenue">
-          Todo lo que entró y salió, con el documento que lo originó y quién lo
-          hizo.
-        </p>
-      </header>
+      <PageHeader
+        title="Movimientos"
+        description="Todo lo que entró y salió, con el documento que lo originó y quién lo hizo."
+      />
 
       {loadError ? <ErrorNote message={loadError} /> : null}
 
@@ -250,52 +245,42 @@ const LedgerView = () => {
         flush
       >
         <div className="grid gap-2.5 border-b border-borde p-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_170px_180px_190px]">
-          <div className="relative min-w-0">
-            <Search
-              size={18}
-              aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-tenue"
-            />
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              autoComplete="off"
-              placeholder="Buscar producto o SKU…"
-              aria-label="Buscar en el libro"
-              className="h-12 w-full rounded-campo border border-borde bg-superficie-2 pr-3 pl-11 text-base text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-            />
-          </div>
+          <SearchField
+            label="Buscar en el libro"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            onClear={() => setSearch("")}
+            placeholder="Buscar producto o SKU…"
+          />
 
-          <select
+          <Select
+            label="Sucursal"
+            hideLabel
+            fieldSize="sm"
             value={branchUuid}
-            onChange={(e) => setBranchUuid(e.target.value)}
-            aria-label="Sucursal"
-            className={FIELD}
-          >
-            <option value="">Todas las sucursales</option>
-            {branches.map((branch) => (
-              <option key={branch.uuid} value={branch.uuid}>
-                {branch.name}
-              </option>
-            ))}
-          </select>
+            onChange={setBranchUuid}
+            placeholder="Todas las sucursales"
+            options={branches.map((branch) => ({
+              value: branch.uuid,
+              label: branch.name,
+            }))}
+          />
 
-          <select
+          <Select
+            label="Tipo de movimiento"
+            hideLabel
+            fieldSize="sm"
             value={movementType}
-            onChange={(e) => setMovementType(e.target.value as MovementType | "")}
-            aria-label="Tipo de movimiento"
-            className={FIELD}
-          >
-            <option value="">Todo lo que pasó</option>
-            {FILTERABLE_MOVEMENTS.map((type) => (
-              <option key={type} value={type}>
-                {MOVEMENT[type].label}
-              </option>
-            ))}
-          </select>
+            onChange={(value) => setMovementType(value as MovementType | "")}
+            placeholder="Todo lo que pasó"
+            options={FILTERABLE_MOVEMENTS.map((type) => ({
+              value: type,
+              label: MOVEMENT[type].label,
+            }))}
+          />
 
           <DateRangeField
+            size="toolbar"
             label="Cuándo"
             hideLabel
             from={from}

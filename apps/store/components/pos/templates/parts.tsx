@@ -2,7 +2,16 @@
 
 import React from "react";
 import type { CatalogItem, PosCustomer } from "@nicore/data";
-import { Pause, Search, ShoppingCart, Trash2 } from "lucide-react";
+import {
+  LoaderCircle,
+  Minus,
+  Pause,
+  Plus,
+  Search,
+  ShoppingCart,
+  TriangleAlert,
+  Trash2,
+} from "lucide-react";
 
 import type { CartLine, Discount } from "@/components/pos/cart-panel";
 import Money from "@/components/ui/money";
@@ -138,8 +147,8 @@ export const SearchBar = ({
       autoComplete="off"
       placeholder={placeholder}
       aria-label="Buscar un producto o escanear su código"
-      className={`w-full rounded-campo border border-borde bg-superficie-2 pr-3 pl-11 text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta ${
-        size === "lg" ? "h-14 text-lg" : "h-11 text-base"
+      className={`w-full rounded-campo border border-borde bg-superficie pr-3 pl-11 text-texto shadow-sm placeholder:text-tenue-2 focus:border-violeta focus:outline-none focus:ring-3 focus:ring-violeta-suave ${
+        size === "lg" ? "h-14 text-lg" : "h-12 text-base"
       }`}
     />
   </div>
@@ -160,7 +169,7 @@ export const CategoryChips = ({
 
   return (
     <div
-      className="flex gap-1.5 overflow-x-auto pb-0.5"
+      className="scroll-shadow-x flex gap-1.5 overflow-x-auto pb-0.5"
       role="group"
       aria-label="Categorías"
     >
@@ -170,10 +179,10 @@ export const CategoryChips = ({
           type="button"
           aria-pressed={value === c.uuid}
           onClick={() => onChange(c.uuid)}
-          className={`h-11 shrink-0 rounded-full border px-3.5 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
+          className={`h-12 shrink-0 rounded-campo border px-4 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
             value === c.uuid
-              ? "border-violeta bg-violeta text-sobre-violeta"
-              : "border-borde bg-superficie text-tenue hover:border-violeta/50 hover:text-texto"
+              ? "border-violeta bg-violeta-suave text-violeta-texto"
+              : "border-borde bg-superficie text-texto-2 shadow-sm hover:border-borde-3 hover:bg-superficie-2"
           }`}
         >
           {c.name}
@@ -218,16 +227,16 @@ export const CartLineRow = ({
   const sinMas = !allowsNegativeStock && line.quantity >= line.stock;
 
   const escalon = (
-    <div className="flex w-fit items-center gap-px rounded-full bg-superficie-2 p-0.5">
+    <div className="flex w-fit items-center gap-px rounded-campo border border-borde-2 bg-superficie-2 p-0.5">
       <button
         type="button"
         onClick={() => onQuantity(line.variantUuid, -1)}
         aria-label={`Uno menos de ${line.productName}`}
-        className="grid h-11 w-11 place-items-center rounded-full text-lg text-tenue transition-colors hover:bg-violeta-suave hover:text-violeta-texto focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-violeta"
+        className="grid h-12 w-12 place-items-center rounded-campo text-texto-2 transition-colors hover:bg-violeta-suave hover:text-violeta-texto focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-violeta"
       >
-        −
+        <Minus size={18} aria-hidden="true" />
       </button>
-      <span className="cifra min-w-7 text-center text-[15px] font-bold text-texto">
+      <span className="cifra min-w-8 text-center text-base font-bold text-texto">
         {formatQuantity(line.quantity)}
       </span>
       <button
@@ -239,9 +248,9 @@ export const CartLineRow = ({
             ? `No queda más ${line.productName}`
             : `Uno más de ${line.productName}`
         }
-        className="grid h-11 w-11 place-items-center rounded-full text-lg text-tenue transition-colors hover:bg-violeta-suave hover:text-violeta-texto focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-violeta disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
+        className="grid h-12 w-12 place-items-center rounded-campo text-texto-2 transition-colors hover:bg-violeta-suave hover:text-violeta-texto focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-violeta disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent"
       >
-        +
+        <Plus size={18} aria-hidden="true" />
       </button>
     </div>
   );
@@ -251,9 +260,9 @@ export const CartLineRow = ({
       type="button"
       onClick={() => onRemove(line.variantUuid)}
       aria-label={`Quitar ${line.productName}`}
-      className="grid h-11 w-11 shrink-0 place-items-center rounded-campo text-tenue transition-colors hover:bg-error/12 hover:text-error focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-violeta"
+      className="grid h-12 w-12 shrink-0 place-items-center rounded-campo text-tenue transition-colors hover:bg-error-suave hover:text-error-texto focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-violeta"
     >
-      <Trash2 size={16} aria-hidden="true" />
+      <Trash2 size={18} aria-hidden="true" />
     </button>
   );
 
@@ -266,7 +275,7 @@ export const CartLineRow = ({
       >
         {line.productName}
       </p>
-      <p className="cifra truncate text-[11.5px] text-tenue">
+      <p className="cifra truncate text-xs text-tenue">
         <Money amount={line.price} /> / {line.unit}
       </p>
     </>
@@ -282,7 +291,7 @@ export const CartLineRow = ({
    */
   if (!holgada) {
     return (
-      <li className="grid grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-2.5 border-b border-borde px-3.5 py-2 transition-colors hover:bg-superficie-2">
+      <li className="grid grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-2.5 border-b border-borde-2 px-3.5 py-2 transition-colors hover:bg-superficie-2">
         <Portrait categoryName={line.categoryName} isDark={isDark} size={36} />
 
         <div className="min-w-0">
@@ -301,7 +310,7 @@ export const CartLineRow = ({
   }
 
   return (
-    <li className="flex items-center gap-3 border-b border-borde px-4 py-3 transition-colors hover:bg-superficie-2">
+    <li className="flex items-center gap-3 border-b border-borde-2 px-4 py-3 transition-colors hover:bg-superficie-2">
       <Portrait categoryName={line.categoryName} isDark={isDark} size={44} />
 
       <div className="min-w-0 flex-1">{nombre}</div>
@@ -320,16 +329,13 @@ export const CartLineRow = ({
 /** El carrito vacío, dicho con lo que hay que hacer y no con un dibujo. */
 export const EmptyCart = ({ hint }: { hint: string }) => (
   <div className="px-6 py-12 text-center text-tenue">
-    <ShoppingCart
-      size={26}
-      strokeWidth={1.6}
-      aria-hidden="true"
-      className="mx-auto mb-2.5 text-tenue/50"
-    />
-    <p className="mb-1 text-base font-semibold text-texto">
+    <span className="mx-auto mb-3 grid h-11.5 w-11.5 place-items-center rounded-full bg-superficie-2 text-tenue">
+      <ShoppingCart size={22} strokeWidth={1.6} aria-hidden="true" />
+    </span>
+    <p className="mb-1 text-base font-semibold tracking-tight text-texto">
       El carrito está vacío
     </p>
-    <p className="text-[13.5px] leading-relaxed">{hint}</p>
+    <p className="mx-auto max-w-[46ch] text-[13.3px] leading-relaxed">{hint}</p>
   </div>
 );
 
@@ -351,8 +357,8 @@ export const CustomerPicker = ({
       value={value}
       onChange={(e) => onChange(e.target.value)}
       aria-label="Cliente de la venta"
-      className={`w-full appearance-none rounded-campo border border-borde bg-superficie-2 pr-9 pl-3.5 text-texto focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta ${
-        size === "lg" ? "h-12 text-base" : "h-11 text-sm"
+      className={`w-full appearance-none rounded-campo border border-borde bg-superficie pr-9 pl-3.5 text-texto shadow-sm focus:border-violeta focus:outline-none focus:ring-3 focus:ring-violeta-suave ${
+        size === "lg" ? "h-12 text-base" : "h-12 text-[15px]"
       }`}
     >
       <option value="">Consumidor final</option>
@@ -398,13 +404,14 @@ export const TotalStatus = ({
     return (
       <div
         role="alert"
-        className="flex items-center justify-end gap-2 text-[12.5px] text-error"
+        className="flex items-center gap-2 rounded-campo bg-error-suave py-1 pr-1 pl-3 text-[13px] font-medium text-error-texto"
       >
-        <span>{errorMessage}</span>
+        <TriangleAlert size={16} aria-hidden="true" className="shrink-0" />
+        <span className="min-w-0 flex-1">{errorMessage}</span>
         <button
           type="button"
           onClick={onRetry}
-          className="shrink-0 rounded-md px-2 py-1 font-semibold underline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-violeta"
+          className="h-12 shrink-0 rounded-campo border border-error-texto/30 bg-superficie px-4 text-sm font-semibold whitespace-nowrap text-error-texto transition-colors hover:bg-error-suave focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-violeta"
         >
           Reintentar
         </button>
@@ -413,7 +420,15 @@ export const TotalStatus = ({
   }
   if (!isCalculating) return null;
   return (
-    <p role="status" className="text-right text-[12px] text-tenue">
+    <p
+      role="status"
+      className="flex items-center justify-end gap-1.5 text-[13px] font-medium text-info-texto"
+    >
+      <LoaderCircle
+        size={14}
+        aria-hidden="true"
+        className="shrink-0 motion-safe:animate-spin"
+      />
       Calculando…
     </p>
   );
@@ -470,7 +485,7 @@ export const Totals = ({
               ? ` ${discount.value} %`
               : ""}
           </span>
-          <b className="cifra font-semibold text-exito">
+          <b className="cifra font-semibold text-exito-texto">
             − <Money amount={discountTotal} />
           </b>
         </div>
@@ -491,13 +506,15 @@ export const Totals = ({
         </p>
       ) : null}
 
-      <div className="mt-0.5 flex items-center justify-between border-t border-borde pt-2">
-        <span className="text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase">
+      <div className="mt-0.5 flex items-center justify-between gap-3 border-t border-borde-2 pt-2.5">
+        <span className="text-[11px] font-bold tracking-[0.07em] text-tenue uppercase">
           Total
         </span>
         <b
-          className={`cifra font-bold tracking-tight text-texto ${
-            size === "lg" ? "text-[34px]" : "text-[26px]"
+          className={`cifra font-bold tracking-[-0.034em] whitespace-nowrap text-texto ${
+            size === "lg"
+              ? "text-[40px] leading-none"
+              : "text-[32px] leading-none"
           }`}
         >
           <Money amount={total} />
@@ -554,10 +571,10 @@ export const CartActions = ({
         onClick={onDiscount}
         disabled={!hasLines}
         aria-pressed={Boolean(discount)}
-        className={`h-11 rounded-campo border text-sm font-semibold transition-colors disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
+        className={`h-12 rounded-campo border text-sm font-semibold shadow-sm transition-colors disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
           discount
             ? "border-violeta bg-violeta-suave text-violeta-texto"
-            : "border-borde bg-superficie-2 text-texto hover:border-violeta hover:text-violeta-texto"
+            : "border-borde bg-superficie text-texto hover:border-borde-3 hover:bg-superficie-2"
         }`}
       >
         Descuento
@@ -567,10 +584,10 @@ export const CartActions = ({
         onClick={onNote}
         disabled={!hasLines}
         aria-pressed={Boolean(note)}
-        className={`h-11 rounded-campo border text-sm font-semibold transition-colors disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
+        className={`h-12 rounded-campo border text-sm font-semibold shadow-sm transition-colors disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
           note
             ? "border-violeta bg-violeta-suave text-violeta-texto"
-            : "border-borde bg-superficie-2 text-texto hover:border-violeta hover:text-violeta-texto"
+            : "border-borde bg-superficie text-texto hover:border-borde-3 hover:bg-superficie-2"
         }`}
       >
         Nota
@@ -581,8 +598,8 @@ export const CartActions = ({
       type="button"
       onClick={onCharge}
       disabled={!hasLines || isBusy || isChargeBlocked}
-      className={`grid place-items-center rounded-campo bg-violeta font-semibold text-sobre-violeta transition-colors hover:bg-violeta-hondo disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
-        size === "lg" ? "h-16 text-xl" : "h-12.5 text-[16.5px]"
+      className={`grid place-items-center rounded-campo bg-violeta font-semibold shadow-sm text-sobre-violeta transition-colors hover:bg-violeta-hondo disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
+        size === "lg" ? "h-16 text-xl" : "h-14 text-lg"
       }`}
     >
       {chargeLabel}
@@ -592,7 +609,7 @@ export const CartActions = ({
       type="button"
       onClick={onClear}
       disabled={!hasLines || isBusy}
-      className="h-9 rounded-campo text-[13px] font-medium text-tenue transition-colors hover:bg-error/10 hover:text-error disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
+      className="h-11 rounded-campo text-[13px] font-medium text-tenue transition-colors hover:bg-error-suave hover:text-error-texto disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
     >
       Limpiar carrito
     </button>
@@ -619,9 +636,9 @@ export const ParkControls = ({
       onClick={onPark}
       disabled={!hasLines || isBusy}
       title="Guardar esta venta y atender a otro cliente"
-      className="flex h-11 items-center gap-1.5 rounded-full border border-borde px-3 text-[13px] font-semibold text-tenue transition-colors hover:border-violeta hover:text-violeta-texto disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
+      className="flex h-12 items-center gap-1.5 rounded-campo border border-borde bg-superficie px-3.5 text-[13px] font-semibold whitespace-nowrap text-texto-2 shadow-sm transition-colors hover:border-borde-3 hover:bg-superficie-2 disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
     >
-      <Pause size={14} aria-hidden="true" />
+      <Pause size={15} aria-hidden="true" />
       Pausar
     </button>
 
@@ -629,7 +646,7 @@ export const ParkControls = ({
       <button
         type="button"
         onClick={onViewParked}
-        className="flex h-11 items-center gap-1.5 rounded-full border border-borde px-3 text-[13px] font-semibold text-tenue transition-colors hover:border-violeta hover:text-violeta-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
+        className="flex h-12 items-center gap-1.5 rounded-campo border border-borde bg-superficie px-3.5 text-[13px] font-semibold whitespace-nowrap text-texto-2 shadow-sm transition-colors hover:border-borde-3 hover:bg-superficie-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
       >
         Pausadas
         <b className="cifra grid h-5 min-w-5 place-items-center rounded-full bg-violeta px-1.5 text-xs text-sobre-violeta">
@@ -646,8 +663,8 @@ export const ParkControls = ({
 export const stockNote = (
   stock: number,
 ): { text: string; tone: string } | null => {
-  if (stock <= 0) return { text: "Agotado", tone: "text-error" };
-  if (stock <= 5) return { text: `Quedan ${stock}`, tone: "text-aviso" };
+  if (stock <= 0) return { text: "Agotado", tone: "text-error-texto" };
+  if (stock <= 5) return { text: `Quedan ${stock}`, tone: "text-aviso-texto" };
   return null;
 };
 
@@ -679,8 +696,10 @@ export const ProductRow = ({
         aria-label={
           sinMas ? `${item.productName}: no queda para agregar` : undefined
         }
-        className={`flex w-full items-center gap-3 border-b border-borde px-3.5 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-violeta ${
-          sinMas ? "cursor-not-allowed opacity-55" : "hover:bg-violeta-suave/40"
+        className={`flex min-h-14 w-full items-center gap-3 border-b border-borde-2 px-3.5 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-violeta ${
+          sinMas
+            ? "cursor-not-allowed opacity-55"
+            : "hover:bg-superficie-2 active:bg-violeta-suave"
         }`}
       >
         <Portrait categoryName={item.categoryName} isDark={isDark} size={36} />

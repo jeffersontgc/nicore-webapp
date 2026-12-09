@@ -17,7 +17,7 @@ interface Props {
 }
 
 const FIELD =
-  "cifra h-12 w-full rounded-campo border border-borde bg-superficie-2 px-3.5 text-right text-base text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta";
+  "cifra h-[38px] max-sm:h-11 pointer-coarse:h-11 w-full rounded-campo border border-borde bg-superficie px-3.5 text-right text-[13px] max-sm:text-base pointer-coarse:text-base text-texto placeholder:text-tenue-2 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden";
 const LABEL =
   "mb-1.5 block text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase";
 
@@ -121,7 +121,7 @@ const StockLevelsDialog = ({ row, onClose, onSave, isBusy, error }: Props) => {
         {error ? (
           <p
             role="alert"
-            className="flex items-start gap-2.5 rounded-campo border border-error/30 bg-error/10 px-3.5 py-3 text-sm font-medium text-error"
+            className="flex items-start gap-2.5 rounded-campo border border-error/30 bg-error-suave px-3.5 py-3 text-sm font-medium text-error-texto"
           >
             <TriangleAlert
               size={17}

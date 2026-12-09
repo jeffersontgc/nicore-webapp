@@ -31,9 +31,12 @@ import EmptyState from "@/components/ui/empty-state";
 import ErrorNote from "@/components/ui/error-note";
 import Modal from "@/components/ui/modal";
 import Money from "@/components/ui/money";
+import PageHeader from "@/components/ui/page-header";
 import Section from "@/components/ui/section";
 import StatCard from "@/components/ui/stat-card";
+import StatGrid from "@/components/ui/stat-grid";
 import StatusChip from "@/components/ui/status-chip";
+import Tabs, { type TabItem } from "@/components/ui/tabs";
 import { useStoreToday } from "@/hooks/use-store-today";
 import {
   accrualState,
@@ -47,15 +50,11 @@ const errorText = (error: unknown): string =>
 
 type TabKey = "resumen" | "comisiones" | "planes" | "liquidaciones";
 
-const TABS: Array<{
-  key: TabKey;
-  label: string;
-  icon: React.ComponentType<{ size?: number; className?: string }>;
-}> = [
-  { key: "resumen", label: "Resumen", icon: Users },
-  { key: "comisiones", label: "Comisiones", icon: ListChecks },
-  { key: "planes", label: "Planes", icon: Percent },
-  { key: "liquidaciones", label: "Liquidaciones", icon: HandCoins },
+const TABS: Array<TabItem & { id: TabKey }> = [
+  { id: "resumen", label: "Resumen", icon: Users },
+  { id: "comisiones", label: "Comisiones", icon: ListChecks },
+  { id: "planes", label: "Planes", icon: Percent },
+  { id: "liquidaciones", label: "Liquidaciones", icon: HandCoins },
 ];
 
 /**
@@ -172,19 +171,12 @@ const CommissionsView = () => {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight text-texto">
-            Comisiones
-          </h1>
-          <p className="text-sm text-tenue">
-            Se ganan al cobrar, no al vender: una venta al fiado comisiona a
-            medida que el cliente abona.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-end gap-2">
+      <PageHeader
+        title="Comisiones"
+        description="Se ganan al cobrar, no al vender: una venta al fiado comisiona a medida que el cliente abona."
+        actions={
           <DateRangeField
+            size="toolbar"
             label="Cuándo"
             clearable={false}
             from={from}
@@ -194,14 +186,14 @@ const CommissionsView = () => {
               setTo(range.to);
             }}
           />
-        </div>
-      </header>
+        }
+      />
 
       {toast ? (
         <p
           role="status"
           aria-live="polite"
-          className="rounded-tarjeta border border-exito/30 bg-exito/10 px-4 py-3 text-sm font-medium text-exito"
+          className="rounded-tarjeta border border-exito/30 bg-exito-suave px-4 py-3 text-sm font-medium text-exito-texto"
         >
           {toast}
         </p>
@@ -214,11 +206,11 @@ const CommissionsView = () => {
       {(overview?.unaccruedSaleCount ?? 0) > 0 ? (
         <div
           role="status"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-tarjeta border border-aviso/40 bg-aviso/10 px-4 py-3.5"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-tarjeta border border-aviso/40 bg-aviso-suave px-4 py-3.5"
         >
           <div className="min-w-0">
             <p className="flex items-center gap-2 text-sm font-semibold text-texto">
-              <AlertTriangle size={16} aria-hidden="true" className="text-aviso" />
+              <AlertTriangle size={16} aria-hidden="true" className="text-aviso-texto" />
               Hay comisión ganada que nadie ha calculado
             </p>
             <p className="mt-0.5 text-xs text-tenue">
@@ -241,14 +233,14 @@ const CommissionsView = () => {
           </Button>
         </div>
       ) : (
-        <p className="flex items-center gap-2 rounded-tarjeta border border-exito/30 bg-exito/10 px-4 py-3 text-sm font-medium text-exito">
+        <p className="flex items-center gap-2 rounded-tarjeta border border-exito/30 bg-exito-suave px-4 py-3 text-sm font-medium text-exito-texto">
           <CheckCircle2 size={16} aria-hidden="true" />
           {accrual.label}: no hay ventas cobradas esperando comisión.
         </p>
       )}
 
       {(overview?.sellersWithoutPlan ?? 0) > 0 ? (
-        <p className="rounded-tarjeta border border-aviso/40 bg-aviso/10 px-4 py-3 text-sm text-texto">
+        <p className="rounded-tarjeta border border-aviso/40 bg-aviso-suave px-4 py-3 text-sm text-texto">
           <b className="font-semibold">
             {overview?.sellersWithoutPlan}{" "}
             {overview?.sellersWithoutPlan === 1 ? "persona vende" : "personas venden"}{" "}
@@ -261,8 +253,9 @@ const CommissionsView = () => {
 
       {/* ─── Las cifras ────────────────────────────────────────────────────── */}
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <StatGrid>
         <StatCard
+          bare
           label="Se le debe al equipo"
           value={<Money amount={overview?.owed ?? 0} compact />}
           tone={(overview?.owed ?? 0) > 0 ? "warning" : "neutral"}
@@ -270,18 +263,21 @@ const CommissionsView = () => {
           icon={HandCoins}
         />
         <StatCard
+          bare
           label="Por revisar"
           value={<Money amount={overview?.pending ?? 0} compact />}
           tone={(overview?.pending ?? 0) > 0 ? "warning" : "success"}
           hint="Ganado y sin autorizar"
         />
         <StatCard
+          bare
           label="Autorizado"
           value={<Money amount={overview?.approved ?? 0} compact />}
           hint="Falta liquidarlo y pagarlo"
           icon={BadgeCheck}
         />
         <StatCard
+          bare
           label="Pagado en el rango"
           value={<Money amount={overview?.paid ?? 0} compact />}
           tone="success"
@@ -291,48 +287,16 @@ const CommissionsView = () => {
               : "Sin ajustes en contra"
           }
         />
-      </div>
+      </StatGrid>
 
       {/* ─── Las pestañas ──────────────────────────────────────────────────── */}
 
-      <div
-        role="tablist"
-        aria-label="Secciones de comisiones"
-        className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1"
-        onKeyDown={(event) => {
-          if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
-          event.preventDefault();
-          const index = TABS.findIndex((item) => item.key === tab);
-          const next =
-            event.key === "ArrowRight"
-              ? (index + 1) % TABS.length
-              : (index - 1 + TABS.length) % TABS.length;
-          setTab(TABS[next].key);
-        }}
-      >
-        {TABS.map((item) => {
-          const isActive = tab === item.key;
-          const Icon = item.icon;
-          return (
-            <button
-              key={item.key}
-              type="button"
-              role="tab"
-              aria-selected={isActive}
-              tabIndex={isActive ? 0 : -1}
-              onClick={() => setTab(item.key)}
-              className={`flex h-11 shrink-0 items-center gap-2 rounded-campo border px-3.5 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
-                isActive
-                  ? "border-violeta bg-violeta-suave text-violeta-texto"
-                  : "border-borde bg-superficie text-texto hover:border-violeta"
-              }`}
-            >
-              <Icon size={15} aria-hidden="true" />
-              {item.label}
-            </button>
-          );
-        })}
-      </div>
+      <Tabs
+        ariaLabel="Secciones de comisiones"
+        items={TABS}
+        value={tab}
+        onChange={(id) => setTab(id as TabKey)}
+      />
 
       <div role="tabpanel">
         {tab === "resumen" ? (
@@ -382,7 +346,7 @@ const CommissionsView = () => {
                             <p
                               className={`text-xs ${
                                 rate.tone === "error"
-                                  ? "font-semibold text-error"
+                                  ? "font-semibold text-error-texto"
                                   : "text-tenue"
                               }`}
                             >
@@ -398,7 +362,7 @@ const CommissionsView = () => {
                             </span>
                             <b
                               className={`cifra block text-sm font-bold ${
-                                row.pending > 0 ? "text-aviso" : "text-tenue"
+                                row.pending > 0 ? "text-aviso-texto" : "text-tenue"
                               }`}
                             >
                               <Money amount={row.pending} />
@@ -417,7 +381,7 @@ const CommissionsView = () => {
                               <span className="block text-[11px] font-semibold tracking-[0.06em] text-tenue uppercase">
                                 Ajustes
                               </span>
-                              <b className="cifra block text-sm font-bold text-error">
+                              <b className="cifra block text-sm font-bold text-error-texto">
                                 −<Money amount={row.clawbacks} />
                               </b>
                             </span>
@@ -513,7 +477,7 @@ const CommissionsView = () => {
 
           {outcome ? (
             <div className="space-y-3">
-              <p className="rounded-campo bg-exito/10 px-3 py-2.5 text-sm font-medium text-exito">
+              <p className="rounded-campo bg-exito-suave px-3 py-2.5 text-sm font-medium text-exito-texto">
                 Se escribieron{" "}
                 {outcome.reduce((sum, row) => sum + row.created, 0)} comisiones
                 nuevas
@@ -538,7 +502,7 @@ const CommissionsView = () => {
                             : row.employeeName}
                         </b>
                         {broken ? (
-                          <span className="block text-xs text-error">
+                          <span className="block text-xs text-error-texto">
                             {row.employeeName.split("no se pudo: ")[1]}
                           </span>
                         ) : (
@@ -556,7 +520,7 @@ const CommissionsView = () => {
                       {!broken ? (
                         <b
                           className={`cifra shrink-0 text-sm font-semibold ${
-                            row.amount < 0 ? "text-error" : "text-texto"
+                            row.amount < 0 ? "text-error-texto" : "text-texto"
                           }`}
                         >
                           {formatSigned(row.amount)}

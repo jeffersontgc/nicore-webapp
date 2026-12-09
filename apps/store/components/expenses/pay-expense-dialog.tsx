@@ -36,7 +36,7 @@ interface Props {
 }
 
 const FIELD =
-  "h-12 w-full rounded-campo border border-borde bg-superficie-2 px-3.5 text-base text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta";
+  "w-full h-[38px] rounded-campo px-3 border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:h-11 max-sm:text-base pointer-coarse:h-11 pointer-coarse:text-base";
 const LABEL =
   "mb-1.5 block text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase";
 
@@ -142,7 +142,7 @@ const PayExpenseDialog = ({
         {error ? (
           <p
             role="alert"
-            className="rounded-campo border border-error/30 bg-error/10 px-3.5 py-2.5 text-sm font-medium text-error"
+            className="rounded-campo border border-error/30 bg-error-suave px-3.5 py-2.5 text-sm font-medium text-error-texto"
           >
             {error}
           </p>
@@ -200,7 +200,7 @@ const PayExpenseDialog = ({
         {expense.dueDate ? (
           <p className="text-[13px] text-tenue">
             {expense.daysOverdue !== null && expense.daysOverdue > 0 ? (
-              <span className="font-medium text-error">
+              <span className="font-medium text-error-texto">
                 Venció el {formatDate(expense.dueDate)}, hace{" "}
                 {expense.daysOverdue}{" "}
                 {expense.daysOverdue === 1 ? "día" : "días"}.
@@ -225,11 +225,11 @@ const PayExpenseDialog = ({
             className={`cifra text-right text-xl font-bold ${FIELD}`}
           />
           {isWithholdingTooHigh ? (
-            <p role="alert" className="mt-1.5 text-xs font-medium text-error">
+            <p role="alert" className="mt-1.5 text-xs font-medium text-error-texto">
               La retención supera lo pendiente: desmarcala o revisá la base.
             </p>
           ) : tooMuch ? (
-            <p role="alert" className="mt-1.5 text-xs font-medium text-error">
+            <p role="alert" className="mt-1.5 text-xs font-medium text-error-texto">
               No se puede pagar más de lo que se debe.
             </p>
           ) : isWithholdingOnly ? (
@@ -241,7 +241,7 @@ const PayExpenseDialog = ({
               Quedarían C$ {left.toFixed(2)} por pagar.
             </p>
           ) : (
-            <p className="mt-1.5 text-xs text-exito">
+            <p className="mt-1.5 text-xs text-exito-texto">
               Con esto el gasto queda pagado.
             </p>
           )}
@@ -282,7 +282,7 @@ const PayExpenseDialog = ({
         </div>
 
         {isCash ? (
-          <p className="flex items-start gap-2 rounded-campo border border-aviso/30 bg-aviso/10 px-3.5 py-2.5 text-[13px] text-aviso">
+          <p className="flex items-start gap-2 rounded-campo border border-aviso/30 bg-aviso-suave px-3.5 py-2.5 text-[13px] text-aviso-texto">
             <TriangleAlert
               size={16}
               aria-hidden="true"

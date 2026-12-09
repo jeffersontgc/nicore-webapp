@@ -54,7 +54,7 @@ const TemplateCounter = (pos: PosLayoutProps) => {
         className="flex min-h-0 flex-col bg-fondo"
         aria-label="Productos"
       >
-        <div className="border-b border-borde bg-superficie px-3.5 py-2.5">
+        <div className="border-b border-borde-2 bg-superficie px-3.5 py-2.5">
           <SearchBar
             value={pos.search}
             onChange={pos.onSearch}
@@ -72,7 +72,7 @@ const TemplateCounter = (pos: PosLayoutProps) => {
           aria-busy={pos.isCatalogLoading}
         >
           {!buscando ? (
-            <h2 className="mb-2.5 px-1 text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase">
+            <h2 className="mb-2.5 px-1 text-[11px] font-bold tracking-[0.07em] text-tenue uppercase">
               Lo que más se vende
             </h2>
           ) : null}
@@ -100,10 +100,10 @@ const TemplateCounter = (pos: PosLayoutProps) => {
                         ? `${item.productName}: no queda para agregar`
                         : undefined
                     }
-                    className={`relative flex h-24 flex-col justify-between rounded-tarjeta border border-borde bg-superficie p-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
+                    className={`relative flex h-24 flex-col justify-between rounded-tarjeta border border-borde bg-superficie p-3 text-left shadow-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
                       sinMas
                         ? "cursor-not-allowed opacity-55"
-                        : "hover:border-violeta hover:bg-violeta-suave/40"
+                        : "hover:border-violeta-linea hover:shadow-md active:border-violeta active:bg-violeta-suave"
                     }`}
                   >
                     {enCarrito > 0 ? (
@@ -117,7 +117,7 @@ const TemplateCounter = (pos: PosLayoutProps) => {
                         categoryName={item.categoryName}
                         isDark={isDark}
                         size={26}
-                        radius="rounded-md"
+                        radius="rounded-r1"
                       />
                       <span className="line-clamp-2 min-w-0 pr-6 text-[13.5px] leading-tight font-medium text-texto">
                         {item.productName}
@@ -129,9 +129,7 @@ const TemplateCounter = (pos: PosLayoutProps) => {
                         <Money amount={item.price} />
                       </b>
                       {nota ? (
-                        <span
-                          className={`text-[11px] font-semibold ${nota.tone}`}
-                        >
+                        <span className={`text-[11px] font-bold ${nota.tone}`}>
                           {nota.text}
                         </span>
                       ) : null}
@@ -168,7 +166,7 @@ const TemplateCounter = (pos: PosLayoutProps) => {
         className="flex min-h-0 flex-col overflow-y-auto border-borde bg-superficie lg:overflow-visible lg:border-l"
         aria-label="Carrito"
       >
-        <div className="flex items-center gap-2 border-b border-borde px-3.5 py-2">
+        <div className="flex items-center gap-2 border-b border-borde-2 px-3.5 py-2">
           <h2 className="text-[15px] font-bold text-texto">Carrito</h2>
           <div className="ml-auto">
             <ParkControls
@@ -181,7 +179,7 @@ const TemplateCounter = (pos: PosLayoutProps) => {
           </div>
         </div>
 
-        <div className="border-b border-borde px-3.5 py-2.5">
+        <div className="border-b border-borde-2 px-3.5 py-2.5">
           <CustomerPicker
             customers={pos.customers}
             value={pos.customerUuid}
@@ -209,7 +207,7 @@ const TemplateCounter = (pos: PosLayoutProps) => {
           )}
         </div>
 
-        <div className="grid gap-2 border-t border-borde px-3.5 py-3">
+        <div className="grid gap-2 border-t border-borde-2 px-3.5 py-3">
           <Totals
             discountTotal={pos.discountTotal}
             taxTotal={pos.taxTotal}

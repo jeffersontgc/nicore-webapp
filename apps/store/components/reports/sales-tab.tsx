@@ -145,7 +145,7 @@ const SalesTab = ({ filters, isActive }: Props) => {
       align: "right",
       hideBelow: "md",
       render: (row) => (
-        <span className={row.credited > 0 ? "text-aviso" : "text-tenue"}>
+        <span className={row.credited > 0 ? "text-aviso-texto" : "text-tenue"}>
           <Money amount={row.credited} currency={currency} />
         </span>
       ),
@@ -182,7 +182,7 @@ const SalesTab = ({ filters, isActive }: Props) => {
       align: "right",
       hideBelow: "sm",
       render: (row) => (
-        <span className={row.credited > 0 ? "text-aviso" : "text-tenue"}>
+        <span className={row.credited > 0 ? "text-aviso-texto" : "text-tenue"}>
           <Money amount={row.credited} currency={currency} />
         </span>
       ),

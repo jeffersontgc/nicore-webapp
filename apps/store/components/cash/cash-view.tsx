@@ -31,6 +31,7 @@ import { useShell } from "@/components/layout/shell-provider";
 import Button from "@/components/ui/button";
 import Card from "@/components/ui/card";
 import ErrorNote from "@/components/ui/error-note";
+import PageHeader from "@/components/ui/page-header";
 import Section from "@/components/ui/section";
 import { formatTime } from "@/lib/pos-visual";
 import { userName } from "@/lib/cash-labels";
@@ -69,8 +70,6 @@ const CashView = () => {
   const [panel, setPanel] = React.useState<Panel>(null);
   const [panelError, setPanelError] = React.useState<string | null>(null);
   const [isBusy, setIsBusy] = React.useState<boolean>(false);
-
-
 
   /**
    * Cada acción que cambia la caja incrementa esto y la carga vuelve a correr.
@@ -196,8 +195,6 @@ const CashView = () => {
     }
   };
 
-
-
   // ─── Pintado ────────────────────────────────────────────────────────────
 
   if (isShellLoading || !isResolved) {
@@ -220,46 +217,42 @@ const CashView = () => {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight text-texto">Caja</h1>
-          <p className="text-sm text-tenue">
-            El turno de {branch.name}: lo que hay en la gaveta, de dónde salió y
-            cómo cerraron los turnos anteriores.
-          </p>
-        </div>
-
-        {session ? (
-          <div className="flex flex-wrap gap-2">
-            <Button
-              variant="secondary"
-              size="md"
-              onClick={() => {
-                setPanelError(null);
-                setPanel("movement");
-              }}
-            >
-              Retiro o ingreso
-            </Button>
-            <Button
-              size="md"
-              onClick={() => {
-                setPanelError(null);
-                setPanel("close");
-              }}
-            >
-              Cerrar turno
-            </Button>
-          </div>
-        ) : null}
-      </header>
+      <PageHeader
+        title="Caja"
+        description={`El turno de ${branch.name}: lo que hay en la gaveta, de dónde salió y cómo cerraron los turnos anteriores.`}
+        actions={
+          session ? (
+            <>
+              <Button
+                variant="secondary"
+                size="touch"
+                onClick={() => {
+                  setPanelError(null);
+                  setPanel("movement");
+                }}
+              >
+                Retiro o ingreso
+              </Button>
+              <Button
+                size="touch"
+                onClick={() => {
+                  setPanelError(null);
+                  setPanel("close");
+                }}
+              >
+                Cerrar turno
+              </Button>
+            </>
+          ) : undefined
+        }
+      />
 
       {loadError ? (
         <ErrorNote message={loadError} onRetry={() => void reload()} />
       ) : null}
 
       {session && summary ? (
-        <div className="grid gap-4 lg:grid-cols-[380px_minmax(0,1fr)]">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[380px_minmax(0,1fr)]">
           <Section
             title={`Turno de ${userName(session.openedByUser)}`}
             description={`${session.cashRegister?.name ?? "Caja"} · abierto a las ${formatTime(session.openedAt)} · ${summary.saleCount} ${summary.saleCount === 1 ? "venta" : "ventas"}`}
@@ -271,7 +264,7 @@ const CashView = () => {
             title="El libro de la gaveta"
             description="Cada entrada y cada salida del turno, en orden, con el saldo después de cada una."
             aside={
-              <Button size="md" variant="secondary" href="/pos">
+              <Button size="lg" variant="secondary" href="/pos">
                 <ScanBarcode size={16} aria-hidden="true" />
                 Ir a vender
               </Button>
@@ -283,8 +276,8 @@ const CashView = () => {
         </div>
       ) : (
         <Card className="px-6 py-8 text-center">
-          <div className="mx-auto mb-3.5 grid h-14 w-14 place-items-center rounded-full bg-superficie-2 text-tenue">
-            <Lock size={24} aria-hidden="true" />
+          <div className="mx-auto mb-3.5 grid size-[46px] place-items-center rounded-full bg-superficie-2 text-tenue">
+            <Lock size={20} aria-hidden="true" />
           </div>
           <h2 className="mb-1.5 text-lg font-bold tracking-tight text-texto">
             La caja está cerrada
@@ -298,7 +291,9 @@ const CashView = () => {
                   : "Esta sucursal todavía no tiene ninguna caja registradora. Pedile al dueño que cree una en Configuración."}
               </p>
               {isOwner ? (
-                <Button href="/settings/cash-registers">Crear una caja</Button>
+                <Button size="touch" href="/settings/cash-registers">
+                  Crear una caja
+                </Button>
               ) : null}
             </>
           ) : (
@@ -309,6 +304,7 @@ const CashView = () => {
                 arranca el turno.
               </p>
               <Button
+                size="touch"
                 onClick={() => {
                   setPanelError(null);
                   setPanel("open");
@@ -366,8 +362,6 @@ const CashView = () => {
           error={panelError}
         />
       ) : null}
-
-
     </div>
   );
 };

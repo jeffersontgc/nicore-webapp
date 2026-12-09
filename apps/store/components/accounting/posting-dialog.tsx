@@ -123,8 +123,8 @@ const PostingDialog = ({
           <p
             className={`rounded-campo px-3 py-2.5 text-sm font-medium ${
               broken.length > 0
-                ? "bg-aviso/10 text-aviso"
-                : "bg-exito/10 text-exito"
+                ? "bg-aviso-suave text-aviso-texto"
+                : "bg-exito-suave text-exito-texto"
             }`}
           >
             {posted === 0
@@ -136,7 +136,7 @@ const PostingDialog = ({
           </p>
 
           {hasMissingLinks ? (
-            <div className="space-y-2 rounded-campo border border-aviso/30 bg-aviso/10 px-3 py-2.5 text-[13px] text-aviso">
+            <div className="space-y-2 rounded-campo border border-aviso/30 bg-aviso-suave px-3 py-2.5 text-[13px] text-aviso-texto">
               <p>
                 Faltan cuentas o enlaces nuevos. Traelos y volvé a contabilizar.
               </p>
@@ -158,13 +158,13 @@ const PostingDialog = ({
                         <AlertTriangle
                           size={14}
                           aria-hidden="true"
-                          className="shrink-0 text-error"
+                          className="shrink-0 text-error-texto"
                         />
                       ) : item.posted > 0 ? (
                         <Check
                           size={14}
                           aria-hidden="true"
-                          className="shrink-0 text-exito"
+                          className="shrink-0 text-exito-texto"
                         />
                       ) : null}
                       <b className="text-sm font-semibold text-texto">
@@ -172,7 +172,7 @@ const PostingDialog = ({
                       </b>
                     </span>
                     {isBroken ? (
-                      <span className="mt-0.5 block text-xs text-error">
+                      <span className="mt-0.5 block text-xs text-error-texto">
                         {item.label.split("no se pudo: ")[1]}
                       </span>
                     ) : null}
@@ -237,7 +237,7 @@ const PostingDialog = ({
           </ul>
 
           {pending.length === 0 ? (
-            <p className="rounded-campo bg-exito/10 px-3 py-2.5 text-sm font-medium text-exito">
+            <p className="rounded-campo bg-exito-suave px-3 py-2.5 text-sm font-medium text-exito-texto">
               No hay nada pendiente en este rango: el libro está al día.
             </p>
           ) : null}

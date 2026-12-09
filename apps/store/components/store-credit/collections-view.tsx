@@ -8,18 +8,23 @@ import {
   type CreditAgingBucket,
   type CreditDebtorRow,
 } from "@nicore/data";
-import { HandCoins, Search, Wallet } from "lucide-react";
+import { HandCoins, Wallet } from "lucide-react";
 
 import PaymentDialog from "@/components/customers/payment-dialog";
 import { useShell } from "@/components/layout/shell-provider";
 import Button from "@/components/ui/button";
 import Card from "@/components/ui/card";
+import { Chip } from "@/components/ui/chip-group";
 import EmptyState from "@/components/ui/empty-state";
 import ErrorNote from "@/components/ui/error-note";
 import Money from "@/components/ui/money";
+import PageHeader from "@/components/ui/page-header";
 import Pagination from "@/components/ui/pagination";
+import SearchField from "@/components/ui/search-field";
 import Section from "@/components/ui/section";
+import Select from "@/components/ui/select";
 import StatCard from "@/components/ui/stat-card";
+import StatGrid from "@/components/ui/stat-grid";
 import StatusChip from "@/components/ui/status-chip";
 import Table, { type Column } from "@/components/ui/table";
 import useDebounce from "@/hooks/useDebounce";
@@ -250,7 +255,7 @@ const CollectionsView = () => {
       align: "right",
       render: (row) =>
         row.overdue > 0 ? (
-          <b className="cifra font-semibold whitespace-nowrap text-error">
+          <b className="cifra font-semibold whitespace-nowrap text-error-texto">
             <Money amount={row.overdue} />
           </b>
         ) : (
@@ -267,7 +272,7 @@ const CollectionsView = () => {
             <Money amount={row.balance} />
           </b>
           {row.available < 0 ? (
-            <span className="text-[11px] font-semibold text-error">
+            <span className="text-[11px] font-semibold text-error-texto">
               pasado del límite
             </span>
           ) : null}
@@ -295,40 +300,39 @@ const CollectionsView = () => {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight text-texto">
-            Fiado
-          </h1>
-          <p className="text-sm text-tenue">
-            A quién hay que cobrarle, desde cuándo debe y cuánto está vencido.
-          </p>
-        </div>
+      <PageHeader
+        title="Fiado"
+        description="A quién hay que cobrarle, desde cuándo debe y cuánto está vencido."
+        actions={
+          <Button size="md" variant="secondary" href="/customers">
+            Ver todos los clientes
+          </Button>
+        }
+      />
 
-        <Button size="md" variant="secondary" href="/customers">
-          Ver todos los clientes
-        </Button>
-      </header>
-
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <StatGrid>
         <StatCard
+          bare
           label="Me deben"
           value={<Money amount={totals.owed} compact />}
           hint={`${totals.total} ${totals.total === 1 ? "deudor" : "deudores"}`}
         />
         <StatCard
+          bare
           label="Vencido"
           value={<Money amount={totals.overdue} compact />}
           tone={totals.overdue > 0 ? "danger" : "success"}
           hint={totals.overdue > 0 ? "Empezá por acá" : "Nada vencido"}
         />
         <StatCard
+          bare
           label="Cobrado en 30 días"
           value={<Money amount={totals.collected} compact />}
           tone={totals.collected > 0 ? "success" : "neutral"}
           hint="Abonos recibidos"
         />
         <StatCard
+          bare
           label="Deuda de más de 90 días"
           value={
             <Money
@@ -345,13 +349,13 @@ const CollectionsView = () => {
           }
           hint="Lo que más cuesta recuperar"
         />
-      </div>
+      </StatGrid>
 
       {toast ? (
         <p
           role="status"
           aria-live="polite"
-          className="rounded-tarjeta border border-exito/30 bg-exito/10 px-4 py-3 text-sm font-medium text-exito"
+          className="rounded-tarjeta border border-exito/30 bg-exito-suave px-4 py-3 text-sm font-medium text-exito-texto"
         >
           {toast}
         </p>
@@ -416,7 +420,7 @@ const CollectionsView = () => {
                         setMinimumAge(map[bucket.label] ?? null);
                         setPage(1);
                       }}
-                      className="w-full rounded-campo border border-borde bg-superficie-2 p-2.5 text-left transition-colors hover:border-violeta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta disabled:opacity-45 disabled:hover:border-borde"
+                      className="w-full rounded-campo border border-borde bg-superficie-2 p-2.5 text-left transition-colors hover:border-borde-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta disabled:opacity-45 disabled:hover:border-borde"
                     >
                       <span className="flex items-center gap-1.5">
                         <span
@@ -448,88 +452,68 @@ const CollectionsView = () => {
         description="Primero lo vencido, después lo más viejo. El abono se recibe desde acá."
         flush
       >
-        <div className="grid gap-2.5 border-b border-borde p-3 lg:grid-cols-[minmax(0,1fr)_auto_auto_170px]">
-          <div className="relative min-w-0">
-            <Search
-              size={18}
-              aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-tenue"
-            />
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
-              autoComplete="off"
-              placeholder="Buscar por nombre, cédula o teléfono…"
-              aria-label="Buscar deudores"
-              className="h-12 w-full rounded-campo border border-borde bg-superficie-2 pr-3 pl-11 text-base text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-            />
-          </div>
+        <div className="flex flex-wrap items-center gap-2.5 border-b border-borde-2 p-3">
+          <SearchField
+            label="Buscar deudores"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+            onClear={() => {
+              setSearch("");
+              setPage(1);
+            }}
+            placeholder="Buscar por nombre, cédula o teléfono…"
+            className="w-full lg:w-auto lg:min-w-72 lg:flex-1"
+          />
 
-          <button
-            type="button"
-            aria-pressed={overdueOnly}
+          <Chip
+            label="Solo vencidos"
+            isActive={overdueOnly}
             onClick={() => {
               setOverdueOnly((value) => !value);
               setPage(1);
             }}
-            className={`h-12 rounded-campo border px-4 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
-              overdueOnly
-                ? "border-error bg-error/10 text-error"
-                : "border-borde bg-superficie-2 text-texto hover:border-violeta"
-            }`}
-          >
-            Solo vencidos
-          </button>
+          />
 
           <div
             role="group"
             aria-label="Filtrar por antigüedad"
-            className="flex gap-1.5"
+            className="flex max-w-full flex-wrap gap-1.5"
           >
             {AGE_FILTERS.map((item) => (
-              <button
+              <Chip
                 key={item.label}
-                type="button"
-                aria-pressed={minimumAge === item.days}
+                label={item.label}
+                isActive={minimumAge === item.days}
                 onClick={() => {
                   setMinimumAge(item.days);
                   setPage(1);
                 }}
-                className={`h-12 flex-1 rounded-campo border px-3 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta lg:flex-none ${
-                  minimumAge === item.days
-                    ? "border-violeta bg-violeta-suave text-violeta-texto"
-                    : "border-borde bg-superficie-2 text-texto hover:border-violeta"
-                }`}
-              >
-                {item.label}
-              </button>
+              />
             ))}
           </div>
 
           {branches.length > 1 ? (
-            <select
-              value={branchUuid}
-              onChange={(e) => {
-                setBranchUuid(e.target.value);
-                setPage(1);
-              }}
-              aria-label="Sucursal donde se fió"
-              className="h-12 w-full rounded-campo border border-borde bg-superficie-2 px-3.5 text-[15px] text-texto focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-            >
-              <option value="">Todas las sucursales</option>
-              {branches.map((item) => (
-                <option key={item.uuid} value={item.uuid}>
-                  {item.name}
-                </option>
-              ))}
-            </select>
-          ) : (
-            <div />
-          )}
+            <div className="w-full sm:w-56">
+              <Select
+                label="Sucursal donde se fió"
+                hideLabel
+                fieldSize="sm"
+                value={branchUuid}
+                onChange={(next) => {
+                  setBranchUuid(next);
+                  setPage(1);
+                }}
+                placeholder="Todas las sucursales"
+                options={branches.map((item) => ({
+                  value: item.uuid,
+                  label: item.name,
+                }))}
+              />
+            </div>
+          ) : null}
         </div>
 
         <div

@@ -154,10 +154,16 @@ const CheckoutDialog = ({
       onClose={onClose}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose} disabled={isBusy}>
+          <Button
+            size="touch"
+            variant="secondary"
+            onClick={onClose}
+            disabled={isBusy}
+          >
             Volver
           </Button>
           <Button
+            size="touch"
             onClick={submit}
             disabled={!canCharge}
             loading={isBusy}
@@ -170,7 +176,7 @@ const CheckoutDialog = ({
     >
       <div className="space-y-5">
         <div>
-          <span className="mb-2 block text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase">
+          <span className="mb-2 block text-[11px] font-bold tracking-[0.07em] text-tenue uppercase">
             Forma de pago
           </span>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -189,7 +195,7 @@ const CheckoutDialog = ({
                   className={`flex h-[74px] flex-col items-center justify-center gap-1.5 rounded-campo border text-[13.5px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
                     isActive
                       ? "border-violeta bg-violeta-suave font-semibold text-violeta-texto"
-                      : "border-borde bg-superficie-2 font-medium text-texto hover:border-violeta/40"
+                      : "border-borde bg-superficie font-medium text-texto shadow-sm hover:border-borde-3 hover:bg-superficie-2"
                   }`}
                 >
                   <Icon size={20} />
@@ -205,7 +211,7 @@ const CheckoutDialog = ({
               className={`flex h-[74px] flex-col items-center justify-center gap-1.5 rounded-campo border text-[13.5px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
                 onCredit
                   ? "border-violeta bg-violeta-suave font-semibold text-violeta-texto"
-                  : "border-borde bg-superficie-2 font-medium text-texto hover:border-violeta/40"
+                  : "border-borde bg-superficie font-medium text-texto shadow-sm hover:border-borde-3 hover:bg-superficie-2"
               }`}
             >
               <HandCoins size={20} />
@@ -218,7 +224,7 @@ const CheckoutDialog = ({
           <div>
             <label
               htmlFor="recibido"
-              className="mb-2 block text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase"
+              className="mb-2 block text-[11px] font-bold tracking-[0.07em] text-tenue uppercase"
             >
               Con cuánto paga
             </label>
@@ -229,7 +235,7 @@ const CheckoutDialog = ({
               autoComplete="off"
               value={receivedText}
               onChange={(e) => setReceivedText(e.target.value)}
-              className="cifra h-16 w-full rounded-campo border border-borde bg-superficie-2 px-4 text-right text-3xl font-bold text-texto focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+              className="cifra h-16 w-full rounded-campo border border-borde bg-superficie px-4 text-right text-3xl font-bold text-texto shadow-sm focus:border-violeta focus:outline-none focus:ring-3 focus:ring-violeta-suave"
             />
 
             <div className="mt-2.5 flex flex-wrap gap-2">
@@ -238,7 +244,7 @@ const CheckoutDialog = ({
                   key={`${n}-${i}`}
                   type="button"
                   onClick={() => setReceivedText(n.toFixed(2))}
-                  className="cifra h-11 rounded-full border border-borde px-4 text-[15px] font-semibold text-texto transition-colors hover:border-violeta hover:text-violeta-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
+                  className="cifra h-12 rounded-campo border border-borde bg-superficie px-4 text-[15px] font-semibold text-texto shadow-sm transition-colors hover:border-borde-3 hover:bg-superficie-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
                 >
                   {n === due ? "Justo" : formatCordobas(n)}
                 </button>
@@ -246,20 +252,20 @@ const CheckoutDialog = ({
             </div>
 
             <div
-              className={`mt-4 flex items-baseline justify-between rounded-campo px-4 py-3.5 ${
-                isShort ? "bg-error/10" : "bg-superficie-2"
+              className={`mt-4 flex items-baseline justify-between gap-3 rounded-tarjeta px-4 py-4 ${
+                isShort ? "bg-error-suave" : "bg-superficie-2"
               }`}
             >
               <span
-                className={`text-[11px] font-semibold tracking-[0.1em] uppercase ${
-                  isShort ? "text-error" : "text-tenue"
+                className={`text-[11px] font-bold tracking-[0.07em] uppercase ${
+                  isShort ? "text-error-texto" : "text-tenue"
                 }`}
               >
                 {isShort ? "Falta" : "Vuelto"}
               </span>
               <span
-                className={`cifra text-3xl font-bold tracking-tight ${
-                  isShort ? "text-error" : "text-texto"
+                className={`cifra text-4xl font-bold tracking-[-0.034em] whitespace-nowrap ${
+                  isShort ? "text-error-texto" : "text-texto"
                 }`}
               >
                 <Money amount={Math.abs(change)} />
@@ -273,9 +279,13 @@ const CheckoutDialog = ({
             {!customer ? (
               <p
                 role="alert"
-                className="flex items-start gap-2.5 rounded-campo bg-aviso/12 px-3.5 py-3 text-[13.5px] font-medium text-aviso"
+                className="flex items-start gap-2.5 rounded-campo bg-aviso-suave px-3.5 py-3 text-[13.5px] font-medium text-aviso-texto"
               >
-                <TriangleAlert size={17} aria-hidden="true" className="mt-px shrink-0" />
+                <TriangleAlert
+                  size={17}
+                  aria-hidden="true"
+                  className="mt-px shrink-0"
+                />
                 Para fiar hay que elegir al cliente en el carrito. Sin nombre no
                 hay a quién cobrarle después.
               </p>
@@ -286,13 +296,14 @@ const CheckoutDialog = ({
                     {customerName(customer)}
                   </b>{" "}
                   se lleva {formatCordobas(total)}. Esta venta{" "}
-                  <b className="font-semibold text-texto">no entra a la caja</b>.
+                  <b className="font-semibold text-texto">no entra a la caja</b>
+                  .
                 </p>
 
                 <div>
                   <label
                     htmlFor="abono"
-                    className="mb-2 block text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase"
+                    className="mb-2 block text-[11px] font-bold tracking-[0.07em] text-tenue uppercase"
                   >
                     Abona ahora (opcional)
                   </label>
@@ -304,7 +315,7 @@ const CheckoutDialog = ({
                     value={downPaymentText}
                     onChange={(e) => setDownPaymentText(e.target.value)}
                     placeholder="0.00"
-                    className="cifra h-14 w-full rounded-campo border border-borde bg-superficie-2 px-4 text-right text-2xl font-bold text-texto focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                    className="cifra h-14 w-full rounded-campo border border-borde bg-superficie px-4 text-right text-2xl font-bold text-texto shadow-sm focus:border-violeta focus:outline-none focus:ring-3 focus:ring-violeta-suave"
                   />
                   <p className="mt-2 text-[13px] text-tenue">
                     Queda a crédito{" "}
@@ -324,8 +335,8 @@ const CheckoutDialog = ({
                   <span>
                     El dueño autoriza pasar del límite de crédito
                     <span className="mt-0.5 block text-xs text-tenue">
-                      Marcalo solo si hace falta. El servidor rechaza la venta si
-                      se pasa y esto no viene marcado.
+                      Marcalo solo si hace falta. El servidor rechaza la venta
+                      si se pasa y esto no viene marcado.
                     </span>
                   </span>
                 </label>
@@ -342,15 +353,19 @@ const CheckoutDialog = ({
           />
         ) : null}
 
-        {error ?? totalError ? (
+        {(error ?? totalError) ? (
           <p
             role="alert"
-            className="flex items-start gap-2.5 rounded-campo border border-error/30 bg-error/10 px-3.5 py-3 text-sm font-medium text-error"
+            className="flex items-start gap-2.5 rounded-campo border border-error/30 bg-error-suave px-3.5 py-3 text-sm font-medium text-error-texto"
           >
-            <TriangleAlert size={17} aria-hidden="true" className="mt-px shrink-0" />
+            <TriangleAlert
+              size={17}
+              aria-hidden="true"
+              className="mt-px shrink-0"
+            />
             <span className="min-w-0 flex-1">{error ?? totalError}</span>
             {!error && totalError && onRetryTotal ? (
-              <Button variant="secondary" onClick={onRetryTotal}>
+              <Button size="touch" variant="secondary" onClick={onRetryTotal}>
                 Reintentar
               </Button>
             ) : null}

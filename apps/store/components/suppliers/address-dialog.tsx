@@ -2,6 +2,7 @@
 
 import React from "react";
 
+import Textarea from "@/components/ui/textarea";
 import Button from "@/components/ui/button";
 import Modal from "@/components/ui/modal";
 
@@ -23,7 +24,7 @@ interface Props {
 }
 
 const FIELD =
-  "h-12 w-full rounded-campo border border-borde bg-superficie-2 px-3.5 text-base text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta";
+  "h-[38px] max-sm:h-11 pointer-coarse:h-11 w-full rounded-campo border border-borde bg-superficie px-3.5 text-[13px] max-sm:text-base pointer-coarse:text-base text-texto placeholder:text-tenue-2 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden";
 const LABEL =
   "mb-1.5 block text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase";
 
@@ -82,7 +83,7 @@ const AddressDialog = ({
         {error ? (
           <p
             role="alert"
-            className="rounded-campo border border-error/30 bg-error/10 px-3.5 py-2.5 text-sm font-medium text-error"
+            className="rounded-campo border border-error/30 bg-error-suave px-3.5 py-2.5 text-sm font-medium text-error-texto"
           >
             {error}
           </p>
@@ -102,19 +103,7 @@ const AddressDialog = ({
           />
         </div>
 
-        <div>
-          <label htmlFor="ad-address" className={LABEL}>
-            Dirección
-          </label>
-          <textarea
-            id="ad-address"
-            value={address}
-            onChange={(e) => setAddress(e.target.value)}
-            rows={2}
-            placeholder="Km 8 carretera norte, contiguo a…"
-            className="w-full rounded-campo border border-borde bg-superficie-2 px-3.5 py-2.5 text-base text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-          />
-        </div>
+        <Textarea label="Dirección" id="ad-address" value={address} onChange={(e) => setAddress(e.target.value)} rows={2} placeholder="Km 8 carretera norte, contiguo a…" />
 
         <div className="grid gap-3 sm:grid-cols-2">
           <div>

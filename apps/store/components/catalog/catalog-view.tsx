@@ -9,13 +9,17 @@ import {
   type CatalogProduct,
   type ProductStatus,
 } from "@nicore/data";
-import { PackageSearch, Plus, Search } from "lucide-react";
+import { PackageSearch, Plus } from "lucide-react";
 
 import { useShell } from "@/components/layout/shell-provider";
 import Button from "@/components/ui/button";
+import { Chip } from "@/components/ui/chip-group";
 import EmptyState from "@/components/ui/empty-state";
 import ErrorNote from "@/components/ui/error-note";
 import Money from "@/components/ui/money";
+import PageHeader from "@/components/ui/page-header";
+import SearchField from "@/components/ui/search-field";
+import Select from "@/components/ui/select";
 import Section from "@/components/ui/section";
 import StatusChip from "@/components/ui/status-chip";
 import Table, { type Column } from "@/components/ui/table";
@@ -26,6 +30,12 @@ import {
   stockLabel,
   stockTone,
 } from "@/lib/catalog-labels";
+
+const STATUS_FILTER_OPTIONS: Array<{ value: ProductStatus; label: string }> = [
+  { value: "ACTIVE", label: "A la venta" },
+  { value: "INACTIVE", label: "Pausados" },
+  { value: "ARCHIVED", label: "Archivados" },
+];
 
 const errorText = (error: unknown): string =>
   error instanceof Error ? error.message : "No se pudo cargar el catálogo.";
@@ -206,7 +216,7 @@ const CatalogView = () => {
         ) : (
           // Sin código no se puede escanear, y eso frena la caja. Se dice, no
           // se deja en blanco.
-          <span className="text-xs font-medium text-aviso">Sin código</span>
+          <span className="text-xs font-medium text-aviso-texto">Sin código</span>
         ),
     },
     {
@@ -227,24 +237,18 @@ const CatalogView = () => {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight text-texto">
-            Catálogo
-          </h1>
-          <p className="text-sm text-tenue">
-            Lo que se vende, a cuánto y cuánto queda
-            {branch ? ` en ${branch.name}` : ""}.
-          </p>
-        </div>
-
-        {isOwner ? (
-          <Button size="md" href="/catalog/new">
-            <Plus size={16} aria-hidden="true" />
-            Nuevo producto
-          </Button>
-        ) : null}
-      </header>
+      <PageHeader
+        title="Catálogo"
+        description={`Lo que se vende, a cuánto y cuánto queda${branch ? ` en ${branch.name}` : ""}.`}
+        actions={
+          isOwner ? (
+            <Button size="md" href="/catalog/new">
+              <Plus size={16} aria-hidden="true" />
+              Nuevo producto
+            </Button>
+          ) : undefined
+        }
+      />
 
       {loadError ? <ErrorNote message={loadError} /> : null}
 
@@ -258,61 +262,42 @@ const CatalogView = () => {
         flush
       >
         <div className="grid gap-2.5 border-b border-borde p-3 sm:grid-cols-[minmax(0,1fr)_190px_170px] lg:grid-cols-[minmax(0,1fr)_190px_170px_auto]">
-          <div className="relative min-w-0">
-            <Search
-              size={18}
-              aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-tenue"
-            />
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              autoComplete="off"
-              placeholder="Buscar por nombre, SKU o código de barras…"
-              aria-label="Buscar en el catálogo"
-              className="h-12 w-full rounded-campo border border-borde bg-superficie-2 pr-3 pl-11 text-base text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-            />
-          </div>
+          <SearchField
+            label="Buscar en el catálogo"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            onClear={() => setSearch("")}
+            placeholder="Buscar por nombre, SKU o código de barras…"
+          />
 
-          <select
+          <Select
+            label="Filtrar por categoría"
+            hideLabel
+            fieldSize="sm"
             value={categoryUuid}
-            onChange={(e) => setCategoryUuid(e.target.value)}
-            aria-label="Filtrar por categoría"
-            className="h-12 w-full rounded-campo border border-borde bg-superficie-2 px-3.5 text-[15px] text-texto focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-          >
-            <option value="">Todas las categorías</option>
-            {categories.map((category) => (
-              <option key={category.uuid} value={category.uuid}>
-                {category.name}
-              </option>
-            ))}
-          </select>
+            onChange={setCategoryUuid}
+            placeholder="Todas las categorías"
+            options={categories.map((category) => ({
+              value: category.uuid,
+              label: category.name,
+            }))}
+          />
 
-          <select
+          <Select
+            label="Filtrar por estado"
+            hideLabel
+            fieldSize="sm"
             value={status}
-            onChange={(e) => setStatus(e.target.value as ProductStatus | "")}
-            aria-label="Filtrar por estado"
-            className="h-12 w-full rounded-campo border border-borde bg-superficie-2 px-3.5 text-[15px] text-texto focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-          >
-            <option value="">Todos los estados</option>
-            <option value="ACTIVE">A la venta</option>
-            <option value="INACTIVE">Pausados</option>
-            <option value="ARCHIVED">Archivados</option>
-          </select>
+            onChange={(value) => setStatus(value as ProductStatus | "")}
+            placeholder="Todos los estados"
+            options={STATUS_FILTER_OPTIONS}
+          />
 
-          <button
-            type="button"
+          <Chip
+            label="Por acabarse"
+            isActive={lowStock}
             onClick={() => setLowStock((value) => !value)}
-            aria-pressed={lowStock}
-            className={`h-12 rounded-campo border px-4 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
-              lowStock
-                ? "border-aviso bg-aviso/12 text-aviso"
-                : "border-borde bg-superficie-2 text-texto hover:border-violeta hover:text-violeta-texto"
-            }`}
-          >
-            Por acabarse
-          </button>
+          />
         </div>
 
         <div

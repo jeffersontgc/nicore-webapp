@@ -23,7 +23,7 @@ interface Props {
 }
 
 const FIELD =
-  "h-12 w-full rounded-campo border border-borde bg-superficie-2 px-3.5 text-[15px] text-texto disabled:opacity-60 focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta";
+  "h-[38px] max-sm:h-11 pointer-coarse:h-11 w-full rounded-campo border border-borde bg-superficie px-3.5 text-[13px] max-sm:text-base pointer-coarse:text-base text-texto disabled:opacity-60 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden";
 
 /**
  * El selector de proveedor.

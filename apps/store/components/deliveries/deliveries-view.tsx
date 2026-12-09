@@ -29,7 +29,6 @@ import {
   MapPin,
   Phone,
   Plus,
-  Search,
   SlidersHorizontal,
   Truck,
   Wallet,
@@ -44,12 +43,17 @@ import RescheduleDialog from "@/components/deliveries/reschedule-dialog";
 import { useShell } from "@/components/layout/shell-provider";
 import Button from "@/components/ui/button";
 import Card from "@/components/ui/card";
+import ChipGroup, { Chip } from "@/components/ui/chip-group";
 import EmptyState from "@/components/ui/empty-state";
 import ErrorNote from "@/components/ui/error-note";
 import Money from "@/components/ui/money";
+import PageHeader from "@/components/ui/page-header";
 import Pagination from "@/components/ui/pagination";
+import SearchField from "@/components/ui/search-field";
 import Section from "@/components/ui/section";
+import Select from "@/components/ui/select";
 import StatCard from "@/components/ui/stat-card";
+import StatGrid from "@/components/ui/stat-grid";
 import StatusChip from "@/components/ui/status-chip";
 import Table, { type Column } from "@/components/ui/table";
 import useDebounce from "@/hooks/useDebounce";
@@ -72,14 +76,27 @@ const errorText = (error: unknown): string =>
 
 const TAKE = 20;
 
+const TYPE_OPTIONS = [
+  { value: "LOCAL_DELIVERY", label: "A domicilio" },
+  { value: "PICKUP", label: "Retiro en tienda" },
+  { value: "THIRD_PARTY", label: "Por mensajería" },
+];
+
+const PAYMENT_OPTIONS = [
+  { value: "PAID", label: "Ya pagada" },
+  { value: "COD", label: "Contra entrega" },
+  { value: "UNPAID", label: "Sin pagar" },
+];
+
+const ORDER_OPTIONS = [
+  { value: "SCHEDULED", label: "Por hora prometida" },
+  { value: "ROUTE", label: "Por zona, para armar ruta" },
+  { value: "CUSTOMER", label: "Por cliente" },
+  { value: "NEWEST", label: "Las más nuevas primero" },
+];
+
 type Panel =
-  | null
-  | "create"
-  | "edit"
-  | "detail"
-  | "advance"
-  | "collect"
-  | "reschedule";
+  null | "create" | "edit" | "detail" | "advance" | "collect" | "reschedule";
 
 /** El paso que se ofrece de un toque desde la fila, según dónde esté. */
 const QUICK_STEP: Partial<Record<DeliveryStatus, DeliveryStatus>> = {
@@ -446,7 +463,11 @@ const DeliveriesView = () => {
                       rel="noopener noreferrer"
                       className="inline-flex min-w-0 items-center gap-1 truncate underline decoration-dotted transition-colors hover:text-violeta-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
                     >
-                      <MapPin size={11} aria-hidden="true" className="shrink-0" />
+                      <MapPin
+                        size={11}
+                        aria-hidden="true"
+                        className="shrink-0"
+                      />
                       <span className="truncate">
                         {row.city ?? row.address}
                       </span>
@@ -501,7 +522,9 @@ const DeliveriesView = () => {
           // mismo en vez de obligar a abrir la ficha.
           <CourierSelect
             couriers={couriers}
-            ariaLabel={`Asignar repartidor a ${row.deliveryNumber}`}
+            label={`Asignar repartidor a ${row.deliveryNumber}`}
+            hideLabel
+            fieldSize="sm"
             value=""
             onChange={(uuid) =>
               void run(() =>
@@ -549,7 +572,7 @@ const DeliveriesView = () => {
       hideBelow: "md",
       render: (row) =>
         row.paymentStatus === "COD" && row.amountToCollect > 0 ? (
-          <b className="cifra font-semibold whitespace-nowrap text-aviso">
+          <b className="cifra font-semibold whitespace-nowrap text-aviso-texto">
             <Money amount={row.amountToCollect} />
           </b>
         ) : (
@@ -650,31 +673,27 @@ const DeliveriesView = () => {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight text-texto">
-            Entregas
-          </h1>
-          <p className="text-sm text-tenue">
-            Qué hay que despachar, quién lo lleva y qué falta cobrar.
-          </p>
-        </div>
+      <PageHeader
+        title="Entregas"
+        description="Qué hay que despachar, quién lo lleva y qué falta cobrar."
+        actions={
+          <Button
+            size="md"
+            onClick={() => {
+              setActive(null);
+              setPanelError(null);
+              setPanel("create");
+            }}
+          >
+            <Plus size={16} aria-hidden="true" />
+            Nueva entrega
+          </Button>
+        }
+      />
 
-        <Button
-          size="md"
-          onClick={() => {
-            setActive(null);
-            setPanelError(null);
-            setPanel("create");
-          }}
-        >
-          <Plus size={16} aria-hidden="true" />
-          Nueva entrega
-        </Button>
-      </header>
-
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <StatGrid>
         <StatCard
+          bare
           label="Trabajo abierto"
           value={summary?.openCount ?? 0}
           hint={
@@ -684,6 +703,7 @@ const DeliveriesView = () => {
           }
         />
         <StatCard
+          bare
           label="Atrasadas"
           value={summary?.overdueCount ?? 0}
           tone={(summary?.overdueCount ?? 0) > 0 ? "danger" : "success"}
@@ -694,12 +714,14 @@ const DeliveriesView = () => {
           }
         />
         <StatCard
+          bare
           label="Plata en la calle"
           value={<Money amount={summary?.pendingToCollect ?? 0} compact />}
           tone={(summary?.pendingToCollect ?? 0) > 0 ? "warning" : "neutral"}
           hint="Contra entrega sin cobrar"
         />
         <StatCard
+          bare
           label="Entregadas hoy"
           value={summary?.deliveredToday ?? 0}
           tone="success"
@@ -710,13 +732,13 @@ const DeliveriesView = () => {
               : "Sin historial todavía"
           }
         />
-      </div>
+      </StatGrid>
 
       {toast ? (
         <p
           role="status"
           aria-live="polite"
-          className="rounded-tarjeta border border-exito/30 bg-exito/10 px-4 py-3 text-sm font-medium text-exito"
+          className="rounded-tarjeta border border-exito/30 bg-exito-suave px-4 py-3 text-sm font-medium text-exito-texto"
         >
           {toast}
         </p>
@@ -756,7 +778,7 @@ const DeliveriesView = () => {
                   className={`w-full rounded-campo border p-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta disabled:cursor-default ${
                     courierUuid === courier.uuid && courier.uuid
                       ? "border-violeta bg-violeta-suave"
-                      : "border-borde bg-superficie-2 hover:border-violeta disabled:hover:border-borde"
+                      : "border-borde bg-superficie-2 hover:border-borde-3 disabled:hover:border-borde"
                   }`}
                 >
                   <p className="truncate text-sm font-semibold text-texto">
@@ -768,7 +790,7 @@ const DeliveriesView = () => {
                       {courier.openCount}
                     </b>
                     {courier.overdueCount > 0 ? (
-                      <span className="font-semibold text-error">
+                      <span className="font-semibold text-error-texto">
                         {" "}
                         · {courier.overdueCount} atrasada
                         {courier.overdueCount === 1 ? "" : "s"}
@@ -812,47 +834,41 @@ const DeliveriesView = () => {
       >
         {/* ─── La barra de siempre ──────────────────────────────────────── */}
 
-        <div className="grid gap-2.5 border-b border-borde p-3 lg:grid-cols-[minmax(0,1fr)_170px_180px_auto]">
-          <div className="relative min-w-0">
-            <Search
-              size={18}
-              aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-tenue"
-            />
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
-              autoComplete="off"
-              placeholder="Buscar por número, nombre, teléfono, dirección o nota…"
-              aria-label="Buscar entregas"
-              className="h-12 w-full rounded-campo border border-borde bg-superficie-2 pr-3 pl-11 text-base text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-            />
-          </div>
+        <div className="flex flex-wrap items-center gap-2.5 border-b border-borde-2 p-3">
+          <SearchField
+            label="Buscar entregas"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+            onClear={() => {
+              setSearch("");
+              setPage(1);
+            }}
+            placeholder="Buscar por número, nombre, teléfono, dirección o nota…"
+            className="w-full lg:w-auto lg:min-w-72 lg:flex-1"
+          />
 
           {branches.length > 1 ? (
-            <select
-              value={branchUuid}
-              onChange={(e) => {
-                setBranchUuid(e.target.value);
-                setPage(1);
-              }}
-              aria-label="Sucursal"
-              className="h-12 w-full rounded-campo border border-borde bg-superficie-2 px-3.5 text-[15px] text-texto focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-            >
-              <option value="">Todas las sucursales</option>
-              {branches.map((branch) => (
-                <option key={branch.uuid} value={branch.uuid}>
-                  {branch.name}
-                </option>
-              ))}
-            </select>
-          ) : (
-            <div />
-          )}
+            <div className="w-full sm:w-52">
+              <Select
+                label="Sucursal"
+                hideLabel
+                fieldSize="sm"
+                value={branchUuid}
+                onChange={(next) => {
+                  setBranchUuid(next);
+                  setPage(1);
+                }}
+                placeholder="Todas las sucursales"
+                options={branches.map((branch) => ({
+                  value: branch.uuid,
+                  label: branch.name,
+                }))}
+              />
+            </div>
+          ) : null}
 
           <CourierSelect
             couriers={couriers}
@@ -861,17 +877,21 @@ const DeliveriesView = () => {
               setCourierUuid(uuid);
               setPage(1);
             }}
+            label="Repartidor"
+            hideLabel
+            fieldSize="sm"
             placeholder="Cualquier repartidor"
+            className="sm:w-52"
           />
 
           <button
             type="button"
             aria-expanded={showAdvanced}
             onClick={() => setShowAdvanced((value) => !value)}
-            className={`flex h-12 items-center justify-center gap-2 rounded-campo border px-4 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
+            className={`flex h-9 items-center justify-center gap-2 rounded-campo border px-3.5 text-[13px] font-semibold max-sm:h-11 max-sm:w-full pointer-coarse:h-11 whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
               activeAdvanced > 0
                 ? "border-violeta bg-violeta-suave text-violeta-texto"
-                : "border-borde bg-superficie-2 text-texto hover:border-violeta"
+                : "border-borde bg-superficie text-texto-2 hover:border-borde-3 hover:bg-superficie-2"
             }`}
           >
             <SlidersHorizontal size={16} aria-hidden="true" />
@@ -892,29 +912,16 @@ const DeliveriesView = () => {
 
         {/* ─── Los grupos de estado ─────────────────────────────────────── */}
 
-        <div
-          role="group"
-          aria-label="Filtrar por estado"
-          className="flex flex-wrap gap-1.5 border-b border-borde px-3 py-2.5"
-        >
-          {STATUS_GROUPS.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              aria-pressed={group === item.id}
-              onClick={() => {
-                setGroup(item.id);
-                setPage(1);
-              }}
-              className={`h-10 rounded-campo border px-3.5 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
-                group === item.id
-                  ? "border-violeta bg-violeta-suave text-violeta-texto"
-                  : "border-borde bg-superficie-2 text-texto hover:border-violeta"
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
+        <div className="border-b border-borde-2 px-3 py-2.5">
+          <ChipGroup
+            ariaLabel="Filtrar por estado"
+            items={STATUS_GROUPS}
+            value={group}
+            onChange={(id) => {
+              setGroup(id);
+              setPage(1);
+            }}
+          />
         </div>
 
         {/* ─── Los avanzados ────────────────────────────────────────────── */}
@@ -922,67 +929,57 @@ const DeliveriesView = () => {
         {showAdvanced ? (
           <div className="space-y-3 border-b border-borde bg-superficie-2 p-3">
             <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
-              <select
+              <Select
+                label="Cómo llega"
+                hideLabel
+                fieldSize="sm"
                 value={type}
-                onChange={(e) => {
-                  setType(e.target.value as DeliveryType | "");
+                onChange={(next) => {
+                  setType(next as DeliveryType | "");
                   setPage(1);
                 }}
-                aria-label="Cómo llega"
-                className="h-11 w-full rounded-campo border border-borde bg-superficie px-3 text-sm text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-              >
-                <option value="">Cualquier modo</option>
-                <option value="LOCAL_DELIVERY">A domicilio</option>
-                <option value="PICKUP">Retiro en tienda</option>
-                <option value="THIRD_PARTY">Por mensajería</option>
-              </select>
+                placeholder="Cualquier modo"
+                options={TYPE_OPTIONS}
+              />
 
-              <select
+              <Select
+                label="Cómo se cobra"
+                hideLabel
+                fieldSize="sm"
                 value={paymentStatus}
-                onChange={(e) => {
-                  setPaymentStatus(e.target.value as DeliveryPaymentStatus | "");
+                onChange={(next) => {
+                  setPaymentStatus(next as DeliveryPaymentStatus | "");
                   setPage(1);
                 }}
-                aria-label="Cómo se cobra"
-                className="h-11 w-full rounded-campo border border-borde bg-superficie px-3 text-sm text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-              >
-                <option value="">Cualquier cobro</option>
-                <option value="PAID">Ya pagada</option>
-                <option value="COD">Contra entrega</option>
-                <option value="UNPAID">Sin pagar</option>
-              </select>
+                placeholder="Cualquier cobro"
+                options={PAYMENT_OPTIONS}
+              />
 
-              <select
+              <Select
+                label="Ciudad o barrio"
+                hideLabel
+                fieldSize="sm"
                 value={city}
-                onChange={(e) => {
-                  setCity(e.target.value);
+                onChange={(next) => {
+                  setCity(next);
                   setPage(1);
                 }}
-                aria-label="Ciudad o barrio"
-                className="h-11 w-full rounded-campo border border-borde bg-superficie px-3 text-sm text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-              >
-                <option value="">Cualquier zona</option>
-                {cities.map((item) => (
-                  <option key={item} value={item}>
-                    {item}
-                  </option>
-                ))}
-              </select>
+                placeholder="Cualquier zona"
+                options={cities.map((item) => ({ value: item, label: item }))}
+              />
 
-              <select
+              <Select
+                label="Cómo se ordena"
+                hideLabel
+                fieldSize="sm"
                 value={order}
-                onChange={(e) => {
-                  setOrder(e.target.value as DeliveryOrder);
+                onChange={(next) => {
+                  setOrder(next as DeliveryOrder);
                   setPage(1);
                 }}
-                aria-label="Cómo se ordena"
-                className="h-11 w-full rounded-campo border border-borde bg-superficie px-3 text-sm text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-              >
-                <option value="SCHEDULED">Por hora prometida</option>
-                <option value="ROUTE">Por zona, para armar ruta</option>
-                <option value="CUSTOMER">Por cliente</option>
-                <option value="NEWEST">Las más nuevas primero</option>
-              </select>
+                hasEmptyOption={false}
+                options={ORDER_OPTIONS}
+              />
             </div>
 
             {/* `allowFuture`: lo que se filtra es la fecha **prometida**, y
@@ -1003,23 +1000,16 @@ const DeliveriesView = () => {
 
             <div className="flex flex-wrap gap-2">
               {CHECKS.map((item) => (
-                <button
+                <Chip
                   key={item.label}
-                  type="button"
-                  aria-pressed={item.value}
+                  label={item.label}
                   title={item.hint}
+                  isActive={item.value}
                   onClick={() => {
                     item.set(!item.value);
                     setPage(1);
                   }}
-                  className={`h-10 rounded-campo border px-3.5 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
-                    item.value
-                      ? "border-violeta bg-violeta-suave text-violeta-texto"
-                      : "border-borde bg-superficie text-texto hover:border-violeta"
-                  }`}
-                >
-                  {item.label}
-                </button>
+                />
               ))}
 
               {activeAdvanced > 0 ? (
@@ -1042,7 +1032,7 @@ const DeliveriesView = () => {
             {totals.overdue > 0 ? (
               <span className="text-tenue">
                 Atrasadas{" "}
-                <b className="cifra font-semibold text-error">
+                <b className="cifra font-semibold text-error-texto">
                   {totals.overdue}
                 </b>
               </span>
@@ -1050,7 +1040,7 @@ const DeliveriesView = () => {
             {totals.unassigned > 0 ? (
               <span className="text-tenue">
                 Sin repartidor{" "}
-                <b className="cifra font-semibold text-aviso">
+                <b className="cifra font-semibold text-aviso-texto">
                   {totals.unassigned}
                 </b>
               </span>
@@ -1058,7 +1048,7 @@ const DeliveriesView = () => {
             {totals.pending > 0 ? (
               <span className="text-tenue">
                 Por cobrar{" "}
-                <b className="cifra font-semibold text-aviso">
+                <b className="cifra font-semibold text-aviso-texto">
                   <Money amount={totals.pending} />
                 </b>
               </span>

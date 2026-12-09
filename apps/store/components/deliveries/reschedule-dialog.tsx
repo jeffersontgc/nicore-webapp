@@ -5,6 +5,7 @@ import type { DeliveryRow } from "@nicore/data";
 
 import Button from "@/components/ui/button";
 import Modal from "@/components/ui/modal";
+import TextField from "@/components/ui/text-field";
 import { useStoreToday } from "@/hooks/use-store-today";
 import {
   formatSchedule,
@@ -26,10 +27,7 @@ interface Props {
   error: string | null;
 }
 
-const FIELD =
-  "h-12 w-full rounded-campo border border-borde bg-superficie-2 px-3.5 text-base text-texto focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta";
-const LABEL =
-  "mb-1.5 block text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase";
+const LABEL = "mb-1.5 block text-xs font-semibold text-texto";
 
 /** Los atajos con los que se habla de verdad en el mostrador. */
 const SHORTCUTS: Array<{ label: string; hours: number }> = [
@@ -101,7 +99,7 @@ const RescheduleDialog = ({
         {error ? (
           <p
             role="alert"
-            className="rounded-campo border border-error/30 bg-error/10 px-3.5 py-2.5 text-sm font-medium text-error"
+            className="rounded-campo border border-error/30 bg-error-suave px-3.5 py-2.5 text-sm font-medium text-error-texto"
           >
             {error}
           </p>
@@ -119,48 +117,37 @@ const RescheduleDialog = ({
           <legend className={LABEL}>Se lo prometió</legend>
           <div className="grid grid-cols-3 gap-2">
             {SHORTCUTS.map((shortcut) => (
-              <button
+              <Button
                 key={shortcut.label}
-                type="button"
+                variant="secondary"
+                size="lg"
+                fullWidth
                 onClick={() => setWhen(plus(shortcut.hours))}
-                className="h-12 rounded-campo border border-borde bg-superficie-2 px-2 text-sm font-semibold text-texto transition-colors hover:border-violeta hover:text-violeta-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
               >
                 {shortcut.label}
-              </button>
+              </Button>
             ))}
           </div>
         </fieldset>
 
-        <div>
-          <label htmlFor="res-when" className={LABEL}>
-            O una fecha y hora concretas
-          </label>
-          <input
-            id="res-when"
-            type="datetime-local"
-            value={when}
-            onChange={(e) => setWhen(e.target.value)}
-            className={`cifra ${FIELD}`}
-          />
-        </div>
+        <TextField
+          label="O una fecha y hora concretas"
+          id="res-when"
+          type="datetime-local"
+          value={when}
+          onChange={(e) => setWhen(e.target.value)}
+          className="cifra"
+        />
 
-        <div>
-          <label htmlFor="res-reason" className={LABEL}>
-            Por qué se mueve
-          </label>
-          <input
-            id="res-reason"
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-            autoComplete="off"
-            placeholder="El cliente pidió que fuera por la tarde"
-            className={FIELD}
-          />
-          <p className="mt-1.5 text-xs text-tenue">
-            Queda en el historial. Es lo que contesta &laquo;¿por qué no llegó
-            el martes?&raquo;.
-          </p>
-        </div>
+        <TextField
+          label="Por qué se mueve"
+          id="res-reason"
+          value={reason}
+          onChange={(e) => setReason(e.target.value)}
+          autoComplete="off"
+          placeholder="El cliente pidió que fuera por la tarde"
+          helper="Queda en el historial. Es lo que contesta &laquo;¿por qué no llegó el martes?&raquo;."
+        />
       </div>
     </Modal>
   );

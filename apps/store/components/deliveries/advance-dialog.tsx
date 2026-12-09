@@ -5,6 +5,7 @@ import type { DeliveryRow, DeliveryStatus } from "@nicore/data";
 
 import Button from "@/components/ui/button";
 import Modal from "@/components/ui/modal";
+import Textarea from "@/components/ui/textarea";
 import { ADVANCE_LABEL, DELIVERY_STATUS } from "@/lib/delivery-labels";
 
 interface Props {
@@ -88,7 +89,7 @@ const AdvanceDialog = ({
         {error ? (
           <p
             role="alert"
-            className="rounded-campo border border-error/30 bg-error/10 px-3.5 py-2.5 text-sm font-medium text-error"
+            className="rounded-campo border border-error/30 bg-error-suave px-3.5 py-2.5 text-sm font-medium text-error-texto"
           >
             {error}
           </p>
@@ -103,9 +104,9 @@ const AdvanceDialog = ({
           <b
             className={`font-semibold ${
               chip.tone === "error"
-                ? "text-error"
+                ? "text-error-texto"
                 : chip.tone === "exito"
-                  ? "text-exito"
+                  ? "text-exito-texto"
                   : "text-texto"
             }`}
           >
@@ -115,37 +116,27 @@ const AdvanceDialog = ({
         </p>
 
         {needsReason ? (
-          <div>
-            <label
-              htmlFor="adv-reason"
-              className="mb-1.5 block text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase"
-            >
-              {PROMPT[target] ?? "Qué pasó"}
-            </label>
-            <textarea
-              id="adv-reason"
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              rows={3}
-              autoFocus
-              placeholder={PLACEHOLDER[target]}
-              className="w-full rounded-campo border border-borde bg-superficie-2 px-3.5 py-2.5 text-base text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-            />
-            <p className="mt-1.5 text-xs text-tenue">
-              Queda en el historial de la entrega. Es lo que se lee cuando el
-              cliente llama a preguntar.
-            </p>
-          </div>
+          <Textarea
+            label={PROMPT[target] ?? "Qué pasó"}
+            id="adv-reason"
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            rows={3}
+            autoFocus
+            placeholder={PLACEHOLDER[target]}
+            helper="Queda en el historial de la entrega. Es lo que se lee cuando el cliente llama a preguntar."
+          />
         ) : null}
 
         {target === "FAILED" ? (
           <p className="rounded-campo border border-borde bg-superficie-2 px-3.5 py-2.5 text-[13px] text-tenue">
-            Fallar no cierra la entrega: se puede volver a mandar sin crear otra.
+            Fallar no cierra la entrega: se puede volver a mandar sin crear
+            otra.
           </p>
         ) : null}
 
         {target === "DELIVERED" && delivery.paymentStatus === "COD" ? (
-          <p className="rounded-campo border border-aviso/30 bg-aviso/10 px-3.5 py-2.5 text-[13px] font-medium text-aviso">
+          <p className="rounded-campo border border-aviso/30 bg-aviso-suave px-3.5 py-2.5 text-[13px] font-medium text-aviso-texto">
             Es contra entrega. Después de marcarla hay que registrar el cobro,
             que es lo que mete la plata en la caja.
           </p>

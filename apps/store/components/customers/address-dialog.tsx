@@ -4,6 +4,8 @@ import React from "react";
 
 import Button from "@/components/ui/button";
 import Modal from "@/components/ui/modal";
+import Textarea from "@/components/ui/textarea";
+import TextField from "@/components/ui/text-field";
 
 export interface AddressValues {
   label: string;
@@ -22,11 +24,6 @@ interface Props {
   isBusy: boolean;
   error: string | null;
 }
-
-const FIELD =
-  "h-12 w-full rounded-campo border border-borde bg-superficie-2 px-3.5 text-base text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta";
-const LABEL =
-  "mb-1.5 block text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase";
 
 /**
  * Una dirección del cliente.
@@ -82,65 +79,45 @@ const AddressDialog = ({
         {error ? (
           <p
             role="alert"
-            className="rounded-campo border border-error/30 bg-error/10 px-3.5 py-2.5 text-sm font-medium text-error"
+            className="rounded-campo border border-error/30 bg-error-suave px-3.5 py-2.5 text-sm font-medium text-error-texto"
           >
             {error}
           </p>
         ) : null}
 
-        <div>
-          <label htmlFor="cad-label" className={LABEL}>
-            Cómo se le dice
-          </label>
-          <input
-            id="cad-label"
-            value={label}
-            onChange={(e) => setLabel(e.target.value)}
-            autoComplete="off"
-            placeholder="Casa, trabajo…"
-            className={FIELD}
-          />
-        </div>
+        <TextField
+          label="Cómo se le dice"
+          id="cad-label"
+          value={label}
+          onChange={(e) => setLabel(e.target.value)}
+          autoComplete="off"
+          placeholder="Casa, trabajo…"
+        />
 
-        <div>
-          <label htmlFor="cad-address" className={LABEL}>
-            Dirección
-          </label>
-          <textarea
-            id="cad-address"
-            value={address}
-            onChange={(e) => setAddress(e.target.value)}
-            rows={2}
-            placeholder="Del parque 2 cuadras al sur, casa verde"
-            className="w-full rounded-campo border border-borde bg-superficie-2 px-3.5 py-2.5 text-base text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-          />
-        </div>
+        <Textarea
+          label="Dirección"
+          id="cad-address"
+          value={address}
+          onChange={(e) => setAddress(e.target.value)}
+          rows={2}
+          placeholder="Del parque 2 cuadras al sur, casa verde"
+        />
 
         <div className="grid gap-3 sm:grid-cols-2">
-          <div>
-            <label htmlFor="cad-city" className={LABEL}>
-              Ciudad
-            </label>
-            <input
-              id="cad-city"
-              value={city}
-              onChange={(e) => setCity(e.target.value)}
-              autoComplete="off"
-              className={FIELD}
-            />
-          </div>
-          <div>
-            <label htmlFor="cad-state" className={LABEL}>
-              Departamento
-            </label>
-            <input
-              id="cad-state"
-              value={state}
-              onChange={(e) => setState(e.target.value)}
-              autoComplete="off"
-              className={FIELD}
-            />
-          </div>
+          <TextField
+            label="Ciudad"
+            id="cad-city"
+            value={city}
+            onChange={(e) => setCity(e.target.value)}
+            autoComplete="off"
+          />
+          <TextField
+            label="Departamento"
+            id="cad-state"
+            value={state}
+            onChange={(e) => setState(e.target.value)}
+            autoComplete="off"
+          />
         </div>
 
         {isFirst ? (

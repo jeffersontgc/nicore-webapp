@@ -106,7 +106,7 @@ const ExpenseDetailDialog = ({
         {error ? (
           <p
             role="alert"
-            className="rounded-campo border border-error/30 bg-error/10 px-3.5 py-2.5 text-sm font-medium text-error"
+            className="rounded-campo border border-error/30 bg-error-suave px-3.5 py-2.5 text-sm font-medium text-error-texto"
           >
             {error}
           </p>
@@ -160,7 +160,7 @@ const ExpenseDetailDialog = ({
             {expense.employeeName ? (
               // Un gasto a nombre de un empleado es plata que puso de su
               // bolsillo: hay que devolvérsela, no pagarle a un proveedor.
-              <dd className="text-xs text-aviso">reembolso al empleado</dd>
+              <dd className="text-xs text-aviso-texto">reembolso al empleado</dd>
             ) : null}
           </div>
 
@@ -186,7 +186,7 @@ const ExpenseDetailDialog = ({
               {expense.vendorReference ?? "—"}
             </dd>
             {expense.withoutReceipt ? (
-              <dd className="flex items-center gap-1 text-xs font-medium text-aviso">
+              <dd className="flex items-center gap-1 text-xs font-medium text-aviso-texto">
                 <FileWarning size={12} aria-hidden="true" />
                 sin respaldo
               </dd>

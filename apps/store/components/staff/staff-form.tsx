@@ -12,6 +12,7 @@ import {
 import Button from "@/components/ui/button";
 import ErrorNote from "@/components/ui/error-note";
 import Modal from "@/components/ui/modal";
+import Textarea from "@/components/ui/textarea";
 import TextField from "@/components/ui/text-field";
 import { useStoreToday } from "@/hooks/use-store-today";
 
@@ -225,7 +226,7 @@ const StaffForm = ({
               type="date"
               value={hireDate}
               onChange={(e) => setHireDate(e.target.value)}
-              className="cifra h-12 w-full rounded-campo border border-borde bg-superficie px-3 text-base text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+              className="cifra h-11 sm:h-[38px] w-full rounded-campo border border-borde bg-superficie px-3 text-base sm:text-[13px] text-texto focus:border-violeta focus:outline-none focus:ring-[3px] focus:ring-violeta-suave"
             />
             <p className="text-xs text-tenue">
               De acá sale la antigüedad y el cálculo de las prestaciones.
@@ -244,7 +245,7 @@ const StaffForm = ({
               type="date"
               value={birthDate}
               onChange={(e) => setBirthDate(e.target.value)}
-              className="cifra h-12 w-full rounded-campo border border-borde bg-superficie px-3 text-base text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+              className="cifra h-11 sm:h-[38px] w-full rounded-campo border border-borde bg-superficie px-3 text-base sm:text-[13px] text-texto focus:border-violeta focus:outline-none focus:ring-[3px] focus:ring-violeta-suave"
             />
           </div>
         </div>
@@ -260,7 +261,7 @@ const StaffForm = ({
             id="staff-position"
             value={positionUuid}
             onChange={(e) => setPositionUuid(e.target.value)}
-            className="h-12 w-full rounded-campo border border-borde bg-superficie px-3 text-base text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+            className="h-11 sm:h-[38px] w-full rounded-campo border border-borde bg-superficie px-3 text-base sm:text-[13px] text-texto focus:border-violeta focus:outline-none focus:ring-[3px] focus:ring-violeta-suave"
           >
             <option value="">
               {person?.positionName
@@ -308,10 +309,10 @@ const StaffForm = ({
                           : [...current, branch.uuid],
                       )
                     }
-                    className={`h-11 rounded-campo border px-3.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
+                    className={`h-11 sm:h-9 rounded-campo border px-3.5 text-[13px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
                       isOn
                         ? "border-violeta bg-violeta-suave text-violeta-texto"
-                        : "border-borde bg-superficie text-texto hover:border-violeta"
+                        : "border-borde bg-superficie text-texto hover:border-borde-3"
                     }`}
                   >
                     {branch.name}
@@ -332,22 +333,14 @@ const StaffForm = ({
             Dirección y contacto de emergencia
           </summary>
           <div className="mt-3 space-y-3">
-            <div className="space-y-1.5">
-              <label
-                htmlFor="staff-address"
-                className="block text-sm font-semibold text-texto"
-              >
-                Dónde vive
-              </label>
-              <textarea
-                id="staff-address"
-                value={address}
-                onChange={(e) => setAddress(e.target.value)}
-                rows={2}
-                placeholder="Barrio, calle, señas"
-                className="w-full rounded-campo border border-borde bg-superficie px-3 py-2.5 text-base text-texto placeholder:text-tenue focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-              />
-            </div>
+            <Textarea
+              id="staff-address"
+              label="Dónde vive"
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+              rows={2}
+              placeholder="Barrio, calle, señas"
+            />
 
             <div className="grid gap-3 sm:grid-cols-2">
               <TextField

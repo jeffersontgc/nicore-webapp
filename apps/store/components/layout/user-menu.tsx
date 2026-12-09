@@ -55,7 +55,7 @@ const UserMenu = () => {
         aria-haspopup="menu"
         aria-expanded={isOpen}
         aria-label="Tu cuenta"
-        className="flex h-9 w-9 items-center justify-center rounded-full bg-violeta text-xs font-bold text-sobre-violeta transition-colors hover:bg-violeta-hondo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
+        className="flex h-[34px] w-[34px] items-center justify-center rounded-full bg-violeta text-xs font-bold text-sobre-violeta transition-colors hover:bg-violeta-hondo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta max-sm:h-11 max-sm:w-11 pointer-coarse:h-11 pointer-coarse:w-11"
       >
         {user ? initials(user.firstname, user.lastname) : ""}
       </button>
@@ -63,13 +63,13 @@ const UserMenu = () => {
       {isOpen ? (
         <div
           role="menu"
-          className="absolute top-full right-0 z-40 mt-2 w-60 overflow-hidden rounded-tarjeta border border-borde bg-superficie shadow-lg motion-safe:animate-[auth-in_150ms_ease-out]"
+          className="absolute top-full right-0 z-40 mt-2 w-60 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-r3 border border-borde bg-superficie shadow-lg motion-safe:animate-[auth-in_150ms_ease-out]"
         >
           <div className="border-b border-borde px-4 py-3">
             <p className="truncate text-sm font-semibold text-texto">{name}</p>
             <p className="truncate text-xs text-tenue">{user?.email}</p>
             {context?.isOwner ? (
-              <p className="mt-1.5 inline-block rounded-full bg-violeta-suave px-2 py-0.5 text-[11px] font-semibold text-violeta-texto">
+              <p className="mt-1.5 inline-block rounded-full bg-violeta-suave px-2 py-0.5 text-[11px] leading-4 font-bold whitespace-nowrap text-violeta-texto">
                 Dueño
               </p>
             ) : null}
@@ -80,7 +80,7 @@ const UserMenu = () => {
               href="/settings"
               role="menuitem"
               onClick={() => setIsOpen(false)}
-              className="flex h-10 items-center gap-2.5 rounded-campo px-2.5 text-sm text-texto transition-colors hover:bg-superficie-2"
+              className="flex h-11 items-center gap-2.5 rounded-campo px-2.5 text-[13px] font-medium text-texto-2 transition-colors hover:bg-superficie-2 hover:text-texto"
             >
               <UserRound size={16} aria-hidden="true" className="text-tenue" />
               Mi perfil
@@ -92,7 +92,7 @@ const UserMenu = () => {
               type="button"
               role="menuitem"
               onClick={() => endSession("/auth/login")}
-              className="flex h-10 w-full items-center gap-2.5 rounded-campo px-2.5 text-sm font-medium text-error transition-colors hover:bg-error/10"
+              className="flex h-11 w-full items-center gap-2.5 rounded-campo px-2.5 text-[13px] font-medium text-error-texto transition-colors hover:bg-error-suave"
             >
               <LogOut size={16} aria-hidden="true" />
               Cerrar sesión

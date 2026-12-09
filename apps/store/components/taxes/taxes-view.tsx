@@ -16,6 +16,8 @@ import {
   type TaxPeriod,
 } from "@/components/taxes/taxes.helpers";
 import EmptyState from "@/components/ui/empty-state";
+import PageHeader from "@/components/ui/page-header";
+import Tabs, { getPanelId, getTabId } from "@/components/ui/tabs";
 import useReport from "@/hooks/useReport";
 import { useStoreToday } from "@/hooks/use-store-today";
 import { useStoreFiscalProfile } from "@/lib/useStoreFiscalProfile";
@@ -27,6 +29,10 @@ const TABS: Array<{ key: TabKey; label: string }> = [
   { key: "annex", label: "Anexo crédito fiscal" },
   { key: "withholdings", label: "Retenciones" },
 ];
+
+const TABS_ID_PREFIX = "tax";
+
+const TAB_ITEMS = TABS.map((tab) => ({ id: tab.key, label: tab.label }));
 
 const Frame = ({ children }: { children: React.ReactNode }) => (
   <div className="rounded-tarjeta border border-borde bg-superficie">{children}</div>
@@ -68,16 +74,6 @@ const TaxesView = () => {
     returnQuery.data,
     period,
   );
-
-  const handleTabKeyDown = (event: React.KeyboardEvent<HTMLDivElement>): void => {
-    if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
-    event.preventDefault();
-    const step: number = event.key === "ArrowRight" ? 1 : -1;
-    setActive((current) => {
-      const index: number = TABS.findIndex((tab) => tab.key === current);
-      return TABS[(index + step + TABS.length) % TABS.length].key;
-    });
-  };
 
   const renderPanel = (key: TabKey, storeUuid: string): React.ReactNode => {
     if (key === "return") {
@@ -152,42 +148,20 @@ const TaxesView = () => {
           operationsStartedOn={profile?.operationsStartedOn ?? null}
         />
 
-        <div
-          role="tablist"
-          aria-label="Secciones de impuestos"
-          onKeyDown={handleTabKeyDown}
-          className="flex gap-1 border-b border-borde"
-        >
-          {TABS.map((tab) => {
-            const isActive: boolean = tab.key === active;
-            return (
-              <button
-                key={tab.key}
-                type="button"
-                role="tab"
-                id={`tax-tab-${tab.key}`}
-                aria-selected={isActive}
-                aria-controls={`tax-panel-${tab.key}`}
-                tabIndex={isActive ? 0 : -1}
-                onClick={() => setActive(tab.key)}
-                className={`-mb-px h-11 shrink-0 border-b-2 px-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-violeta ${
-                  isActive
-                    ? "border-violeta text-violeta-texto"
-                    : "border-transparent text-tenue hover:text-texto"
-                }`}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
+        <Tabs
+          ariaLabel="Secciones de impuestos"
+          idPrefix={TABS_ID_PREFIX}
+          items={TAB_ITEMS}
+          value={active}
+          onChange={(id) => setActive(id as TabKey)}
+        />
 
         {TABS.map((tab) => (
           <div
             key={tab.key}
             role="tabpanel"
-            id={`tax-panel-${tab.key}`}
-            aria-labelledby={`tax-tab-${tab.key}`}
+            id={getPanelId(TABS_ID_PREFIX, tab.key)}
+            aria-labelledby={getTabId(TABS_ID_PREFIX, tab.key)}
             hidden={tab.key !== active}
           >
             {renderPanel(tab.key, store.uuid)}
@@ -199,13 +173,10 @@ const TaxesView = () => {
 
   return (
     <div className="space-y-5">
-      <header className="space-y-1">
-        <h1 className="text-2xl font-bold tracking-tight text-texto">Impuestos</h1>
-        <p className="text-[15px] text-tenue">
-          IVA, pago mínimo definitivo y retenciones de {formatPeriodLabel(period)}.
-          {store ? ` ${store.name}.` : ""}
-        </p>
-      </header>
+      <PageHeader
+        title="Impuestos"
+        description={`IVA, pago mínimo definitivo y retenciones de ${formatPeriodLabel(period)}.${store ? ` ${store.name}.` : ""}`}
+      />
       {renderBody()}
     </div>
   );

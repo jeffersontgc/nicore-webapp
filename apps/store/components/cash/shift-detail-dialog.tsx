@@ -8,11 +8,7 @@ import Button from "@/components/ui/button";
 import Modal from "@/components/ui/modal";
 import Money from "@/components/ui/money";
 import StatusChip from "@/components/ui/status-chip";
-import {
-  differenceLabel,
-  formatDateTime,
-  userName,
-} from "@/lib/cash-labels";
+import { differenceLabel, formatDateTime, userName } from "@/lib/cash-labels";
 
 interface Props {
   shift: CashShift;
@@ -72,19 +68,19 @@ const ShiftDetailDialog = ({ shift, summary, movements, onClose }: Props) => {
               <div
                 className={`flex items-baseline justify-between gap-3 px-3.5 py-3 ${
                   difference === 0
-                    ? "bg-exito/10"
+                    ? "bg-exito-suave"
                     : difference < 0
-                      ? "bg-error/10"
-                      : "bg-aviso/10"
+                      ? "bg-error-suave"
+                      : "bg-aviso-suave"
                 }`}
               >
                 <span
                   className={`text-sm font-semibold ${
                     difference === 0
-                      ? "text-exito"
+                      ? "text-exito-texto"
                       : difference < 0
-                        ? "text-error"
-                        : "text-aviso"
+                        ? "text-error-texto"
+                        : "text-aviso-texto"
                   }`}
                 >
                   {verdict.label}
@@ -92,10 +88,10 @@ const ShiftDetailDialog = ({ shift, summary, movements, onClose }: Props) => {
                 <b
                   className={`cifra text-2xl font-bold tracking-tight ${
                     difference === 0
-                      ? "text-exito"
+                      ? "text-exito-texto"
                       : difference < 0
-                        ? "text-error"
-                        : "text-aviso"
+                        ? "text-error-texto"
+                        : "text-aviso-texto"
                   }`}
                 >
                   {difference > 0 ? "+ " : difference < 0 ? "− " : ""}
@@ -135,11 +131,7 @@ const ShiftDetailDialog = ({ shift, summary, movements, onClose }: Props) => {
             {movements ? (
               <MovementBook movements={movements} />
             ) : (
-              <div
-                className="space-y-2 p-3"
-                role="status"
-                aria-live="polite"
-              >
+              <div className="space-y-2 p-3" role="status" aria-live="polite">
                 {[0, 1, 2].map((i) => (
                   <div
                     key={i}

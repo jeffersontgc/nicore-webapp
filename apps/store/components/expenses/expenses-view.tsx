@@ -28,7 +28,6 @@ import {
   ChevronDown,
   Plus,
   Receipt,
-  Search,
   SlidersHorizontal,
   Tags,
   Wallet,
@@ -42,12 +41,16 @@ import PayExpenseDialog from "@/components/expenses/pay-expense-dialog";
 import { useShell } from "@/components/layout/shell-provider";
 import Button from "@/components/ui/button";
 import Card from "@/components/ui/card";
+import ChipGroup, { Chip } from "@/components/ui/chip-group";
 import EmptyState from "@/components/ui/empty-state";
 import ErrorNote from "@/components/ui/error-note";
 import Money from "@/components/ui/money";
+import PageHeader from "@/components/ui/page-header";
 import Pagination from "@/components/ui/pagination";
+import SearchField from "@/components/ui/search-field";
 import Section from "@/components/ui/section";
 import StatCard from "@/components/ui/stat-card";
+import StatGrid from "@/components/ui/stat-grid";
 import StatusChip from "@/components/ui/status-chip";
 import Table, { type Column } from "@/components/ui/table";
 import useDebounce from "@/hooks/useDebounce";
@@ -462,7 +465,7 @@ const ExpensesView = () => {
           </p>
           <p className="cifra truncate text-xs text-tenue">
             {row.vendorReference ?? (
-              <span className="text-aviso">sin comprobante</span>
+              <span className="text-aviso-texto">sin comprobante</span>
             )}
           </p>
         </div>
@@ -493,7 +496,7 @@ const ExpensesView = () => {
       hideBelow: "md",
       render: (row) =>
         row.outstanding > 0 ? (
-          <b className="cifra font-semibold whitespace-nowrap text-aviso">
+          <b className="cifra font-semibold whitespace-nowrap text-aviso-texto">
             <Money amount={row.outstanding} />
           </b>
         ) : (
@@ -613,53 +616,50 @@ const ExpensesView = () => {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight text-texto">
-            Gastos
-          </h1>
-          <p className="text-sm text-tenue">
-            En qué se va la plata, qué falta pagar y qué falta aprobar.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          {isOwner ? (
+      <PageHeader
+        title="Gastos"
+        description="En qué se va la plata, qué falta pagar y qué falta aprobar."
+        actions={
+          <>
+            {isOwner ? (
+              <Button
+                size="md"
+                variant="secondary"
+                onClick={() => {
+                  setPanelError(null);
+                  setPanel("categories");
+                }}
+              >
+                <Tags size={16} aria-hidden="true" />
+                Categorías
+              </Button>
+            ) : null}
             <Button
               size="md"
-              variant="secondary"
               onClick={() => {
+                setActive(null);
+                setDetail(null);
                 setPanelError(null);
-                setPanel("categories");
+                setPanel("create");
               }}
             >
-              <Tags size={16} aria-hidden="true" />
-              Categorías
+              <Plus size={16} aria-hidden="true" />
+              Nuevo gasto
             </Button>
-          ) : null}
-          <Button
-            size="md"
-            onClick={() => {
-              setActive(null);
-              setDetail(null);
-              setPanelError(null);
-              setPanel("create");
-            }}
-          >
-            <Plus size={16} aria-hidden="true" />
-            Nuevo gasto
-          </Button>
-        </div>
-      </header>
+          </>
+        }
+      />
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <StatGrid>
         <StatCard
+          bare
           label="Gastado en el rango"
           value={<Money amount={summary?.total ?? 0} compact />}
           tone={change?.tone === "error" ? "danger" : "neutral"}
           hint={change?.label ?? `${summary?.count ?? 0} gastos`}
         />
         <StatCard
+          bare
           label="Falta pagar"
           value={<Money amount={summary?.outstanding ?? 0} compact />}
           tone={(summary?.overdue ?? 0) > 0 ? "danger" : "neutral"}
@@ -670,6 +670,7 @@ const ExpensesView = () => {
           }
         />
         <StatCard
+          bare
           label="Sin aprobar"
           value={summary?.pendingApprovalCount ?? 0}
           tone={(summary?.pendingApprovalCount ?? 0) > 0 ? "warning" : "success"}
@@ -680,17 +681,18 @@ const ExpensesView = () => {
           }
         />
         <StatCard
+          bare
           label="Salió de la gaveta"
           value={<Money amount={summary?.paidFromCashRegister ?? 0} compact />}
           hint="Es lo que ataja el arqueo"
         />
-      </div>
+      </StatGrid>
 
       {toast ? (
         <p
           role="status"
           aria-live="polite"
-          className="rounded-tarjeta border border-exito/30 bg-exito/10 px-4 py-3 text-sm font-medium text-exito"
+          className="rounded-tarjeta border border-exito/30 bg-exito-suave px-4 py-3 text-sm font-medium text-exito-texto"
         >
           {toast}
         </p>
@@ -706,27 +708,13 @@ const ExpensesView = () => {
             <h3 className="text-[15px] font-semibold tracking-tight text-texto">
               En qué se va la plata
             </h3>
-            <div
-              role="group"
-              aria-label="Cómo se agrupa el gasto"
-              className="flex flex-wrap gap-1"
-            >
-              {GROUPINGS.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  aria-pressed={grouping === item.id}
-                  onClick={() => setGrouping(item.id)}
-                  className={`h-9 rounded-campo border px-2.5 text-xs font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
-                    grouping === item.id
-                      ? "border-violeta bg-violeta-suave text-violeta-texto"
-                      : "border-borde bg-superficie-2 text-texto hover:border-violeta"
-                  }`}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
+            <ChipGroup
+              ariaLabel="Cómo se agrupa el gasto"
+              items={GROUPINGS}
+              value={grouping}
+              onChange={(id) => setGrouping(id as ExpenseGrouping)}
+              layout="wrap"
+            />
           </div>
 
           <div className="space-y-3 p-4">
@@ -807,7 +795,7 @@ const ExpensesView = () => {
                 {summary.reimbursementsOwed > 0 ? (
                   <>
                     {" · "}se le deben{" "}
-                    <b className="cifra font-semibold text-aviso">
+                    <b className="cifra font-semibold text-aviso-texto">
                       <Money amount={summary.reimbursementsOwed} />
                     </b>{" "}
                     a empleados
@@ -816,7 +804,7 @@ const ExpensesView = () => {
                 {summary.withoutReceiptCount > 0 ? (
                   <>
                     {" · "}
-                    <b className="font-semibold text-aviso">
+                    <b className="font-semibold text-aviso-texto">
                       {summary.withoutReceiptCount}
                     </b>{" "}
                     sin comprobante
@@ -850,27 +838,22 @@ const ExpensesView = () => {
         {/* ─── La barra de siempre ──────────────────────────────────────── */}
 
         <div className="grid gap-2.5 border-b border-borde p-3 lg:grid-cols-[minmax(0,1fr)_190px_auto]">
-          <div className="relative min-w-0">
-            <Search
-              size={18}
-              aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-tenue"
-            />
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
-              autoComplete="off"
-              placeholder="Buscar por número, recibo, nota, categoría o proveedor…"
-              aria-label="Buscar gastos"
-              className="h-12 w-full rounded-campo border border-borde bg-superficie-2 pr-3 pl-11 text-base text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-            />
-          </div>
+          <SearchField
+            label="Buscar gastos"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+            onClear={() => {
+              setSearch("");
+              setPage(1);
+            }}
+            placeholder="Buscar por número, recibo, nota, categoría o proveedor…"
+          />
 
           <DateRangeField
+            size="toolbar"
             label="Cuándo"
             hideLabel
             from={from}
@@ -886,10 +869,10 @@ const ExpensesView = () => {
             type="button"
             aria-expanded={showAdvanced}
             onClick={() => setShowAdvanced((value) => !value)}
-            className={`flex h-12 items-center justify-center gap-2 rounded-campo border px-4 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
+            className={`flex items-center justify-center gap-2 rounded-campo border font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta h-9 px-3 text-[13px] max-sm:min-h-11 pointer-coarse:min-h-11 ${
               activeAdvanced > 0
                 ? "border-violeta bg-violeta-suave text-violeta-texto"
-                : "border-borde bg-superficie-2 text-texto hover:border-violeta"
+                : "border-borde bg-superficie text-texto hover:border-borde-3"
             }`}
           >
             <SlidersHorizontal size={16} aria-hidden="true" />
@@ -911,26 +894,16 @@ const ExpensesView = () => {
         {/* ─── Los grupos de estado ─────────────────────────────────────── */}
 
         <div className="flex flex-wrap gap-2.5 border-b border-borde px-3 py-2.5">
-          <div role="group" aria-label="Filtrar por estado" className="flex flex-wrap gap-1.5">
-            {STATUS_GROUPS.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                aria-pressed={group === item.id}
-                onClick={() => {
-                  setGroup(item.id);
-                  setPage(1);
-                }}
-                className={`h-10 rounded-campo border px-3.5 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
-                  group === item.id
-                    ? "border-violeta bg-violeta-suave text-violeta-texto"
-                    : "border-borde bg-superficie-2 text-texto hover:border-violeta"
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
+          <ChipGroup
+            ariaLabel="Filtrar por estado"
+            items={STATUS_GROUPS}
+            value={group}
+            onChange={(id) => {
+              setGroup(id);
+              setPage(1);
+            }}
+            className="max-w-full"
+          />
 
           {branches.length > 1 ? (
             <select
@@ -940,7 +913,7 @@ const ExpensesView = () => {
                 setPage(1);
               }}
               aria-label="Sucursal"
-              className="h-10 rounded-campo border border-borde bg-superficie-2 px-3 text-sm text-texto focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+              className="h-9 rounded-campo px-3 border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:h-11 max-sm:text-base pointer-coarse:h-11 pointer-coarse:text-base"
             >
               <option value="">Todas las sucursales</option>
               {branches.map((branch) => (
@@ -958,7 +931,7 @@ const ExpensesView = () => {
               setPage(1);
             }}
             aria-label="Categoría"
-            className="h-10 rounded-campo border border-borde bg-superficie-2 px-3 text-sm text-texto focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+            className="h-9 rounded-campo px-3 border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:h-11 max-sm:text-base pointer-coarse:h-11 pointer-coarse:text-base"
           >
             <option value="">Todas las categorías</option>
             {categories.map((category) => (
@@ -982,7 +955,7 @@ const ExpensesView = () => {
                   setPage(1);
                 }}
                 aria-label="Proveedor"
-                className="h-11 w-full rounded-campo border border-borde bg-superficie px-3 text-sm text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                className="w-full h-[38px] rounded-campo px-3 border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:h-11 max-sm:text-base pointer-coarse:h-11 pointer-coarse:text-base"
               >
                 <option value="">Cualquier proveedor</option>
                 {suppliers.map((supplier) => (
@@ -999,7 +972,7 @@ const ExpensesView = () => {
                   setPage(1);
                 }}
                 aria-label="Qué fecha filtra"
-                className="h-11 w-full rounded-campo border border-borde bg-superficie px-3 text-sm text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                className="w-full h-[38px] rounded-campo px-3 border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:h-11 max-sm:text-base pointer-coarse:h-11 pointer-coarse:text-base"
               >
                 <option value="EXPENSE">Por fecha del gasto</option>
                 <option value="DUE">Por fecha de pago</option>
@@ -1013,7 +986,7 @@ const ExpensesView = () => {
                   setPage(1);
                 }}
                 aria-label="Cómo se ordena"
-                className="h-11 w-full rounded-campo border border-borde bg-superficie px-3 text-sm text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                className="w-full h-[38px] rounded-campo px-3 border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:h-11 max-sm:text-base pointer-coarse:h-11 pointer-coarse:text-base"
               >
                 <option value="RECENT">Lo más reciente primero</option>
                 <option value="DUE">Por vencimiento</option>
@@ -1032,7 +1005,7 @@ const ExpensesView = () => {
                     setPage(1);
                   }}
                   placeholder="Desde C$"
-                  className="cifra h-11 w-full rounded-campo border border-borde bg-superficie px-3 text-right text-sm text-texto placeholder:text-tenue focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                  className="cifra w-full text-right h-[38px] rounded-campo px-3 border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:h-11 max-sm:text-base pointer-coarse:h-11 pointer-coarse:text-base"
                 />
                 <input
                   type="text"
@@ -1044,30 +1017,23 @@ const ExpensesView = () => {
                     setPage(1);
                   }}
                   placeholder="Hasta C$"
-                  className="cifra h-11 w-full rounded-campo border border-borde bg-superficie px-3 text-right text-sm text-texto placeholder:text-tenue focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                  className="cifra w-full text-right h-[38px] rounded-campo px-3 border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:h-11 max-sm:text-base pointer-coarse:h-11 pointer-coarse:text-base"
                 />
               </div>
             </div>
 
             <div className="flex flex-wrap gap-2">
               {CHECKS.map((item) => (
-                <button
+                <Chip
                   key={item.label}
-                  type="button"
-                  aria-pressed={item.value}
+                  label={item.label}
+                  isActive={item.value}
                   title={item.hint}
                   onClick={() => {
                     item.set(!item.value);
                     setPage(1);
                   }}
-                  className={`h-10 rounded-campo border px-3.5 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
-                    item.value
-                      ? "border-violeta bg-violeta-suave text-violeta-texto"
-                      : "border-borde bg-superficie text-texto hover:border-violeta"
-                  }`}
-                >
-                  {item.label}
-                </button>
+                />
               ))}
 
               {activeAdvanced > 0 ? (
@@ -1091,14 +1057,14 @@ const ExpensesView = () => {
             </span>
             <span className="text-tenue">
               Pagado{" "}
-              <b className="cifra font-semibold text-exito">
+              <b className="cifra font-semibold text-exito-texto">
                 <Money amount={totals.paid} />
               </b>
             </span>
             {totals.outstanding > 0 ? (
               <span className="text-tenue">
                 Falta{" "}
-                <b className="cifra font-semibold text-aviso">
+                <b className="cifra font-semibold text-aviso-texto">
                   <Money amount={totals.outstanding} />
                 </b>
               </span>
@@ -1106,7 +1072,7 @@ const ExpensesView = () => {
             {totals.overdue > 0 ? (
               <span className="text-tenue">
                 Vencido{" "}
-                <b className="cifra font-semibold text-error">
+                <b className="cifra font-semibold text-error-texto">
                   <Money amount={totals.overdue} />
                 </b>
               </span>
@@ -1114,7 +1080,7 @@ const ExpensesView = () => {
             {totals.pending > 0 ? (
               <span className="text-tenue">
                 Sin aprobar{" "}
-                <b className="cifra font-semibold text-aviso">
+                <b className="cifra font-semibold text-aviso-texto">
                   {totals.pending}
                 </b>
               </span>

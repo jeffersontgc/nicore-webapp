@@ -1,5 +1,9 @@
 import { Hammer } from "lucide-react";
 
+import Card from "@/components/ui/card";
+import EmptyState from "@/components/ui/empty-state";
+import PageHeader from "@/components/ui/page-header";
+
 interface Props {
   title: string;
   /** Qué hará el módulo, en una frase, desde el lado del usuario. */
@@ -22,33 +26,26 @@ interface Props {
 const ModuleStub = ({ title, description, available }: Props) => {
   return (
     <div className="space-y-6">
-      <header className="space-y-1">
-        <h1 className="text-2xl font-bold tracking-tight text-texto">{title}</h1>
-        <p className="max-w-prose text-[15px] text-tenue text-pretty">
-          {description}
-        </p>
-      </header>
+      <PageHeader title={title} description={description} />
 
-      <section className="max-w-prose rounded-tarjeta border border-borde bg-superficie p-5">
-        <p className="flex items-center gap-2.5 text-sm font-semibold text-texto">
-          <Hammer size={17} aria-hidden="true" className="text-aviso" />
-          La pantalla todavía no está
-        </p>
-        <p className="mt-1.5 text-sm leading-relaxed text-tenue">
-          El servidor ya responde a lo de abajo; falta construir la interfaz.
-        </p>
+      <Card>
+        <EmptyState
+          icon={Hammer}
+          title="La pantalla todavía no está"
+          description="El servidor ya responde a lo de abajo; falta construir la interfaz."
+        />
 
-        <ul className="mt-4 space-y-1.5">
+        <ul className="mx-auto max-w-prose space-y-1.5 border-t border-borde-2 px-5 py-4">
           {available.map((item) => (
             <li
               key={item}
-              className="cifra flex gap-2 text-sm text-tenue before:text-tenue/50 before:content-['—']"
+              className="cifra flex gap-2 text-[13px] text-tenue before:text-tenue-2 before:content-['—']"
             >
               {item}
             </li>
           ))}
         </ul>
-      </section>
+      </Card>
     </div>
   );
 };

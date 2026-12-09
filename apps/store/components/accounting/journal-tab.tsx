@@ -15,16 +15,18 @@ import {
   type JournalOrder,
   type JournalView,
 } from "@nicore/data";
-import { BookOpen, ChevronDown, Plus, Search, SlidersHorizontal } from "lucide-react";
+import { BookOpen, ChevronDown, Plus, SlidersHorizontal } from "lucide-react";
 
 import EntryDetailDialog from "@/components/accounting/entry-detail-dialog";
 import EntryForm from "@/components/accounting/entry-form";
 import type { TabProps } from "@/components/accounting/tab-props";
 import Button from "@/components/ui/button";
+import ChipGroup, { Chip } from "@/components/ui/chip-group";
 import EmptyState from "@/components/ui/empty-state";
 import ErrorNote from "@/components/ui/error-note";
 import Modal from "@/components/ui/modal";
 import Money from "@/components/ui/money";
+import SearchField from "@/components/ui/search-field";
 import Pagination from "@/components/ui/pagination";
 import Section from "@/components/ui/section";
 import StatusChip from "@/components/ui/status-chip";
@@ -366,7 +368,7 @@ const JournalTab = ({ storeUuid, from, to, reload }: TabProps) => {
         <p
           role="status"
           aria-live="polite"
-          className="rounded-tarjeta border border-exito/30 bg-exito/10 px-4 py-3 text-sm font-medium text-exito"
+          className="rounded-tarjeta border border-exito/30 bg-exito-suave px-4 py-3 text-sm font-medium text-exito-texto"
         >
           {toast}
         </p>
@@ -395,34 +397,29 @@ const JournalTab = ({ storeUuid, from, to, reload }: TabProps) => {
       >
         {/* La barra de siempre */}
         <div className="grid gap-2.5 border-b border-borde p-3 lg:grid-cols-[minmax(0,1fr)_auto]">
-          <div className="relative min-w-0">
-            <Search
-              size={18}
-              aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-tenue"
-            />
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => {
+          <SearchField
+            label="Buscar asientos"
+            value={search}
+            onChange={(e) => {
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              autoComplete="off"
-              placeholder="Buscar por número, concepto o referencia…"
-              aria-label="Buscar asientos"
-              className="h-12 w-full rounded-campo border border-borde bg-superficie-2 pr-3 pl-11 text-base text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-            />
-          </div>
+            onClear={() => {
+                setSearch("");
+                setPage(1);
+              }}
+            autoComplete="off"
+            placeholder="Buscar por número, concepto o referencia…"
+          />
 
           <button
             type="button"
             aria-expanded={showAdvanced}
             onClick={() => setShowAdvanced((value) => !value)}
-            className={`flex h-12 items-center justify-center gap-2 rounded-campo border px-4 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
+            className={`flex items-center justify-center gap-2 rounded-campo border font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta h-9 px-3 text-[13px] max-sm:min-h-11 pointer-coarse:min-h-11 ${
               activeAdvanced > 0
                 ? "border-violeta bg-violeta-suave text-violeta-texto"
-                : "border-borde bg-superficie-2 text-texto hover:border-violeta"
+                : "border-borde bg-superficie text-texto hover:border-borde-3"
             }`}
           >
             <SlidersHorizontal size={16} aria-hidden="true" />
@@ -443,35 +440,23 @@ const JournalTab = ({ storeUuid, from, to, reload }: TabProps) => {
 
         {/* Estado y diario: los dos ejes con los que se lee el libro */}
         <div className="flex flex-wrap gap-2.5 border-b border-borde px-3 py-2.5">
-          <div
-            role="group"
-            aria-label="Filtrar por estado"
-            className="flex flex-wrap gap-1.5"
-          >
-            {STATUS_GROUPS.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                aria-pressed={group === item.id}
-                onClick={() => {
-                  setGroup(item.id);
-                  setPage(1);
-                }}
-                className={`h-10 rounded-campo border px-3.5 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
-                  group === item.id
-                    ? "border-violeta bg-violeta-suave text-violeta-texto"
-                    : "border-borde bg-superficie-2 text-texto hover:border-violeta"
-                }`}
-              >
-                {item.label}
-                {item.id === "borradores" && (view?.draftCount ?? 0) > 0 ? (
-                  <span className="cifra ml-1.5 rounded-full bg-aviso px-1.5 text-xs font-bold text-white">
-                    {view?.draftCount}
-                  </span>
-                ) : null}
-              </button>
-            ))}
-          </div>
+          <ChipGroup
+            ariaLabel="Filtrar por estado"
+            items={STATUS_GROUPS.map((item) => ({
+              id: item.id,
+              label: item.label,
+              count:
+                item.id === "borradores" && (view?.draftCount ?? 0) > 0
+                  ? view?.draftCount
+                  : undefined,
+            }))}
+            value={group}
+            onChange={(id) => {
+              setGroup(id);
+              setPage(1);
+            }}
+            layout="wrap"
+          />
 
           <div
             role="group"
@@ -481,10 +466,12 @@ const JournalTab = ({ storeUuid, from, to, reload }: TabProps) => {
             {JOURNALS.map((item) => {
               const isOn = journalCodes.includes(item.code);
               return (
-                <button
+                <Chip
                   key={item.code}
-                  type="button"
-                  aria-pressed={isOn}
+                  // El nombre, no la sigla. «VEN», «CIE» y «NOM» solo los
+                  // entiende quien ya sabe cuáles son los ocho diarios.
+                  label={item.label}
+                  isActive={isOn}
                   title={item.label}
                   onClick={() => {
                     setJournalCodes((current) =>
@@ -494,18 +481,7 @@ const JournalTab = ({ storeUuid, from, to, reload }: TabProps) => {
                     );
                     setPage(1);
                   }}
-                  className={`h-10 rounded-campo border px-3 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
-                    isOn
-                      ? "border-violeta bg-violeta-suave text-violeta-texto"
-                      : "border-borde bg-superficie-2 text-texto hover:border-violeta"
-                  }`}
-                >
-                  {/* El nombre, no la sigla. «VEN», «CIE» y «NOM» solo los
-                      entiende quien ya sabe cuáles son los ocho diarios; el
-                      nombre estaba puesto, pero escondido en un `title` que no
-                      se ve al tocar ni lo lee nadie de paso. */}
-                  {item.label}
-                </button>
+                />
               );
             })}
           </div>
@@ -522,7 +498,7 @@ const JournalTab = ({ storeUuid, from, to, reload }: TabProps) => {
                   setPage(1);
                 }}
                 aria-label="Solo los asientos que tocan esta cuenta"
-                className="h-11 w-full rounded-campo border border-borde bg-superficie px-3 text-sm text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                className="w-full h-[38px] rounded-campo px-3 border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:h-11 max-sm:text-base pointer-coarse:h-11 pointer-coarse:text-base"
               >
                 <option value="">Cualquier cuenta</option>
                 {accounts
@@ -541,7 +517,7 @@ const JournalTab = ({ storeUuid, from, to, reload }: TabProps) => {
                   setPage(1);
                 }}
                 aria-label="De qué documento salió"
-                className="h-11 w-full rounded-campo border border-borde bg-superficie px-3 text-sm text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                className="w-full h-[38px] rounded-campo px-3 border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:h-11 max-sm:text-base pointer-coarse:h-11 pointer-coarse:text-base"
               >
                 <option value="">De cualquier origen</option>
                 {Object.entries(SOURCE_TYPE).map(([key, label]) => (
@@ -558,7 +534,7 @@ const JournalTab = ({ storeUuid, from, to, reload }: TabProps) => {
                   setPage(1);
                 }}
                 aria-label="Cómo se ordena"
-                className="h-11 w-full rounded-campo border border-borde bg-superficie px-3 text-sm text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                className="w-full h-[38px] rounded-campo px-3 border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:h-11 max-sm:text-base pointer-coarse:h-11 pointer-coarse:text-base"
               >
                 <option value="RECENT">Lo más reciente primero</option>
                 <option value="CHRONOLOGICAL">
@@ -578,7 +554,7 @@ const JournalTab = ({ storeUuid, from, to, reload }: TabProps) => {
                     setPage(1);
                   }}
                   placeholder="Desde C$"
-                  className="cifra h-11 w-0 min-w-0 flex-1 rounded-campo border border-borde bg-superficie px-3 text-right text-sm text-texto placeholder:text-tenue focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                  className="cifra w-0 min-w-0 flex-1 text-right h-[38px] rounded-campo px-3 border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:h-11 max-sm:text-base pointer-coarse:h-11 pointer-coarse:text-base"
                 />
                 <input
                   type="text"
@@ -590,28 +566,21 @@ const JournalTab = ({ storeUuid, from, to, reload }: TabProps) => {
                     setPage(1);
                   }}
                   placeholder="Hasta C$"
-                  className="cifra h-11 w-0 min-w-0 flex-1 rounded-campo border border-borde bg-superficie px-3 text-right text-sm text-texto placeholder:text-tenue focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                  className="cifra w-0 min-w-0 flex-1 text-right h-[38px] rounded-campo px-3 border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:h-11 max-sm:text-base pointer-coarse:h-11 pointer-coarse:text-base"
                 />
               </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                aria-pressed={manualOnly}
+              <Chip
+                label="Solo los hechos a mano"
+                isActive={manualOnly}
                 title="Los que escribió una persona, sin documento detrás"
                 onClick={() => {
                   setManualOnly((value) => !value);
                   setPage(1);
                 }}
-                className={`h-10 rounded-campo border px-3.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
-                  manualOnly
-                    ? "border-violeta bg-violeta-suave text-violeta-texto"
-                    : "border-borde bg-superficie text-texto hover:border-violeta"
-                }`}
-              >
-                Solo los hechos a mano
-              </button>
+              />
 
               {activeAdvanced > 0 ? (
                 <Button size="md" variant="ghost" onClick={clearAdvanced}>
@@ -643,7 +612,7 @@ const JournalTab = ({ storeUuid, from, to, reload }: TabProps) => {
             {view.draftCount > 0 ? (
               <span className="text-tenue">
                 En borrador{" "}
-                <b className="cifra font-semibold text-aviso">
+                <b className="cifra font-semibold text-aviso-texto">
                   {view.draftCount}
                 </b>
               </span>
@@ -788,7 +757,7 @@ const JournalTab = ({ storeUuid, from, to, reload }: TabProps) => {
           <div className="mt-3 space-y-1.5">
             <label
               htmlFor="entry-reason"
-              className="block text-sm font-semibold text-texto"
+              className="block text-xs font-semibold text-texto"
             >
               Por qué
             </label>
@@ -799,10 +768,10 @@ const JournalTab = ({ storeUuid, from, to, reload }: TabProps) => {
               rows={2}
               autoFocus
               placeholder="Queda escrito en el libro."
-              className="w-full rounded-campo border border-borde bg-superficie px-3.5 py-2.5 text-base text-texto placeholder:text-tenue/70 focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+              className="w-full py-2.5 rounded-campo px-3 border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:text-base pointer-coarse:text-base resize-y"
             />
             {reason.trim().length > 0 && reason.trim().length < 4 ? (
-              <p className="text-sm text-error">
+              <p className="text-sm text-error-texto">
                 Escribí un motivo de al menos cuatro letras.
               </p>
             ) : null}

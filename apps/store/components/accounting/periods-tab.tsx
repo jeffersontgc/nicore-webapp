@@ -134,7 +134,7 @@ const PeriodsTab = ({ storeUuid, reload }: TabProps) => {
         <p
           role="status"
           aria-live="polite"
-          className="rounded-tarjeta border border-exito/30 bg-exito/10 px-4 py-3 text-sm font-medium text-exito"
+          className="rounded-tarjeta border border-exito/30 bg-exito-suave px-4 py-3 text-sm font-medium text-exito-texto"
         >
           {toast}
         </p>
@@ -188,7 +188,7 @@ const PeriodsTab = ({ storeUuid, reload }: TabProps) => {
                         : ""}
                     </p>
                     {period.draftCount > 0 ? (
-                      <p className="mt-0.5 text-xs text-aviso">
+                      <p className="mt-0.5 text-xs text-aviso-texto">
                         {period.draftCount}{" "}
                         {period.draftCount === 1 ? "asiento" : "asientos"} en
                         borrador. Hay que contabilizarlos o anularlos antes de
@@ -204,7 +204,7 @@ const PeriodsTab = ({ storeUuid, reload }: TabProps) => {
                       </span>
                       <b
                         className={`cifra block text-[15px] font-bold ${
-                          period.result < 0 ? "text-error" : "text-texto"
+                          period.result < 0 ? "text-error-texto" : "text-texto"
                         }`}
                       >
                         <Money amount={period.result} />
@@ -300,7 +300,7 @@ const PeriodsTab = ({ storeUuid, reload }: TabProps) => {
               <span className="text-tenue">El resultado que se va a llevar al patrimonio es de </span>
               <b
                 className={`cifra font-bold ${
-                  active.result < 0 ? "text-error" : "text-texto"
+                  active.result < 0 ? "text-error-texto" : "text-texto"
                 }`}
               >
                 <Money amount={active.result} />

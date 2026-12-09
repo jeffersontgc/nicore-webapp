@@ -211,10 +211,10 @@ const ScheduleForm = ({
                       onClick={() =>
                         patch(weekday.value, { isDayOff: !day.isDayOff })
                       }
-                      className={`h-10 rounded-campo border px-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
+                      className={`h-11 sm:h-9 rounded-campo border px-3 text-[13px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
                         day.isDayOff
                           ? "border-violeta bg-violeta-suave text-violeta-texto"
-                          : "border-borde bg-superficie text-tenue hover:border-violeta"
+                          : "border-borde bg-superficie text-tenue hover:border-borde-3"
                       }`}
                     >
                       {day.isDayOff ? "Descansa" : "Trabaja"}
@@ -266,7 +266,7 @@ const ScheduleForm = ({
                           type="time"
                           value={field.value}
                           onChange={(e) => field.set(e.target.value)}
-                          className="cifra h-11 w-full rounded-campo border border-borde bg-superficie px-2.5 text-sm text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                          className="cifra h-11 sm:h-[38px] w-full rounded-campo border border-borde bg-superficie px-2.5 text-[13px] text-texto focus:border-violeta focus:outline-none focus:ring-[3px] focus:ring-violeta-suave"
                         />
                       </div>
                     ))}
@@ -280,7 +280,7 @@ const ScheduleForm = ({
         {broken ? (
           <p
             role="status"
-            className="rounded-campo bg-aviso/10 px-3 py-2.5 text-sm font-medium text-texto"
+            className="rounded-campo bg-aviso-suave px-3 py-2.5 text-sm font-medium text-texto"
           >
             El{" "}
             {WEEKDAYS.find(

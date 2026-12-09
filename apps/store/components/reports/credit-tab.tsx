@@ -11,6 +11,7 @@ import EmptyState from "@/components/ui/empty-state";
 import Money from "@/components/ui/money";
 import Section from "@/components/ui/section";
 import StatCard from "@/components/ui/stat-card";
+import StatGrid from "@/components/ui/stat-grid";
 import StatusChip from "@/components/ui/status-chip";
 import Table, { type Column } from "@/components/ui/table";
 import ReportState from "@/components/reports/report-state";
@@ -126,14 +127,16 @@ const CreditTab = ({ filters, isActive }: Props) => {
     >
       {data ? (
         <>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <StatGrid columns={4}>
             <StatCard
+              bare
               label="Te deben"
               icon={HandCoins}
               value={<Money amount={data.balance} currency={currency} />}
               hint={`${data.debtorCount} ${data.debtorCount === 1 ? "cliente" : "clientes"} con saldo`}
             />
             <StatCard
+              bare
               label="Vencido"
               value={<Money amount={data.overdueBalance} currency={currency} />}
               tone={data.overdueBalance > 0 ? "danger" : "success"}
@@ -144,11 +147,13 @@ const CreditTab = ({ filters, isActive }: Props) => {
               }
             />
             <StatCard
+              bare
               label="Fiado en el período"
               value={<Money amount={data.credited} currency={currency} />}
               tone={data.credited > 0 ? "warning" : "neutral"}
             />
             <StatCard
+              bare
               label="Abonado en el período"
               icon={PiggyBank}
               value={
@@ -156,7 +161,7 @@ const CreditTab = ({ filters, isActive }: Props) => {
               }
               tone={data.creditPayments > 0 ? "success" : "neutral"}
             />
-          </div>
+          </StatGrid>
 
           <Section
             title="Por antigüedad"

@@ -35,12 +35,14 @@ import {
 
 import { useShell } from "@/components/layout/shell-provider";
 import Button from "@/components/ui/button";
+import PageHeader from "@/components/ui/page-header";
 import EmptyState from "@/components/ui/empty-state";
 import ErrorNote from "@/components/ui/error-note";
 import Modal from "@/components/ui/modal";
 import Section from "@/components/ui/section";
 import Select from "@/components/ui/select";
 import StatusChip from "@/components/ui/status-chip";
+import Tabs from "@/components/ui/tabs";
 import TextField from "@/components/ui/text-field";
 import TaxClassificationFields from "@/components/settings/tax-classification-fields";
 import {
@@ -150,24 +152,22 @@ const CatalogsView = () => {
           <ChevronLeft size={15} aria-hidden="true" />
           Configuración
         </Link>
-        <header className="flex flex-wrap items-start justify-between gap-3">
-          <div className="space-y-1">
-            <h1 className="text-2xl font-bold tracking-tight text-texto">
-              Catálogos
-            </h1>
-            <p className="text-[15px] text-tenue">
-              Con qué se cobra, con qué impuesto y con qué precios.
-            </p>
-          </div>
-          <Button onClick={() => setPanel({ kind: tab })}>
-            <Plus size={17} aria-hidden="true" />
-            {tab === "impuestos"
-              ? "Nuevo impuesto"
-              : tab === "listas"
-                ? "Nueva lista"
-                : "Nueva forma de cobro"}
-          </Button>
-        </header>
+        <PageHeader
+          title="Catálogos"
+          description="Con qué se cobra, con qué impuesto y con qué precios."
+          actions={
+            <>
+              <Button onClick={() => setPanel({ kind: tab })}>
+                <Plus size={17} aria-hidden="true" />
+                {tab === "impuestos"
+                  ? "Nuevo impuesto"
+                  : tab === "listas"
+                    ? "Nueva lista"
+                    : "Nueva forma de cobro"}
+              </Button>
+            </>
+          }
+        />
       </div>
 
       {loadError ? <ErrorNote message={loadError} onRetry={reload} /> : null}
@@ -185,47 +185,26 @@ const CatalogsView = () => {
         <Info size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
         <span>
           Nada de acá se borra: se{" "}
-          <b className="font-semibold text-texto">retira</b>. Lo retirado deja de
-          ofrecerse en el mostrador y lo ya registrado con ello no cambia — una
-          venta de hace tres meses sigue sabiendo cómo se cobró.
+          <b className="font-semibold text-texto">retira</b>. Lo retirado deja
+          de ofrecerse en el mostrador y lo ya registrado con ello no cambia —
+          una venta de hace tres meses sigue sabiendo cómo se cobró.
         </span>
       </p>
 
       {/* Las pestañas. */}
-      <div
-        role="tablist"
-        aria-label="Los catálogos"
-        className="flex flex-wrap gap-1.5 border-b border-borde"
-      >
-        {TABS.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            role="tab"
-            aria-selected={tab === item.id}
-            onClick={() => setTab(item.id)}
-            className={`-mb-px border-b-2 px-3.5 py-2.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
-              tab === item.id
-                ? "border-violeta text-texto"
-                : "border-transparent text-tenue hover:text-texto"
-            }`}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
+      <Tabs
+        ariaLabel="Los catálogos"
+        items={TABS}
+        value={tab}
+        onChange={(id) => setTab(id as Tab)}
+      />
 
       {!data ? (
         loadError ? null : (
           <p className="px-1 py-10 text-center text-sm text-tenue">Cargando…</p>
         )
       ) : tab === "impuestos" ? (
-        <TaxesTab
-          data={data}
-          storeUuid={storeUuid}
-          busy={busy}
-          onRun={run}
-        />
+        <TaxesTab data={data} storeUuid={storeUuid} busy={busy} onRun={run} />
       ) : tab === "listas" ? (
         <PriceListsTab
           data={data}
@@ -234,7 +213,12 @@ const CatalogsView = () => {
           onRun={run}
         />
       ) : (
-        <PaymentsTab data={data} storeUuid={storeUuid} busy={busy} onRun={run} />
+        <PaymentsTab
+          data={data}
+          storeUuid={storeUuid}
+          busy={busy}
+          onRun={run}
+        />
       )}
 
       {panel ? (
@@ -322,7 +306,11 @@ const TaxesTab = ({ data, storeUuid, busy, onRun }: TabProps) => {
 
   return (
     <>
-      <Section title="Impuestos" description="Lo que se le suma a la venta." flush>
+      <Section
+        title="Impuestos"
+        description="Lo que se le suma a la venta."
+        flush
+      >
         {data.taxes.length === 0 ? (
           <div className="p-4">
             <EmptyState
@@ -340,7 +328,9 @@ const TaxesTab = ({ data, storeUuid, busy, onRun }: TabProps) => {
                 titulo={
                   <>
                     {tax.name}{" "}
-                    <span className="cifra text-tenue">{asPercent(tax.rate)}</span>
+                    <span className="cifra text-tenue">
+                      {asPercent(tax.rate)}
+                    </span>
                   </>
                 }
                 chips={
@@ -355,7 +345,10 @@ const TaxesTab = ({ data, storeUuid, busy, onRun }: TabProps) => {
                       <StatusChip label="Se lo llevan los nuevos" tone="info" />
                     ) : null}
                     {tax.isInclusive ? (
-                      <StatusChip label="Ya incluido en el precio" tone="neutro" />
+                      <StatusChip
+                        label="Ya incluido en el precio"
+                        tone="neutro"
+                      />
                     ) : (
                       <StatusChip label="Se suma al final" tone="neutro" />
                     )}
@@ -468,7 +461,8 @@ const EditTax = ({
     setClassification(next);
     setPercent(percentForClassification(next, percent));
   };
-  const cambiaLaTasa = Math.round(rate * 10000) !== Math.round(tax.rate * 10000);
+  const cambiaLaTasa =
+    Math.round(rate * 10000) !== Math.round(tax.rate * 10000);
 
   const submit = async (): Promise<void> => {
     setIsBusy(true);
@@ -506,7 +500,9 @@ const EditTax = ({
             onClick={() => void submit()}
             loading={isBusy}
             loadingText="Guardando…"
-            disabled={name.trim().length < 1 || !isTaxRateValid(classification, rate)}
+            disabled={
+              name.trim().length < 1 || !isTaxRateValid(classification, rate)
+            }
           >
             Guardar
           </Button>
@@ -517,7 +513,7 @@ const EditTax = ({
         {error ? (
           <p
             role="alert"
-            className="rounded-campo border border-error/40 bg-error/10 px-3.5 py-2.5 text-sm text-texto"
+            className="rounded-campo border border-error/40 bg-error-suave px-3.5 py-2.5 text-sm text-texto"
           >
             {error}
           </p>
@@ -558,9 +554,10 @@ const EditTax = ({
               <b className="font-semibold text-texto">
                 {plural(tax.soldLineCount, "línea", "líneas")}
               </b>
-              . Cambiar la tasa <b className="font-semibold text-texto">no las
-              toca</b>: cada venta guarda la tasa con la que se cobró. Lo nuevo
-              se cobra al {asPercent(rate)}.
+              . Cambiar la tasa{" "}
+              <b className="font-semibold text-texto">no las toca</b>: cada
+              venta guarda la tasa con la que se cobró. Lo nuevo se cobra al{" "}
+              {asPercent(rate)}.
             </span>
           </p>
         ) : null}
@@ -757,11 +754,13 @@ const PaymentsTab = ({ data, storeUuid, busy, onRun }: TabProps) => {
 
       <p className="border-t border-borde px-4 py-3 text-xs text-tenue">
         El interruptor de cada fila es{" "}
-        <b className="font-semibold text-texto">pedir el número de la
-        operación</b>: encendido, el punto de venta no deja cerrar la venta sin
-        él. El tipo —efectivo, tarjeta, transferencia— no se puede cambiar
-        después de crear: el arqueo de un turno ya cerrado se calcula con él, y
-        cambiarlo reescribiría cuentas de hace meses.
+        <b className="font-semibold text-texto">
+          pedir el número de la operación
+        </b>
+        : encendido, el punto de venta no deja cerrar la venta sin él. El tipo
+        —efectivo, tarjeta, transferencia— no se puede cambiar después de crear:
+        el arqueo de un turno ya cerrado se calcula con él, y cambiarlo
+        reescribiría cuentas de hace meses.
       </p>
     </Section>
   );
@@ -822,7 +821,12 @@ const NewCatalogItem = ({
       };
       const res =
         kind === "impuestos"
-          ? await createTax({ ...comun, rate, isInclusive: inclusive, classification })
+          ? await createTax({
+              ...comun,
+              rate,
+              isInclusive: inclusive,
+              classification,
+            })
           : kind === "listas"
             ? await createPriceList(comun)
             : await createPaymentMethod({ ...comun, type, requiresReference });
@@ -858,7 +862,7 @@ const NewCatalogItem = ({
         {error ? (
           <p
             role="alert"
-            className="rounded-campo border border-error/40 bg-error/10 px-3.5 py-2.5 text-sm text-texto"
+            className="rounded-campo border border-error/40 bg-error-suave px-3.5 py-2.5 text-sm text-texto"
           >
             {error}
           </p>
@@ -911,7 +915,11 @@ const NewCatalogItem = ({
               }))}
             />
             <p className="flex gap-2.5 rounded-campo bg-superficie-2 px-3.5 py-3 text-sm text-tenue">
-              <Wallet size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
+              <Wallet
+                size={16}
+                aria-hidden="true"
+                className="mt-0.5 shrink-0"
+              />
               <span>
                 {PAYMENT_KIND[type].hint}{" "}
                 <b className="font-semibold text-texto">
@@ -933,8 +941,8 @@ const NewCatalogItem = ({
           <p className="flex gap-2.5 rounded-campo bg-superficie-2 px-3.5 py-3 text-sm text-tenue">
             <Info size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
             <span>
-              Queda en la moneda de la tienda. Si es la primera lista, pasa a ser
-              la de siempre.
+              Queda en la moneda de la tienda. Si es la primera lista, pasa a
+              ser la de siempre.
             </span>
           </p>
         ) : null}

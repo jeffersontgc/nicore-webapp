@@ -12,6 +12,7 @@ import EmptyState from "@/components/ui/empty-state";
 import Money from "@/components/ui/money";
 import Section from "@/components/ui/section";
 import StatCard from "@/components/ui/stat-card";
+import StatGrid from "@/components/ui/stat-grid";
 import Table, { type Column } from "@/components/ui/table";
 import ReportState from "@/components/reports/report-state";
 import useReport from "@/hooks/useReport";
@@ -90,7 +91,7 @@ const ExpensesTab = ({ filters, isActive }: Props) => {
       header: "Le debés",
       align: "right",
       render: (row) => (
-        <span className={row.outstanding > 0 ? "text-aviso" : "text-tenue"}>
+        <span className={row.outstanding > 0 ? "text-aviso-texto" : "text-tenue"}>
           <Money amount={row.outstanding} currency={currency} />
         </span>
       ),
@@ -117,14 +118,16 @@ const ExpensesTab = ({ filters, isActive }: Props) => {
     >
       {data ? (
         <>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <StatGrid columns={4}>
             <StatCard
+              bare
               label="Gastos"
               icon={Receipt}
               value={<Money amount={data.expenseTotal} currency={currency} />}
               hint={`${data.expenseCount} registrados`}
             />
             <StatCard
+              bare
               label="Gastos por pagar"
               value={
                 <Money amount={data.expenseOutstanding} currency={currency} />
@@ -132,19 +135,21 @@ const ExpensesTab = ({ filters, isActive }: Props) => {
               tone={data.expenseOutstanding > 0 ? "warning" : "success"}
             />
             <StatCard
+              bare
               label="Compras"
               icon={ShoppingCart}
               value={<Money amount={data.purchaseTotal} currency={currency} />}
               hint={`${data.purchaseCount} facturas de proveedor`}
             />
             <StatCard
+              bare
               label="Debés a proveedores"
               value={
                 <Money amount={data.purchaseOutstanding} currency={currency} />
               }
               tone={data.purchaseOutstanding > 0 ? "warning" : "success"}
             />
-          </div>
+          </StatGrid>
 
           <p className="text-xs text-tenue">
             Las compras no son un gasto: es mercadería que sigue siendo tuya, en

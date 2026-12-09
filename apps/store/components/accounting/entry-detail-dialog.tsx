@@ -136,25 +136,25 @@ const EntryDetailDialog = ({
 
       {/* ─── Las líneas ───────────────────────────────────────────────────── */}
 
-      <div className="mt-4 overflow-x-auto">
-        <table className="w-full min-w-[34rem] text-sm">
+      <div className="scroll-shadow-x mt-4 overflow-x-auto">
+        <table className="w-full min-w-[34rem] text-[13px]">
           <caption className="sr-only">
             Líneas del asiento con su cuenta, el debe y el haber
           </caption>
           <thead>
             <tr className="border-b border-borde text-left">
-              <th className="pb-2 text-[11px] font-semibold tracking-[0.06em] text-tenue uppercase">
+              <th className="pb-2 text-[10.5px] font-bold tracking-[0.06em] whitespace-nowrap text-tenue uppercase">
                 Cuenta
               </th>
-              <th className="pb-2 text-right text-[11px] font-semibold tracking-[0.06em] text-tenue uppercase">
+              <th className="pb-2 text-right text-[10.5px] font-bold tracking-[0.06em] whitespace-nowrap text-tenue uppercase">
                 Debe
               </th>
-              <th className="pb-2 text-right text-[11px] font-semibold tracking-[0.06em] text-tenue uppercase">
+              <th className="pb-2 text-right text-[10.5px] font-bold tracking-[0.06em] whitespace-nowrap text-tenue uppercase">
                 Haber
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-borde">
+          <tbody className="divide-y divide-borde-2">
             {lines.map((line) => (
               <tr key={line.lineNumber}>
                 <td className="py-2 pr-3">
@@ -176,10 +176,10 @@ const EntryDetailDialog = ({
                     </span>
                   ) : null}
                 </td>
-                <td className="cifra py-2 text-right align-top font-medium text-texto">
+                <td className="cifra py-2 text-right align-top whitespace-nowrap font-medium text-texto">
                   {formatColumn(line.debit)}
                 </td>
-                <td className="cifra py-2 text-right align-top font-medium text-texto">
+                <td className="cifra py-2 text-right align-top whitespace-nowrap font-medium text-texto">
                   {formatColumn(line.credit)}
                 </td>
               </tr>
@@ -201,7 +201,7 @@ const EntryDetailDialog = ({
               </td>
               <td
                 className={`cifra pt-2 text-right text-[15px] font-bold ${
-                  balances ? "text-texto" : "text-error"
+                  balances ? "text-texto" : "text-error-texto"
                 }`}
               >
                 {formatMoney(credit)}
@@ -212,7 +212,7 @@ const EntryDetailDialog = ({
       </div>
 
       {!balances ? (
-        <p role="alert" className="mt-2 text-sm font-medium text-error">
+        <p role="alert" className="mt-2 text-sm font-medium text-error-texto">
           Los cargos no igualan los abonos. Este asiento no debería existir:
           avisá para que se revise.
         </p>

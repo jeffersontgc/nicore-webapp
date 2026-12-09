@@ -37,8 +37,7 @@ import {
   FileText,
   PackageCheck,
   Plus,
-  Search,
-} from "lucide-react";
+  } from "lucide-react";
 
 import IrWithholdingCell from "@/components/ir-withholdings/ir-withholding-cell";
 import InvoiceDialog from "@/components/purchases/invoice-dialog";
@@ -49,13 +48,19 @@ import ReceiveDialog from "@/components/purchases/receive-dialog";
 import ReturnDialog from "@/components/purchases/return-dialog";
 import { useShell } from "@/components/layout/shell-provider";
 import Button from "@/components/ui/button";
+import SearchField from "@/components/ui/search-field";
+import PageHeader from "@/components/ui/page-header";
 import EmptyState from "@/components/ui/empty-state";
 import ErrorNote from "@/components/ui/error-note";
 import Money from "@/components/ui/money";
+import Select from "@/components/ui/select";
 import Section from "@/components/ui/section";
 import StatCard from "@/components/ui/stat-card";
+import StatGrid from "@/components/ui/stat-grid";
 import StatusChip from "@/components/ui/status-chip";
 import Table, { type Column } from "@/components/ui/table";
+import Tabs from "@/components/ui/tabs";
+import { Chip } from "@/components/ui/chip-group";
 import useDebounce from "@/hooks/useDebounce";
 import {
   VAT_CREDIT_STATUS_LABEL,
@@ -368,18 +373,18 @@ const PurchasesView = () => {
       render: (row) =>
         row.overdue > 0 ? (
           <div className="flex flex-col items-end">
-            <b className="cifra font-semibold whitespace-nowrap text-error">
+            <b className="cifra font-semibold whitespace-nowrap text-error-texto">
               <Money amount={row.overdue} />
             </b>
             {row.worstDaysOverdue ? (
-              <span className="text-[11px] text-error">
+              <span className="text-[11px] text-error-texto">
                 hasta {row.worstDaysOverdue}{" "}
                 {row.worstDaysOverdue === 1 ? "día" : "días"}
               </span>
             ) : null}
           </div>
         ) : (
-          <span className="text-xs text-exito">al día</span>
+          <span className="text-xs text-exito-texto">al día</span>
         ),
     },
     {
@@ -866,7 +871,7 @@ const PurchasesView = () => {
       header: "Bajó la deuda",
       align: "right",
       render: (row) => (
-        <b className="cifra font-semibold whitespace-nowrap text-exito">
+        <b className="cifra font-semibold whitespace-nowrap text-exito-texto">
           − <Money amount={row.total} />
           {row.taxTotal > 0 ? (
             <span className="block text-xs font-normal text-tenue">
@@ -952,18 +957,11 @@ const PurchasesView = () => {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight text-texto">
-            Compras
-          </h1>
-          <p className="text-sm text-tenue">
-            Lo que se le pide a cada proveedor, lo que llegó, lo que se debe y
-            lo que se devolvió.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap gap-2">
+      <PageHeader
+        title="Compras"
+        description="Lo que se le pide a cada proveedor, lo que llegó, lo que se debe y lo que se devolvió."
+        actions={
+<>
           <Button
             size="md"
             variant="secondary"
@@ -1002,7 +1000,7 @@ const PurchasesView = () => {
               </Button>
               <Button
                 size="md"
-                variant="ghost"
+                variant="secondary"
                 onClick={() => {
                   setPanelError(null);
                   setPanel("return");
@@ -1012,33 +1010,37 @@ const PurchasesView = () => {
               </Button>
             </>
           ) : null}
-        </div>
-      </header>
+        </>
+        }
+      />
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <StatGrid columns={3}>
         <StatCard
+          bare
           label="Se le debe a proveedores"
           value={<Money amount={totalPending} compact />}
           hint={`${payables.length} ${payables.length === 1 ? "proveedor" : "proveedores"}`}
         />
         <StatCard
+          bare
           label="Vencido"
           value={<Money amount={totalOverdue} compact />}
           tone={totalOverdue > 0 ? "danger" : "neutral"}
           hint={totalOverdue > 0 ? "Pagalo primero" : "Todo al día"}
         />
         <StatCard
+          bare
           label="Facturas sin pagar"
           value={payables.reduce((sum, row) => sum + row.invoiceCount, 0)}
           hint="En la pestaña de facturas"
         />
-      </div>
+      </StatGrid>
 
       {toast ? (
         <p
           role="status"
           aria-live="polite"
-          className="rounded-tarjeta border border-exito/30 bg-exito/10 px-4 py-3 text-sm font-medium text-exito"
+          className="rounded-tarjeta border border-exito/30 bg-exito-suave px-4 py-3 text-sm font-medium text-exito-texto"
         >
           {toast}
         </p>
@@ -1061,31 +1063,17 @@ const PurchasesView = () => {
         </div>
       ) : null}
 
-      <div
-        role="tablist"
-        aria-label="Secciones de compras"
-        className="flex flex-wrap gap-1.5 border-b border-borde"
-      >
-        {TABS.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            role="tab"
-            aria-selected={tab === item.id}
-            onClick={() => {
-              setTab(item.id);
-              setOnlyPending(false);
-            }}
-            className={`-mb-px h-11 rounded-t-campo border-b-2 px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
-              tab === item.id
-                ? "border-violeta text-violeta-texto"
-                : "border-transparent text-tenue hover:text-texto"
-            }`}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
+      <Tabs
+        ariaLabel="Secciones de compras"
+        items={TABS}
+        value={tab}
+        onChange={(id) => {
+          const next = TABS.find((item) => item.id === id);
+          if (!next) return;
+          setTab(next.id);
+          setOnlyPending(false);
+        }}
+      />
 
       <Section
         title={TABS.find((t) => t.id === tab)?.label ?? ""}
@@ -1104,53 +1092,37 @@ const PurchasesView = () => {
       >
         {tab !== "payables" ? (
           <div className="grid gap-2.5 border-b border-borde p-3 sm:grid-cols-[minmax(0,1fr)_190px_auto]">
-            <div className="relative min-w-0">
-              <Search
-                size={18}
-                aria-hidden="true"
-                className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-tenue"
-              />
-              <input
-                type="search"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                autoComplete="off"
-                placeholder="Buscar por número…"
-                aria-label="Buscar en compras"
-                className="h-12 w-full rounded-campo border border-borde bg-superficie-2 pr-3 pl-11 text-base text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-              />
-            </div>
+            <SearchField
+            label="Buscar en compras"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            onClear={() => setSearch("")}
+            placeholder="Buscar por número…"
+          />
 
             {branches.length > 1 && tab !== "returns" ? (
-              <select
+              <Select
+                label="Sucursal"
+                hideLabel
+                fieldSize="sm"
                 value={selectedBranch}
-                onChange={(e) => setBranchUuid(e.target.value)}
-                aria-label="Sucursal"
-                className="h-12 w-full rounded-campo border border-borde bg-superficie-2 px-3.5 text-[15px] text-texto focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-              >
-                {branches.map((branch) => (
-                  <option key={branch.uuid} value={branch.uuid}>
-                    {branch.name}
-                  </option>
-                ))}
-              </select>
+                onChange={setBranchUuid}
+                hasEmptyOption={false}
+                options={branches.map((branch) => ({
+                  value: branch.uuid,
+                  label: branch.name,
+                }))}
+              />
             ) : (
               <div />
             )}
 
             {filterLabel[tab] ? (
-              <button
-                type="button"
-                aria-pressed={onlyPending}
+              <Chip
+                label={filterLabel[tab] ?? ""}
+                isActive={onlyPending}
                 onClick={() => setOnlyPending((value) => !value)}
-                className={`h-12 rounded-campo border px-4 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
-                  onlyPending
-                    ? "border-aviso bg-aviso/12 text-aviso"
-                    : "border-borde bg-superficie-2 text-texto hover:border-violeta hover:text-violeta-texto"
-                }`}
-              >
-                {filterLabel[tab]}
-              </button>
+              />
             ) : (
               <div />
             )}
@@ -1168,7 +1140,7 @@ const PurchasesView = () => {
             {invoiceTotals.overdue > 0 ? (
               <span className="text-tenue">
                 Vencido{" "}
-                <b className="cifra font-semibold text-error">
+                <b className="cifra font-semibold text-error-texto">
                   <Money amount={invoiceTotals.overdue} />
                 </b>
               </span>

@@ -190,7 +190,7 @@ const AuditLogDetailView = ({ uuid }: { uuid: string }) => {
                 tone={action?.tone ?? "neutro"}
                 label={action?.label ?? detail.action}
               />
-              <h1 className="text-2xl font-bold tracking-tight text-texto">
+              <h1 className="text-[23px] leading-tight font-[660] tracking-[-0.028em] text-texto">
                 {entityLabel(detail.entityType)}
               </h1>
             </div>

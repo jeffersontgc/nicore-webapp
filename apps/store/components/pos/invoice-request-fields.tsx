@@ -18,7 +18,7 @@ const OPTION_CLASS =
 const OPTION_ACTIVE_CLASS =
   "border-violeta bg-violeta-suave font-semibold text-violeta-texto";
 const OPTION_IDLE_CLASS =
-  "border-borde bg-superficie-2 font-medium text-texto hover:border-violeta/40";
+  "border-borde bg-superficie font-medium text-texto shadow-sm hover:border-borde-3 hover:bg-superficie-2";
 
 const UNVERIFIED_REASON = "No se pudo verificar la facturación.";
 
@@ -35,10 +35,14 @@ const InvoiceRequestFields = ({
 
   return (
     <div className="space-y-3">
-      <span className="block text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase">
+      <span className="block text-[11px] font-bold tracking-[0.07em] text-tenue uppercase">
         Comprobante
       </span>
-      <div className="grid grid-cols-2 gap-2" role="group" aria-label="Comprobante">
+      <div
+        className="grid grid-cols-2 gap-2"
+        role="group"
+        aria-label="Comprobante"
+      >
         <button
           type="button"
           aria-pressed={!request.isInvoice}
@@ -61,8 +65,12 @@ const InvoiceRequestFields = ({
       </div>
 
       {!isAvailable && unavailableReason ? (
-        <p className="flex items-start gap-2.5 rounded-campo bg-aviso/12 px-3.5 py-3 text-[13.5px] font-medium text-aviso">
-          <TriangleAlert size={17} aria-hidden="true" className="mt-px shrink-0" />
+        <p className="flex items-start gap-2.5 rounded-campo bg-aviso-suave px-3.5 py-3 text-[13.5px] font-medium text-aviso-texto">
+          <TriangleAlert
+            size={17}
+            aria-hidden="true"
+            className="mt-px shrink-0"
+          />
           {unavailableReason}
         </p>
       ) : null}
@@ -70,6 +78,7 @@ const InvoiceRequestFields = ({
       {request.isInvoice ? (
         <div className="space-y-3">
           <TextField
+            fieldSize="touch"
             label="RUC del cliente (opcional)"
             value={request.taxId}
             onChange={(e) => request.setTaxId(e.target.value.toUpperCase())}
@@ -77,6 +86,7 @@ const InvoiceRequestFields = ({
             error={request.taxIdError ?? undefined}
           />
           <TextField
+            fieldSize="touch"
             label="Nombre o razón social"
             value={request.name}
             onChange={(e) => request.setName(e.target.value)}

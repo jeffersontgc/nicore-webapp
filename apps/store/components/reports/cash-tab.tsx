@@ -12,6 +12,7 @@ import EmptyState from "@/components/ui/empty-state";
 import Money from "@/components/ui/money";
 import Section from "@/components/ui/section";
 import StatCard from "@/components/ui/stat-card";
+import StatGrid from "@/components/ui/stat-grid";
 import StatusChip from "@/components/ui/status-chip";
 import Table, { type Column } from "@/components/ui/table";
 import ReportState from "@/components/reports/report-state";
@@ -129,10 +130,10 @@ const CashTab = ({ filters, isActive }: Props) => {
           <span
             className={`font-semibold ${
               row.differenceAmount === 0
-                ? "text-exito"
+                ? "text-exito-texto"
                 : row.differenceAmount < 0
-                  ? "text-error"
-                  : "text-aviso"
+                  ? "text-error-texto"
+                  : "text-aviso-texto"
             }`}
           >
             <Money amount={row.differenceAmount} currency={currency} />
@@ -163,7 +164,7 @@ const CashTab = ({ filters, isActive }: Props) => {
       align: "right",
       hideBelow: "sm",
       render: (row) => (
-        <span className={row.shortage < 0 ? "text-error" : "text-tenue"}>
+        <span className={row.shortage < 0 ? "text-error-texto" : "text-tenue"}>
           <Money amount={row.shortage} currency={currency} />
         </span>
       ),
@@ -174,7 +175,7 @@ const CashTab = ({ filters, isActive }: Props) => {
       align: "right",
       hideBelow: "sm",
       render: (row) => (
-        <span className={row.overage > 0 ? "text-aviso" : "text-tenue"}>
+        <span className={row.overage > 0 ? "text-aviso-texto" : "text-tenue"}>
           <Money amount={row.overage} currency={currency} />
         </span>
       ),
@@ -210,8 +211,9 @@ const CashTab = ({ filters, isActive }: Props) => {
           </Section>
         ) : (
           <>
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <StatGrid columns={4}>
               <StatCard
+                bare
                 label="Turnos"
                 icon={Wallet}
                 value={<span className="cifra">{data.sessionCount}</span>}
@@ -223,6 +225,7 @@ const CashTab = ({ filters, isActive }: Props) => {
                 tone={data.openCount > 0 ? "warning" : "neutral"}
               />
               <StatCard
+                bare
                 label="Diferencia neta"
                 icon={Scale}
                 value={
@@ -238,6 +241,7 @@ const CashTab = ({ filters, isActive }: Props) => {
                 hint={`${data.sessionsWithDifference} turnos no cuadraron`}
               />
               <StatCard
+                bare
                 label="Faltantes"
                 value={
                   <Money amount={data.totalShortage} currency={currency} />
@@ -245,12 +249,13 @@ const CashTab = ({ filters, isActive }: Props) => {
                 tone={data.totalShortage < 0 ? "danger" : "neutral"}
               />
               <StatCard
+                bare
                 label="Sobrantes"
                 value={<Money amount={data.totalOverage} currency={currency} />}
                 tone={data.totalOverage > 0 ? "warning" : "neutral"}
                 hint="Un sobrante también es algo sin registrar"
               />
-            </div>
+            </StatGrid>
 
             {data.byCashier.length > 1 || data.sessionPerUser ? (
               <Section

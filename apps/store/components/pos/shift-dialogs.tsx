@@ -16,7 +16,7 @@ const parseAmount = (text: string): number =>
 const Warning = ({ children }: { children: React.ReactNode }) => (
   <p
     role="alert"
-    className="flex items-start gap-2.5 rounded-campo border border-error/30 bg-error/10 px-3.5 py-3 text-sm font-medium text-error"
+    className="flex items-start gap-2.5 rounded-campo border border-error/30 bg-error-suave px-3.5 py-3 text-sm font-medium text-error-texto"
   >
     <TriangleAlert size={17} aria-hidden="true" className="mt-px shrink-0" />
     {children}
@@ -34,8 +34,8 @@ const Warning = ({ children }: { children: React.ReactNode }) => (
  */
 export const ClosedRegisterWall = ({ onOpen }: { onOpen: () => void }) => (
   <div className="fixed inset-0 top-0 z-40 grid place-items-center bg-fondo p-6">
-    <div className="w-full max-w-[430px] rounded-tarjeta border border-borde bg-superficie p-7 text-center">
-      <div className="mx-auto mb-3.5 grid h-15 w-15 place-items-center rounded-full bg-error/12 text-error">
+    <div className="w-full max-w-[430px] rounded-tarjeta border border-borde bg-superficie p-7 text-center shadow-md">
+      <div className="mx-auto mb-3.5 grid h-15 w-15 place-items-center rounded-full bg-error-suave text-error-texto">
         <Lock size={26} aria-hidden="true" />
       </div>
       <h2 className="mb-1.5 text-xl font-bold tracking-tight text-texto">
@@ -45,7 +45,7 @@ export const ClosedRegisterWall = ({ onOpen }: { onOpen: () => void }) => (
         No se vende sin caja abierta: esas ventas quedarían fuera del arqueo y
         del corte del día. Abrila contando el fondo con el que arranca el turno.
       </p>
-      <Button fullWidth onClick={onOpen}>
+      <Button size="touch" fullWidth onClick={onOpen}>
         Abrir la caja
       </Button>
     </div>
@@ -81,10 +81,16 @@ export const OpenRegisterDialog = ({
       onClose={onClose}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose} disabled={isBusy}>
+          <Button
+            size="touch"
+            variant="secondary"
+            onClick={onClose}
+            disabled={isBusy}
+          >
             Volver
           </Button>
           <Button
+            size="touch"
             onClick={() => onOpen(registerUuid, parseAmount(openingText))}
             disabled={!registerUuid}
             loading={isBusy}
@@ -105,7 +111,7 @@ export const OpenRegisterDialog = ({
           <div>
             <label
               htmlFor="register"
-              className="mb-2 block text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase"
+              className="mb-2 block text-[11px] font-bold tracking-[0.07em] text-tenue uppercase"
             >
               Caja
             </label>
@@ -113,7 +119,7 @@ export const OpenRegisterDialog = ({
               id="register"
               value={registerUuid}
               onChange={(e) => setRegisterUuid(e.target.value)}
-              className="h-12 w-full rounded-campo border border-borde bg-superficie-2 px-3.5 text-[15px] text-texto focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+              className="h-12 w-full rounded-campo border border-borde bg-superficie px-3.5 text-[15px] text-texto shadow-sm focus:border-violeta focus:outline-none focus:ring-3 focus:ring-violeta-suave"
             >
               {registers.map((r) => (
                 <option key={r.uuid} value={r.uuid}>
@@ -127,7 +133,7 @@ export const OpenRegisterDialog = ({
         <div>
           <label
             htmlFor="opening"
-            className="mb-2 block text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase"
+            className="mb-2 block text-[11px] font-bold tracking-[0.07em] text-tenue uppercase"
           >
             Fondo inicial
           </label>
@@ -139,7 +145,7 @@ export const OpenRegisterDialog = ({
             value={openingText}
             onChange={(e) => setOpeningText(e.target.value)}
             placeholder="0.00"
-            className="cifra h-16 w-full rounded-campo border border-borde bg-superficie-2 px-4 text-right text-3xl font-bold text-texto focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+            className="cifra h-16 w-full rounded-campo border border-borde bg-superficie px-4 text-right text-3xl font-bold text-texto shadow-sm focus:border-violeta focus:outline-none focus:ring-3 focus:ring-violeta-suave"
           />
           <div className="mt-2.5 flex flex-wrap gap-2">
             {[200, 500, 1000].map((n) => (
@@ -147,7 +153,7 @@ export const OpenRegisterDialog = ({
                 key={n}
                 type="button"
                 onClick={() => setOpeningText(n.toFixed(2))}
-                className="cifra h-11 rounded-full border border-borde px-4 text-[15px] font-semibold text-texto transition-colors hover:border-violeta hover:text-violeta-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
+                className="cifra h-12 rounded-campo border border-borde bg-superficie px-4 text-[15px] font-semibold text-texto shadow-sm transition-colors hover:border-borde-3 hover:bg-superficie-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
               >
                 {formatCordobas(n)}
               </button>
@@ -193,10 +199,15 @@ export const CashCountDialog = ({
     onClose={onClose}
     footer={
       <>
-        <Button variant="secondary" onClick={onMovement} disabled={!summary}>
+        <Button
+          size="touch"
+          variant="secondary"
+          onClick={onMovement}
+          disabled={!summary}
+        >
           Retiro o ingreso
         </Button>
-        <Button onClick={onCloseShift} disabled={!summary}>
+        <Button size="touch" onClick={onCloseShift} disabled={!summary}>
           Cerrar turno
         </Button>
       </>
@@ -250,10 +261,16 @@ export const CashMovementDialog = ({
       onClose={onClose}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose} disabled={isBusy}>
+          <Button
+            size="touch"
+            variant="secondary"
+            onClick={onClose}
+            disabled={isBusy}
+          >
             Volver
           </Button>
           <Button
+            size="touch"
             onClick={() => onSave(type, parseAmount(amountText), reason.trim())}
             disabled={
               parseAmount(amountText) <= 0 || reason.trim().length === 0
@@ -278,10 +295,10 @@ export const CashMovementDialog = ({
               type="button"
               aria-pressed={type === value}
               onClick={() => setType(value)}
-              className={`h-11 rounded-campo border text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
+              className={`h-12 rounded-campo border text-sm font-semibold shadow-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
                 type === value
                   ? "border-violeta bg-violeta-suave text-violeta-texto"
-                  : "border-borde bg-superficie-2 text-texto hover:border-violeta/40"
+                  : "border-borde bg-superficie text-texto hover:border-borde-3 hover:bg-superficie-2"
               }`}
             >
               {label}
@@ -292,7 +309,7 @@ export const CashMovementDialog = ({
         <div>
           <label
             htmlFor="amount"
-            className="mb-2 block text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase"
+            className="mb-2 block text-[11px] font-bold tracking-[0.07em] text-tenue uppercase"
           >
             Monto
           </label>
@@ -304,14 +321,14 @@ export const CashMovementDialog = ({
             value={amountText}
             onChange={(e) => setAmountText(e.target.value)}
             placeholder="0.00"
-            className="cifra h-14 w-full rounded-campo border border-borde bg-superficie-2 px-4 text-right text-2xl font-bold text-texto focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+            className="cifra h-14 w-full rounded-campo border border-borde bg-superficie px-4 text-right text-2xl font-bold text-texto shadow-sm focus:border-violeta focus:outline-none focus:ring-3 focus:ring-violeta-suave"
           />
         </div>
 
         <div>
           <label
             htmlFor="reason"
-            className="mb-2 block text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase"
+            className="mb-2 block text-[11px] font-bold tracking-[0.07em] text-tenue uppercase"
           >
             Motivo
           </label>
@@ -322,7 +339,7 @@ export const CashMovementDialog = ({
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             placeholder="Por ejemplo: pago al repartidor"
-            className="h-12 w-full rounded-campo border border-borde bg-superficie-2 px-3.5 text-[15px] text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+            className="h-12 w-full rounded-campo border border-borde bg-superficie px-3.5 text-[15px] text-texto placeholder:text-tenue shadow-sm focus:border-violeta focus:outline-none focus:ring-3 focus:ring-violeta-suave"
           />
           <p className="mt-1.5 text-xs text-tenue">
             Obligatorio: un movimiento sin motivo no se puede explicar tres
@@ -378,10 +395,16 @@ export const CloseShiftDialog = ({
       onClose={onClose}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose} disabled={isBusy}>
+          <Button
+            size="touch"
+            variant="secondary"
+            onClick={onClose}
+            disabled={isBusy}
+          >
             Volver
           </Button>
           <Button
+            size="touch"
             onClick={() => onConfirm(counted, note.trim())}
             disabled={!canClose}
             loading={isBusy}
@@ -396,7 +419,7 @@ export const CloseShiftDialog = ({
         <div>
           <label
             htmlFor="counted"
-            className="mb-2 block text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase"
+            className="mb-2 block text-[11px] font-bold tracking-[0.07em] text-tenue uppercase"
           >
             ¿Cuánto contaste?
           </label>
@@ -408,7 +431,7 @@ export const CloseShiftDialog = ({
             value={countedText}
             onChange={(e) => setCountedText(e.target.value)}
             placeholder="0.00"
-            className="cifra h-16 w-full rounded-campo border border-borde bg-superficie-2 px-4 text-right text-3xl font-bold text-texto focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+            className="cifra h-16 w-full rounded-campo border border-borde bg-superficie px-4 text-right text-3xl font-bold text-texto shadow-sm focus:border-violeta focus:outline-none focus:ring-3 focus:ring-violeta-suave"
           />
         </div>
 
@@ -420,19 +443,19 @@ export const CloseShiftDialog = ({
               <div
                 className={`flex items-baseline justify-between gap-3 px-3.5 py-3 ${
                   balances
-                    ? "bg-exito/10"
+                    ? "bg-exito-suave"
                     : difference < 0
-                      ? "bg-error/10"
-                      : "bg-aviso/10"
+                      ? "bg-error-suave"
+                      : "bg-aviso-suave"
                 }`}
               >
                 <span
                   className={`text-sm font-semibold ${
                     balances
-                      ? "text-exito"
+                      ? "text-exito-texto"
                       : difference < 0
-                        ? "text-error"
-                        : "text-aviso"
+                        ? "text-error-texto"
+                        : "text-aviso-texto"
                   }`}
                 >
                   {balances
@@ -444,10 +467,10 @@ export const CloseShiftDialog = ({
                 <b
                   className={`cifra text-2xl font-bold tracking-tight ${
                     balances
-                      ? "text-exito"
+                      ? "text-exito-texto"
                       : difference < 0
-                        ? "text-error"
-                        : "text-aviso"
+                        ? "text-error-texto"
+                        : "text-aviso-texto"
                   }`}
                 >
                   {difference > 0 ? "+ " : difference < 0 ? "− " : ""}
@@ -460,7 +483,7 @@ export const CloseShiftDialog = ({
               <div>
                 <label
                   htmlFor="closing-note"
-                  className="mb-2 block text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase"
+                  className="mb-2 block text-[11px] font-bold tracking-[0.07em] text-tenue uppercase"
                 >
                   Qué pasó
                 </label>
@@ -470,13 +493,13 @@ export const CloseShiftDialog = ({
                   onChange={(e) => setNote(e.target.value)}
                   maxLength={240}
                   placeholder="Explicá la diferencia: un vuelto mal dado, un pago sin registrar…"
-                  className="min-h-[88px] w-full resize-y rounded-campo border border-borde bg-superficie-2 px-3.5 py-3 text-[15px] text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                  className="min-h-[88px] w-full resize-y rounded-campo border border-borde bg-superficie px-3.5 py-3 text-[15px] text-texto placeholder:text-tenue shadow-sm focus:border-violeta focus:outline-none focus:ring-3 focus:ring-violeta-suave"
                 />
-                <p className="mt-2 rounded-campo bg-aviso/12 px-3.5 py-2.5 text-[13px] font-medium text-aviso">
-                  La caja no cuadró. Se puede cerrar igual, pero la diferencia va
-                  con su explicación: bloquear el cierre deja al cajero atrapado a
-                  las diez de la noche, y no anotar nada vuelve invisibles los
-                  faltantes.
+                <p className="mt-2 rounded-campo bg-aviso-suave px-3.5 py-2.5 text-[13px] font-medium text-aviso-texto">
+                  La caja no cuadró. Se puede cerrar igual, pero la diferencia
+                  va con su explicación: bloquear el cierre deja al cajero
+                  atrapado a las diez de la noche, y no anotar nada vuelve
+                  invisibles los faltantes.
                 </p>
               </div>
             ) : null}

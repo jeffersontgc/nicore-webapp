@@ -17,7 +17,7 @@ interface ExpenseVendorFieldsProps {
 }
 
 const FIELD =
-  "h-12 w-full rounded-campo border border-borde bg-superficie-2 px-3.5 text-base text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta";
+  "w-full h-[38px] rounded-campo px-3 border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:h-11 max-sm:text-base pointer-coarse:h-11 pointer-coarse:text-base";
 const LABEL =
   "mb-1.5 block text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase";
 
@@ -57,7 +57,7 @@ const ExpenseVendorFields = ({
         {rucError ? (
           <p
             id="gas-vendor-ruc-error"
-            className="mt-1.5 text-sm font-medium text-error"
+            className="mt-1.5 text-sm font-medium text-error-texto"
           >
             {rucError}
           </p>
@@ -81,7 +81,7 @@ const ExpenseVendorFields = ({
         {nameError ? (
           <p
             id="gas-vendor-name-error"
-            className="mt-1.5 text-sm font-medium text-error"
+            className="mt-1.5 text-sm font-medium text-error-texto"
           >
             {nameError}
           </p>

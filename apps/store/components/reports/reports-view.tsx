@@ -11,6 +11,7 @@ import {
   ShoppingBag,
   Tags,
   Wallet,
+  type LucideIcon,
 } from "lucide-react";
 
 import CashTab from "@/components/reports/cash-tab";
@@ -25,6 +26,8 @@ import SalesTab from "@/components/reports/sales-tab";
 import SummaryTab from "@/components/reports/summary-tab";
 import TrendTab from "@/components/reports/trend-tab";
 import EmptyState from "@/components/ui/empty-state";
+import PageHeader from "@/components/ui/page-header";
+import Tabs, { getPanelId, getTabId } from "@/components/ui/tabs";
 import { useShell } from "@/components/layout/shell-provider";
 import { useStoreToday } from "@/hooks/use-store-today";
 
@@ -41,7 +44,7 @@ type TabKey =
 interface Tab {
   key: TabKey;
   label: string;
-  icon: React.ComponentType<{ size?: number; className?: string }>;
+  icon: LucideIcon;
 }
 
 /**
@@ -52,15 +55,23 @@ interface Tab {
  * comparación con los meses anteriores.
  */
 const TABS: Tab[] = [
-  { key: "resumen", label: "Resumen", icon: BarChart3 },
-  { key: "ventas", label: "Ventas", icon: ShoppingBag },
-  { key: "productos", label: "Productos", icon: Tags },
-  { key: "existencias", label: "Existencias", icon: Boxes },
-  { key: "fiado", label: "Fiado", icon: HandCoins },
-  { key: "caja", label: "Caja", icon: Wallet },
-  { key: "gastos", label: "Gastos", icon: Receipt },
-  { key: "evolucion", label: "Evolución", icon: LineChart },
+  { key: "resumen", icon: BarChart3, label: "Resumen" },
+  { key: "ventas", icon: ShoppingBag, label: "Ventas" },
+  { key: "productos", icon: Tags, label: "Productos" },
+  { key: "existencias", icon: Boxes, label: "Existencias" },
+  { key: "fiado", icon: HandCoins, label: "Fiado" },
+  { key: "caja", icon: Wallet, label: "Caja" },
+  { key: "gastos", icon: Receipt, label: "Gastos" },
+  { key: "evolucion", icon: LineChart, label: "Evolución" },
 ];
+
+const TABS_ID_PREFIX = "report";
+
+const TAB_ITEMS = TABS.map((tab) => ({
+  id: tab.key,
+  label: tab.label,
+  icon: tab.icon,
+}));
 
 /**
  * El mes en curso, desde el primer día hasta `today` (zona de la tienda).
@@ -97,35 +108,12 @@ const ReportsView = () => {
   const [active, setActive] = React.useState<TabKey>("resumen");
   const [visited, setVisited] = React.useState<TabKey[]>(["resumen"]);
 
-  const tabRefs = React.useRef<Record<string, HTMLButtonElement | null>>({});
-
   const open = React.useCallback((key: TabKey): void => {
     setActive(key);
     setVisited((current) =>
       current.includes(key) ? current : [...current, key],
     );
   }, []);
-
-  /**
-   * Recorrido con flechas, como pide el patrón de pestañas.
-   *
-   * Sin esto el tabulador entra a los ocho botones uno a uno antes de llegar al
-   * contenido, que es exactamente lo que el patrón evita.
-   */
-  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>): void => {
-    const index = TABS.findIndex((tab) => tab.key === active);
-    let next = index;
-
-    if (event.key === "ArrowRight") next = (index + 1) % TABS.length;
-    else if (event.key === "ArrowLeft") next = (index - 1 + TABS.length) % TABS.length;
-    else if (event.key === "Home") next = 0;
-    else if (event.key === "End") next = TABS.length - 1;
-    else return;
-
-    event.preventDefault();
-    open(TABS[next].key);
-    tabRefs.current[TABS[next].key]?.focus();
-  };
 
   const store = context?.stores[0];
 
@@ -140,15 +128,10 @@ const ReportsView = () => {
 
   return (
     <div className="space-y-5">
-      <header className="space-y-1">
-        <h1 className="text-2xl font-bold tracking-tight text-texto">
-          Reportes
-        </h1>
-        <p className="text-[15px] text-tenue">
-          Cuánto vendiste, cuánto entró y cuánto te queda.
-          {store ? ` ${store.name}.` : ""}
-        </p>
-      </header>
+      <PageHeader
+        title="Reportes"
+        description={`Cuánto vendiste, cuánto entró y cuánto te queda.${store ? ` ${store.name}.` : ""}`}
+      />
 
       {isShellLoading ? (
         <div className="space-y-3" role="status" aria-live="polite">
@@ -172,53 +155,20 @@ const ReportsView = () => {
             branches={context?.branches ?? []}
           />
 
-          {/* La barra tiene su propio scroll horizontal: ocho pestañas no caben
-              en un teléfono y partirlas en dos filas mueve el contenido de
-              sitio cada vez que se cambia de una. */}
-          <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-            <div
-              role="tablist"
-              aria-label="Secciones del reporte"
-              onKeyDown={handleKeyDown}
-              className="flex w-max min-w-full gap-1 border-b border-borde"
-            >
-              {TABS.map((tab) => {
-                const isActive: boolean = tab.key === active;
-                const Icon = tab.icon;
-
-                return (
-                  <button
-                    key={tab.key}
-                    ref={(node) => {
-                      tabRefs.current[tab.key] = node;
-                    }}
-                    type="button"
-                    role="tab"
-                    id={`tab-${tab.key}`}
-                    aria-selected={isActive}
-                    aria-controls={`panel-${tab.key}`}
-                    tabIndex={isActive ? 0 : -1}
-                    onClick={() => open(tab.key)}
-                    className={`-mb-px flex h-11 shrink-0 items-center gap-2 border-b-2 px-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-violeta ${
-                      isActive
-                        ? "border-violeta text-violeta-texto"
-                        : "border-transparent text-tenue hover:text-texto"
-                    }`}
-                  >
-                    <Icon size={16} aria-hidden="true" />
-                    {tab.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+          <Tabs
+            ariaLabel="Secciones del reporte"
+            idPrefix={TABS_ID_PREFIX}
+            items={TAB_ITEMS}
+            value={active}
+            onChange={(id) => open(id as TabKey)}
+          />
 
           {TABS.map((tab) => (
             <div
               key={tab.key}
               role="tabpanel"
-              id={`panel-${tab.key}`}
-              aria-labelledby={`tab-${tab.key}`}
+              id={getPanelId(TABS_ID_PREFIX, tab.key)}
+              aria-labelledby={getTabId(TABS_ID_PREFIX, tab.key)}
               tabIndex={0}
               hidden={tab.key !== active}
               className="focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-violeta"

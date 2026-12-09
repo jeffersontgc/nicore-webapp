@@ -10,6 +10,9 @@ import type {
 
 import Button from "@/components/ui/button";
 import Modal from "@/components/ui/modal";
+import Textarea from "@/components/ui/textarea";
+import Select from "@/components/ui/select";
+import TextField from "@/components/ui/text-field";
 import { CUSTOMER_STATUS, toNumber } from "@/lib/customer-labels";
 
 export interface CustomerValues {
@@ -41,10 +44,11 @@ interface Props {
   error: string | null;
 }
 
-const FIELD =
-  "h-12 w-full rounded-campo border border-borde bg-superficie-2 px-3.5 text-base text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta";
-const LABEL =
-  "mb-1.5 block text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase";
+const LABEL = "mb-1.5 block text-xs font-semibold text-texto";
+
+const STATUS_OPTIONS = (Object.keys(CUSTOMER_STATUS) as CustomerStatus[]).map(
+  (option) => ({ value: option, label: CUSTOMER_STATUS[option].label }),
+);
 
 /**
  * El alta y la edición de un cliente.
@@ -151,7 +155,7 @@ const CustomerForm = ({
         {error ? (
           <p
             role="alert"
-            className="rounded-campo border border-error/30 bg-error/10 px-3.5 py-2.5 text-sm font-medium text-error"
+            className="rounded-campo border border-error/30 bg-error-suave px-3.5 py-2.5 text-sm font-medium text-error-texto"
           >
             {error}
           </p>
@@ -170,7 +174,7 @@ const CustomerForm = ({
                   className={`h-12 rounded-campo border text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
                     type === option
                       ? "border-violeta bg-violeta-suave text-violeta-texto"
-                      : "border-borde bg-superficie-2 text-texto hover:border-violeta"
+                      : "border-borde bg-superficie text-texto-2 hover:border-borde-3 hover:bg-superficie-2"
                   }`}
                 >
                   {option === "PERSON" ? "Una persona" : "Un negocio"}
@@ -181,118 +185,76 @@ const CustomerForm = ({
         ) : null}
 
         {type === "BUSINESS" ? (
-          <div>
-            <label htmlFor="cli-business" className={LABEL}>
-              Nombre del negocio
-            </label>
-            <input
-              id="cli-business"
-              value={businessName}
-              onChange={(e) => setBusinessName(e.target.value)}
-              autoComplete="off"
-              placeholder="Comedor La Esquina"
-              className={FIELD}
-            />
-          </div>
+          <TextField
+            label="Nombre del negocio"
+            id="cli-business"
+            value={businessName}
+            onChange={(e) => setBusinessName(e.target.value)}
+            autoComplete="off"
+            placeholder="Comedor La Esquina"
+          />
         ) : (
           <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <label htmlFor="cli-first" className={LABEL}>
-                Nombre
-              </label>
-              <input
-                id="cli-first"
-                value={firstname}
-                onChange={(e) => setFirstname(e.target.value)}
-                autoComplete="off"
-                className={FIELD}
-              />
-            </div>
-            <div>
-              <label htmlFor="cli-last" className={LABEL}>
-                Apellido
-              </label>
-              <input
-                id="cli-last"
-                value={lastname}
-                onChange={(e) => setLastname(e.target.value)}
-                autoComplete="off"
-                className={FIELD}
-              />
-            </div>
+            <TextField
+              label="Nombre"
+              id="cli-first"
+              value={firstname}
+              onChange={(e) => setFirstname(e.target.value)}
+              autoComplete="off"
+            />
+            <TextField
+              label="Apellido"
+              id="cli-last"
+              value={lastname}
+              onChange={(e) => setLastname(e.target.value)}
+              autoComplete="off"
+            />
           </div>
         )}
 
         <div className="grid gap-3 sm:grid-cols-2">
-          <div>
-            <label htmlFor="cli-phone" className={LABEL}>
-              Teléfono
-            </label>
-            <input
-              id="cli-phone"
-              type="tel"
-              inputMode="tel"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              autoComplete="off"
-              placeholder="8888-0000"
-              className={FIELD}
-            />
-          </div>
-          <div>
-            <label htmlFor="cli-document" className={LABEL}>
-              Cédula
-            </label>
-            <input
-              id="cli-document"
-              value={document}
-              onChange={(e) => setDocument(e.target.value)}
-              autoComplete="off"
-              placeholder="001-120589-0001N"
-              className={`cifra ${FIELD}`}
-            />
-            <p className="mt-1.5 text-xs text-tenue">
-              En el fiado es la garantía, y evita que la misma persona quede con
-              dos fichas y la deuda partida.
-            </p>
-          </div>
+          <TextField
+            label="Teléfono"
+            id="cli-phone"
+            type="tel"
+            inputMode="tel"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            autoComplete="off"
+            placeholder="8888-0000"
+          />
+          <TextField
+            label="Cédula"
+            id="cli-document"
+            value={document}
+            onChange={(e) => setDocument(e.target.value)}
+            autoComplete="off"
+            placeholder="001-120589-0001N"
+            className="cifra"
+            helper="En el fiado es la garantía, y evita que la misma persona quede con dos fichas y la deuda partida."
+          />
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2">
-          <div>
-            <label htmlFor="cli-email" className={LABEL}>
-              Correo
-            </label>
-            <input
-              id="cli-email"
-              type="email"
-              inputMode="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              autoComplete="off"
-              className={FIELD}
-            />
-          </div>
-          <div>
-            <label htmlFor="cli-tax" className={LABEL}>
-              RUC
-            </label>
-            <input
-              id="cli-tax"
-              value={taxId}
-              onChange={(e) => setTaxId(e.target.value)}
-              autoComplete="off"
-              placeholder="Solo si pide factura"
-              aria-invalid={taxIdError ? true : undefined}
-              aria-describedby={taxIdError ? "cli-tax-error" : undefined}
-              className={`cifra ${FIELD}`}
-            />
-            {taxIdError ? (
-              <p id="cli-tax-error" className="mt-1.5 text-sm font-medium text-error">
-                {taxIdError}
-              </p>
-            ) : null}
-          </div>
+          <TextField
+            label="Correo"
+            id="cli-email"
+            type="email"
+            inputMode="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            autoComplete="off"
+          />
+          <TextField
+            label="RUC"
+            id="cli-tax"
+            value={taxId}
+            onChange={(e) => setTaxId(e.target.value)}
+            autoComplete="off"
+            placeholder="Solo si pide factura"
+            className="cifra"
+            error={taxIdError ?? undefined}
+          />
         </div>
 
         {!isEditing && storeAllowsCredit ? (
@@ -316,49 +278,32 @@ const CustomerForm = ({
             </label>
 
             {creditEnabled ? (
-              <div>
-                <label htmlFor="cli-limit" className={LABEL}>
-                  Hasta cuánto
-                </label>
-                <input
-                  id="cli-limit"
-                  type="text"
-                  inputMode="decimal"
-                  value={creditLimit}
-                  onChange={(e) => setCreditLimit(e.target.value)}
-                  autoComplete="off"
-                  className={`cifra text-right ${FIELD}`}
-                />
-                <p className="mt-1.5 text-xs text-tenue">
-                  Al llegar al límite se avisa, no se bloquea: pasarse lo
-                  autoriza el dueño.
-                </p>
-              </div>
+              <TextField
+                label="Hasta cuánto"
+                id="cli-limit"
+                type="text"
+                inputMode="decimal"
+                value={creditLimit}
+                onChange={(e) => setCreditLimit(e.target.value)}
+                autoComplete="off"
+                className="cifra text-right"
+                helper="Al llegar al límite se avisa, no se bloquea: pasarse lo autoriza el dueño."
+              />
             ) : null}
           </fieldset>
         ) : null}
 
         {isEditing && isOwner ? (
-          <div>
-            <label htmlFor="cli-status" className={LABEL}>
-              Estado
-            </label>
-            <select
-              id="cli-status"
+          <div className="space-y-1.5">
+            <Select
+              label="Estado"
               value={status}
-              onChange={(e) => setStatus(e.target.value as CustomerStatus)}
-              className={FIELD}
-            >
-              {(Object.keys(CUSTOMER_STATUS) as CustomerStatus[]).map(
-                (option) => (
-                  <option key={option} value={option}>
-                    {CUSTOMER_STATUS[option].label}
-                  </option>
-                ),
-              )}
-            </select>
+              onChange={(next) => setStatus(next as CustomerStatus)}
+              hasEmptyOption={false}
+              options={STATUS_OPTIONS}
+            />
             {status === "BLOCKED" ? (
-              <p className="mt-1.5 text-xs font-medium text-aviso">
+              <p className="mt-1.5 text-xs font-medium text-aviso-texto">
                 Bloqueado deja de ofrecerse al vender. Su deuda y su historial
                 siguen donde están.
               </p>
@@ -366,19 +311,14 @@ const CustomerForm = ({
           </div>
         ) : null}
 
-        <div>
-          <label htmlFor="cli-notes" className={LABEL}>
-            Notas
-          </label>
-          <textarea
-            id="cli-notes"
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            rows={2}
-            placeholder="Vive frente a la escuela. Paga cada quincena."
-            className="w-full rounded-campo border border-borde bg-superficie-2 px-3.5 py-2.5 text-base text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-          />
-        </div>
+        <Textarea
+          label="Notas"
+          id="cli-notes"
+          value={notes}
+          onChange={(e) => setNotes(e.target.value)}
+          rows={2}
+          placeholder="Vive frente a la escuela. Paga cada quincena."
+        />
       </div>
     </Modal>
   );

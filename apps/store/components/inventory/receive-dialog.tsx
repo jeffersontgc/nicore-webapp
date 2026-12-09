@@ -6,6 +6,7 @@ import { TriangleAlert } from "lucide-react";
 
 import Button from "@/components/ui/button";
 import Modal from "@/components/ui/modal";
+import Textarea from "@/components/ui/textarea";
 import { formatQuantity, toNumber } from "@/lib/inventory-labels";
 
 interface Props {
@@ -117,12 +118,12 @@ const ReceiveDialog = ({
                     <p className="cifra truncate text-xs text-tenue">
                       se enviaron {formatQuantity(line.actual)} {line.unit}
                       {short ? (
-                        <b className="ml-1.5 font-semibold text-error">
+                        <b className="ml-1.5 font-semibold text-error-texto">
                           faltan {formatQuantity(line.actual - quantity)}
                         </b>
                       ) : null}
                       {over ? (
-                        <b className="ml-1.5 font-semibold text-error">
+                        <b className="ml-1.5 font-semibold text-error-texto">
                           no puede llegar más de lo que salió
                         </b>
                       ) : null}
@@ -141,7 +142,7 @@ const ReceiveDialog = ({
                       }))
                     }
                     aria-label={`Recibido de ${line.productName}`}
-                    className={`cifra h-11 w-full rounded-campo border bg-superficie px-3 text-right text-base font-semibold text-texto focus:outline-2 focus:outline-offset-0 focus:outline-violeta ${
+                    className={`cifra h-[38px] max-sm:h-11 pointer-coarse:h-11 w-full rounded-campo border bg-superficie px-3 text-right text-[13px] max-sm:text-base pointer-coarse:text-base font-semibold text-texto focus:ring-3 focus:ring-violeta-suave focus:outline-hidden ${
                       over
                         ? "border-error"
                         : short
@@ -155,34 +156,26 @@ const ReceiveDialog = ({
           </div>
 
           {missing.length > 0 && overShipped.length === 0 ? (
-            <p className="rounded-campo bg-aviso/12 px-3.5 py-3 text-[13px] font-medium text-aviso">
+            <p className="rounded-campo bg-aviso-suave px-3.5 py-3 text-[13px] font-medium text-aviso-texto">
               Falta mercadería en {missing.length}{" "}
               {missing.length === 1 ? "producto" : "productos"}. Lo que no llegó
               no vuelve al origen: queda registrado como pérdida en el camino.
             </p>
           ) : null}
 
-          <div>
-            <label
-              htmlFor="receive-notes"
-              className="mb-1.5 block text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase"
-            >
-              Nota (opcional)
-            </label>
-            <textarea
-              id="receive-notes"
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              maxLength={2000}
-              placeholder="Qué pasó con lo que faltó…"
-              className="min-h-[72px] w-full resize-y rounded-campo border border-borde bg-superficie-2 px-3.5 py-3 text-[15px] text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-            />
-          </div>
+          <Textarea
+            label="Nota (opcional)"
+            id="receive-notes"
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            maxLength={2000}
+            placeholder="Qué pasó con lo que faltó…"
+          />
 
           {error ? (
             <p
               role="alert"
-              className="flex items-start gap-2.5 rounded-campo border border-error/30 bg-error/10 px-3.5 py-3 text-sm font-medium text-error"
+              className="flex items-start gap-2.5 rounded-campo border border-error/30 bg-error-suave px-3.5 py-3 text-sm font-medium text-error-texto"
             >
               <TriangleAlert
                 size={17}

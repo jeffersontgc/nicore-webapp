@@ -54,9 +54,9 @@ const BarChart = ({ points, title, height = "8rem", labelEvery = 1 }: Props) => 
               <div className="flex w-full flex-1 items-end">
                 <div
                   title={point.caption}
-                  className={`w-full rounded-t-sm transition-colors ${
+                  className={`w-full rounded-t-[3px] transition-colors ${
                     point.value <= 0
-                      ? "bg-borde"
+                      ? "bg-borde-2"
                       : point.isHighlighted
                         ? "bg-violeta-hondo"
                         : "bg-violeta group-hover:bg-violeta-hondo"
@@ -70,7 +70,7 @@ const BarChart = ({ points, title, height = "8rem", labelEvery = 1 }: Props) => 
                   veinte píxeles y la etiqueta saldría cortada ("12_", "3a_").
                   Como solo una de cada `labelEvery` lleva texto, desbordar
                   hacia los lados no pisa nada. */}
-              <span className="h-3 text-center text-[10px] leading-none whitespace-nowrap text-tenue">
+              <span className="h-3 text-center font-mono text-[10px] leading-none whitespace-nowrap text-tenue">
                 {index % labelEvery === 0 ? point.label : ""}
               </span>
             </div>

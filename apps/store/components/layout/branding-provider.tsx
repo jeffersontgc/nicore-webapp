@@ -4,7 +4,7 @@ import React from "react";
 import { fetchStoreBranding, type StoreBranding } from "@nicore/data";
 
 import { useShell } from "@/components/layout/shell-provider";
-import { fontById, inkOn } from "@/lib/branding";
+import { inkOn } from "@/lib/branding";
 
 interface State {
   /** Lo que se está pintando ahora: la previsualización si la hay. */
@@ -23,7 +23,7 @@ interface State {
    * Pinta unos colores sin guardarlos.
    *
    * Es lo que hace la pantalla de personalización mientras se elige: se ve el
-   * resultado en la aplicación entera —barra, botones, tipografía— y no en una
+   * resultado en la aplicación entera —barra, botones— y no en una
    * maqueta que después no se parece. `null` vuelve a lo guardado.
    */
   preview: (branding: StoreBranding | null) => void;
@@ -48,9 +48,9 @@ const BrandingContext = React.createContext<State>({
 export const useBranding = (): State => React.useContext(BrandingContext);
 
 /**
- * Pinta la tienda con los colores y la tipografía que eligió su dueño.
+ * Pinta la tienda con los colores y el fondo que eligió su dueño.
  *
- * Escribe cuatro variables CSS y una de fuente en `<html>`, y con eso cambia la
+ * Escribe cuatro variables CSS en `<html>`, y con eso cambia la
  * aplicación entera sin tocar una sola clase: en `globals.css` la familia
  * `violeta` —los 660 usos que ya tenía la aplicación— **deriva** de
  * `--primary`, y los botones de `--button`. De ahí que baste con estas cuatro:
@@ -105,10 +105,6 @@ const BrandingProvider = ({ children }: { children: React.ReactNode }) => {
     raiz.setProperty("--on-primary", inkOn(activo.primaryColor));
     raiz.setProperty("--button", activo.buttonColor);
     raiz.setProperty("--on-button", inkOn(activo.buttonColor));
-    raiz.setProperty(
-      "--font-sans",
-      `var(${fontById(activo.fontFamily).variable})`,
-    );
 
     // El fondo va por atributo y no por variable: cada opción es un juego
     // entero de neutros —fondo, superficie, borde, texto—, no un color suelto.

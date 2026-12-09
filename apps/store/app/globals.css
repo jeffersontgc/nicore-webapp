@@ -6,7 +6,9 @@
    se dibujaría sin estilos. */
 @source "../../../packages/ui/src";
 
-/* Tokens de marca Nicore. Especificación en docs/brand.md. */
+/* Lenguaje visual de `prototipos/` (grupos-styles.css, chrome-styles.css) sobre
+   los nombres de token de siempre. El acento sigue saliendo del color que elige
+   cada tienda; el ámbar del prototipo no se usa. */
 
 :root {
   /* ─── Personalización de la tienda ──────────────────────────────────────
@@ -23,65 +25,88 @@
 
   /* Marca
 
-     La familia `violeta` **deriva** del color elegido en lugar de ser fija, y
-     ese es el punto entero de la personalización: hay 660 usos de `violeta` en
-     la aplicación —barra lateral, acentos, focos, la marca de agua del logo— y
-     así los 660 cambian de color sin tocar ni una clase. Un token `primary`
-     nuevo y paralelo no habría pintado casi nada.
+     La familia `violeta` **deriva** del color elegido en lugar de ser fija: así
+     los cientos de usos que hay en la aplicación cambian de color sin tocar
+     ni una clase.
 
      Los tonos derivados se calculan en CSS y no en el proveedor **porque el
-     modo oscuro los quiere distintos**: el mismo color de marca necesita un
-     fondo suave más profundo y un texto más levantado sobre fondo oscuro. Con
-     `color-mix` cada tema hace su mezcla; con valores calculados en JavaScript
-     habría que enterarse del tema y recalcular en cada cambio. */
-  /* El armazón oscuro: barra lateral, cabecera del mostrador, velo de los
-     diálogos. Es **la superficie grande de la aplicación**, y por eso también
-     toma el color elegido: personalizar sin que cambie la barra lateral se
-     siente como que no cambió nada, que es exactamente lo que pasaba.
+     modo oscuro los quiere distintos**: el mismo color necesita un fondo suave
+     más profundo y un texto más levantado sobre fondo oscuro. Con `color-mix`
+     cada tema hace su mezcla.
 
-     Este es el valor de respaldo; abajo se recalcula desde el color de marca. */
+     `violeta-texto` en claro se oscurece: un color de marca claro (amarillo,
+     verde lima) no se lee como texto sobre blanco. */
+  /* El armazón de la barra lateral: toma el color elegido. Valor de respaldo;
+     abajo se recalcula desde el color de marca. */
   --indigo: #14162e;
   --violeta: var(--primary);
   --violeta-hondo: color-mix(in srgb, var(--primary) 74%, #000);
   --violeta-suave: color-mix(in srgb, var(--primary) 9%, #fff);
-  --violeta-texto: var(--primary);
+  --violeta-linea: color-mix(in srgb, var(--primary) 28%, #fff);
+  --violeta-texto: color-mix(in srgb, var(--primary) 82%, #000);
   --sobre-violeta: var(--on-primary);
 
   /* El botón puede ir de otro color que la marca; su tono de pulsado sale de
      la misma mezcla. */
   --button-hondo: color-mix(in srgb, var(--button) 74%, #000);
 
-  /* Neutros */
-  --fondo: #f7f8fc;
+  /* Neutros. Los nombres en español son los de siempre y se sumaron los que
+     faltaban:
+       superficie-3  fondo de chips, avatares y hover fuerte
+       borde         trazo de bloques y campos          (prototipo `line-2`)
+       borde-2       hairline entre filas y secciones   (prototipo `line`)
+       borde-3       trazo en hover o énfasis           (prototipo `line-3`)
+       texto-2       texto secundario                   (prototipo `fg-2`)
+       tenue-2       marcadores y deshabilitado; no es texto de lectura */
+  --fondo: #f7f8fa;
   --superficie: #ffffff;
-  --superficie-2: #f2f3fa;
-  --borde: #e4e7f0;
-  --texto: #1b1e33;
-  --tenue: #5c6377;
-  /* Para lo que se dibuja **encima de la costura** entre la barra lateral y el
-     fondo: media pieza cae sobre índigo y media sobre el fondo claro, así que
-     necesita un tono que pase de 3:1 contra los dos. `tenue` a secas se queda
-     en 2,96 contra el índigo. */
-  --tenue-costura: #808595;
+  --superficie-2: #fafbfc;
+  --superficie-3: #eff1f5;
+  --borde: #dde1ea;
+  --borde-2: #e7eaf1;
+  --borde-3: #b8bfce;
+  --texto: #0f1729;
+  --texto-2: #4a5670;
+  --tenue: #5f6a85;
+  --tenue-2: #7b859c;
 
-  /* Estado */
-  --exito: #16a34a;
-  --aviso: #d97706;
-  --error: #dc2626;
-  --info: #0284c7;
+  /* Estado. Cada semántico trae su sólido, su texto y su fondo suave: un color
+     de relleno no sirve como texto en los dos temas, por eso el `-texto`. */
+  --exito: #0e8a54;
+  --exito-texto: #07683e;
+  --exito-suave: #e7f5ee;
+  --aviso: #b7791f;
+  --aviso-texto: #7c5106;
+  --aviso-suave: #fdf6e7;
+  --error: #c0264a;
+  --error-texto: #a31c40;
+  --error-suave: #fcedf1;
+  /* Relleno de los botones de peligro: igual en todos los temas porque lleva
+     texto blanco encima y el `error` del oscuro es claro. */
+  --error-solido: #c0264a;
+  --info: #2563eb;
+  --info-texto: #1d4fd8;
+  --info-suave: #eef3fe;
+
+  /* Sombras del prototipo y velo de los diálogos. */
+  --sh-1: 0 1px 2px rgba(15, 23, 41, 0.06);
+  --sh-2: 0 2px 6px rgba(15, 23, 41, 0.07), 0 1px 2px rgba(15, 23, 41, 0.05);
+  --sh-3: 0 14px 32px -12px rgba(15, 23, 41, 0.22);
+  --velo: rgba(15, 23, 41, 0.44);
+
+  /* Fuente por defecto: Inter. Si el dueño eligió otra, `BrandingProvider`
+     pisa esta variable en `<html>`. */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system,
+    sans-serif;
 }
 
 /* El armazón, teñido con el color de la tienda.
-   
+
    Se fija la **luminosidad** en lugar de mezclar con negro: así cualquier tono
    —un amarillo, un naranja, un verde— cae siempre en una barra lateral oscura
-   y cómoda, con su matiz reconocible. Mezclar con negro no sirve acá, porque
-   el resultado depende de lo claro que sea el color de partida y un amarillo
-   quedaría legible mientras un azul quedaría casi negro.
-   
-   El croma se recorta a la mitad porque una barra lateral a saturación plena
-   compite con el contenido, que es lo que hay que leer.
-   
+   y cómoda, con su matiz reconocible. El croma se recorta a la mitad porque
+   una barra lateral a saturación plena compite con el contenido.
+
    Va en `@supports` con el índigo de siempre como respaldo: `oklch(from …)`
    es reciente, y en un navegador que no lo entienda la aplicación tiene que
    verse bien igual, solo que sin teñir. */
@@ -91,15 +116,9 @@
   }
 }
 
-/* Lo que se dibuja **sobre** el armazón.
-   
-   La cabecera y la barra lateral son la misma pieza y tienen que ir del mismo
-   color: una cabecera blanca al lado de una barra teñida se lee como que la
-   personalización se aplicó a medias, que es justo lo que pasaba. Estos tokens
-   existen para que la cabecera no tenga que inventarse sus propios grises.
-   
-   Van fijos y **no siguen al tema**: el armazón es oscuro con los cinco fondos,
-   así que su tinta es clara siempre. */
+/* Lo que se dibuja **sobre** el armazón (barra lateral). Va fijo y **no sigue
+   al tema**: el armazón es oscuro con los cinco fondos, así que su tinta es
+   clara siempre. */
 :root {
   --sobre-armazon: #eceefa;
   --armazon-tenue: #a9aec9;
@@ -109,90 +128,161 @@
 
 /* ─── El fondo de pantalla ───────────────────────────────────────────────────
 
-   Lo elige el dueño de una **lista cerrada**, al revés que los dos colores. Un
-   fondo libre arrastra todo lo demás: los textos, los bordes y las superficies
-   de las tarjetas se calculan contra él, y un fondo a media luz deja la
-   aplicación sin contraste en ningún lado. Cinco juegos probados en vez de
-   dieciséis millones de formas de romperlo.
+   Lo elige el dueño de una **lista cerrada**: los textos, los bordes y las
+   superficies se calculan contra él, y un fondo libre deja la aplicación sin
+   contraste. Cinco juegos probados.
 
-   `:root` ya trae el claro, que es el de por defecto. El resto se aplica con
-   `data-tema` en `<html>`, que escribe `BrandingProvider`.
+   `:root` ya trae el claro. El resto se aplica con `data-tema` en `<html>`, que
+   escribe `BrandingProvider`.
 
    El bloque oscuro aparece **dos veces a propósito**: una bajo
    `prefers-color-scheme` para quien deja «según el dispositivo» —y para el
-   primer fotograma, antes de que cargue nada—, y otra bajo `data-tema` para
-   quien lo eligió a mano. Sin la segunda, elegir «oscuro» en un equipo en modo
-   claro no haría nada; sin la primera, quien sigue al dispositivo vería un
-   destello blanco en cada carga. CSS no deja compartir un bloque entre un
-   `@media` y un selector, así que se repite y se dice por qué. */
+   primer fotograma—, y otra bajo `data-tema` para quien lo eligió a mano. CSS
+   no deja compartir un bloque entre un `@media` y un selector. */
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-tema]),
   :root[data-tema="system"] {
-    --violeta-suave: color-mix(in srgb, var(--primary) 24%, #12142b);
-    /* El violeta de marca da 3:1 sobre índigo: insuficiente para texto.
-       Para enlaces y acentos se usa la versión levantada. Vale para cualquier
-       color elegido, no solo para el de Nicore: todos quedan cortos de
-       contraste sobre un fondo oscuro si no se levantan. */
+    --violeta-suave: color-mix(in srgb, var(--primary) 18%, #111725);
+    --violeta-linea: color-mix(in srgb, var(--primary) 36%, #111725);
+    /* El color de marca a secas no da contraste de texto sobre fondo oscuro:
+       se usa la versión levantada. */
     --violeta-texto: color-mix(in srgb, var(--primary) 62%, #fff);
 
-    --fondo: #0e0f1c;
-    --superficie: #17192e;
-    --superficie-2: #1e2139;
-    --borde: #2a2e4a;
-    --texto: #e8eaf6;
-    --tenue: #9aa0c4;
-    /* En oscuro las dos superficies son casi el mismo tono, así que basta con
-       el propio `tenue`. */
-    --tenue-costura: #9aa0c4;
+    --fondo: #0a0d16;
+    --superficie: #111725;
+    --superficie-2: #0d1320;
+    --superficie-3: #1a2131;
+    --borde: #28324a;
+    --borde-2: #1e2637;
+    --borde-3: #3a465f;
+    --texto: #eef1f7;
+    --texto-2: #a3adc2;
+    --tenue: #8b96ae;
+    --tenue-2: #66718a;
 
     --exito: #4ade80;
+    --exito-texto: #4ade80;
+    --exito-suave: rgba(14, 138, 84, 0.16);
     --aviso: #fbbf24;
-    --error: #f87171;
-    --info: #38bdf8;
+    --aviso-texto: #fbbf24;
+    --aviso-suave: rgba(183, 121, 31, 0.16);
+    --error: #fb7185;
+    --error-texto: #fda4af;
+    --error-suave: rgba(192, 38, 74, 0.16);
+    --info: #60a5fa;
+    --info-texto: #93b4fe;
+    --info-suave: rgba(37, 99, 235, 0.16);
+
+    --sh-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --sh-2: 0 2px 8px rgba(0, 0, 0, 0.45);
+    --sh-3: 0 14px 34px -12px rgba(0, 0, 0, 0.7);
+    --velo: rgba(0, 0, 0, 0.6);
   }
 }
 
 :root[data-tema="dark"],
 :root[data-tema="black"] {
-    --violeta-suave: color-mix(in srgb, var(--primary) 24%, #12142b);
-    /* El violeta de marca da 3:1 sobre índigo: insuficiente para texto.
-       Para enlaces y acentos se usa la versión levantada. Vale para cualquier
-       color elegido, no solo para el de Nicore: todos quedan cortos de
-       contraste sobre un fondo oscuro si no se levantan. */
-    --violeta-texto: color-mix(in srgb, var(--primary) 62%, #fff);
+  --violeta-suave: color-mix(in srgb, var(--primary) 18%, #111725);
+  --violeta-linea: color-mix(in srgb, var(--primary) 36%, #111725);
+  --violeta-texto: color-mix(in srgb, var(--primary) 62%, #fff);
 
-    --fondo: #0e0f1c;
-    --superficie: #17192e;
-    --superficie-2: #1e2139;
-    --borde: #2a2e4a;
-    --texto: #e8eaf6;
-    --tenue: #9aa0c4;
-    /* En oscuro las dos superficies son casi el mismo tono, así que basta con
-       el propio `tenue`. */
-    --tenue-costura: #9aa0c4;
+  --fondo: #0a0d16;
+  --superficie: #111725;
+  --superficie-2: #0d1320;
+  --superficie-3: #1a2131;
+  --borde: #28324a;
+  --borde-2: #1e2637;
+  --borde-3: #3a465f;
+  --texto: #eef1f7;
+  --texto-2: #a3adc2;
+  --tenue: #8b96ae;
+  --tenue-2: #66718a;
 
-    --exito: #4ade80;
-    --aviso: #fbbf24;
-    --error: #f87171;
-    --info: #38bdf8;
+  --exito: #4ade80;
+  --exito-texto: #4ade80;
+  --exito-suave: rgba(14, 138, 84, 0.16);
+  --aviso: #fbbf24;
+  --aviso-texto: #fbbf24;
+  --aviso-suave: rgba(183, 121, 31, 0.16);
+  --error: #fb7185;
+  --error-texto: #fda4af;
+  --error-suave: rgba(192, 38, 74, 0.16);
+  --info: #60a5fa;
+  --info-texto: #93b4fe;
+  --info-suave: rgba(37, 99, 235, 0.16);
+
+  --sh-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --sh-2: 0 2px 8px rgba(0, 0, 0, 0.45);
+  --sh-3: 0 14px 34px -12px rgba(0, 0, 0, 0.7);
+  --velo: rgba(0, 0, 0, 0.6);
 }
 
 /* Negro: para pantallas OLED y para mostradores a oscuras. Solo cambia los
-   cuatro neutros de fondo; los textos y los estados son los del oscuro. */
+   neutros de fondo; los textos y los estados son los del oscuro. */
 :root[data-tema="black"] {
   --fondo: #000000;
-  --superficie: #0c0c0f;
-  --superficie-2: #16161b;
-  --borde: #26262e;
+  --superficie: #0c0e13;
+  --superficie-2: #08090d;
+  --superficie-3: #161922;
+  --borde: #262b38;
+  --borde-2: #1a1e29;
+  --borde-3: #3a4150;
 }
 
 /* Gris: claro, pero sin el blanco puro que cansa bajo un fluorescente. */
 :root[data-tema="gray"] {
   --fondo: #e8eaf0;
   --superficie: #f6f7fa;
-  --superficie-2: #dfe2ea;
+  --superficie-2: #eef0f5;
+  --superficie-3: #dfe2ea;
   --borde: #ccd1de;
+  --borde-2: #d8dce6;
+  --borde-3: #a9b1c3;
+  --tenue: #556079;
+}
+
+/* ─── Plegado de la barra lateral ────────────────────────────────────────────
+
+   El estado vive en `<html data-menu="collapsed">`, que el script de
+   `app/layout.tsx` pone **antes del primer píxel** leyendo `localStorage`. Con
+   el ancho y las piezas que se esconden decididos aquí, en CSS, una tienda que
+   dejó el menú plegado no ve la barra abrirse y cerrarse al hidratar.
+
+   Solo aplica desde `lg`: por debajo la barra es un cajón y siempre va
+   completa. Son clases propias (`menu-*`) y no utilidades porque deben ganar
+   con certeza a las del componente, que setean las mismas propiedades. */
+:root {
+  --sidebar-w: 236px;
+}
+
+:root[data-menu="collapsed"] {
+  --sidebar-w: 64px;
+}
+
+.menu-show {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  :root[data-menu="collapsed"] .menu-hide {
+    display: none;
+  }
+
+  :root[data-menu="collapsed"] .menu-show {
+    display: block;
+  }
+
+  :root[data-menu="collapsed"] .menu-head {
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    padding-block: 12px;
+  }
+
+  :root[data-menu="collapsed"] .menu-head .menu-toggle {
+    margin-left: 0;
+  }
 }
 
 @theme inline {
@@ -204,16 +294,21 @@
   --color-violeta: var(--violeta);
   --color-violeta-hondo: var(--violeta-hondo);
   --color-violeta-suave: var(--violeta-suave);
+  --color-violeta-linea: var(--violeta-linea);
   --color-violeta-texto: var(--violeta-texto);
   --color-sobre-violeta: var(--sobre-violeta);
 
   --color-fondo: var(--fondo);
   --color-superficie: var(--superficie);
   --color-superficie-2: var(--superficie-2);
+  --color-superficie-3: var(--superficie-3);
   --color-borde: var(--borde);
+  --color-borde-2: var(--borde-2);
+  --color-borde-3: var(--borde-3);
   --color-texto: var(--texto);
+  --color-texto-2: var(--texto-2);
   --color-tenue: var(--tenue);
-  --color-tenue-costura: var(--tenue-costura);
+  --color-tenue-2: var(--tenue-2);
 
   --color-primary: var(--primary);
   --color-on-primary: var(--on-primary);
@@ -222,28 +317,95 @@
   --color-on-button: var(--on-button);
 
   --color-exito: var(--exito);
+  --color-exito-texto: var(--exito-texto);
+  --color-exito-suave: var(--exito-suave);
   --color-aviso: var(--aviso);
+  --color-aviso-texto: var(--aviso-texto);
+  --color-aviso-suave: var(--aviso-suave);
   --color-error: var(--error);
+  --color-error-texto: var(--error-texto);
+  --color-error-suave: var(--error-suave);
+  --color-error-solido: var(--error-solido);
   --color-info: var(--info);
+  --color-info-texto: var(--info-texto);
+  --color-info-suave: var(--info-suave);
+  --color-velo: var(--velo);
 
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system,
+    sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, Menlo, monospace;
 
-  --radius-campo: 8px;
-  --radius-tarjeta: 12px;
-  --radius-modal: 16px;
+  /* Radios del prototipo: r1 6 · r2 9 · r3 12 · r4 14. */
+  --radius-r1: 6px;
+  --radius-campo: 9px;
+  --radius-r3: 12px;
+  --radius-tarjeta: 14px;
+  --radius-modal: 14px;
+
+  /* Las sombras de Tailwind se remapean a las del prototipo: las clases
+     `shadow-sm/md/lg/xl` que ya existen toman el lenguaje nuevo. */
+  --shadow-sm: var(--sh-1);
+  --shadow-md: var(--sh-2);
+  --shadow-lg: var(--sh-3);
+  --shadow-xl: var(--sh-3);
+}
+
+/* Indicador de scroll horizontal sin JavaScript: dos sombras que aparecen en el
+   borde por el que aún hay contenido y se tapan cuando se llega a él
+   (`background-attachment: local` las mueve con el contenido, `scroll` las deja
+   fijas al borde). Las tapas usan `--superficie`: la tabla va sobre una
+   tarjeta. */
+.scroll-shadow-x {
+  background:
+    linear-gradient(to right, var(--scroll-cap, var(--superficie)) 30%, transparent) left center /
+      28px 100% no-repeat local,
+    linear-gradient(to left, var(--scroll-cap, var(--superficie)) 30%, transparent) right center /
+      28px 100% no-repeat local,
+    radial-gradient(
+        farthest-side at 0 50%,
+        color-mix(in srgb, var(--texto) 18%, transparent),
+        transparent
+      )
+      left center / 12px 100% no-repeat scroll,
+    radial-gradient(
+        farthest-side at 100% 50%,
+        color-mix(in srgb, var(--texto) 18%, transparent),
+        transparent
+      )
+      right center / 12px 100% no-repeat scroll;
+}
+
+/* Foco visible del prototipo: 2 px de marca con 2 px de separación. Va en
+   `@layer base` para que las utilidades de cada componente le ganen. */
+@layer base {
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--violeta);
+    outline-offset: 2px;
+  }
 }
 
 body {
   background: var(--fondo);
   color: var(--texto);
   font-family: var(--font-sans);
+  font-size: 13.5px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* Todo lo que sea dinero, cantidad o fecha. Sin esto los dígitos cambian de
-   ancho entre filas y una columna de totales no se puede leer. */
+/* Todo lo que sea dinero, cantidad o fecha: mono y de ancho fijo. Sin esto los
+   dígitos cambian de ancho entre filas y una columna de totales no se puede
+   leer. */
 .cifra {
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+}
+
+/* En un campo, lo que va en mono es la cifra que se escribe; el texto de ayuda
+   es prosa ("El que trae el papel") y en mono se lee como código. */
+.cifra::placeholder {
+  font-family: var(--font-sans);
 }
 
 /* Cursor de mano en todo lo que se pulsa.

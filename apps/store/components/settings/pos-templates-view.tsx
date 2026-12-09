@@ -13,6 +13,7 @@ import PosPreview from "@/components/settings/pos-preview";
 import { POS_TEMPLATES } from "@/components/pos/templates";
 import { useShell } from "@/components/layout/shell-provider";
 import Button from "@/components/ui/button";
+import PageHeader from "@/components/ui/page-header";
 import ErrorNote from "@/components/ui/error-note";
 
 /**
@@ -79,9 +80,7 @@ const PosTemplatesView = () => {
       );
       setReloadToken((t) => t + 1);
     } catch (error: unknown) {
-      setToast(
-        error instanceof Error ? error.message : "No se pudo guardar.",
-      );
+      setToast(error instanceof Error ? error.message : "No se pudo guardar.");
     } finally {
       setBusyId(null);
     }
@@ -108,25 +107,23 @@ const PosTemplatesView = () => {
           <ChevronLeft size={15} aria-hidden="true" />
           Configuración
         </Link>
-        <header className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight text-texto">
-            Plantillas del punto de venta
-          </h1>
-          <p className="text-[15px] text-tenue">
-            Cómo se ve el mostrador. Las seis hacen lo mismo; cambia dónde está
-            cada cosa.
-          </p>
-        </header>
+        <PageHeader
+          title="Plantillas del punto de venta"
+          description="Cómo se ve el mostrador. Las seis hacen lo mismo; cambia dónde está cada cosa."
+        />
       </div>
 
       {loadError ? (
-        <ErrorNote message={loadError} onRetry={() => setReloadToken((t) => t + 1)} />
+        <ErrorNote
+          message={loadError}
+          onRetry={() => setReloadToken((t) => t + 1)}
+        />
       ) : null}
 
       {toast ? (
         <p
           role="status"
-          className="rounded-campo border border-exito/40 bg-exito/10 px-3.5 py-2.5 text-sm text-texto"
+          className="rounded-campo border border-exito/40 bg-exito-suave px-3.5 py-2.5 text-sm text-texto"
         >
           {toast}
         </p>
@@ -164,7 +161,7 @@ const PosTemplatesView = () => {
                         {t.name}
                       </h2>
                       {elegida ? (
-                        <span className="flex items-center gap-1 rounded-full bg-exito/15 px-2.5 py-0.5 text-[11.5px] font-bold text-exito">
+                        <span className="flex items-center gap-1 rounded-full bg-exito-suave px-2.5 py-0.5 text-[11.5px] font-bold text-exito-texto">
                           <Check size={12} aria-hidden="true" />
                           En uso
                         </span>
@@ -192,10 +189,7 @@ const PosTemplatesView = () => {
                 </ul>
 
                 <div className="mt-auto flex flex-wrap gap-2 pt-1">
-                  <Button
-                    variant="ghost"
-                    onClick={() => setPreviewId(t.id)}
-                  >
+                  <Button variant="ghost" onClick={() => setPreviewId(t.id)}>
                     <Expand size={16} aria-hidden="true" />
                     Verla a pantalla completa
                   </Button>

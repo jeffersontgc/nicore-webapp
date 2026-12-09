@@ -84,11 +84,11 @@ const DocumentLinesDialog = ({
       align: "right",
       render: (line) =>
         line.difference === 0 ? (
-          <span className="text-xs font-medium text-exito">Cuadró</span>
+          <span className="text-xs font-medium text-exito-texto">Cuadró</span>
         ) : (
           <b
             className={`cifra font-semibold whitespace-nowrap ${
-              line.difference < 0 ? "text-error" : "text-exito"
+              line.difference < 0 ? "text-error-texto" : "text-exito-texto"
             }`}
           >
             {signedQuantity(line.difference)}

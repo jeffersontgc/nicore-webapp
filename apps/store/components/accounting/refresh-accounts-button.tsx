@@ -56,12 +56,12 @@ const RefreshAccountsButton = ({
         Traer cuentas nuevas
       </Button>
       {error ? (
-        <p role="alert" className="text-xs font-medium text-error">
+        <p role="alert" className="text-xs font-medium text-error-texto">
           {error}
         </p>
       ) : null}
       {isDone ? (
-        <p role="status" className="text-xs font-medium text-exito">
+        <p role="status" className="text-xs font-medium text-exito-texto">
           Cuentas al día. No se duplicó nada.
         </p>
       ) : null}

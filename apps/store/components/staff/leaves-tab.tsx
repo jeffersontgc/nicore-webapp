@@ -25,6 +25,7 @@ import {
 
 import type { TabProps } from "@/components/staff/tab-props";
 import Button from "@/components/ui/button";
+import ChipGroup, { Chip } from "@/components/ui/chip-group";
 import EmptyState from "@/components/ui/empty-state";
 import ErrorNote from "@/components/ui/error-note";
 import Modal from "@/components/ui/modal";
@@ -32,6 +33,7 @@ import Pagination from "@/components/ui/pagination";
 import Section from "@/components/ui/section";
 import StatusChip from "@/components/ui/status-chip";
 import Table, { type Column } from "@/components/ui/table";
+import Textarea from "@/components/ui/textarea";
 import { useStoreToday } from "@/hooks/use-store-today";
 import { formatDate, LEAVE_STATUS } from "@/lib/staff-labels";
 
@@ -323,7 +325,7 @@ const LeavesTab = ({ storeUuid, from, to, reload }: TabProps) => {
         <p
           role="status"
           aria-live="polite"
-          className="rounded-tarjeta border border-exito/30 bg-exito/10 px-4 py-3 text-sm font-medium text-exito"
+          className="rounded-tarjeta border border-exito/30 bg-exito-suave px-4 py-3 text-sm font-medium text-exito-texto"
         >
           {toast}
         </p>
@@ -365,7 +367,7 @@ const LeavesTab = ({ storeUuid, from, to, reload }: TabProps) => {
               setPage(1);
             }}
             aria-label="De quién"
-            className="h-12 w-full min-w-0 rounded-campo border border-borde bg-superficie-2 px-3 text-base text-texto focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+            className="h-11 sm:h-[38px] w-full min-w-0 rounded-campo border border-borde bg-superficie px-3 text-base sm:text-[13px] text-texto focus:border-violeta focus:outline-none focus:ring-[3px] focus:ring-violeta-suave"
           >
             <option value="">De todo el equipo</option>
             {people.map((person) => (
@@ -379,10 +381,10 @@ const LeavesTab = ({ storeUuid, from, to, reload }: TabProps) => {
             type="button"
             aria-expanded={showAdvanced}
             onClick={() => setShowAdvanced((value) => !value)}
-            className={`flex h-12 items-center justify-center gap-2 rounded-campo border px-4 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
+            className={`inline-flex h-9 touch-manipulation items-center justify-center gap-2 rounded-campo border px-3.5 text-[13px] font-semibold whitespace-nowrap transition-colors max-sm:min-h-11 pointer-coarse:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
               activeAdvanced > 0
                 ? "border-violeta bg-violeta-suave text-violeta-texto"
-                : "border-borde bg-superficie-2 text-texto hover:border-violeta"
+                : "border-borde bg-superficie text-texto-2 hover:border-borde-3 hover:bg-superficie-2"
             }`}
           >
             <SlidersHorizontal size={16} aria-hidden="true" />
@@ -401,34 +403,21 @@ const LeavesTab = ({ storeUuid, from, to, reload }: TabProps) => {
           </button>
         </div>
 
-        <div
-          role="group"
-          aria-label="Filtrar por estado"
-          className="flex flex-wrap gap-1.5 border-b border-borde px-3 py-2.5"
-        >
-          {STATUS_GROUPS.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              aria-pressed={group === item.id}
-              onClick={() => {
-                setGroup(item.id);
-                setPage(1);
-              }}
-              className={`h-10 rounded-campo border px-3.5 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
-                group === item.id
-                  ? "border-violeta bg-violeta-suave text-violeta-texto"
-                  : "border-borde bg-superficie-2 text-texto hover:border-violeta"
-              }`}
-            >
-              {item.label}
-              {item.id === "pendientes" && (view?.pendingCount ?? 0) > 0 ? (
-                <span className="cifra ml-1.5 rounded-full bg-aviso px-1.5 text-xs font-bold text-white">
-                  {view?.pendingCount}
-                </span>
-              ) : null}
-            </button>
-          ))}
+        <div className="border-b border-borde-2 px-3 py-2.5">
+          <ChipGroup
+            ariaLabel="Filtrar por estado"
+            layout="wrap"
+            items={STATUS_GROUPS.map((item) =>
+              item.id === "pendientes" && (view?.pendingCount ?? 0) > 0
+                ? { id: item.id, label: item.label, count: view?.pendingCount }
+                : { id: item.id, label: item.label },
+            )}
+            value={group}
+            onChange={(id) => {
+              setGroup(id);
+              setPage(1);
+            }}
+          />
         </div>
 
         {showAdvanced ? (
@@ -440,7 +429,7 @@ const LeavesTab = ({ storeUuid, from, to, reload }: TabProps) => {
                 setPage(1);
               }}
               aria-label="De qué tipo"
-              className="h-11 w-full rounded-campo border border-borde bg-superficie px-3 text-sm text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta sm:max-w-xs"
+              className="h-11 sm:h-[38px] w-full rounded-campo border border-borde bg-superficie px-3 text-[13px] text-texto focus:border-violeta focus:outline-none focus:ring-[3px] focus:ring-violeta-suave sm:max-w-xs"
             >
               <option value="">De cualquier tipo</option>
               {types.map((type) => (
@@ -466,23 +455,16 @@ const LeavesTab = ({ storeUuid, from, to, reload }: TabProps) => {
                   title: "Los días que no se pagan",
                 },
               ].map((toggle) => (
-                <button
+                <Chip
                   key={toggle.label}
-                  type="button"
-                  aria-pressed={toggle.on}
+                  label={toggle.label}
+                  isActive={toggle.on}
                   title={toggle.title}
                   onClick={() => {
                     toggle.set((value) => !value);
                     setPage(1);
                   }}
-                  className={`h-10 rounded-campo border px-3.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
-                    toggle.on
-                      ? "border-violeta bg-violeta-suave text-violeta-texto"
-                      : "border-borde bg-superficie text-texto hover:border-violeta"
-                  }`}
-                >
-                  {toggle.label}
-                </button>
+                />
               ))}
 
               {activeAdvanced > 0 ? (
@@ -518,7 +500,7 @@ const LeavesTab = ({ storeUuid, from, to, reload }: TabProps) => {
             {pendientes.map((row) => (
               <li
                 key={row.uuid}
-                className="rounded-tarjeta border border-aviso/40 bg-aviso/[0.06] p-3.5"
+                className="rounded-tarjeta border border-aviso/40 bg-aviso-suave p-3.5"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0 space-y-1">
@@ -534,7 +516,7 @@ const LeavesTab = ({ storeUuid, from, to, reload }: TabProps) => {
                       <span
                         className={`rounded-full px-2 py-0.5 text-[11.5px] font-bold ${
                           row.isPaid
-                            ? "bg-aviso/20 text-texto"
+                            ? "bg-aviso-suave text-texto"
                             : "bg-superficie-2 text-tenue"
                         }`}
                       >
@@ -587,7 +569,7 @@ const LeavesTab = ({ storeUuid, from, to, reload }: TabProps) => {
                     <AlertTriangle
                       size={14}
                       aria-hidden="true"
-                      className="mt-0.5 shrink-0 text-aviso"
+                      className="mt-0.5 shrink-0 text-aviso-texto"
                     />
                     <span>
                       Esos días también falta{" "}
@@ -619,7 +601,7 @@ const LeavesTab = ({ storeUuid, from, to, reload }: TabProps) => {
             {view.pendingCount > 0 ? (
               <span className="text-tenue">
                 Esperan respuesta{" "}
-                <b className="cifra font-semibold text-aviso">
+                <b className="cifra font-semibold text-aviso-texto">
                   {view.pendingCount}
                 </b>
               </span>
@@ -725,7 +707,7 @@ const LeavesTab = ({ storeUuid, from, to, reload }: TabProps) => {
                 id="leave-employee"
                 value={newEmployee}
                 onChange={(e) => setNewEmployee(e.target.value)}
-                className="h-12 w-full rounded-campo border border-borde bg-superficie px-3 text-base text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                className="h-11 sm:h-[38px] w-full rounded-campo border border-borde bg-superficie px-3 text-base sm:text-[13px] text-texto focus:border-violeta focus:outline-none focus:ring-[3px] focus:ring-violeta-suave"
               >
                 <option value="">Elegí a alguien</option>
                 {people.map((person) => (
@@ -747,7 +729,7 @@ const LeavesTab = ({ storeUuid, from, to, reload }: TabProps) => {
                 id="leave-type"
                 value={newType}
                 onChange={(e) => setNewType(e.target.value)}
-                className="h-12 w-full rounded-campo border border-borde bg-superficie px-3 text-base text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                className="h-11 sm:h-[38px] w-full rounded-campo border border-borde bg-superficie px-3 text-base sm:text-[13px] text-texto focus:border-violeta focus:outline-none focus:ring-[3px] focus:ring-violeta-suave"
               >
                 <option value="">Elegí uno</option>
                 {types
@@ -761,7 +743,7 @@ const LeavesTab = ({ storeUuid, from, to, reload }: TabProps) => {
               {chosenType ? (
                 <p
                   className={`text-xs ${
-                    chosenType.isPaid ? "text-tenue" : "font-semibold text-aviso"
+                    chosenType.isPaid ? "text-tenue" : "font-semibold text-aviso-texto"
                   }`}
                 >
                   {chosenType.isPaid
@@ -790,22 +772,14 @@ const LeavesTab = ({ storeUuid, from, to, reload }: TabProps) => {
               }}
             />
 
-            <div className="space-y-1.5">
-              <label
-                htmlFor="leave-reason"
-                className="block text-sm font-semibold text-texto"
-              >
-                Por qué
-              </label>
-              <textarea
-                id="leave-reason"
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
-                rows={2}
-                placeholder="Cita médica en el centro de salud"
-                className="w-full rounded-campo border border-borde bg-superficie px-3 py-2.5 text-base text-texto placeholder:text-tenue focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-              />
-            </div>
+            <Textarea
+              id="leave-reason"
+              label="Por qué"
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              rows={2}
+              placeholder="Cita médica en el centro de salud"
+            />
           </div>
         </Modal>
       ) : null}
@@ -868,11 +842,11 @@ const LeavesTab = ({ storeUuid, from, to, reload }: TabProps) => {
           </p>
 
           {active.overlappingNames.length > 0 ? (
-            <p className="mt-3 flex gap-2 rounded-campo bg-aviso/10 px-3 py-2.5 text-[13px] text-texto">
+            <p className="mt-3 flex gap-2 rounded-campo bg-aviso-suave px-3 py-2.5 text-[13px] text-texto">
               <AlertTriangle
                 size={15}
                 aria-hidden="true"
-                className="mt-0.5 shrink-0 text-aviso"
+                className="mt-0.5 shrink-0 text-aviso-texto"
               />
               <span>
                 Esos días también falta{" "}
@@ -946,26 +920,20 @@ const LeavesTab = ({ storeUuid, from, to, reload }: TabProps) => {
               : `Se da de baja el permiso del ${formatDate(active.startDate)}. Si ya empezó, los días transcurridos se quedan como estaban.`}
           </p>
 
-          <div className="mt-3 space-y-1.5">
-            <label
-              htmlFor="leave-decision-reason"
-              className="block text-sm font-semibold text-texto"
-            >
-              Por qué
-            </label>
-            <textarea
-              id="leave-decision-reason"
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              rows={3}
-              placeholder={
-                panel === "reject"
-                  ? "Esa semana no hay quién cubra el mostrador"
-                  : "Al final no lo necesitó"
-              }
-              className="w-full rounded-campo border border-borde bg-superficie px-3 py-2.5 text-base text-texto placeholder:text-tenue focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-            />
-            <p className="text-xs text-tenue">Al menos cuatro caracteres.</p>
+          <div className="mt-3">
+          <Textarea
+            id="leave-decision-reason"
+            label="Por qué"
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            rows={3}
+            placeholder={
+            panel === "reject"
+            ? "Esa semana no hay quién cubra el mostrador"
+            : "Al final no lo necesitó"
+            }
+            helper="Al menos cuatro caracteres."
+          />
           </div>
         </Modal>
       ) : null}

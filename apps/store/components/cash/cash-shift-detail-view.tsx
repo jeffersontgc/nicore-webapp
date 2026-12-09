@@ -19,11 +19,7 @@ import ErrorNote from "@/components/ui/error-note";
 import Section from "@/components/ui/section";
 import Money from "@/components/ui/money";
 import StatusChip from "@/components/ui/status-chip";
-import {
-  differenceLabel,
-  formatDateTime,
-  userName,
-} from "@/lib/cash-labels";
+import { differenceLabel, formatDateTime, userName } from "@/lib/cash-labels";
 
 interface Props {
   uuid: string;
@@ -61,7 +57,7 @@ const CashShiftDetailView = ({ uuid }: Props) => {
           setLoadError(
             error instanceof Error
               ? error.message
-              : "No se pudo cargar el detalle del turno."
+              : "No se pudo cargar el detalle del turno.",
           );
         }
       } finally {
@@ -88,7 +84,7 @@ const CashShiftDetailView = ({ uuid }: Props) => {
     return (
       <div className="space-y-4">
         <div className="flex items-center gap-2">
-          <Button variant="ghost" size="md" href="/cash">
+          <Button variant="ghost" size="lg" href="/cash">
             <ArrowLeft size={16} aria-hidden="true" />
             Volver a Caja
           </Button>
@@ -102,7 +98,7 @@ const CashShiftDetailView = ({ uuid }: Props) => {
     return (
       <div className="space-y-4">
         <div className="flex items-center gap-2">
-          <Button variant="ghost" size="md" href="/cash">
+          <Button variant="ghost" size="lg" href="/cash">
             <ArrowLeft size={16} aria-hidden="true" />
             Volver a Caja
           </Button>
@@ -118,20 +114,23 @@ const CashShiftDetailView = ({ uuid }: Props) => {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-3">
+      <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-2">
           <div className="flex items-center gap-2">
-            <Button variant="ghost" size="md" href="/cash">
+            <Button variant="ghost" size="lg" href="/cash">
               <ArrowLeft size={16} aria-hidden="true" />
               Volver a Caja
             </Button>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-texto">
+          <h1 className="text-[23px] leading-tight font-[660] tracking-[-0.028em] text-texto">
             Turno de {userName(shift.openedByUser)}
           </h1>
           <p className="text-sm text-tenue">
-            {shift.cashRegister?.name ?? "Caja"} · Abierto el {formatDateTime(shift.openedAt)}
-            {shift.closedAt ? ` · Cerrado el ${formatDateTime(shift.closedAt)}` : ""}
+            {shift.cashRegister?.name ?? "Caja"} · Abierto el{" "}
+            {formatDateTime(shift.openedAt)}
+            {shift.closedAt
+              ? ` · Cerrado el ${formatDateTime(shift.closedAt)}`
+              : ""}
           </p>
         </div>
         <div className="pt-2">
@@ -142,7 +141,7 @@ const CashShiftDetailView = ({ uuid }: Props) => {
         </div>
       </header>
 
-      <div className="grid gap-4 lg:grid-cols-[380px_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[380px_minmax(0,1fr)]">
         {/* Columna Izquierda: Cierre y Arqueo */}
         <div className="space-y-4">
           {isClosed ? (
@@ -159,19 +158,19 @@ const CashShiftDetailView = ({ uuid }: Props) => {
                 <div
                   className={`flex items-baseline justify-between gap-3 px-3.5 py-3 ${
                     difference === 0
-                      ? "bg-exito/10"
+                      ? "bg-exito-suave"
                       : difference < 0
-                        ? "bg-error/10"
-                        : "bg-aviso/10"
+                        ? "bg-error-suave"
+                        : "bg-aviso-suave"
                   }`}
                 >
                   <span
                     className={`text-sm font-semibold ${
                       difference === 0
-                        ? "text-exito"
+                        ? "text-exito-texto"
                         : difference < 0
-                          ? "text-error"
-                          : "text-aviso"
+                          ? "text-error-texto"
+                          : "text-aviso-texto"
                     }`}
                   >
                     {verdict.label}
@@ -179,10 +178,10 @@ const CashShiftDetailView = ({ uuid }: Props) => {
                   <b
                     className={`cifra text-2xl font-bold tracking-tight ${
                       difference === 0
-                        ? "text-exito"
+                        ? "text-exito-texto"
                         : difference < 0
-                          ? "text-error"
-                          : "text-aviso"
+                          ? "text-error-texto"
+                          : "text-aviso-texto"
                     }`}
                   >
                     {difference > 0 ? "+ " : difference < 0 ? "− " : ""}

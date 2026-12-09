@@ -19,8 +19,10 @@ import ReceiveDialog from "@/components/inventory/receive-dialog";
 import TransferDialog from "@/components/inventory/transfer-dialog";
 import { useShell } from "@/components/layout/shell-provider";
 import Button from "@/components/ui/button";
+import PageHeader from "@/components/ui/page-header";
 import EmptyState from "@/components/ui/empty-state";
 import ErrorNote from "@/components/ui/error-note";
+import Select from "@/components/ui/select";
 import Section from "@/components/ui/section";
 import StatusChip from "@/components/ui/status-chip";
 import Table, { type Column } from "@/components/ui/table";
@@ -29,6 +31,16 @@ import {
   formatQuantity,
   TRANSFER_STATUS,
 } from "@/lib/inventory-labels";
+
+const TRANSFER_STATUS_FILTER_OPTIONS: Array<{
+  value: TransferStatus;
+  label: string;
+}> = [
+  { value: "DRAFT", label: "Sin enviar" },
+  { value: "IN_TRANSIT", label: "En camino" },
+  { value: "RECEIVED", label: "Recibidos" },
+  { value: "CANCELLED", label: "Cancelados" },
+];
 
 const errorText = (error: unknown): string =>
   error instanceof Error ? error.message : "No se pudo completar la operación.";
@@ -157,12 +169,10 @@ const TransfersView = () => {
   if (branches.length < 2) {
     return (
       <div className="space-y-6">
-        <header className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight text-texto">
-            Traslados
-          </h1>
-          <p className="text-sm text-tenue">Mover mercadería entre sucursales.</p>
-        </header>
+        <PageHeader
+        title="Traslados"
+        description="Mover mercadería entre sucursales."
+      />
 
         <EmptyState
           icon={ArrowLeftRight}
@@ -216,8 +226,8 @@ const TransfersView = () => {
             <span
               className={`cifra font-semibold ${
                 row.receivedTotal < row.shippedTotal
-                  ? "text-error"
-                  : "text-exito"
+                  ? "text-error-texto"
+                  : "text-exito-texto"
               }`}
             >
               llegó {formatQuantity(row.receivedTotal)}
@@ -292,18 +302,11 @@ const TransfersView = () => {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight text-texto">
-            Traslados
-          </h1>
-          <p className="text-sm text-tenue">
-            Mover mercadería entre sucursales. Sale de una hoy y llega a la otra
-            cuando alguien la recibe.
-          </p>
-        </div>
-
-        {isOwner ? (
+      <PageHeader
+        title="Traslados"
+        description="Mover mercadería entre sucursales. Sale de una hoy y llega a la otra cuando alguien la recibe."
+        actions={
+isOwner ? (
           <Button
             size="md"
             onClick={() => {
@@ -314,14 +317,15 @@ const TransfersView = () => {
             <Plus size={16} aria-hidden="true" />
             Nuevo traslado
           </Button>
-        ) : null}
-      </header>
+        ) : null
+        }
+      />
 
       {toast ? (
         <p
           role="status"
           aria-live="polite"
-          className="rounded-tarjeta border border-exito/30 bg-exito/10 px-4 py-3 text-sm font-medium text-exito"
+          className="rounded-tarjeta border border-exito/30 bg-exito-suave px-4 py-3 text-sm font-medium text-exito-texto"
         >
           {toast}
         </p>
@@ -337,18 +341,16 @@ const TransfersView = () => {
             : undefined
         }
         aside={
-          <select
+          <Select
+            className="w-full sm:w-56"
+            label="Estado"
+            hideLabel
+            fieldSize="sm"
             value={status}
-            onChange={(e) => setStatus(e.target.value as TransferStatus | "")}
-            aria-label="Estado"
-            className="h-10 rounded-campo border border-borde bg-superficie-2 px-3 text-sm text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-          >
-            <option value="">Todos los estados</option>
-            <option value="DRAFT">Sin enviar</option>
-            <option value="IN_TRANSIT">En camino</option>
-            <option value="RECEIVED">Recibidos</option>
-            <option value="CANCELLED">Cancelados</option>
-          </select>
+            onChange={(value) => setStatus(value as TransferStatus | "")}
+            placeholder="Todos los estados"
+            options={TRANSFER_STATUS_FILTER_OPTIONS}
+          />
         }
         flush
       >

@@ -21,7 +21,6 @@ import {
   LogIn,
   LogOut,
   Plus,
-  Search,
   SlidersHorizontal,
 } from "lucide-react";
 
@@ -29,10 +28,12 @@ import StaffForm from "@/components/staff/staff-form";
 import type { TabProps } from "@/components/staff/tab-props";
 import { useShell } from "@/components/layout/shell-provider";
 import Button from "@/components/ui/button";
+import ChipGroup, { Chip } from "@/components/ui/chip-group";
 import EmptyState from "@/components/ui/empty-state";
 import ErrorNote from "@/components/ui/error-note";
 import Money from "@/components/ui/money";
 import Pagination from "@/components/ui/pagination";
+import SearchField from "@/components/ui/search-field";
 import Section from "@/components/ui/section";
 import StatusChip from "@/components/ui/status-chip";
 import Table, { type Column } from "@/components/ui/table";
@@ -364,9 +365,9 @@ const DirectoryTab = ({ storeUuid, from, to, reload }: TabProps) => {
                   <p
                     className={`truncate text-xs ${
                       state.tone === "error"
-                        ? "font-semibold text-error"
+                        ? "font-semibold text-error-texto"
                         : state.tone === "aviso"
-                          ? "font-semibold text-aviso"
+                          ? "font-semibold text-aviso-texto"
                           : "text-tenue"
                     }`}
                   >
@@ -377,7 +378,7 @@ const DirectoryTab = ({ storeUuid, from, to, reload }: TabProps) => {
                 )}
               </>
             ) : (
-              <p className="text-xs font-semibold text-aviso">
+              <p className="text-xs font-semibold text-aviso-texto">
                 sin contrato vigente
               </p>
             )}
@@ -484,7 +485,7 @@ const DirectoryTab = ({ storeUuid, from, to, reload }: TabProps) => {
         <p
           role="status"
           aria-live="polite"
-          className="rounded-tarjeta border border-exito/30 bg-exito/10 px-4 py-3 text-sm font-medium text-exito"
+          className="rounded-tarjeta border border-exito/30 bg-exito-suave px-4 py-3 text-sm font-medium text-exito-texto"
         >
           {toast}
         </p>
@@ -511,37 +512,31 @@ const DirectoryTab = ({ storeUuid, from, to, reload }: TabProps) => {
       >
         {/* La barra de siempre */}
         <div className="grid gap-2.5 border-b border-borde p-3 lg:grid-cols-[minmax(0,1fr)_auto]">
-          <div className="relative min-w-0">
-            <Search
-              size={18}
-              aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-tenue"
-            />
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
-              autoComplete="off"
-              placeholder="Buscar por nombre, código, cédula o teléfono…"
-              aria-label="Buscar personas"
-              className="h-12 w-full rounded-campo border border-borde bg-superficie-2 pr-3 pl-11 text-base text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-            />
-          </div>
+          <SearchField
+            label="Buscar personas"
+            placeholder="Buscar por nombre, código, cédula o teléfono…"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+            onClear={() => {
+              setSearch("");
+              setPage(1);
+            }}
+          />
 
           <button
             type="button"
             aria-expanded={showAdvanced}
             onClick={() => setShowAdvanced((value) => !value)}
-            className={`flex h-12 items-center justify-center gap-2 rounded-campo border px-4 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
+            className={`inline-flex h-9 touch-manipulation items-center justify-center gap-2 rounded-campo border px-3.5 text-[13px] font-semibold whitespace-nowrap transition-colors max-sm:min-h-11 pointer-coarse:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
               activeAdvanced > 0
                 ? "border-violeta bg-violeta-suave text-violeta-texto"
-                : "border-borde bg-superficie-2 text-texto hover:border-violeta"
+                : "border-borde bg-superficie text-texto-2 hover:border-borde-3 hover:bg-superficie-2"
             }`}
           >
-            <SlidersHorizontal size={16} aria-hidden="true" />
+            <SlidersHorizontal size={15} aria-hidden="true" />
             Más filtros
             {activeAdvanced > 0 ? (
               <span className="cifra rounded-full bg-violeta px-1.5 text-xs font-bold text-sobre-violeta">
@@ -558,29 +553,17 @@ const DirectoryTab = ({ storeUuid, from, to, reload }: TabProps) => {
         </div>
 
         {/* En qué situación está */}
-        <div
-          role="group"
-          aria-label="Filtrar por situación"
-          className="flex flex-wrap gap-1.5 border-b border-borde px-3 py-2.5"
-        >
-          {STATUS_GROUPS.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              aria-pressed={group === item.id}
-              onClick={() => {
-                setGroup(item.id);
-                setPage(1);
-              }}
-              className={`h-10 rounded-campo border px-3.5 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
-                group === item.id
-                  ? "border-violeta bg-violeta-suave text-violeta-texto"
-                  : "border-borde bg-superficie-2 text-texto hover:border-violeta"
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
+        <div className="border-b border-borde-2 px-3 py-2.5">
+          <ChipGroup
+            ariaLabel="Filtrar por situación"
+            items={STATUS_GROUPS}
+            value={group}
+            layout="wrap"
+            onChange={(id) => {
+              setGroup(id);
+              setPage(1);
+            }}
+          />
         </div>
 
         {/* Los avanzados */}
@@ -594,7 +577,7 @@ const DirectoryTab = ({ storeUuid, from, to, reload }: TabProps) => {
                   setPage(1);
                 }}
                 aria-label="De qué sucursal"
-                className="h-11 w-full rounded-campo border border-borde bg-superficie px-3 text-sm text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                className="h-11 sm:h-[38px] w-full rounded-campo border border-borde bg-superficie px-3 text-[13px] text-texto focus:border-violeta focus:outline-none focus:ring-[3px] focus:ring-violeta-suave"
               >
                 <option value="">De cualquier sucursal</option>
                 {branches.map((branch) => (
@@ -611,7 +594,7 @@ const DirectoryTab = ({ storeUuid, from, to, reload }: TabProps) => {
                   setPage(1);
                 }}
                 aria-label="De qué cargo"
-                className="h-11 w-full rounded-campo border border-borde bg-superficie px-3 text-sm text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                className="h-11 sm:h-[38px] w-full rounded-campo border border-borde bg-superficie px-3 text-[13px] text-texto focus:border-violeta focus:outline-none focus:ring-[3px] focus:ring-violeta-suave"
               >
                 <option value="">De cualquier cargo</option>
                 {positions.map((position) => (
@@ -628,7 +611,7 @@ const DirectoryTab = ({ storeUuid, from, to, reload }: TabProps) => {
                   setPage(1);
                 }}
                 aria-label="De qué área"
-                className="h-11 w-full rounded-campo border border-borde bg-superficie px-3 text-sm text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                className="h-11 sm:h-[38px] w-full rounded-campo border border-borde bg-superficie px-3 text-[13px] text-texto focus:border-violeta focus:outline-none focus:ring-[3px] focus:ring-violeta-suave"
               >
                 <option value="">De cualquier área</option>
                 {departments.map((department) => (
@@ -645,7 +628,7 @@ const DirectoryTab = ({ storeUuid, from, to, reload }: TabProps) => {
                   setPage(1);
                 }}
                 aria-label="Cómo se ordena"
-                className="h-11 w-full rounded-campo border border-borde bg-superficie px-3 text-sm text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                className="h-11 sm:h-[38px] w-full rounded-campo border border-borde bg-superficie px-3 text-[13px] text-texto focus:border-violeta focus:outline-none focus:ring-[3px] focus:ring-violeta-suave"
               >
                 <option value="NAME">Por nombre</option>
                 <option value="RECENT">Los que entraron más nuevos</option>
@@ -699,23 +682,16 @@ const DirectoryTab = ({ storeUuid, from, to, reload }: TabProps) => {
                   title: "Si venden, no comisionan",
                 },
               ].map((toggle) => (
-                <button
+                <Chip
                   key={toggle.label}
-                  type="button"
-                  aria-pressed={toggle.on}
+                  label={toggle.label}
+                  isActive={toggle.on}
                   title={toggle.title}
                   onClick={() => {
                     toggle.set((value) => !value);
                     setPage(1);
                   }}
-                  className={`h-10 rounded-campo border px-3.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
-                    toggle.on
-                      ? "border-violeta bg-violeta-suave text-violeta-texto"
-                      : "border-borde bg-superficie text-texto hover:border-violeta"
-                  }`}
-                >
-                  {toggle.label}
-                </button>
+                />
               ))}
 
               {activeAdvanced > 0 ? (
@@ -748,7 +724,7 @@ const DirectoryTab = ({ storeUuid, from, to, reload }: TabProps) => {
             {view.withoutContractCount > 0 ? (
               <span className="text-tenue">
                 Sin contrato{" "}
-                <b className="cifra font-semibold text-aviso">
+                <b className="cifra font-semibold text-aviso-texto">
                   {view.withoutContractCount}
                 </b>
               </span>

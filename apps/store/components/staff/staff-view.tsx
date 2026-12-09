@@ -19,7 +19,10 @@ import OrgTab from "@/components/staff/org-tab";
 import { useShell } from "@/components/layout/shell-provider";
 import ErrorNote from "@/components/ui/error-note";
 import Money from "@/components/ui/money";
+import PageHeader from "@/components/ui/page-header";
 import StatCard from "@/components/ui/stat-card";
+import StatGrid from "@/components/ui/stat-grid";
+import Tabs, { type TabItem } from "@/components/ui/tabs";
 import { useStoreToday } from "@/hooks/use-store-today";
 
 const errorText = (error: unknown): string =>
@@ -27,15 +30,11 @@ const errorText = (error: unknown): string =>
 
 type TabKey = "directorio" | "asistencia" | "permisos" | "organizacion";
 
-const TABS: Array<{
-  key: TabKey;
-  label: string;
-  icon: React.ComponentType<{ size?: number; className?: string }>;
-}> = [
-  { key: "directorio", label: "Personas", icon: IdCard },
-  { key: "asistencia", label: "Asistencia", icon: CalendarCheck },
-  { key: "permisos", label: "Permisos", icon: CalendarOff },
-  { key: "organizacion", label: "Áreas y cargos", icon: Building2 },
+const TABS: Array<TabItem & { id: TabKey }> = [
+  { id: "directorio", label: "Personas", icon: IdCard },
+  { id: "asistencia", label: "Asistencia", icon: CalendarCheck },
+  { id: "permisos", label: "Permisos", icon: CalendarOff },
+  { id: "organizacion", label: "Áreas y cargos", icon: Building2 },
 ];
 
 /**
@@ -101,20 +100,19 @@ const StaffView = () => {
   }
 
   const shared = { storeUuid, from, to, reload };
+  const pendingLeaveCount = counters?.pendingLeaveCount ?? 0;
+  const tabItems = TABS.map((item) =>
+    item.id === "permisos" && pendingLeaveCount > 0
+      ? { ...item, count: pendingLeaveCount }
+      : item,
+  );
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight text-texto">
-            Personal
-          </h1>
-          <p className="text-sm text-tenue">
-            Gestión de equipo, asistencia en tiempo real, permisos y nómina de {store.name}.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-end gap-2">
+      <PageHeader
+        title="Personal"
+        description={`Gestión de equipo, asistencia en tiempo real, permisos y nómina de ${store.name}.`}
+        actions={
           <DateRangeField
             label="Cuándo"
             clearable={false}
@@ -125,8 +123,8 @@ const StaffView = () => {
               setTo(range.to);
             }}
           />
-        </div>
-      </header>
+        }
+      />
 
       {loadError ? <ErrorNote message={loadError} /> : null}
 
@@ -136,8 +134,8 @@ const StaffView = () => {
       (counters.pendingLeaveCount > 0 ||
         counters.expiringDocumentCount > 0 ||
         counters.withoutContractCount > 0) ? (
-        <div className="flex flex-col gap-2 rounded-tarjeta border border-aviso/30 bg-aviso/5 p-3.5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-2.5 text-aviso">
+        <div className="flex flex-col gap-2 rounded-tarjeta border border-aviso/30 bg-aviso-suave p-3.5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-2.5 text-aviso-texto">
             <AlertTriangle size={18} className="shrink-0" aria-hidden="true" />
             <span className="text-sm font-semibold text-texto">
               Cosas que están esperando por vos:
@@ -149,9 +147,11 @@ const StaffView = () => {
               <button
                 type="button"
                 onClick={() => setTab("permisos")}
-                className="inline-flex items-center gap-1.5 rounded-campo border border-aviso/30 bg-superficie px-3 py-1.5 text-xs font-semibold text-texto shadow-xs transition-colors hover:border-aviso hover:bg-aviso/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
+                className="inline-flex items-center gap-1.5 min-h-9 whitespace-nowrap rounded-campo border border-aviso/30 bg-superficie px-3 py-1.5 text-xs font-semibold text-texto shadow-sm transition-colors hover:border-aviso hover:bg-aviso-suave max-sm:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
               >
-                <b className="cifra text-aviso">{counters.pendingLeaveCount}</b>{" "}
+                <b className="cifra text-aviso-texto">
+                  {counters.pendingLeaveCount}
+                </b>{" "}
                 {counters.pendingLeaveCount === 1
                   ? "permiso pendiente"
                   : "permisos pendientes"}
@@ -162,9 +162,11 @@ const StaffView = () => {
               <button
                 type="button"
                 onClick={() => setTab("directorio")}
-                className="inline-flex items-center gap-1.5 rounded-campo border border-aviso/30 bg-superficie px-3 py-1.5 text-xs font-semibold text-texto shadow-xs transition-colors hover:border-aviso hover:bg-aviso/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
+                className="inline-flex items-center gap-1.5 min-h-9 whitespace-nowrap rounded-campo border border-aviso/30 bg-superficie px-3 py-1.5 text-xs font-semibold text-texto shadow-sm transition-colors hover:border-aviso hover:bg-aviso-suave max-sm:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
               >
-                <b className="cifra text-aviso">{counters.withoutContractCount}</b>{" "}
+                <b className="cifra text-aviso-texto">
+                  {counters.withoutContractCount}
+                </b>{" "}
                 sin contrato
               </button>
             ) : null}
@@ -173,9 +175,11 @@ const StaffView = () => {
               <button
                 type="button"
                 onClick={() => setTab("directorio")}
-                className="inline-flex items-center gap-1.5 rounded-campo border border-aviso/30 bg-superficie px-3 py-1.5 text-xs font-semibold text-texto shadow-xs transition-colors hover:border-aviso hover:bg-aviso/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
+                className="inline-flex items-center gap-1.5 min-h-9 whitespace-nowrap rounded-campo border border-aviso/30 bg-superficie px-3 py-1.5 text-xs font-semibold text-texto shadow-sm transition-colors hover:border-aviso hover:bg-aviso-suave max-sm:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
               >
-                <b className="cifra text-aviso">{counters.expiringDocumentCount}</b>{" "}
+                <b className="cifra text-aviso-texto">
+                  {counters.expiringDocumentCount}
+                </b>{" "}
                 {counters.expiringDocumentCount === 1
                   ? "documento por vencer"
                   : "documentos por vencer"}
@@ -188,85 +192,51 @@ const StaffView = () => {
       {/* ─── Cifras Principales ────────────────────────────────────────────── */}
 
       <div
-        className={`grid gap-3 sm:grid-cols-2 lg:grid-cols-4 ${
-          isLoading ? "opacity-60 transition-opacity" : ""
-        }`}
+        className={isLoading ? "opacity-60 transition-opacity" : ""}
         aria-busy={isLoading}
       >
-        <StatCard
-          label="Están adentro ahora"
-          value={String(counters?.clockedInCount ?? 0)}
-          tone={(counters?.clockedInCount ?? 0) > 0 ? "success" : "neutral"}
-          hint={`de ${counters?.activeCount ?? 0} que están de alta`}
-          icon={CalendarCheck}
-        />
-        <StatCard
-          label="De permiso hoy"
-          value={String(counters?.onLeaveCount ?? 0)}
-          tone={(counters?.onLeaveCount ?? 0) > 0 ? "warning" : "neutral"}
-          hint="Permisos ya autorizados para hoy"
-          icon={CalendarOff}
-        />
-        <StatCard
-          label="Nómina del mes"
-          value={<Money amount={counters?.monthlyPayroll ?? 0} compact />}
-          hint="La suma de los sueldos base, sin comisiones ni horas extra"
-          icon={Wallet}
-        />
-        <StatCard
-          label="Gente en la ficha"
-          value={String(counters?.total ?? 0)}
-          hint={`${counters?.activeCount ?? 0} activos, ${Math.max(0, (counters?.total ?? 0) - (counters?.activeCount ?? 0))} inactivos`}
-          icon={IdCard}
-        />
+        <StatGrid columns={4}>
+          <StatCard
+            bare
+            label="Están adentro ahora"
+            value={String(counters?.clockedInCount ?? 0)}
+            tone={(counters?.clockedInCount ?? 0) > 0 ? "success" : "neutral"}
+            hint={`de ${counters?.activeCount ?? 0} que están de alta`}
+            icon={CalendarCheck}
+          />
+          <StatCard
+            bare
+            label="De permiso hoy"
+            value={String(counters?.onLeaveCount ?? 0)}
+            tone={(counters?.onLeaveCount ?? 0) > 0 ? "warning" : "neutral"}
+            hint="Permisos ya autorizados para hoy"
+            icon={CalendarOff}
+          />
+          <StatCard
+            bare
+            label="Nómina del mes"
+            value={<Money amount={counters?.monthlyPayroll ?? 0} compact />}
+            hint="La suma de los sueldos base, sin comisiones ni horas extra"
+            icon={Wallet}
+          />
+          <StatCard
+            bare
+            label="Gente en la ficha"
+            value={String(counters?.total ?? 0)}
+            hint={`${counters?.activeCount ?? 0} activos, ${Math.max(0, (counters?.total ?? 0) - (counters?.activeCount ?? 0))} inactivos`}
+            icon={IdCard}
+          />
+        </StatGrid>
       </div>
 
       {/* ─── Las pestañas ──────────────────────────────────────────────────── */}
 
-      <div
-        role="tablist"
-        aria-label="Secciones de personal"
-        className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1"
-        onKeyDown={(event) => {
-          if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
-          event.preventDefault();
-          const index = TABS.findIndex((item) => item.key === tab);
-          const next =
-            event.key === "ArrowRight"
-              ? (index + 1) % TABS.length
-              : (index - 1 + TABS.length) % TABS.length;
-          setTab(TABS[next].key);
-        }}
-      >
-        {TABS.map((item) => {
-          const isActive = tab === item.key;
-          const Icon = item.icon;
-          return (
-            <button
-              key={item.key}
-              type="button"
-              role="tab"
-              aria-selected={isActive}
-              tabIndex={isActive ? 0 : -1}
-              onClick={() => setTab(item.key)}
-              className={`flex h-11 shrink-0 items-center gap-2 rounded-campo border px-3.5 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
-                isActive
-                  ? "border-violeta bg-violeta-suave text-violeta-texto"
-                  : "border-borde bg-superficie text-texto hover:border-violeta"
-              }`}
-            >
-              <Icon size={15} aria-hidden="true" />
-              {item.label}
-              {item.key === "permisos" &&
-              (counters?.pendingLeaveCount ?? 0) > 0 ? (
-                <span className="cifra rounded-full bg-aviso px-1.5 text-xs font-bold text-white">
-                  {counters?.pendingLeaveCount}
-                </span>
-              ) : null}
-            </button>
-          );
-        })}
-      </div>
+      <Tabs
+        ariaLabel="Secciones de personal"
+        items={tabItems}
+        value={tab}
+        onChange={(id) => setTab(id as TabKey)}
+      />
 
       <div role="tabpanel">
         {tab === "directorio" ? <DirectoryTab {...shared} /> : null}

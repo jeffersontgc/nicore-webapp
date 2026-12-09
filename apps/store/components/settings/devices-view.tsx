@@ -29,6 +29,7 @@ import {
 
 import { useShell } from "@/components/layout/shell-provider";
 import Button from "@/components/ui/button";
+import PageHeader from "@/components/ui/page-header";
 import EmptyState from "@/components/ui/empty-state";
 import ErrorNote from "@/components/ui/error-note";
 import Modal from "@/components/ui/modal";
@@ -194,33 +195,30 @@ const DevicesView = () => {
           <ChevronLeft size={15} aria-hidden="true" />
           Configuración
         </Link>
-        <header className="flex flex-wrap items-start justify-between gap-3">
-          <div className="space-y-1">
-            <h1 className="text-2xl font-bold tracking-tight text-texto">
-              Aparatos del mostrador
-            </h1>
-            <p className="text-[15px] text-tenue">
-              La impresora de tickets, el lector de códigos, la báscula y la
-              gaveta.
-            </p>
-          </div>
-          <Button
-            onClick={() => {
-              setTarget(null);
-              setPanel("add");
-            }}
-          >
-            <Plus size={16} aria-hidden="true" />
-            Agregar un aparato
-          </Button>
-        </header>
+        <PageHeader
+          title="Aparatos del mostrador"
+          description="La impresora de tickets, el lector de códigos, la báscula y la gaveta."
+          actions={
+            <>
+              <Button
+                onClick={() => {
+                  setTarget(null);
+                  setPanel("add");
+                }}
+              >
+                <Plus size={16} aria-hidden="true" />
+                Agregar un aparato
+              </Button>
+            </>
+          }
+        />
       </div>
 
       {error ? <ErrorNote message={error} /> : null}
       {toast ? (
         <p
           role="status"
-          className="rounded-campo border border-exito/40 bg-exito/10 px-3.5 py-2.5 text-sm text-texto"
+          className="rounded-campo border border-exito/40 bg-exito-suave px-3.5 py-2.5 text-sm text-texto"
         >
           {toast}
         </p>
@@ -232,14 +230,14 @@ const DevicesView = () => {
       */}
       <p
         className={`flex gap-2.5 rounded-campo px-3.5 py-3 text-sm ${
-          hasBridge ? "bg-exito/10 text-texto" : "bg-superficie-2 text-tenue"
+          hasBridge ? "bg-exito-suave text-texto" : "bg-superficie-2 text-tenue"
         }`}
       >
         {hasBridge ? (
           <MonitorSmartphone
             size={16}
             aria-hidden="true"
-            className="mt-0.5 shrink-0 text-exito"
+            className="mt-0.5 shrink-0 text-exito-texto"
           />
         ) : (
           <Info size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
@@ -319,8 +317,8 @@ const DevicesView = () => {
                               className={
                                 DEVICE_SUPPORT[device.deviceModel.supportStatus]
                                   .tone === "exito"
-                                  ? "text-exito"
-                                  : "text-aviso"
+                                  ? "text-exito-texto"
+                                  : "text-aviso-texto"
                               }
                             >
                               {
@@ -343,7 +341,7 @@ const DevicesView = () => {
                       ) : null}
 
                       {device.lastError ? (
-                        <p className="flex items-start gap-1.5 text-[12.5px] text-error">
+                        <p className="flex items-start gap-1.5 text-[12.5px] text-error-texto">
                           <TriangleAlert
                             size={13}
                             aria-hidden="true"
@@ -352,7 +350,7 @@ const DevicesView = () => {
                           {device.lastError}
                         </p>
                       ) : device.lastSeenAt ? (
-                        <p className="text-[12.5px] text-exito">
+                        <p className="text-[12.5px] text-exito-texto">
                           Respondió la última vez que se probó.
                         </p>
                       ) : null}
@@ -538,9 +536,7 @@ const AddDeviceDialog = ({
               : "bluetooth";
       setFound(await native.discover(transport));
     } catch (caught: unknown) {
-      setError(
-        caught instanceof Error ? caught.message : "No se pudo buscar.",
-      );
+      setError(caught instanceof Error ? caught.message : "No se pudo buscar.");
     } finally {
       setBusy(false);
     }
@@ -612,7 +608,7 @@ const AddDeviceDialog = ({
               setModelUuid("");
               setSuggested([]);
             }}
-            className="h-11 w-full rounded-campo border border-borde bg-superficie-2 px-3 text-sm text-texto"
+            className="h-11 sm:h-[38px] w-full rounded-campo border border-borde bg-superficie px-3 text-[13px] text-texto focus:border-violeta focus:outline-none focus:ring-[3px] focus:ring-violeta-suave"
           >
             {DEVICE_KIND_ORDER.map((k) => (
               <option key={k} value={k}>
@@ -632,7 +628,7 @@ const AddDeviceDialog = ({
           <select
             value={connection}
             onChange={(e) => setConnection(e.target.value as DeviceConnection)}
-            className="h-11 w-full rounded-campo border border-borde bg-superficie-2 px-3 text-sm text-texto"
+            className="h-11 sm:h-[38px] w-full rounded-campo border border-borde bg-superficie px-3 text-[13px] text-texto focus:border-violeta focus:outline-none focus:ring-[3px] focus:ring-violeta-suave"
           >
             {(
               [
@@ -689,7 +685,7 @@ const AddDeviceDialog = ({
                         className={`w-full rounded-campo border px-3 py-2 text-left text-sm transition-colors ${
                           identifier === item.identifier
                             ? "border-violeta bg-violeta-suave"
-                            : "border-borde bg-superficie hover:border-violeta"
+                            : "border-borde bg-superficie hover:border-borde-3"
                         }`}
                       >
                         <b className="font-semibold text-texto">{item.name}</b>
@@ -714,7 +710,7 @@ const AddDeviceDialog = ({
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="La del mostrador"
-            className="h-11 w-full rounded-campo border border-borde bg-superficie-2 px-3 text-sm text-texto"
+            className="h-11 sm:h-[38px] w-full rounded-campo border border-borde bg-superficie px-3 text-[13px] text-texto focus:border-violeta focus:outline-none focus:ring-[3px] focus:ring-violeta-suave"
           />
         </label>
 
@@ -725,7 +721,7 @@ const AddDeviceDialog = ({
           <select
             value={modelUuid}
             onChange={(e) => setModelUuid(e.target.value)}
-            className="h-11 w-full rounded-campo border border-borde bg-superficie-2 px-3 text-sm text-texto"
+            className="h-11 sm:h-[38px] w-full rounded-campo border border-borde bg-superficie px-3 text-[13px] text-texto focus:border-violeta focus:outline-none focus:ring-[3px] focus:ring-violeta-suave"
           >
             <option value="">No lo sé / no está en la lista</option>
             {options.map((m) => (
@@ -752,7 +748,7 @@ const AddDeviceDialog = ({
             onChange={(e) => setIdentifier(e.target.value)}
             placeholder="MAC, puerto o IP"
             spellCheck={false}
-            className="cifra h-11 w-full rounded-campo border border-borde bg-superficie-2 px-3 text-sm text-texto"
+            className="cifra h-11 sm:h-[38px] w-full rounded-campo border border-borde bg-superficie px-3 text-[13px] text-texto focus:border-violeta focus:outline-none focus:ring-[3px] focus:ring-violeta-suave"
           />
           <span className="block text-[12.5px] text-tenue">
             La MAC del Bluetooth, el puerto (COM3, /dev/ttyUSB0) o la IP. Es con
@@ -853,7 +849,7 @@ const ReportDialog = ({
               value={make}
               onChange={(e) => setMake(e.target.value)}
               placeholder="Epson, Xprinter, sin marca…"
-              className="h-11 w-full rounded-campo border border-borde bg-superficie-2 px-3 text-sm text-texto"
+              className="h-11 sm:h-[38px] w-full rounded-campo border border-borde bg-superficie px-3 text-[13px] text-texto focus:border-violeta focus:outline-none focus:ring-[3px] focus:ring-violeta-suave"
             />
           </label>
           <label className="block space-y-1">
@@ -863,7 +859,7 @@ const ReportDialog = ({
               value={model}
               onChange={(e) => setModel(e.target.value)}
               placeholder="Lo que diga la etiqueta"
-              className="h-11 w-full rounded-campo border border-borde bg-superficie-2 px-3 text-sm text-texto"
+              className="h-11 sm:h-[38px] w-full rounded-campo border border-borde bg-superficie px-3 text-[13px] text-texto focus:border-violeta focus:outline-none focus:ring-[3px] focus:ring-violeta-suave"
             />
           </label>
         </div>
@@ -875,12 +871,12 @@ const ReportDialog = ({
             onChange={(e) => setSymptom(e.target.value)}
             rows={4}
             placeholder="Empareja bien pero al imprimir saca hojas en blanco y después se desconecta sola."
-            className="w-full rounded-campo border border-borde bg-superficie-2 px-3 py-2.5 text-sm text-texto"
+            className="w-full resize-y rounded-campo border border-borde bg-superficie px-3 py-2.5 text-base text-texto placeholder:text-tenue-2 focus:border-violeta focus:outline-none focus:ring-[3px] focus:ring-violeta-suave sm:text-[13px]"
           />
           <span className="block text-[12.5px] text-tenue">
             Contá qué hiciste y qué pasó. Cuanto más concreto, antes se arregla.{" "}
             {symptom.trim().length < 20 ? (
-              <b className="font-semibold text-aviso">
+              <b className="font-semibold text-aviso-texto">
                 Faltan {20 - symptom.trim().length} caracteres.
               </b>
             ) : null}

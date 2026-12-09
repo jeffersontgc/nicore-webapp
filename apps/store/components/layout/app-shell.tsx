@@ -7,6 +7,7 @@ import BrandingProvider from "@/components/layout/branding-provider";
 import ShellProvider from "@/components/layout/shell-provider";
 import Sidebar from "@/components/layout/sidebar";
 import Topbar from "@/components/layout/topbar";
+import { useSidebarCollapse } from "@/hooks/use-sidebar-collapse";
 
 /** Rutas que se sirven sin armazón porque piden la pantalla entera. */
 const FULL_SCREEN: string[] = ["/pos"];
@@ -15,7 +16,6 @@ const Inner = ({ children }: { children: React.ReactNode }) => {
   const pathname = usePathname();
 
   const [isDrawerOpen, setIsDrawerOpen] = React.useState<boolean>(false);
-  const [isCollapsed, setIsCollapsed] = React.useState<boolean>(false);
 
   /**
    * El punto de venta va sin armazón.
@@ -28,6 +28,8 @@ const Inner = ({ children }: { children: React.ReactNode }) => {
     (route) => pathname === route || pathname.startsWith(`${route}/`),
   );
 
+  const { isCollapsed, toggle } = useSidebarCollapse(!isFullScreen);
+
   if (isFullScreen) return <>{children}</>;
 
   return (
@@ -36,20 +38,19 @@ const Inner = ({ children }: { children: React.ReactNode }) => {
         isOpen={isDrawerOpen}
         onClose={() => setIsDrawerOpen(false)}
         isCollapsed={isCollapsed}
-        onToggleCollapse={() => setIsCollapsed((collapsed) => !collapsed)}
+        onToggleCollapse={toggle}
       />
 
-      <div
-        className={`transition-[padding] duration-200 ${
-          isCollapsed ? "lg:pl-14" : "lg:pl-50"
-        }`}
-      >
+      {/* El relleno sigue a `--sidebar-w`, la misma variable que da el ancho
+          a la barra: las dos se animan a la vez y sin salto al hidratar. */}
+      <div className="min-w-0 motion-safe:transition-[padding] motion-safe:duration-200 lg:pl-(--sidebar-w)">
         <Topbar onOpenMenu={() => setIsDrawerOpen(true)} />
 
-        {/* El contenedor de ancho va aquí y no en cada página: es el armazón
+        {/* Padding de página del prototipo: 26/22/40 (18/18/28 bajo 900 px).
+            El contenedor de ancho va aquí y no en cada página: es el armazón
             quien sabe cuánto espacio queda. Una pantalla que necesite salirse
             —un tablero muy ancho— puede anular el `max-w` desde dentro. */}
-        <main className="mx-auto max-w-[1540px] px-4 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-6">
+        <main className="mx-auto max-w-[1540px] px-[18px] pt-[18px] pb-[max(1.75rem,env(safe-area-inset-bottom))] min-[900px]:px-[26px] min-[900px]:pt-[22px] min-[900px]:pb-[max(2.5rem,env(safe-area-inset-bottom))]">
           {children}
         </main>
       </div>

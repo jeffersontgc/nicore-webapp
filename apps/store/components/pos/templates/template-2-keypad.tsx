@@ -72,7 +72,7 @@ const TemplateKeypad = (pos: PosLayoutProps) => {
             type="button"
             onClick={pos.onScan}
             aria-label="Resolver el código marcado"
-            className="grid h-14 w-14 shrink-0 place-items-center rounded-campo bg-violeta text-sobre-violeta transition-colors hover:bg-violeta-hondo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
+            className="grid h-14 w-14 shrink-0 place-items-center rounded-campo bg-violeta text-sobre-violeta shadow-sm transition-colors hover:bg-violeta-hondo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
           >
             <ScanLine size={22} aria-hidden="true" />
           </button>
@@ -86,7 +86,7 @@ const TemplateKeypad = (pos: PosLayoutProps) => {
                 type="button"
                 onClick={backspace}
                 aria-label="Borrar el último dígito"
-                className="grid h-16 place-items-center rounded-campo border border-borde bg-superficie-2 text-tenue transition-colors hover:border-violeta hover:text-violeta-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
+                className="grid h-16 place-items-center rounded-campo border border-borde bg-superficie text-texto-2 shadow-sm transition-colors hover:border-borde-3 hover:bg-superficie-2 active:bg-violeta-suave focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
               >
                 <Delete size={22} aria-hidden="true" />
               </button>
@@ -98,7 +98,7 @@ const TemplateKeypad = (pos: PosLayoutProps) => {
                   pos.onSearch("");
                   pos.searchRef.current?.focus();
                 }}
-                className="grid h-16 place-items-center rounded-campo border border-borde bg-superficie-2 text-sm font-semibold text-tenue transition-colors hover:border-violeta hover:text-violeta-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
+                className="grid h-16 place-items-center rounded-campo border border-borde bg-superficie text-sm font-semibold text-texto-2 shadow-sm transition-colors hover:border-borde-3 hover:bg-superficie-2 active:bg-violeta-suave focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
               >
                 Limpiar
               </button>
@@ -107,7 +107,7 @@ const TemplateKeypad = (pos: PosLayoutProps) => {
                 key={key}
                 type="button"
                 onClick={() => press(key)}
-                className="cifra grid h-16 place-items-center rounded-campo border border-borde bg-superficie-2 text-2xl font-bold text-texto transition-colors hover:border-violeta hover:bg-violeta-suave focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
+                className="cifra grid h-16 place-items-center rounded-campo border border-borde bg-superficie text-2xl font-bold text-texto shadow-sm transition-colors hover:border-borde-3 hover:bg-superficie-2 active:border-violeta active:bg-violeta-suave focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
               >
                 {key}
               </button>
@@ -118,7 +118,7 @@ const TemplateKeypad = (pos: PosLayoutProps) => {
         {/* Los resultados solo cuando hacen falta: con el código exacto, el
             producto entra al carrito y esta lista no llega a verse. */}
         {pos.search.trim() ? (
-          <div className="min-h-0 flex-1 overflow-y-auto rounded-campo border border-borde">
+          <div className="min-h-0 flex-1 overflow-y-auto rounded-tarjeta border border-borde shadow-sm">
             {pos.items.length === 0 ? (
               <p className="px-4 py-8 text-center text-sm text-tenue">
                 Ningún producto con ese código.
@@ -163,7 +163,7 @@ const TemplateKeypad = (pos: PosLayoutProps) => {
         className="flex min-h-0 flex-col overflow-y-auto bg-fondo lg:overflow-visible"
         aria-label="Carrito"
       >
-        <div className="flex flex-wrap items-center gap-2 border-b border-borde bg-superficie px-3.5 py-2">
+        <div className="flex flex-wrap items-center gap-2 border-b border-borde-2 bg-superficie px-3.5 py-2">
           <h2 className="text-[15px] font-bold text-texto">Carrito</h2>
           <div className="ml-auto flex items-center gap-2">
             <div className="w-52">
@@ -203,7 +203,7 @@ const TemplateKeypad = (pos: PosLayoutProps) => {
           )}
         </div>
 
-        <div className="grid gap-2 border-t border-borde bg-superficie px-3.5 py-2.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,300px)]">
+        <div className="grid gap-3 border-t border-borde-2 bg-superficie px-3.5 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,300px)]">
           <Totals
             discountTotal={pos.discountTotal}
             taxTotal={pos.taxTotal}

@@ -37,7 +37,7 @@ interface Props {
 }
 
 const FIELD =
-  "h-12 w-full rounded-campo border border-borde bg-superficie-2 px-3.5 text-base text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta";
+  "h-[38px] max-sm:h-11 pointer-coarse:h-11 w-full rounded-campo border border-borde bg-superficie px-3.5 text-[13px] max-sm:text-base pointer-coarse:text-base text-texto placeholder:text-tenue-2 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden";
 const LABEL =
   "mb-1.5 block text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase";
 
@@ -214,7 +214,7 @@ const ReturnDialog = ({
                     <p className="cifra truncate text-xs text-tenue">
                       hay {formatQuantity(line.onHand)} {line.unit}
                       {tooMuch ? (
-                        <b className="ml-1.5 font-semibold text-error">
+                        <b className="ml-1.5 font-semibold text-error-texto">
                           no se puede devolver más de lo que hay
                         </b>
                       ) : null}
@@ -237,7 +237,7 @@ const ReturnDialog = ({
                     }
                     placeholder="cuánto"
                     aria-label={`Cantidad de ${line.productName}`}
-                    className={`cifra h-11 w-full rounded-campo border bg-superficie px-2.5 text-right text-[15px] font-semibold text-texto placeholder:text-xs placeholder:font-normal placeholder:text-tenue focus:outline-2 focus:outline-offset-0 focus:outline-violeta ${
+                    className={`cifra h-[38px] max-sm:h-11 pointer-coarse:h-11 w-full rounded-campo border bg-superficie px-2.5 text-right text-[13px] max-sm:text-base pointer-coarse:text-base font-semibold text-texto placeholder:text-xs placeholder:font-normal placeholder:text-tenue-2 focus:ring-3 focus:ring-violeta-suave focus:outline-hidden ${
                       tooMuch ? "border-error" : "border-borde focus:border-violeta"
                     }`}
                   />
@@ -258,10 +258,10 @@ const ReturnDialog = ({
                     }
                     placeholder="costo"
                     aria-label={`Costo de ${line.productName}`}
-                    className="cifra h-11 w-full rounded-campo border border-borde bg-superficie px-2.5 text-right text-[15px] text-texto placeholder:text-xs placeholder:text-tenue focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                    className="cifra h-[38px] max-sm:h-11 pointer-coarse:h-11 w-full rounded-campo border border-borde bg-superficie px-2.5 text-right text-[13px] max-sm:text-base pointer-coarse:text-base text-texto placeholder:text-xs placeholder:text-tenue-2 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden"
                   />
 
-                  <button
+                  <Button
                     type="button"
                     onClick={() =>
                       setLines((current) =>
@@ -271,10 +271,12 @@ const ReturnDialog = ({
                       )
                     }
                     aria-label={`Quitar ${line.productName}`}
-                    className="grid h-11 w-11 place-items-center rounded-campo text-tenue transition-colors hover:bg-error/10 hover:text-error focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
+                    variant="dangerGhost"
+                    size="md"
+                    iconOnly
                   >
                     <Trash2 size={16} aria-hidden="true" />
-                  </button>
+                  </Button>
                 </div>
               );
             })}
@@ -298,7 +300,7 @@ const ReturnDialog = ({
         {error ? (
           <p
             role="alert"
-            className="flex items-start gap-2.5 rounded-campo border border-error/30 bg-error/10 px-3.5 py-3 text-sm font-medium text-error"
+            className="flex items-start gap-2.5 rounded-campo border border-error/30 bg-error-suave px-3.5 py-3 text-sm font-medium text-error-texto"
           >
             <TriangleAlert
               size={17}

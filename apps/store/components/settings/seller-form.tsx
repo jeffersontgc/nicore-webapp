@@ -133,7 +133,7 @@ const SellerForm = ({ storeUuid, onClose, onDone }: Props) => {
         {error ? (
           <p
             role="alert"
-            className="rounded-campo border border-error/40 bg-error/10 px-3.5 py-2.5 text-sm text-texto"
+            className="rounded-campo border border-error/40 bg-error-suave px-3.5 py-2.5 text-sm text-texto"
           >
             {error}
           </p>

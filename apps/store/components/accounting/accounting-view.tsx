@@ -33,6 +33,7 @@ import { useShell } from "@/components/layout/shell-provider";
 import Button from "@/components/ui/button";
 import Card from "@/components/ui/card";
 import ErrorNote from "@/components/ui/error-note";
+import PageHeader from "@/components/ui/page-header";
 import { useStoreToday } from "@/hooks/use-store-today";
 
 const errorText = (error: unknown): string =>
@@ -232,15 +233,10 @@ const AccountingView = () => {
   if (overview && !overview.isActive) {
     return (
       <div className="space-y-6">
-        <header className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight text-texto">
-            Contabilidad
-          </h1>
-          <p className="text-sm text-tenue">
-            Los libros del negocio: el diario, el mayor y los estados
-            financieros.
-          </p>
-        </header>
+        <PageHeader
+          title="Contabilidad"
+          description="Los libros del negocio: el diario, el mayor y los estados financieros."
+        />
 
         {loadError ? <ErrorNote message={loadError} /> : null}
 
@@ -332,37 +328,35 @@ const AccountingView = () => {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight text-texto">
-            Contabilidad
-          </h1>
-          <p className="text-sm text-tenue">
-            {overview?.periodName
-              ? `Período ${overview.periodName}. Los libros y los estados del negocio.`
-              : "Los libros y los estados del negocio."}
-          </p>
-        </div>
+      <PageHeader
+        title="Contabilidad"
+        description={
+          overview?.periodName
+            ? `Período ${overview.periodName}. Los libros y los estados del negocio.`
+            : "Los libros y los estados del negocio."
+        }
+        actions={
+          <>
+            {context?.isOwner ? (
+              <RefreshAccountsButton storeUuid={storeUuid} onDone={reload} />
+            ) : null}
 
-        {context?.isOwner ? (
-          <RefreshAccountsButton storeUuid={storeUuid} onDone={reload} />
-        ) : null}
-
-        {/* El rango, arriba y una sola vez: es la misma pregunta para las nueve
-            secciones. El balance general usa solo la fecha de corte. */}
-        <div className="flex flex-wrap items-end gap-2">
-          <DateRangeField
-            label="El período"
-            clearable={false}
-            from={from}
-            to={to}
-            onChange={(range) => {
-              setFrom(range.from);
-              setTo(range.to);
-            }}
-          />
-        </div>
-      </header>
+            {/* El rango, arriba y una sola vez: es la misma pregunta para las nueve
+                secciones. El balance general usa solo la fecha de corte. */}
+            <DateRangeField
+              size="toolbar"
+              label="El período"
+              clearable={false}
+              from={from}
+              to={to}
+              onChange={(range) => {
+                setFrom(range.from);
+                setTo(range.to);
+              }}
+            />
+          </>
+        }
+      />
 
       {loadError ? <ErrorNote message={loadError} /> : null}
 
@@ -408,17 +402,17 @@ const AccountingView = () => {
                     title={item.ayuda}
                     tabIndex={isActive ? 0 : -1}
                     onClick={() => setTab(item.key)}
-                    className={`flex h-11 shrink-0 items-center gap-2 rounded-campo border px-3.5 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
+                    className={`flex shrink-0 items-center gap-2 rounded-campo border font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta h-9 px-3 text-[13px] max-sm:min-h-11 pointer-coarse:min-h-11 ${
                       isActive
                         ? "border-violeta bg-violeta-suave text-violeta-texto"
-                        : "border-borde bg-superficie text-texto hover:border-violeta"
+                        : "border-borde bg-superficie text-texto hover:border-borde-3"
                     }`}
                   >
                     <Icon size={15} aria-hidden="true" />
                     {item.label}
                     {item.key === "diario" && (overview?.draftCount ?? 0) > 0 ? (
                       <span
-                        className="cifra rounded-full bg-aviso px-1.5 text-xs font-bold text-white"
+                        className="cifra rounded-full bg-aviso-suave px-1.5 text-xs font-bold text-aviso-texto"
                         title={`${overview?.draftCount} en borrador, sin contabilizar`}
                       >
                         {overview?.draftCount}

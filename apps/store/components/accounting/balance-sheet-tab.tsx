@@ -10,6 +10,7 @@ import { AlertTriangle, FileSpreadsheet } from "lucide-react";
 
 import type { TabProps } from "@/components/accounting/tab-props";
 import Card from "@/components/ui/card";
+import { Chip } from "@/components/ui/chip-group";
 import EmptyState from "@/components/ui/empty-state";
 import ErrorNote from "@/components/ui/error-note";
 import Money from "@/components/ui/money";
@@ -65,7 +66,7 @@ const Block = ({
             </span>
             <b
               className={`cifra shrink-0 font-medium ${
-                line.amount < 0 ? "text-error" : "text-texto"
+                line.amount < 0 ? "text-error-texto" : "text-texto"
               }`}
             >
               {formatMoney(line.amount)}
@@ -135,12 +136,12 @@ const BalanceSheetTab = ({ storeUuid, from, to }: TabProps) => {
       {view?.hasPending ? (
         <p
           role="status"
-          className="flex items-start gap-2 rounded-tarjeta border border-aviso/40 bg-aviso/10 px-4 py-3 text-sm text-texto"
+          className="flex items-start gap-2 rounded-tarjeta border border-aviso/40 bg-aviso-suave px-4 py-3 text-sm text-texto"
         >
           <AlertTriangle
             size={16}
             aria-hidden="true"
-            className="mt-0.5 shrink-0 text-aviso"
+            className="mt-0.5 shrink-0 text-aviso-texto"
           />
           <span>
             <b className="font-semibold">Este balance no está completo.</b> Hay{" "}
@@ -156,7 +157,7 @@ const BalanceSheetTab = ({ storeUuid, from, to }: TabProps) => {
       {view ? (
         <Card
           className={`px-4 py-4 ${
-            view.isBalanced ? "border-exito/40 bg-exito/5" : "border-error bg-error/5"
+            view.isBalanced ? "border-exito/40 bg-exito-suave" : "border-error bg-error-suave"
           }`}
         >
           <div className="flex flex-wrap items-center justify-between gap-4">
@@ -166,7 +167,7 @@ const BalanceSheetTab = ({ storeUuid, from, to }: TabProps) => {
               </p>
               <b
                 className={`block text-xl font-bold tracking-tight ${
-                  view.isBalanced ? "text-exito" : "text-error"
+                  view.isBalanced ? "text-exito-texto" : "text-error-texto"
                 }`}
               >
                 {view.isBalanced
@@ -202,19 +203,12 @@ const BalanceSheetTab = ({ storeUuid, from, to }: TabProps) => {
         title="Balance general"
         description="Los saldos acumulados hasta la fecha de corte. Un balance es a una fecha, no de un rango: solo se usa el “hasta”."
         aside={
-          <button
-            type="button"
-            aria-pressed={includeDrafts}
+          <Chip
+            label="Borradores"
+            isActive={includeDrafts}
             title="Para ver qué pasaría al contabilizarlos"
             onClick={() => setIncludeDrafts((value) => !value)}
-            className={`h-10 rounded-campo border px-3 text-xs font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
-              includeDrafts
-                ? "border-violeta bg-violeta-suave text-violeta-texto"
-                : "border-borde bg-superficie-2 text-texto hover:border-violeta"
-            }`}
-          >
-            Borradores
-          </button>
+          />
         }
       >
         <div

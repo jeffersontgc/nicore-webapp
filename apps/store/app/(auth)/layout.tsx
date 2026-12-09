@@ -84,7 +84,7 @@ const AuthLayout = ({ children }: Props) => {
           </div>
 
           <div className="relative max-w-md">
-            <h2 className="text-4xl leading-[1.1] font-bold tracking-tight text-balance xl:text-5xl">
+            <h2 className="text-4xl leading-[1.1] font-[660] tracking-[-0.034em] text-balance xl:text-5xl">
               El núcleo de tu negocio.
             </h2>
 
@@ -95,10 +95,10 @@ const AuthLayout = ({ children }: Props) => {
                     <Icon size={19} />
                   </span>
                   <div className="space-y-0.5">
-                    <p className="text-[15px] font-semibold">{title}</p>
+                    <p className="text-[13.5px] font-[640] tracking-[-0.014em]">{title}</p>
                     {/* 70 % de blanco sobre índigo pasa de 4.5:1; el 45 % que
                         se usaba antes se queda en el borde. */}
-                    <p className="text-sm leading-relaxed text-white/70">
+                    <p className="text-[13px] leading-relaxed text-white/70">
                       {detail}
                     </p>
                   </div>

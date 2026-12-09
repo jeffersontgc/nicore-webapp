@@ -44,7 +44,7 @@ const ExpenseLinesEditor = ({
     </legend>
 
     {hasTaxError ? (
-      <p role="alert" className="text-[13px] font-medium text-aviso">
+      <p role="alert" className="text-[13px] font-medium text-aviso-texto">
         No se pudieron leer los impuestos: las líneas saldrían sin IVA.
       </p>
     ) : null}

@@ -89,11 +89,11 @@ const PurchaseLinesDialog = ({
                     {formatQuantity(line.receivedQuantity)}
                   </b>
                   {pending > 0 ? (
-                    <span className="cifra text-[11px] text-aviso">
+                    <span className="cifra text-[11px] text-aviso-texto">
                       faltan {formatQuantity(pending)}
                     </span>
                   ) : (
-                    <span className="text-[11px] text-exito">completo</span>
+                    <span className="text-[11px] text-exito-texto">completo</span>
                   )}
                 </div>
               );
@@ -210,7 +210,7 @@ const PurchaseLinesDialog = ({
                         <p className="truncate text-[14px] text-texto">
                           {payment.methodName ?? "Sin forma de pago"}
                           {payment.fromCashDrawer ? (
-                            <span className="ml-2 inline-flex items-center gap-1 text-xs text-aviso">
+                            <span className="ml-2 inline-flex items-center gap-1 text-xs text-aviso-texto">
                               <Banknote size={13} aria-hidden="true" />
                               salió de la gaveta
                             </span>

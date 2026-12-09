@@ -15,6 +15,7 @@ import { ChevronLeft, Info, Lock } from "lucide-react";
 
 import { useShell } from "@/components/layout/shell-provider";
 import Button from "@/components/ui/button";
+import PageHeader from "@/components/ui/page-header";
 import ErrorNote from "@/components/ui/error-note";
 import Section from "@/components/ui/section";
 import TextField from "@/components/ui/text-field";
@@ -195,14 +196,10 @@ const StoreDataView = () => {
           <ChevronLeft size={15} aria-hidden="true" />
           Configuración
         </Link>
-        <header className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight text-texto">
-            Datos de la tienda
-          </h1>
-          <p className="text-[15px] text-tenue">
-            Cómo se llama el negocio, con qué factura y cómo vende.
-          </p>
-        </header>
+        <PageHeader
+          title="Datos de la tienda"
+          description="Cómo se llama el negocio, con qué factura y cómo vende."
+        />
       </div>
 
       {loadError ? <ErrorNote message={loadError} onRetry={reload} /> : null}
@@ -211,7 +208,7 @@ const StoreDataView = () => {
       {toast ? (
         <p
           role="status"
-          className="rounded-campo border border-exito/40 bg-exito/10 px-3.5 py-2.5 text-sm text-texto"
+          className="rounded-campo border border-exito/40 bg-exito-suave px-3.5 py-2.5 text-sm text-texto"
         >
           {toast}
         </p>
@@ -375,14 +372,21 @@ const StoreDataView = () => {
           >
             <div className="space-y-3 p-4">
               <p className="flex gap-2.5 rounded-campo bg-superficie-2 px-3.5 py-3 text-sm text-tenue">
-                <Info size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
+                <Info
+                  size={16}
+                  aria-hidden="true"
+                  className="mt-0.5 shrink-0"
+                />
                 <span>
-                  Estos tres <b className="font-semibold text-texto">cambian
-                  cómo se lee lo que ya pasó</b>, no solo lo que viene. Con{" "}
+                  Estos tres{" "}
+                  <b className="font-semibold text-texto">
+                    cambian cómo se lee lo que ya pasó
+                  </b>
+                  , no solo lo que viene. Con{" "}
                   <span className="cifra">{config.salesCount}</span> ventas
-                  registradas, mover la zona horaria reagruparía por día informes
-                  ya cerrados, y apagar el impuesto cambiaría cómo se leen
-                  totales ya cobrados. Pedilo a Nicore y se ajusta avisando
+                  registradas, mover la zona horaria reagruparía por día
+                  informes ya cerrados, y apagar el impuesto cambiaría cómo se
+                  leen totales ya cobrados. Pedilo a Nicore y se ajusta avisando
                   antes.
                 </span>
               </p>
@@ -424,7 +428,10 @@ const StoreDataView = () => {
                     value: String(config.salesCount),
                   },
                   { label: "Sucursales", value: String(config.branchCount) },
-                  { label: "Usuarios con acceso", value: String(config.userCount) },
+                  {
+                    label: "Usuarios con acceso",
+                    value: String(config.userCount),
+                  },
                 ].map((item) => (
                   <div
                     key={item.label}

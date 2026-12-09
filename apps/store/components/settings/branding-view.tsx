@@ -12,11 +12,11 @@ import { ChevronLeft, Info, RotateCcw, TriangleAlert } from "lucide-react";
 import { useBranding } from "@/components/layout/branding-provider";
 import { useShell } from "@/components/layout/shell-provider";
 import Button from "@/components/ui/button";
+import PageHeader from "@/components/ui/page-header";
 import ErrorNote from "@/components/ui/error-note";
 import Section from "@/components/ui/section";
 import {
   BACKGROUNDS,
-  FONTS,
   contrast,
   inkOn,
   looksLikeError,
@@ -48,7 +48,7 @@ const SUGERIDOS = [
 ];
 
 /**
- * Personalización: los colores y la tipografía de la tienda.
+ * Personalización: los colores y el fondo de la tienda.
  *
  * Lo que se elige acá se ve **en la aplicación entera mientras se elige**, no en
  * una maqueta: el proveedor pinta las variables CSS en vivo, así que la barra
@@ -78,7 +78,7 @@ const BrandingView = () => {
    * elegido sin guardar.
    */
   const guardadoKey = saved
-    ? `${saved.primaryColor}|${saved.buttonColor}|${saved.fontFamily}`
+    ? `${saved.primaryColor}|${saved.buttonColor}`
     : "";
   const [semilla, setSemilla] = React.useState<string>("");
   if (saved && semilla === "" && guardadoKey !== "") {
@@ -102,7 +102,6 @@ const BrandingView = () => {
     saved !== null &&
     (draft.primaryColor !== saved.primaryColor ||
       draft.buttonColor !== saved.buttonColor ||
-      draft.fontFamily !== saved.fontFamily ||
       draft.background !== saved.background);
 
   const guardar = async (): Promise<void> => {
@@ -114,7 +113,6 @@ const BrandingView = () => {
         storeUuid,
         primaryColor: draft.primaryColor,
         buttonColor: draft.buttonColor,
-        fontFamily: draft.fontFamily,
         background: draft.background,
       });
       setToast(res.message ?? "Guardado.");
@@ -139,7 +137,6 @@ const BrandingView = () => {
         ...draft,
         primaryColor: "#4a3aff",
         buttonColor: "#4a3aff",
-        fontFamily: "geist",
         background: "white",
       };
       setDraft(nicore);
@@ -180,25 +177,22 @@ const BrandingView = () => {
           <ChevronLeft size={15} aria-hidden="true" />
           Configuración
         </Link>
-        <header className="flex flex-wrap items-start justify-between gap-3">
-          <div className="space-y-1">
-            <h1 className="text-2xl font-bold tracking-tight text-texto">
-              Personalización
-            </h1>
-            <p className="text-[15px] text-tenue">
-              Los colores y la letra de tu tienda. Se ven acá mismo mientras los
-              elegís.
-            </p>
-          </div>
-          <Button
-            variant="ghost"
-            onClick={() => void volverANicore()}
-            disabled={isBusy}
-          >
-            <RotateCcw size={16} aria-hidden="true" />
-            Volver a los de Nicore
-          </Button>
-        </header>
+        <PageHeader
+          title="Personalización"
+          description="Los colores y el fondo de tu tienda. Se ven acá mismo mientras los elegís."
+          actions={
+            <>
+              <Button
+                variant="ghost"
+                onClick={() => void volverANicore()}
+                disabled={isBusy}
+              >
+                <RotateCcw size={16} aria-hidden="true" />
+                Volver a los de Nicore
+              </Button>
+            </>
+          }
+        />
       </div>
 
       {error ? <ErrorNote message={error} /> : null}
@@ -206,7 +200,7 @@ const BrandingView = () => {
       {toast ? (
         <p
           role="status"
-          className="rounded-campo border border-exito/40 bg-exito/10 px-3.5 py-2.5 text-sm text-texto"
+          className="rounded-campo border border-exito/40 bg-exito-suave px-3.5 py-2.5 text-sm text-texto"
         >
           {toast}
         </p>
@@ -261,7 +255,7 @@ const BrandingView = () => {
                       className={`flex h-full w-full items-center gap-3 rounded-tarjeta border p-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
                         elegido
                           ? "border-violeta bg-violeta-suave"
-                          : "border-borde bg-superficie hover:border-violeta/40"
+                          : "border-borde bg-superficie hover:border-borde-3"
                       }`}
                     >
                       {/* La muestra enseña el fondo **con una tarjeta encima**,
@@ -296,52 +290,6 @@ const BrandingView = () => {
                         <span className="block text-[12.5px] text-tenue">
                           {fondo.tagline}
                         </span>
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </Section>
-
-          <Section
-            title="Letra"
-            description="La tipografía de toda la aplicación. Las seis se leen bien en un mostrador."
-            flush
-          >
-            <ul className="grid gap-2.5 p-4 sm:grid-cols-2 xl:grid-cols-3">
-              {FONTS.map((font) => {
-                const elegida = draft.fontFamily === font.id;
-                return (
-                  <li key={font.id}>
-                    <button
-                      type="button"
-                      aria-pressed={elegida}
-                      onClick={() => cambiar({ fontFamily: font.id })}
-                      style={{ fontFamily: `var(${font.variable})` }}
-                      className={`flex h-full w-full flex-col gap-1.5 rounded-tarjeta border p-3.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
-                        elegida
-                          ? "border-violeta bg-violeta-suave"
-                          : "border-borde bg-superficie hover:border-violeta/40"
-                      }`}
-                    >
-                      <span className="flex items-baseline justify-between gap-2">
-                        <span className="text-[17px] font-bold text-texto">
-                          {font.name}
-                        </span>
-                        {elegida ? (
-                          <span className="text-[11.5px] font-bold text-violeta-texto">
-                            En uso
-                          </span>
-                        ) : null}
-                      </span>
-                      <span className="text-[12.5px] text-tenue">
-                        {font.tagline}
-                      </span>
-                      {/* La muestra lleva cifras porque es lo que más se lee en
-                          esta aplicación: un total mal alineado se nota. */}
-                      <span className="cifra mt-1 text-[15px] text-texto">
-                        C$ 1,240.50 · SKU 0O1l · 30/08
                       </span>
                     </button>
                   </li>
@@ -476,25 +424,37 @@ const ColorField = ({
           onChange={(e) => onChange(e.target.value)}
           aria-label={`${label}: código`}
           spellCheck={false}
-          className="cifra h-11 w-32 rounded-campo border border-borde bg-superficie-2 px-3 text-sm text-texto uppercase focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+          className="cifra h-11 sm:h-[38px] w-32 rounded-campo border border-borde bg-superficie px-3 text-[13px] text-texto uppercase focus:border-violeta focus:outline-none focus:ring-[3px] focus:ring-violeta-suave"
         />
       </div>
 
       {!valido ? (
-        <p className="flex items-start gap-1.5 text-[12.5px] text-error">
-          <TriangleAlert size={14} aria-hidden="true" className="mt-0.5 shrink-0" />
+        <p className="flex items-start gap-1.5 text-[12.5px] text-error-texto">
+          <TriangleAlert
+            size={14}
+            aria-hidden="true"
+            className="mt-0.5 shrink-0"
+          />
           Escribí el color en formato <b className="cifra">#rrggbb</b>, con las
           seis cifras.
         </p>
       ) : !legible ? (
-        <p className="flex items-start gap-1.5 text-[12.5px] text-aviso">
-          <TriangleAlert size={14} aria-hidden="true" className="mt-0.5 shrink-0" />
+        <p className="flex items-start gap-1.5 text-[12.5px] text-aviso-texto">
+          <TriangleAlert
+            size={14}
+            aria-hidden="true"
+            className="mt-0.5 shrink-0"
+          />
           Con este color el texto encima queda flojo ({razon.toFixed(1)}:1;
           hacen falta 4.5). Se puede guardar, pero se va a leer mal.
         </p>
       ) : comoError ? (
-        <p className="flex items-start gap-1.5 text-[12.5px] text-aviso">
-          <TriangleAlert size={14} aria-hidden="true" className="mt-0.5 shrink-0" />
+        <p className="flex items-start gap-1.5 text-[12.5px] text-aviso-texto">
+          <TriangleAlert
+            size={14}
+            aria-hidden="true"
+            className="mt-0.5 shrink-0"
+          />
           Casi el mismo rojo que usamos para decir que algo falló. Con la tienda
           de este color, un aviso de error deja de saltar a la vista. Se puede
           guardar; es tu marca.

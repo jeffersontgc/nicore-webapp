@@ -3,6 +3,7 @@ import type { VatReturn, VatSalesLine } from "@nicore/data";
 import Money from "@/components/ui/money";
 import Section from "@/components/ui/section";
 import StatCard from "@/components/ui/stat-card";
+import StatGrid from "@/components/ui/stat-grid";
 import Table, { type Column } from "@/components/ui/table";
 import { formatMoney } from "@/lib/accounting-labels";
 import { TAX_CLASSIFICATION_LABEL } from "@/lib/fiscal-labels";
@@ -62,24 +63,27 @@ const VatReturnSection = ({ vat }: Props) => {
       description={`${vat.saleCount} ventas y ${vat.saleReturnCount} devoluciones de venta.`}
       flush
     >
-      <div className="grid gap-3 p-4 sm:grid-cols-3">
+      <StatGrid columns={3} className="m-4">
         <StatCard
+          bare
           label="Débito fiscal"
           value={<Money amount={vat.debitVat} />}
           hint="IVA de ventas, menos devoluciones"
         />
         <StatCard
+          bare
           label="Crédito fiscal neto"
           value={<Money amount={vat.netCreditVat} />}
           hint={`${formatMoney(vat.creditVat)} de compras y gastos, menos ${formatMoney(vat.purchaseReturnsVat)} de devoluciones`}
         />
         <StatCard
+          bare
           label={vat.vatInFavor > 0 ? "Saldo a favor" : "Saldo a pagar"}
           value={<Money amount={vat.vatPayable > 0 ? vat.vatPayable : vat.vatInFavor} />}
           hint={getBalanceHint(vat)}
           tone={balanceTone}
         />
-      </div>
+      </StatGrid>
 
       <Table
         columns={LINE_COLUMNS}

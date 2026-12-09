@@ -310,12 +310,13 @@ const CommandPalette = () => {
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="flex h-10 min-w-0 items-center gap-2 rounded-campo border border-borde-armazon bg-armazon-2 px-3 text-sm text-armazon-tenue transition-colors hover:border-sobre-armazon/40 hover:text-sobre-armazon focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sobre-armazon sm:w-56 md:w-64"
+        aria-label="Buscar"
+        className="flex h-9 min-w-0 shrink-0 items-center justify-center gap-2 rounded-campo border border-borde bg-superficie px-0 text-[13px] text-tenue transition-colors hover:border-borde-3 hover:text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta max-sm:h-11 max-sm:w-11 pointer-coarse:h-11 sm:w-56 sm:justify-start sm:px-3 md:w-64"
       >
-        <Search size={16} aria-hidden="true" className="shrink-0" />
-        <span className="truncate">Buscar</span>
+        <Search size={15} strokeWidth={1.75} aria-hidden="true" className="shrink-0" />
+        <span className="hidden truncate sm:inline">Buscar</span>
         {/* El atajo solo donde hay teclado. En una tableta sería ruido. */}
-        <kbd className="ml-auto hidden shrink-0 rounded border border-borde-armazon px-1.5 py-0.5 font-sans text-[11px] font-semibold text-armazon-tenue lg:inline">
+        <kbd className="ml-auto hidden shrink-0 rounded-r1 border border-borde bg-superficie-2 px-1.5 py-0.5 font-mono text-[10.5px] font-bold text-tenue lg:inline">
           Ctrl K
         </kbd>
       </button>
@@ -334,11 +335,11 @@ const CommandPalette = () => {
               aria-modal="true"
               aria-label="Buscar en la aplicación"
               onClick={close}
-              className="fixed inset-0 z-50 flex items-start justify-center bg-indigo/50 p-4 backdrop-blur-sm sm:p-8"
+              className="fixed inset-0 z-50 flex items-start justify-center bg-velo p-3 sm:p-8"
             >
               <div
                 onClick={(event) => event.stopPropagation()}
-                className="w-full max-w-xl overflow-hidden rounded-modal border border-borde bg-superficie shadow-xl motion-safe:animate-[auth-in_180ms_ease-out]"
+                className="w-full max-w-xl overflow-hidden rounded-modal border border-borde bg-superficie shadow-lg motion-safe:animate-[auth-in_180ms_ease-out]"
               >
                 <div className="flex items-center gap-3 border-b border-borde px-4">
                   <Search

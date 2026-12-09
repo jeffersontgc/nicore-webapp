@@ -34,7 +34,7 @@ interface Props {
 }
 
 const FIELD =
-  "h-12 w-full rounded-campo border border-borde bg-superficie-2 px-3.5 text-base text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta";
+  "h-[38px] max-sm:h-11 pointer-coarse:h-11 w-full rounded-campo border border-borde bg-superficie px-3.5 text-[13px] max-sm:text-base pointer-coarse:text-base text-texto placeholder:text-tenue-2 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden";
 const LABEL =
   "mb-1.5 block text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase";
 
@@ -182,7 +182,7 @@ const PayDialog = ({
         {invoice.dueDate ? (
           <p className="text-[13px] text-tenue">
             {invoice.daysOverdue !== null && invoice.daysOverdue > 0 ? (
-              <span className="font-medium text-error">
+              <span className="font-medium text-error-texto">
                 Venció el {formatDate(invoice.dueDate)}, hace{" "}
                 {invoice.daysOverdue}{" "}
                 {invoice.daysOverdue === 1 ? "día" : "días"}.
@@ -207,11 +207,11 @@ const PayDialog = ({
             className={`cifra text-right text-xl font-bold ${FIELD}`}
           />
           {isWithholdingTooHigh ? (
-            <p role="alert" className="mt-1.5 text-xs font-medium text-error">
+            <p role="alert" className="mt-1.5 text-xs font-medium text-error-texto">
               La retención supera lo pendiente: desmarcala o revisá la base.
             </p>
           ) : tooMuch ? (
-            <p role="alert" className="mt-1.5 text-xs font-medium text-error">
+            <p role="alert" className="mt-1.5 text-xs font-medium text-error-texto">
               No se puede pagar más de lo que se debe.
             </p>
           ) : isWithholdingOnly ? (
@@ -223,7 +223,7 @@ const PayDialog = ({
               Quedarían debiéndose C$ {left.toFixed(2)}.
             </p>
           ) : (
-            <p className="mt-1.5 text-xs text-exito">
+            <p className="mt-1.5 text-xs text-exito-texto">
               Con esto la factura queda pagada.
             </p>
           )}
@@ -249,7 +249,7 @@ const PayDialog = ({
         </div>
 
         {isCash ? (
-          <p className="rounded-campo bg-aviso/12 px-3.5 py-2.5 text-[13px] font-medium text-aviso">
+          <p className="rounded-campo bg-aviso-suave px-3.5 py-2.5 text-[13px] font-medium text-aviso-texto">
             El dinero sale de la caja abierta y queda como retiro en el arqueo.
             Hace falta tener la caja abierta.
           </p>
@@ -273,7 +273,7 @@ const PayDialog = ({
         {error ? (
           <p
             role="alert"
-            className="flex items-start gap-2.5 rounded-campo border border-error/30 bg-error/10 px-3.5 py-3 text-sm font-medium text-error"
+            className="flex items-start gap-2.5 rounded-campo border border-error/30 bg-error-suave px-3.5 py-3 text-sm font-medium text-error-texto"
           >
             <TriangleAlert
               size={17}

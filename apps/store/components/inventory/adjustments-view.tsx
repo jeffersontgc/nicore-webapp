@@ -14,9 +14,11 @@ import AdjustmentDialog from "@/components/inventory/adjustment-dialog";
 import DocumentLinesDialog from "@/components/inventory/document-lines-dialog";
 import { useShell } from "@/components/layout/shell-provider";
 import Button from "@/components/ui/button";
+import PageHeader from "@/components/ui/page-header";
 import EmptyState from "@/components/ui/empty-state";
 import ErrorNote from "@/components/ui/error-note";
 import Money from "@/components/ui/money";
+import Select from "@/components/ui/select";
 import Section from "@/components/ui/section";
 import StatusChip from "@/components/ui/status-chip";
 import Table, { type Column } from "@/components/ui/table";
@@ -168,11 +170,11 @@ const AdjustmentsView = () => {
         <span className="cifra whitespace-nowrap text-tenue">
           {row.lineCount}
           {row.changedCount > 0 ? (
-            <span className="block text-[11px] text-aviso">
+            <span className="block text-[11px] text-aviso-texto">
               {row.changedCount} con diferencia
             </span>
           ) : (
-            <span className="block text-[11px] text-exito">todo cuadró</span>
+            <span className="block text-[11px] text-exito-texto">todo cuadró</span>
           )}
         </span>
       ),
@@ -188,7 +190,7 @@ const AdjustmentsView = () => {
           <div className="flex flex-col items-end">
             <b
               className={`cifra font-semibold whitespace-nowrap ${
-                row.valueDifference < 0 ? "text-error" : "text-exito"
+                row.valueDifference < 0 ? "text-error-texto" : "text-exito-texto"
               }`}
             >
               {row.valueDifference < 0 ? "− " : "+ "}
@@ -214,18 +216,11 @@ const AdjustmentsView = () => {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight text-texto">
-            Ajustes de inventario
-          </h1>
-          <p className="text-sm text-tenue">
-            Cuando lo que hay en el estante no es lo que dice el sistema, se
-            cuenta y se corrige. Cada corrección queda con su motivo y su firma.
-          </p>
-        </div>
-
-        {isOwner ? (
+      <PageHeader
+        title="Ajustes de inventario"
+        description="Cuando lo que hay en el estante no es lo que dice el sistema, se cuenta y se corrige. Cada corrección queda con su motivo y su firma."
+        actions={
+isOwner ? (
           <Button
             size="md"
             onClick={() => {
@@ -236,14 +231,15 @@ const AdjustmentsView = () => {
             <Plus size={16} aria-hidden="true" />
             Contar el estante
           </Button>
-        ) : null}
-      </header>
+        ) : null
+        }
+      />
 
       {toast ? (
         <p
           role="status"
           aria-live="polite"
-          className="rounded-tarjeta border border-exito/30 bg-exito/10 px-4 py-3 text-sm font-medium text-exito"
+          className="rounded-tarjeta border border-exito/30 bg-exito-suave px-4 py-3 text-sm font-medium text-exito-texto"
         >
           {toast}
         </p>
@@ -260,19 +256,19 @@ const AdjustmentsView = () => {
         }
         aside={
           branches.length > 1 ? (
-            <select
+            <Select
+              className="w-full sm:w-56"
+              label="Sucursal"
+              hideLabel
+              fieldSize="sm"
               value={branchUuid}
-              onChange={(e) => setBranchUuid(e.target.value)}
-              aria-label="Sucursal"
-              className="h-10 rounded-campo border border-borde bg-superficie-2 px-3 text-sm text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-            >
-              <option value="">Todas las sucursales</option>
-              {branches.map((branch) => (
-                <option key={branch.uuid} value={branch.uuid}>
-                  {branch.name}
-                </option>
-              ))}
-            </select>
+              onChange={setBranchUuid}
+              placeholder="Todas las sucursales"
+              options={branches.map((branch) => ({
+                value: branch.uuid,
+                label: branch.name,
+              }))}
+            />
           ) : null
         }
         flush

@@ -13,7 +13,6 @@ import {
   Crown,
   IdCard,
   Plus,
-  Search,
   ShieldOff,
   UserCheck,
 } from "lucide-react";
@@ -21,11 +20,15 @@ import {
 import SellerForm from "@/components/settings/seller-form";
 import { useShell } from "@/components/layout/shell-provider";
 import Button from "@/components/ui/button";
+import { Chip } from "@/components/ui/chip-group";
+import PageHeader from "@/components/ui/page-header";
 import EmptyState from "@/components/ui/empty-state";
 import ErrorNote from "@/components/ui/error-note";
 import Pagination from "@/components/ui/pagination";
+import SearchField from "@/components/ui/search-field";
 import Section from "@/components/ui/section";
 import StatCard from "@/components/ui/stat-card";
+import StatGrid from "@/components/ui/stat-grid";
 import StatusChip, { type ChipTone } from "@/components/ui/status-chip";
 import Table, { type Column } from "@/components/ui/table";
 
@@ -38,10 +41,7 @@ const TAKE = 20;
  * activa y el acceso a esta tienda retirado. Lo que decide si alguien entra y
  * vende es esto.
  */
-const ACCESS: Record<
-  StoreUser["status"],
-  { label: string; tone: ChipTone }
-> = {
+const ACCESS: Record<StoreUser["status"], { label: string; tone: ChipTone }> = {
   ACTIVE: { label: "Entra", tone: "exito" },
   INACTIVE: { label: "Sin acceso", tone: "error" },
   SUSPENDED: { label: "Suspendido", tone: "error" },
@@ -151,7 +151,9 @@ const StoreUsersScreen = () => {
       reload();
     } catch (error: unknown) {
       setToast(
-        error instanceof Error ? error.message : "No se pudo cambiar el acceso.",
+        error instanceof Error
+          ? error.message
+          : "No se pudo cambiar el acceso.",
       );
     } finally {
       setBusyUuid(null);
@@ -172,7 +174,7 @@ const StoreUsersScreen = () => {
               <Crown
                 size={13}
                 aria-label="Dueño de la tienda"
-                className="shrink-0 text-aviso"
+                className="shrink-0 text-aviso-texto"
               />
             ) : null}
           </span>
@@ -184,7 +186,9 @@ const StoreUsersScreen = () => {
       key: "rol",
       header: "Rol",
       hideBelow: "sm",
-      render: (row) => <span className="text-sm text-tenue">{row.roleName}</span>,
+      render: (row) => (
+        <span className="text-sm text-tenue">{row.roleName}</span>
+      ),
     },
     {
       key: "acceso",
@@ -269,20 +273,18 @@ const StoreUsersScreen = () => {
           <ChevronLeft size={15} aria-hidden="true" />
           Configuración
         </Link>
-        <header className="flex flex-wrap items-start justify-between gap-3">
-          <div className="space-y-1">
-            <h1 className="text-2xl font-bold tracking-tight text-texto">
-              Usuarios
-            </h1>
-            <p className="text-[15px] text-tenue">
-              Quién entra a la tienda y quién puede vender.
-            </p>
-          </div>
-          <Button onClick={() => setShowForm(true)}>
-            <Plus size={17} aria-hidden="true" />
-            Nuevo vendedor
-          </Button>
-        </header>
+        <PageHeader
+          title="Usuarios"
+          description="Quién entra a la tienda y quién puede vender."
+          actions={
+            <>
+              <Button onClick={() => setShowForm(true)}>
+                <Plus size={17} aria-hidden="true" />
+                Nuevo vendedor
+              </Button>
+            </>
+          }
+        />
       </div>
 
       {loadError ? <ErrorNote message={loadError} onRetry={reload} /> : null}
@@ -298,75 +300,59 @@ const StoreUsersScreen = () => {
 
       {/* Quitar el acceso no borra nada, y conviene decirlo antes de que
           alguien lo dude en el momento de tocar el botón. */}
-      <div className="grid gap-3 sm:grid-cols-2">
-        <StatCard
-          label="Pueden entrar"
-          value={String(view?.activeCount ?? 0)}
-          hint="Entran a la aplicación y pueden cobrar"
-          icon={UserCheck}
-        />
-        <StatCard
-          label="Sin acceso"
-          value={String(view?.blockedCount ?? 0)}
-          hint="No entran. Su expediente y sus ventas siguen ahí"
-          icon={ShieldOff}
-          tone={view?.blockedCount ? "warning" : undefined}
-        />
+      <div>
+        <StatGrid columns={2}>
+          <StatCard
+            bare
+            label="Pueden entrar"
+            value={String(view?.activeCount ?? 0)}
+            hint="Entran a la aplicación y pueden cobrar"
+            icon={UserCheck}
+          />
+          <StatCard
+            bare
+            label="Sin acceso"
+            value={String(view?.blockedCount ?? 0)}
+            hint="No entran. Su expediente y sus ventas siguen ahí"
+            icon={ShieldOff}
+            tone={view?.blockedCount ? "warning" : undefined}
+          />
+        </StatGrid>
       </div>
 
       <Section title="Las personas" flush>
         <div className="grid gap-2.5 border-b border-borde p-3 lg:grid-cols-[minmax(0,1fr)_auto]">
-          <div className="relative min-w-0">
-            <Search
-              size={18}
-              aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-tenue"
-            />
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
-              autoComplete="off"
-              placeholder="Buscar por nombre o correo…"
-              aria-label="Buscar usuarios"
-              className="h-12 w-full rounded-campo border border-borde bg-superficie-2 pr-3 pl-11 text-base text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-            />
-          </div>
+          <SearchField
+            label="Buscar usuarios"
+            placeholder="Buscar por nombre o correo…"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+            onClear={() => {
+              setSearch("");
+              setPage(1);
+            }}
+          />
 
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              aria-pressed={onlyBlocked}
+            <Chip
+              label="Solo sin acceso"
+              isActive={onlyBlocked}
               onClick={() => {
                 setOnlyBlocked((value) => !value);
                 setPage(1);
               }}
-              className={`h-12 rounded-campo border px-3.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
-                onlyBlocked
-                  ? "border-violeta bg-violeta-suave text-violeta-texto"
-                  : "border-borde text-tenue hover:border-violeta/40 hover:text-texto"
-              }`}
-            >
-              Solo sin acceso
-            </button>
-            <button
-              type="button"
-              aria-pressed={withoutFile}
+            />
+            <Chip
+              label="Sin expediente"
+              isActive={withoutFile}
               onClick={() => {
                 setWithoutFile((value) => !value);
                 setPage(1);
               }}
-              className={`h-12 rounded-campo border px-3.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
-                withoutFile
-                  ? "border-violeta bg-violeta-suave text-violeta-texto"
-                  : "border-borde text-tenue hover:border-violeta/40 hover:text-texto"
-              }`}
-            >
-              Sin expediente
-            </button>
+            />
           </div>
         </div>
 
@@ -410,9 +396,10 @@ const StoreUsersScreen = () => {
       </Section>
 
       <p className="text-xs text-tenue">
-        Quitar el acceso <b className="font-semibold text-texto">no borra
-        nada</b>: la persona deja de entrar, y su expediente, sus ventas y sus
-        comisiones siguen donde estaban. Para cerrar un expediente está{" "}
+        Quitar el acceso{" "}
+        <b className="font-semibold text-texto">no borra nada</b>: la persona
+        deja de entrar, y su expediente, sus ventas y sus comisiones siguen
+        donde estaban. Para cerrar un expediente está{" "}
         <Link href="/staff" className="text-violeta-texto hover:underline">
           Personal
         </Link>

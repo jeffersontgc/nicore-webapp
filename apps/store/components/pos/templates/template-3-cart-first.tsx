@@ -49,7 +49,7 @@ const TemplateCartFirst = (pos: PosLayoutProps) => {
         className="flex min-h-0 flex-col overflow-y-auto bg-superficie lg:overflow-visible"
         aria-label="Carrito"
       >
-        <div className="flex flex-wrap items-center gap-2 border-b border-borde px-4 py-2.5">
+        <div className="flex flex-wrap items-center gap-2 border-b border-borde-2 px-4 py-2.5">
           <h2 className="text-lg font-bold tracking-tight text-texto">
             El pedido
           </h2>
@@ -98,7 +98,7 @@ const TemplateCartFirst = (pos: PosLayoutProps) => {
 
         {/* El pie de un pedido largo es lo que más se mira: total grande y el
             cobro a la derecha, donde cae el pulgar en una tablet apaisada. */}
-        <div className="grid gap-3 border-t border-borde px-4 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,320px)]">
+        <div className="grid gap-3 border-t border-borde-2 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,320px)]">
           <Totals
             discountTotal={pos.discountTotal}
             taxTotal={pos.taxTotal}
@@ -131,7 +131,7 @@ const TemplateCartFirst = (pos: PosLayoutProps) => {
         className="flex min-h-0 flex-col border-borde bg-fondo lg:border-l"
         aria-label="Catálogo"
       >
-        <div className="grid gap-2 border-b border-borde bg-superficie px-3 py-2.5">
+        <div className="grid gap-2 border-b border-borde-2 bg-superficie px-3 py-2.5">
           <SearchBar
             value={pos.search}
             onChange={pos.onSearch}

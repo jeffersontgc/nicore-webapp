@@ -22,6 +22,7 @@ import ExpenseLinesEditor from "@/components/expenses/expense-lines-editor";
 import ExpenseVendorFields from "@/components/expenses/expense-vendor-fields";
 import Button from "@/components/ui/button";
 import Modal from "@/components/ui/modal";
+import Textarea from "@/components/ui/textarea";
 import { useExpenseLines } from "@/hooks/use-expense-lines";
 import { useExpenseVendorDocument } from "@/hooks/use-expense-vendor-document";
 import { useIrWithholdingForm } from "@/hooks/use-ir-withholding-form";
@@ -75,7 +76,7 @@ interface Props {
 }
 
 const FIELD =
-  "h-12 w-full rounded-campo border border-borde bg-superficie-2 px-3.5 text-base text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta";
+  "w-full h-[38px] rounded-campo px-3 border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:h-11 max-sm:text-base pointer-coarse:h-11 pointer-coarse:text-base";
 const LABEL =
   "mb-1.5 block text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase";
 
@@ -278,14 +279,14 @@ const ExpenseForm = ({
         {error ? (
           <p
             role="alert"
-            className="rounded-campo border border-error/30 bg-error/10 px-3.5 py-2.5 text-sm font-medium text-error"
+            className="rounded-campo border border-error/30 bg-error-suave px-3.5 py-2.5 text-sm font-medium text-error-texto"
           >
             {error}
           </p>
         ) : null}
 
         {active.length === 0 ? (
-          <p className="rounded-campo border border-aviso/30 bg-aviso/10 px-3.5 py-2.5 text-[13px] font-medium text-aviso">
+          <p className="rounded-campo border border-aviso/30 bg-aviso-suave px-3.5 py-2.5 text-[13px] font-medium text-aviso-texto">
             No hay categorías de gasto. Creá al menos una antes de apuntar: sin
             categoría, el reporte del mes no puede decir en qué se va la plata.
           </p>
@@ -358,7 +359,7 @@ const ExpenseForm = ({
               className={`cifra ${FIELD}`}
             />
             {!vendorReference.trim() ? (
-              <p className="mt-1.5 text-xs text-aviso">
+              <p className="mt-1.5 text-xs text-aviso-texto">
                 Sin comprobante. Es lo primero que un contador pide.
               </p>
             ) : null}
@@ -437,7 +438,7 @@ const ExpenseForm = ({
                 {paid > maxPaid && total > 0 ? (
                   <p
                     role="alert"
-                    className="mt-1.5 text-xs font-medium text-error"
+                    className="mt-1.5 text-xs font-medium text-error-texto"
                   >
                     No se puede pagar más que el total del gasto
                     {withholding.amount > 0 ? " menos la retención" : ""}.
@@ -465,7 +466,7 @@ const ExpenseForm = ({
             </div>
 
             {paid > 0 ? (
-              <p className="flex items-start gap-2 rounded-campo border border-aviso/30 bg-aviso/10 px-3 py-2 text-[13px] text-aviso">
+              <p className="flex items-start gap-2 rounded-campo border border-aviso/30 bg-aviso-suave px-3 py-2 text-[13px] text-aviso-texto">
                 <TriangleAlert
                   size={16}
                   aria-hidden="true"
@@ -484,22 +485,15 @@ const ExpenseForm = ({
 
         <IrWithholdingField form={withholding} idPrefix="gas-withholding" />
 
-        <div>
-          <label htmlFor="gas-description" className={LABEL}>
-            Notas
-          </label>
-          <textarea
-            id="gas-description"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            rows={2}
-            placeholder="Recibo de la luz de agosto"
-            className="w-full rounded-campo border border-borde bg-superficie-2 px-3.5 py-2.5 text-base text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-          />
-          <p className="mt-1.5 text-xs text-tenue">
-            Se pueden buscar. Es lo que se recuerda tres meses después.
-          </p>
-        </div>
+        <Textarea
+          id="gas-description"
+          label="Notas"
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          rows={2}
+          placeholder="Recibo de la luz de agosto"
+          helper="Se pueden buscar. Es lo que se recuerda tres meses después."
+        />
       </div>
     </Modal>
   );

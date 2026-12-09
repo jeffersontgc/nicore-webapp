@@ -332,7 +332,7 @@ const PosPreview = ({ initialId, onClose, onChoose, selectedId }: Props) => {
     >
       {/* ─── La barra de la previsualización ────────────────────────────── */}
       <header className="flex flex-wrap items-center gap-2 border-b border-borde bg-superficie px-3.5 py-2">
-        <span className="rounded-full bg-aviso/15 px-2.5 py-1 text-[11px] font-bold tracking-[0.08em] text-aviso uppercase">
+        <span className="rounded-full bg-aviso-suave px-2.5 py-1 text-[11px] font-bold tracking-[0.08em] text-aviso-texto uppercase">
           Vista previa
         </span>
 
@@ -359,7 +359,7 @@ const PosPreview = ({ initialId, onClose, onChoose, selectedId }: Props) => {
         </div>
 
         {templateId === selectedId ? (
-          <span className="flex h-11 items-center rounded-campo bg-exito/12 px-3.5 text-sm font-semibold text-exito">
+          <span className="flex h-11 items-center rounded-campo bg-exito-suave px-3.5 text-sm font-semibold text-exito-texto">
             En uso
           </span>
         ) : (

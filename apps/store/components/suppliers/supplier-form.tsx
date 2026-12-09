@@ -10,6 +10,7 @@ import type {
 } from "@nicore/data";
 
 import { buildCodeLabel } from "@/components/ir-withholdings/ir-withholding-field.helpers";
+import Textarea from "@/components/ui/textarea";
 import Button from "@/components/ui/button";
 import Modal from "@/components/ui/modal";
 import Select, { type SelectOption } from "@/components/ui/select";
@@ -53,7 +54,7 @@ interface Props {
 }
 
 const FIELD =
-  "h-12 w-full rounded-campo border border-borde bg-superficie-2 px-3.5 text-base text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta";
+  "h-[38px] max-sm:h-11 pointer-coarse:h-11 w-full rounded-campo border border-borde bg-superficie px-3.5 text-[13px] max-sm:text-base pointer-coarse:text-base text-texto placeholder:text-tenue-2 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden";
 const LABEL =
   "mb-1.5 block text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase";
 
@@ -183,7 +184,7 @@ const SupplierForm = ({
         {error ? (
           <p
             role="alert"
-            className="rounded-campo border border-error/30 bg-error/10 px-3.5 py-2.5 text-sm font-medium text-error"
+            className="rounded-campo border border-error/30 bg-error-suave px-3.5 py-2.5 text-sm font-medium text-error-texto"
           >
             {error}
           </p>
@@ -199,7 +200,7 @@ const SupplierForm = ({
                   type="button"
                   aria-pressed={type === option}
                   onClick={() => setType(option)}
-                  className={`h-12 rounded-campo border text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
+                  className={`h-[38px] max-sm:h-11 pointer-coarse:h-11 rounded-campo border text-[13px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
                     type === option
                       ? "border-violeta bg-violeta-suave text-violeta-texto"
                       : "border-borde bg-superficie-2 text-texto hover:border-violeta"
@@ -302,7 +303,7 @@ const SupplierForm = ({
               className={`cifra ${FIELD}`}
             />
             {taxIdError ? (
-              <p id="prv-tax-error" className="mt-1.5 text-sm font-medium text-error">
+              <p id="prv-tax-error" className="mt-1.5 text-sm font-medium text-error-texto">
                 {taxIdError}
               </p>
             ) : null}
@@ -344,7 +345,7 @@ const SupplierForm = ({
             Retención IR
           </legend>
           {withholdingSettings.error ? (
-            <p role="alert" className="text-[13px] text-aviso">
+            <p role="alert" className="text-[13px] text-aviso-texto">
               No se pudieron cargar los códigos de retención.{" "}
               <button
                 type="button"
@@ -442,7 +443,7 @@ const SupplierForm = ({
               )}
             </select>
             {status === "BLOCKED" ? (
-              <p className="mt-1.5 text-xs font-medium text-aviso">
+              <p className="mt-1.5 text-xs font-medium text-aviso-texto">
                 Bloqueado deja de ofrecerse al comprar. Sus facturas y su estado
                 de cuenta siguen donde están.
               </p>
@@ -450,19 +451,7 @@ const SupplierForm = ({
           </div>
         ) : null}
 
-        <div>
-          <label htmlFor="prv-notes" className={LABEL}>
-            Notas
-          </label>
-          <textarea
-            id="prv-notes"
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            rows={2}
-            placeholder="Entrega los martes. Pide llamar antes."
-            className="w-full rounded-campo border border-borde bg-superficie-2 px-3.5 py-2.5 text-base text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-          />
-        </div>
+        <Textarea label="Notas" id="prv-notes" value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} placeholder="Entrega los martes. Pide llamar antes." />
       </div>
     </Modal>
   );

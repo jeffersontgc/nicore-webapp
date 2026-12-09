@@ -5,6 +5,7 @@ import type { CustomerStatementRow } from "@nicore/data";
 
 import Button from "@/components/ui/button";
 import Modal from "@/components/ui/modal";
+import TextField from "@/components/ui/text-field";
 import Money from "@/components/ui/money";
 import { useStoreToday } from "@/hooks/use-store-today";
 import { formatDate, formatDateTime } from "@/lib/customer-labels";
@@ -23,10 +24,7 @@ interface Props {
   error: string | null;
 }
 
-const FIELD =
-  "h-12 w-full rounded-campo border border-borde bg-superficie-2 px-3.5 text-base text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta";
-const LABEL =
-  "mb-1.5 block text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase";
+const LABEL = "mb-1.5 block text-xs font-semibold text-texto";
 
 const SHORTCUTS = [
   { days: 7, label: "En una semana" },
@@ -93,7 +91,7 @@ const DueDateDialog = ({
         {error ? (
           <p
             role="alert"
-            className="rounded-campo border border-error/30 bg-error/10 px-3.5 py-2.5 text-sm font-medium text-error"
+            className="rounded-campo border border-error/30 bg-error-suave px-3.5 py-2.5 text-sm font-medium text-error-texto"
           >
             {error}
           </p>
@@ -121,15 +119,16 @@ const DueDateDialog = ({
           <legend className={LABEL}>Se lo prometió</legend>
           <div className="grid grid-cols-3 gap-2">
             {SHORTCUTS.map((shortcut) => (
-              <button
+              <Button
                 key={shortcut.days}
-                type="button"
+                variant="secondary"
+                size="lg"
+                fullWidth
                 disabled={isBusy}
                 onClick={() => onSave({ days: shortcut.days })}
-                className="h-12 rounded-campo border border-borde bg-superficie-2 px-2 text-sm font-semibold text-texto transition-colors hover:border-violeta hover:text-violeta-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta disabled:opacity-50"
               >
                 {shortcut.label}
-              </button>
+              </Button>
             ))}
           </div>
           <p className="mt-1.5 text-xs text-tenue">
@@ -137,19 +136,15 @@ const DueDateDialog = ({
           </p>
         </fieldset>
 
-        <div>
-          <label htmlFor="dd-exact" className={LABEL}>
-            O una fecha concreta
-          </label>
-          <input
-            id="dd-exact"
-            type="date"
-            value={exact}
-            min={today()}
-            onChange={(e) => setExact(e.target.value)}
-            className={`cifra ${FIELD}`}
-          />
-        </div>
+        <TextField
+          label="O una fecha concreta"
+          id="dd-exact"
+          type="date"
+          value={exact}
+          min={today()}
+          onChange={(e) => setExact(e.target.value)}
+          className="cifra"
+        />
       </div>
     </Modal>
   );

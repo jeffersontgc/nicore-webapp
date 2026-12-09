@@ -140,7 +140,7 @@ const DeliveryDetailDialog = ({
         {error ? (
           <p
             role="alert"
-            className="rounded-campo border border-error/30 bg-error/10 px-3.5 py-2.5 text-sm font-medium text-error"
+            className="rounded-campo border border-error/30 bg-error-suave px-3.5 py-2.5 text-sm font-medium text-error-texto"
           >
             {error}
           </p>
@@ -218,7 +218,7 @@ const DeliveryDetailDialog = ({
                   href={whatsapp}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-exito transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
+                  className="inline-flex items-center gap-1.5 text-exito-texto transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
                 >
                   <MessageCircle size={13} aria-hidden="true" />
                   Avisar por WhatsApp
@@ -255,14 +255,14 @@ const DeliveryDetailDialog = ({
             </dd>
             {delivery.isOpen ? (
               <dd>
-                <button
-                  type="button"
+                <Button
+                  size="sm"
+                  variant="ghost"
                   onClick={onReschedule}
                   disabled={isBusy}
-                  className="text-xs font-medium text-violeta-texto underline decoration-dotted transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta disabled:opacity-50"
                 >
                   Cambiar la fecha
-                </button>
+                </Button>
               </dd>
             ) : null}
           </div>
@@ -275,11 +275,11 @@ const DeliveryDetailDialog = ({
               <dd className="mt-0.5">
                 <CourierSelect
                   couriers={couriers}
-                  ariaLabel="Quién lleva la entrega"
+                  label="Quién lleva la entrega"
+                  hideLabel
                   value={delivery.courierUuid ?? ""}
                   onChange={onAssign}
                   disabled={isBusy}
-                  className="h-11 text-sm"
                 />
               </dd>
             ) : (

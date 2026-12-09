@@ -9,6 +9,10 @@ interface Props {
   onChange: (page: number) => void;
 }
 
+/** Botón de página: 32 px con ratón, 44 px al tacto o en móvil. */
+const PAGE_BUTTON_CLASSES =
+  "flex h-8 w-8 items-center justify-center rounded-campo border border-borde bg-superficie text-tenue shadow-sm transition-colors hover:border-borde-3 hover:bg-superficie-2 hover:text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta disabled:cursor-not-allowed disabled:opacity-40 max-sm:h-11 max-sm:w-11 pointer-coarse:h-11 pointer-coarse:w-11";
+
 /**
  * Paginación de listados.
  *
@@ -24,8 +28,8 @@ const Pagination = ({ page, lastPage, total, take, onChange }: Props) => {
   const to = Math.min(page * take, total);
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-borde px-5 py-3">
-      <p className="cifra text-xs text-tenue">
+    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-borde-2 px-[15px] py-2.5">
+      <p className="cifra text-xs whitespace-nowrap text-tenue">
         {from}–{to} de {total}
       </p>
 
@@ -35,12 +39,12 @@ const Pagination = ({ page, lastPage, total, take, onChange }: Props) => {
           onClick={() => onChange(page - 1)}
           disabled={page <= 1}
           aria-label="Página anterior"
-          className="flex h-8 w-8 items-center justify-center rounded-campo border border-borde text-tenue transition-colors hover:bg-superficie-2 disabled:cursor-not-allowed disabled:opacity-40"
+          className={PAGE_BUTTON_CLASSES}
         >
-          <ChevronLeft size={16} aria-hidden="true" />
+          <ChevronLeft size={16} strokeWidth={1.75} aria-hidden="true" />
         </button>
 
-        <span className="cifra px-2 text-xs font-semibold text-texto">
+        <span className="cifra px-2 text-xs font-bold whitespace-nowrap text-texto">
           {page} / {last}
         </span>
 
@@ -49,9 +53,9 @@ const Pagination = ({ page, lastPage, total, take, onChange }: Props) => {
           onClick={() => onChange(page + 1)}
           disabled={page >= last}
           aria-label="Página siguiente"
-          className="flex h-8 w-8 items-center justify-center rounded-campo border border-borde text-tenue transition-colors hover:bg-superficie-2 disabled:cursor-not-allowed disabled:opacity-40"
+          className={PAGE_BUTTON_CLASSES}
         >
-          <ChevronRight size={16} aria-hidden="true" />
+          <ChevronRight size={16} strokeWidth={1.75} aria-hidden="true" />
         </button>
       </div>
     </div>

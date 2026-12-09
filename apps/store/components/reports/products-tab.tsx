@@ -10,6 +10,7 @@ import {
 import { PackageSearch } from "lucide-react";
 
 import EmptyState from "@/components/ui/empty-state";
+import { Chip } from "@/components/ui/chip-group";
 import Money from "@/components/ui/money";
 import Section from "@/components/ui/section";
 import Table, { type Column } from "@/components/ui/table";
@@ -119,7 +120,7 @@ const ProductsTab = ({ filters, isActive }: Props) => {
       align: "right",
       hideBelow: "sm",
       render: (row) => (
-        <span className={row.profit >= 0 ? "text-exito" : "text-error"}>
+        <span className={row.profit >= 0 ? "text-exito-texto" : "text-error-texto"}>
           <Money amount={row.profit} currency={currency} />
         </span>
       ),
@@ -165,7 +166,7 @@ const ProductsTab = ({ filters, isActive }: Props) => {
       align: "right",
       hideBelow: "sm",
       render: (row) => (
-        <span className={row.profit >= 0 ? "text-exito" : "text-error"}>
+        <span className={row.profit >= 0 ? "text-exito-texto" : "text-error-texto"}>
           <Money amount={row.profit} currency={currency} />
         </span>
       ),
@@ -204,19 +205,12 @@ const ProductsTab = ({ filters, isActive }: Props) => {
                 className="flex flex-wrap gap-1.5"
               >
                 {RANKINGS.map((option) => (
-                  <button
+                  <Chip
                     key={option.key}
-                    type="button"
-                    aria-pressed={ranking === option.key}
+                    label={option.label}
+                    isActive={ranking === option.key}
                     onClick={() => setRanking(option.key)}
-                    className={`h-9 rounded-campo border px-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
-                      ranking === option.key
-                        ? "border-violeta bg-violeta-suave text-violeta-texto"
-                        : "border-borde text-tenue hover:border-violeta/40 hover:text-texto"
-                    }`}
-                  >
-                    {option.label}
-                  </button>
+                  />
                 ))}
               </div>
             }

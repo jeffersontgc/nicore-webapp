@@ -10,6 +10,7 @@ import { AlertTriangle, TrendingUp } from "lucide-react";
 
 import type { TabProps } from "@/components/accounting/tab-props";
 import Card from "@/components/ui/card";
+import { Chip } from "@/components/ui/chip-group";
 import EmptyState from "@/components/ui/empty-state";
 import ErrorNote from "@/components/ui/error-note";
 import Money from "@/components/ui/money";
@@ -40,7 +41,7 @@ const Row = ({
   emphasis?: boolean;
 }) => (
   <tr className={emphasis ? "bg-superficie-2" : ""}>
-    <td className="px-4 py-2">
+    <td className="px-4 py-2.5">
       <span className="flex items-baseline gap-2">
         {line.accountCode ? (
           <span className="cifra shrink-0 text-xs text-tenue">
@@ -57,21 +58,21 @@ const Row = ({
       </span>
     </td>
     <td
-      className={`cifra px-3 py-2 text-right ${
+      className={`cifra px-3 py-2.5 text-right whitespace-nowrap ${
         emphasis ? "font-bold text-texto" : "font-medium text-texto"
       }`}
     >
       {formatMoney(line.amount)}
     </td>
-    <td className="cifra px-3 py-2 text-right text-xs text-tenue">
+    <td className="cifra px-3 py-2.5 text-right whitespace-nowrap text-xs text-tenue">
       {line.shareOfRevenue === null ? "—" : formatPercent(line.shareOfRevenue)}
     </td>
     {compare ? (
       <>
-        <td className="cifra px-3 py-2 text-right text-tenue">
+        <td className="cifra px-3 py-2.5 text-right whitespace-nowrap text-tenue">
           {line.previousAmount === null ? "—" : formatMoney(line.previousAmount)}
         </td>
-        <td className="cifra px-4 py-2 text-right text-xs text-tenue">
+        <td className="cifra px-4 py-2.5 text-right whitespace-nowrap text-xs text-tenue">
           {formatPercent(line.change, true)}
         </td>
       </>
@@ -134,12 +135,12 @@ const IncomeStatementTab = ({ storeUuid, from, to }: TabProps) => {
       {view?.hasPending ? (
         <p
           role="status"
-          className="flex items-start gap-2 rounded-tarjeta border border-aviso/40 bg-aviso/10 px-4 py-3 text-sm text-texto"
+          className="flex items-start gap-2 rounded-tarjeta border border-aviso/40 bg-aviso-suave px-4 py-3 text-sm text-texto"
         >
           <AlertTriangle
             size={16}
             aria-hidden="true"
-            className="mt-0.5 shrink-0 text-aviso"
+            className="mt-0.5 shrink-0 text-aviso-texto"
           />
           <span>
             <b className="font-semibold">Este estado no está completo.</b> Hay{" "}
@@ -205,13 +206,13 @@ const IncomeStatementTab = ({ storeUuid, from, to }: TabProps) => {
                     : "border-borde bg-superficie-2"
                 }`}
               >
-                <p className="text-[11px] font-semibold tracking-[0.06em] text-tenue uppercase">
+                <p className="text-[10.5px] font-bold tracking-[0.06em] whitespace-nowrap text-tenue uppercase">
                   {item.label}
                 </p>
                 <b
                   className={`cifra mt-1 block text-xl font-bold ${
                     item.amount < 0
-                      ? "text-error"
+                      ? "text-error-texto"
                       : item.negative
                         ? "text-texto"
                         : "text-texto"
@@ -232,11 +233,11 @@ const IncomeStatementTab = ({ storeUuid, from, to }: TabProps) => {
             de dejar al dueño mirando un 147 % sin explicación.
           */}
           {view.costOfGoods < 0 ? (
-            <p className="mt-3 flex gap-2 rounded-campo bg-aviso/10 px-3 py-2.5 text-[12.5px] text-texto">
+            <p className="mt-3 flex gap-2 rounded-campo bg-aviso-suave px-3 py-2.5 text-[12.5px] text-texto">
               <AlertTriangle
                 size={15}
                 aria-hidden="true"
-                className="mt-0.5 shrink-0 text-aviso"
+                className="mt-0.5 shrink-0 text-aviso-texto"
               />
               <span>
                 <b className="font-semibold">
@@ -264,7 +265,7 @@ const IncomeStatementTab = ({ storeUuid, from, to }: TabProps) => {
                   ·{" "}
                   <b
                     className={`cifra font-semibold ${
-                      view.resultChange >= 0 ? "text-exito" : "text-error"
+                      view.resultChange >= 0 ? "text-exito-texto" : "text-error-texto"
                     }`}
                   >
                     {formatPercent(view.resultChange, true)}
@@ -297,20 +298,13 @@ const IncomeStatementTab = ({ storeUuid, from, to }: TabProps) => {
                 hint: "Para ver qué pasaría al contabilizarlos",
               },
             ].map((item) => (
-              <button
+              <Chip
                 key={item.label}
-                type="button"
-                aria-pressed={item.value}
+                label={item.label}
+                isActive={item.value}
                 title={item.hint}
                 onClick={() => item.set(!item.value)}
-                className={`h-10 rounded-campo border px-3 text-xs font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
-                  item.value
-                    ? "border-violeta bg-violeta-suave text-violeta-texto"
-                    : "border-borde bg-superficie-2 text-texto hover:border-violeta"
-                }`}
-              >
-                {item.label}
-              </button>
+              />
             ))}
           </div>
         }
@@ -330,28 +324,28 @@ const IncomeStatementTab = ({ storeUuid, from, to }: TabProps) => {
               description="Contabilizá la operación desde el resumen y el estado se llena."
             />
           ) : view ? (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[44rem] text-sm">
+            <div className="scroll-shadow-x overflow-x-auto">
+              <table className="w-full min-w-[44rem] text-[13px]">
                 <caption className="sr-only">
                   Estado de resultados por cuenta
                 </caption>
-                <thead className="border-b border-borde">
+                <thead className="border-b border-borde-2 bg-superficie-2">
                   <tr>
-                    <th className="px-4 py-2 text-left text-[11px] font-semibold tracking-[0.06em] text-tenue uppercase">
+                    <th className="px-4 py-2 text-left text-[10.5px] font-bold tracking-[0.06em] whitespace-nowrap text-tenue uppercase">
                       Cuenta
                     </th>
-                    <th className="px-3 py-2 text-right text-[11px] font-semibold tracking-[0.06em] text-tenue uppercase">
+                    <th className="px-3 py-2 text-right text-[10.5px] font-bold tracking-[0.06em] whitespace-nowrap text-tenue uppercase">
                       Importe
                     </th>
-                    <th className="px-3 py-2 text-right text-[11px] font-semibold tracking-[0.06em] text-tenue uppercase">
+                    <th className="px-3 py-2 text-right text-[10.5px] font-bold tracking-[0.06em] whitespace-nowrap text-tenue uppercase">
                       % venta
                     </th>
                     {compare ? (
                       <>
-                        <th className="px-3 py-2 text-right text-[11px] font-semibold tracking-[0.06em] text-tenue uppercase">
+                        <th className="px-3 py-2 text-right text-[10.5px] font-bold tracking-[0.06em] whitespace-nowrap text-tenue uppercase">
                           Anterior
                         </th>
-                        <th className="px-4 py-2 text-right text-[11px] font-semibold tracking-[0.06em] text-tenue uppercase">
+                        <th className="px-4 py-2 text-right text-[10.5px] font-bold tracking-[0.06em] whitespace-nowrap text-tenue uppercase">
                           Cambio
                         </th>
                       </>

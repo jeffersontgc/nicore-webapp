@@ -109,12 +109,12 @@ const ResetPasswordFields = () => {
   if (status === "invalid") {
     return (
       <div className="space-y-6">
-        <span className="flex h-12 w-12 items-center justify-center rounded-tarjeta bg-error/10 text-error">
+        <span className="flex h-12 w-12 items-center justify-center rounded-tarjeta bg-error-suave text-error-texto">
           <Link2Off size={22} aria-hidden="true" />
         </span>
 
         <div className="space-y-2">
-          <h1 className="text-2xl font-bold tracking-tight text-texto">
+          <h1 className="text-[23px] leading-tight font-[660] tracking-[-0.028em] text-texto">
             Este enlace ya no sirve
           </h1>
           <p className="text-[15px] leading-relaxed text-tenue text-pretty">
@@ -138,12 +138,12 @@ const ResetPasswordFields = () => {
   if (status === "done") {
     return (
       <div className="space-y-6">
-        <span className="flex h-12 w-12 items-center justify-center rounded-tarjeta bg-exito/10 text-exito">
+        <span className="flex h-12 w-12 items-center justify-center rounded-tarjeta bg-exito-suave text-exito-texto">
           <CheckCircle2 size={22} aria-hidden="true" />
         </span>
 
         <div className="space-y-2">
-          <h1 className="text-2xl font-bold tracking-tight text-texto">
+          <h1 className="text-[23px] leading-tight font-[660] tracking-[-0.028em] text-texto">
             Contraseña cambiada
           </h1>
           <p
@@ -165,7 +165,7 @@ const ResetPasswordFields = () => {
   return (
     <div className="space-y-8">
       <header>
-        <h1 className="text-3xl font-bold tracking-tight text-texto">
+        <h1 className="text-[26px] leading-tight font-[660] tracking-[-0.028em] text-texto">
           Elegí tu contraseña nueva
         </h1>
       </header>
@@ -174,7 +174,7 @@ const ResetPasswordFields = () => {
         {error ? (
           <p
             role="alert"
-            className="flex items-start gap-2.5 rounded-campo border border-error/30 bg-error/10 px-4 py-3 text-sm font-medium text-error"
+            className="flex items-start gap-2.5 rounded-campo border border-error/30 bg-error-suave px-4 py-3 text-sm font-medium text-error-texto"
           >
             <TriangleAlert
               size={17}

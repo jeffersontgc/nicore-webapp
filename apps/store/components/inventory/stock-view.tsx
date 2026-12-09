@@ -9,16 +9,21 @@ import {
   type CatalogCategory,
   type InventoryStockRow as StockRow,
 } from "@nicore/data";
-import { ArrowLeftRight, ClipboardCheck, PackageSearch, Search } from "lucide-react";
+import { ArrowLeftRight, ClipboardCheck, PackageSearch } from "lucide-react";
 
 import StockLevelsDialog from "@/components/inventory/stock-levels-dialog";
 import { useShell } from "@/components/layout/shell-provider";
 import Button from "@/components/ui/button";
+import { Chip } from "@/components/ui/chip-group";
 import EmptyState from "@/components/ui/empty-state";
 import ErrorNote from "@/components/ui/error-note";
 import Money from "@/components/ui/money";
+import PageHeader from "@/components/ui/page-header";
+import SearchField from "@/components/ui/search-field";
+import Select from "@/components/ui/select";
 import Section from "@/components/ui/section";
 import StatCard from "@/components/ui/stat-card";
+import StatGrid from "@/components/ui/stat-grid";
 import StatusChip from "@/components/ui/status-chip";
 import Table, { type Column } from "@/components/ui/table";
 import useDebounce from "@/hooks/useDebounce";
@@ -232,7 +237,7 @@ const StockView = () => {
         row.reservedQuantity > 0 ? (
           // Solo se pinta cuando hay algo comprometido: una columna de ceros en
           // quinientas filas es ruido que tapa lo que sí importa.
-          <span className="cifra text-aviso">
+          <span className="cifra text-aviso-texto">
             {formatQuantity(row.reservedQuantity)}
           </span>
         ) : (
@@ -289,49 +294,47 @@ const StockView = () => {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight text-texto">
-            Inventario
-          </h1>
-          <p className="text-sm text-tenue">
-            Qué hay, dónde está y qué se está acabando.
-          </p>
-        </div>
+      <PageHeader
+        title="Inventario"
+        description="Qué hay, dónde está y qué se está acabando."
+        actions={
+          isOwner ? (
+            <>
+              <Button size="md" variant="secondary" href="/inventory/transfers">
+                <ArrowLeftRight size={16} aria-hidden="true" />
+                Traslados
+              </Button>
+              <Button size="md" href="/inventory/adjustments">
+                <ClipboardCheck size={16} aria-hidden="true" />
+                Ajustes
+              </Button>
+            </>
+          ) : undefined
+        }
+      />
 
-        {isOwner ? (
-          <div className="flex flex-wrap gap-2">
-            <Button size="md" variant="secondary" href="/inventory/transfers">
-              <ArrowLeftRight size={16} aria-hidden="true" />
-              Traslados
-            </Button>
-            <Button size="md" href="/inventory/adjustments">
-              <ClipboardCheck size={16} aria-hidden="true" />
-              Ajustes
-            </Button>
-          </div>
-        ) : null}
-      </header>
-
-      <div className="grid gap-3 sm:grid-cols-3">
+      <StatGrid columns={3}>
         <StatCard
+          bare
           label="Valor del inventario"
           value={<Money amount={totalValue} compact />}
           hint={`${total} ${total === 1 ? "línea" : "líneas"} con estos filtros`}
         />
         <StatCard
+          bare
           label="Agotados"
           value={outCount}
           tone={outCount > 0 ? "danger" : "neutral"}
           hint="No se pueden vender"
         />
         <StatCard
+          bare
           label="Por acabarse"
           value={lowCount}
           tone={lowCount > 0 ? "warning" : "neutral"}
           hint="En o bajo su mínimo"
         />
-      </div>
+      </StatGrid>
 
       {loadError ? <ErrorNote message={loadError} /> : null}
 
@@ -341,73 +344,51 @@ const StockView = () => {
         flush
       >
         <div className="grid gap-2.5 border-b border-borde p-3 sm:grid-cols-[minmax(0,1fr)_180px_180px] lg:grid-cols-[minmax(0,1fr)_180px_180px_auto]">
-          <div className="relative min-w-0">
-            <Search
-              size={18}
-              aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-tenue"
-            />
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              autoComplete="off"
-              placeholder="Buscar por nombre, SKU o código…"
-              aria-label="Buscar en el inventario"
-              className="h-12 w-full rounded-campo border border-borde bg-superficie-2 pr-3 pl-11 text-base text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-            />
-          </div>
+          <SearchField
+            label="Buscar en el inventario"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            onClear={() => setSearch("")}
+            placeholder="Buscar por nombre, SKU o código…"
+          />
 
-          <select
+          <Select
+            label="Sucursal"
+            hideLabel
+            fieldSize="sm"
             value={selectedBranch}
-            onChange={(e) => setBranchUuid(e.target.value)}
-            aria-label="Sucursal"
-            className="h-12 w-full rounded-campo border border-borde bg-superficie-2 px-3.5 text-[15px] text-texto focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-          >
-            {branches.map((branch) => (
-              <option key={branch.uuid} value={branch.uuid}>
-                {branch.name}
-              </option>
-            ))}
-          </select>
+            onChange={setBranchUuid}
+            hasEmptyOption={false}
+            options={branches.map((branch) => ({
+              value: branch.uuid,
+              label: branch.name,
+            }))}
+          />
 
-          <select
+          <Select
+            label="Categoría"
+            hideLabel
+            fieldSize="sm"
             value={categoryUuid}
-            onChange={(e) => setCategoryUuid(e.target.value)}
-            aria-label="Categoría"
-            className="h-12 w-full rounded-campo border border-borde bg-superficie-2 px-3.5 text-[15px] text-texto focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-          >
-            <option value="">Todas las categorías</option>
-            {categories.map((category) => (
-              <option key={category.uuid} value={category.uuid}>
-                {category.name}
-              </option>
-            ))}
-          </select>
+            onChange={setCategoryUuid}
+            placeholder="Todas las categorías"
+            options={categories.map((category) => ({
+              value: category.uuid,
+              label: category.name,
+            }))}
+          />
 
-          <div className="flex gap-1.5">
-            {(
-              [
-                ["low", "Por acabarse", "aviso"],
-                ["out", "Agotados", "error"],
-              ] as const
-            ).map(([value, label, tone]) => (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={filter === value}
-                onClick={() => setFilter(filter === value ? "" : value)}
-                className={`h-12 rounded-campo border px-3.5 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
-                  filter === value
-                    ? tone === "aviso"
-                      ? "border-aviso bg-aviso/12 text-aviso"
-                      : "border-error bg-error/10 text-error"
-                    : "border-borde bg-superficie-2 text-texto hover:border-violeta hover:text-violeta-texto"
-                }`}
-              >
-                {label}
-              </button>
-            ))}
+          <div className="flex flex-wrap gap-1.5">
+            <Chip
+              label="Por acabarse"
+              isActive={filter === "low"}
+              onClick={() => setFilter(filter === "low" ? "" : "low")}
+            />
+            <Chip
+              label="Agotados"
+              isActive={filter === "out"}
+              onClick={() => setFilter(filter === "out" ? "" : "out")}
+            />
           </div>
         </div>
 

@@ -41,8 +41,11 @@ import Card from "@/components/ui/card";
 import EmptyState from "@/components/ui/empty-state";
 import ErrorNote from "@/components/ui/error-note";
 import Money from "@/components/ui/money";
+import PageHeader from "@/components/ui/page-header";
 import Section from "@/components/ui/section";
 import StatCard from "@/components/ui/stat-card";
+import StatGrid from "@/components/ui/stat-grid";
+import Tabs from "@/components/ui/tabs";
 import StatusChip from "@/components/ui/status-chip";
 import Table, { type Column } from "@/components/ui/table";
 import {
@@ -278,7 +281,7 @@ const SupplierDetailView = ({ uuid }: { uuid: string }) => {
       render: (row) => (
         <b
           className={`cifra font-semibold whitespace-nowrap ${
-            row.signedAmount > 0 ? "text-texto" : "text-exito"
+            row.signedAmount > 0 ? "text-texto" : "text-exito-texto"
           }`}
         >
           {row.signedAmount > 0 ? "+" : "−"}{" "}
@@ -339,9 +342,9 @@ const SupplierDetailView = ({ uuid }: { uuid: string }) => {
               <span
                 className={`text-[11px] font-semibold ${
                   change.tone === "error"
-                    ? "text-error"
+                    ? "text-error-texto"
                     : change.tone === "exito"
-                      ? "text-exito"
+                      ? "text-exito-texto"
                       : "text-tenue"
                 }`}
               >
@@ -391,7 +394,7 @@ const SupplierDetailView = ({ uuid }: { uuid: string }) => {
       render: (row) => (
         <span
           className={`cifra whitespace-nowrap ${
-            row.stock <= 0 ? "font-semibold text-error" : "text-tenue"
+            row.stock <= 0 ? "font-semibold text-error-texto" : "text-tenue"
           }`}
         >
           {formatQuantity(row.stock)}
@@ -411,7 +414,7 @@ const SupplierDetailView = ({ uuid }: { uuid: string }) => {
             {row.otherSuppliers === 1 ? "" : "n"}
           </span>
         ) : (
-          <span className="text-xs text-aviso">único</span>
+          <span className="text-xs text-aviso-texto">único</span>
         ),
     },
     {
@@ -463,50 +466,52 @@ const SupplierDetailView = ({ uuid }: { uuid: string }) => {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 space-y-1.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight text-texto">
-              {profile.name}
-            </h1>
+      <PageHeader
+        title={profile.name}
+        badges={
+          <>
             <StatusChip tone={statusChip.tone} label={statusChip.label} />
             {profile.status === "ACTIVE" && profile.balance > 0 ? (
               <StatusChip tone={state.tone} label={state.label} />
             ) : null}
-          </div>
-          <p className="text-sm text-tenue">
+          </>
+        }
+        description={
+          <>
             {SUPPLIER_TYPE[profile.type]}
             {profile.supplierCode ? ` · ${profile.supplierCode}` : ""}
             {profile.taxId ? ` · RUC ${profile.taxId}` : ""}
             {` · cliente suyo desde ${formatDate(profile.createdAt)}`}
-          </p>
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          <Button
-            size="md"
-            variant="secondary"
-            href={`/purchases?proveedor=${profile.uuid}`}
-          >
-            Ver sus compras
-          </Button>
-          {isOwner ? (
+          </>
+        }
+        actions={
+          <>
             <Button
               size="md"
-              onClick={() => {
-                setPanelError(null);
-                setPanel("edit");
-              }}
+              variant="secondary"
+              href={`/purchases?proveedor=${profile.uuid}`}
             >
-              <Pencil size={16} aria-hidden="true" />
-              Editar
+              Ver sus compras
             </Button>
-          ) : null}
-        </div>
-      </header>
+            {isOwner ? (
+              <Button
+                size="md"
+                onClick={() => {
+                  setPanelError(null);
+                  setPanel("edit");
+                }}
+              >
+                <Pencil size={16} aria-hidden="true" />
+                Editar
+              </Button>
+            ) : null}
+          </>
+        }
+      />
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <StatGrid columns={4}>
         <StatCard
+          bare
           label="Se le debe"
           value={<Money amount={profile.balance} compact />}
           tone={profile.overdue > 0 ? "danger" : "neutral"}
@@ -517,6 +522,7 @@ const SupplierDetailView = ({ uuid }: { uuid: string }) => {
           }
         />
         <StatCard
+          bare
           label="Vencido"
           value={<Money amount={profile.overdue} compact />}
           tone={profile.overdue > 0 ? "danger" : "success"}
@@ -527,11 +533,13 @@ const SupplierDetailView = ({ uuid }: { uuid: string }) => {
           }
         />
         <StatCard
+          bare
           label="Comprado en 12 meses"
           value={<Money amount={profile.purchasedLastYear} compact />}
           hint={`${profile.purchaseCount} ${profile.purchaseCount === 1 ? "factura" : "facturas"} en total`}
         />
         <StatCard
+          bare
           label="Cuánto nos fía"
           value={<Money amount={profile.creditLimit} compact />}
           tone={profile.available < 0 ? "warning" : "neutral"}
@@ -543,13 +551,13 @@ const SupplierDetailView = ({ uuid }: { uuid: string }) => {
               : "Sin límite acordado"
           }
         />
-      </div>
+      </StatGrid>
 
       {toast ? (
         <p
           role="status"
           aria-live="polite"
-          className="rounded-tarjeta border border-exito/30 bg-exito/10 px-4 py-3 text-sm font-medium text-exito"
+          className="rounded-tarjeta border border-exito/30 bg-exito-suave px-4 py-3 text-sm font-medium text-exito-texto"
         >
           {toast}
         </p>
@@ -613,9 +621,9 @@ const SupplierDetailView = ({ uuid }: { uuid: string }) => {
               <dd
                 className={`truncate text-xs ${
                   item.tone === "aviso"
-                    ? "font-medium text-aviso"
+                    ? "font-medium text-aviso-texto"
                     : item.tone === "exito"
-                      ? "font-medium text-exito"
+                      ? "font-medium text-exito-texto"
                       : "text-tenue"
                 }`}
               >
@@ -634,28 +642,15 @@ const SupplierDetailView = ({ uuid }: { uuid: string }) => {
 
       {/* ─── Pestañas ─────────────────────────────────────────────────── */}
 
-      <div
-        role="tablist"
-        aria-label="Secciones del proveedor"
-        className="flex flex-wrap gap-1.5 border-b border-borde"
-      >
-        {TABS.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            role="tab"
-            aria-selected={tab === item.id}
-            onClick={() => setTab(item.id)}
-            className={`-mb-px h-11 rounded-t-campo border-b-2 px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
-              tab === item.id
-                ? "border-violeta text-violeta-texto"
-                : "border-transparent text-tenue hover:text-texto"
-            }`}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
+      <Tabs
+        ariaLabel="Secciones del proveedor"
+        items={TABS}
+        value={tab}
+        onChange={(id) => {
+          const next = TABS.find((item) => item.id === id);
+          if (next) setTab(next.id);
+        }}
+      />
 
       {tab === "statement" ? (
         <Section
@@ -688,7 +683,7 @@ const SupplierDetailView = ({ uuid }: { uuid: string }) => {
                 </span>
                 <span className="text-tenue">
                   Pagado{" "}
-                  <b className="cifra font-semibold text-exito">
+                  <b className="cifra font-semibold text-exito-texto">
                     <Money amount={statementTotals.paid} />
                   </b>
                 </span>

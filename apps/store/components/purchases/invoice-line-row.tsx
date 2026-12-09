@@ -4,6 +4,7 @@ import React from "react";
 import type { CatalogTax } from "@nicore/data";
 import { Trash2 } from "lucide-react";
 
+import Button from "@/components/ui/button";
 import {
   differsFromProduct,
   filterTaxedUuids,
@@ -30,7 +31,7 @@ interface InvoiceLineRowProps {
 }
 
 const NUMBER_INPUT =
-  "cifra h-11 w-full rounded-campo border border-borde bg-superficie px-2 text-right text-[14px] text-texto placeholder:text-xs placeholder:text-tenue focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta";
+  "cifra h-[38px] max-sm:h-11 pointer-coarse:h-11 w-full rounded-campo border border-borde bg-superficie px-2 text-right text-[13px] max-sm:text-base pointer-coarse:text-base text-texto placeholder:text-xs placeholder:text-tenue-2 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden";
 
 const FOCUS_RING =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta";
@@ -111,7 +112,7 @@ const InvoiceLineRow = ({
           aria-label={`IVA de ${line.productName}`}
           disabled={!canToggle}
           onClick={() => onToggleVat(line.variantUuid)}
-          className={`h-11 min-w-[76px] rounded-campo border px-3 text-sm font-semibold transition-colors disabled:opacity-50 ${FOCUS_RING} ${
+          className={`h-[38px] max-sm:h-11 pointer-coarse:h-11 min-w-[76px] rounded-campo border px-3 text-[13px] font-semibold transition-colors disabled:opacity-50 ${FOCUS_RING} ${
             hasVat
               ? "border-violeta bg-violeta-suave text-violeta-texto"
               : "border-borde bg-superficie text-tenue hover:border-violeta"
@@ -120,14 +121,16 @@ const InvoiceLineRow = ({
           {hasVat ? "Con IVA" : "Sin IVA"}
         </button>
 
-        <button
+        <Button
           type="button"
           onClick={() => onRemove(line.variantUuid)}
           aria-label={`Quitar ${line.productName}`}
-          className={`grid h-11 w-11 place-items-center rounded-campo text-tenue transition-colors hover:bg-error/10 hover:text-error ${FOCUS_RING}`}
+          variant="dangerGhost"
+          size="md"
+          iconOnly
         >
           <Trash2 size={16} aria-hidden="true" />
-        </button>
+        </Button>
       </div>
 
       {canPickTax || isDifferent ? (
@@ -137,7 +140,7 @@ const InvoiceLineRow = ({
               value={taxUuids[0]}
               onChange={(e) => onTaxChange(line.variantUuid, e.target.value)}
               aria-label={`Impuesto de ${line.productName}`}
-              className="h-9 rounded-campo border border-borde bg-superficie px-2 text-[13px] text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+              className="h-[38px] max-sm:h-11 pointer-coarse:h-11 rounded-campo border border-borde bg-superficie px-2 text-[13px] text-texto focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden"
             >
               {taxes.map((tax) => (
                 <option key={tax.uuid} value={tax.uuid}>

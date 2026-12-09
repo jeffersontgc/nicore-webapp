@@ -6,6 +6,7 @@ import { Scale } from "lucide-react";
 
 import type { TabProps } from "@/components/accounting/tab-props";
 import Card from "@/components/ui/card";
+import { Chip } from "@/components/ui/chip-group";
 import EmptyState from "@/components/ui/empty-state";
 import ErrorNote from "@/components/ui/error-note";
 import Section from "@/components/ui/section";
@@ -86,7 +87,7 @@ const TrialBalanceTab = ({ storeUuid, from, to }: TabProps) => {
       {view ? (
         <Card
           className={`px-4 py-4 ${
-            view.isBalanced ? "border-exito/40 bg-exito/5" : "border-error bg-error/5"
+            view.isBalanced ? "border-exito/40 bg-exito-suave" : "border-error bg-error-suave"
           }`}
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -97,7 +98,7 @@ const TrialBalanceTab = ({ storeUuid, from, to }: TabProps) => {
               </p>
               <b
                 className={`block text-2xl font-bold tracking-tight ${
-                  view.isBalanced ? "text-exito" : "text-error"
+                  view.isBalanced ? "text-exito-texto" : "text-error-texto"
                 }`}
               >
                 {view.isBalanced ? "Cuadra" : "No cuadra"}
@@ -120,7 +121,7 @@ const TrialBalanceTab = ({ storeUuid, from, to }: TabProps) => {
               </dd>
               <dt
                 className={
-                  Math.abs(view.difference) < 0.005 ? "text-tenue" : "text-error"
+                  Math.abs(view.difference) < 0.005 ? "text-tenue" : "text-error-texto"
                 }
               >
                 Diferencia
@@ -129,7 +130,7 @@ const TrialBalanceTab = ({ storeUuid, from, to }: TabProps) => {
                 className={`cifra text-right font-semibold ${
                   Math.abs(view.difference) < 0.005
                     ? "text-texto"
-                    : "text-error"
+                    : "text-error-texto"
                 }`}
               >
                 {formatMoney(view.difference)}
@@ -147,7 +148,7 @@ const TrialBalanceTab = ({ storeUuid, from, to }: TabProps) => {
                 className={
                   Math.abs(view.balanceDifference) < 0.005
                     ? "text-tenue"
-                    : "text-error"
+                    : "text-error-texto"
                 }
               >
                 Diferencia
@@ -156,7 +157,7 @@ const TrialBalanceTab = ({ storeUuid, from, to }: TabProps) => {
                 className={`cifra text-right font-semibold ${
                   Math.abs(view.balanceDifference) < 0.005
                     ? "text-texto"
-                    : "text-error"
+                    : "text-error-texto"
                 }`}
               >
                 {formatMoney(view.balanceDifference)}
@@ -185,20 +186,13 @@ const TrialBalanceTab = ({ storeUuid, from, to }: TabProps) => {
                 hint: "Para ver qué pasaría al contabilizarlos",
               },
             ].map((item) => (
-              <button
+              <Chip
                 key={item.label}
-                type="button"
-                aria-pressed={item.value}
+                label={item.label}
+                isActive={item.value}
                 title={item.hint}
                 onClick={() => item.set(!item.value)}
-                className={`h-10 rounded-campo border px-3 text-xs font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
-                  item.value
-                    ? "border-violeta bg-violeta-suave text-violeta-texto"
-                    : "border-borde bg-superficie-2 text-texto hover:border-violeta"
-                }`}
-              >
-                {item.label}
-              </button>
+              />
             ))}
           </div>
         }
@@ -215,38 +209,38 @@ const TrialBalanceTab = ({ storeUuid, from, to }: TabProps) => {
               description="Contabilizá la operación y la balanza se llena."
             />
           ) : view ? (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[52rem] text-sm">
+            <div className="scroll-shadow-x overflow-x-auto">
+              <table className="w-full min-w-[52rem] text-[13px]">
                 <caption className="sr-only">
                   Balanza de comprobación: apertura, movimientos y saldo por
                   cuenta
                 </caption>
-                <thead className="border-b border-borde">
+                <thead className="border-b border-borde-2 bg-superficie-2">
                   <tr>
-                    <th className="px-4 py-2 text-left text-[11px] font-semibold tracking-[0.06em] text-tenue uppercase">
+                    <th className="px-4 py-2 text-left text-[10.5px] font-bold tracking-[0.06em] whitespace-nowrap text-tenue uppercase">
                       Cuenta
                     </th>
-                    <th className="px-3 py-2 text-right text-[11px] font-semibold tracking-[0.06em] text-tenue uppercase">
+                    <th className="px-3 py-2 text-right text-[10.5px] font-bold tracking-[0.06em] whitespace-nowrap text-tenue uppercase">
                       Apertura
                     </th>
-                    <th className="px-3 py-2 text-right text-[11px] font-semibold tracking-[0.06em] text-tenue uppercase">
+                    <th className="px-3 py-2 text-right text-[10.5px] font-bold tracking-[0.06em] whitespace-nowrap text-tenue uppercase">
                       Debe
                     </th>
-                    <th className="px-3 py-2 text-right text-[11px] font-semibold tracking-[0.06em] text-tenue uppercase">
+                    <th className="px-3 py-2 text-right text-[10.5px] font-bold tracking-[0.06em] whitespace-nowrap text-tenue uppercase">
                       Haber
                     </th>
-                    <th className="px-4 py-2 text-right text-[11px] font-semibold tracking-[0.06em] text-tenue uppercase">
+                    <th className="px-4 py-2 text-right text-[10.5px] font-bold tracking-[0.06em] whitespace-nowrap text-tenue uppercase">
                       Saldo
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-borde">
+                <tbody className="divide-y divide-borde-2">
                   {view.rows.map((row) => (
                     <tr
                       key={row.accountUuid}
                       className={row.isControl ? "bg-superficie-2" : ""}
                     >
-                      <td className="px-4 py-2">
+                      <td className="px-4 py-2.5">
                         <span
                           className="flex items-baseline gap-2"
                           style={{ paddingLeft: indentFor(row.depth) }}
@@ -270,18 +264,18 @@ const TrialBalanceTab = ({ storeUuid, from, to }: TabProps) => {
                           ) : null}
                         </span>
                       </td>
-                      <td className="cifra px-3 py-2 text-right text-tenue">
+                      <td className="cifra px-3 py-2.5 text-right whitespace-nowrap text-tenue">
                         {formatColumn(row.openingBalance)}
                       </td>
-                      <td className="cifra px-3 py-2 text-right text-texto">
+                      <td className="cifra px-3 py-2.5 text-right whitespace-nowrap text-texto">
                         {formatColumn(row.debit)}
                       </td>
-                      <td className="cifra px-3 py-2 text-right text-texto">
+                      <td className="cifra px-3 py-2.5 text-right whitespace-nowrap text-texto">
                         {formatColumn(row.credit)}
                       </td>
                       <td
-                        className={`cifra px-4 py-2 text-right font-semibold ${
-                          row.balance < 0 ? "text-error" : "text-texto"
+                        className={`cifra px-4 py-2.5 text-right whitespace-nowrap font-semibold ${
+                          row.balance < 0 ? "text-error-texto" : "text-texto"
                         }`}
                       >
                         {formatMoney(row.balance)}
@@ -295,13 +289,13 @@ const TrialBalanceTab = ({ storeUuid, from, to }: TabProps) => {
                       Totales de las cuentas de detalle
                     </td>
                     <td />
-                    <td className="cifra px-3 py-2.5 text-right font-bold text-texto">
+                    <td className="cifra px-3 py-2.5 text-right whitespace-nowrap font-bold text-texto">
                       {formatMoney(view.totalDebit)}
                     </td>
-                    <td className="cifra px-3 py-2.5 text-right font-bold text-texto">
+                    <td className="cifra px-3 py-2.5 text-right whitespace-nowrap font-bold text-texto">
                       {formatMoney(view.totalCredit)}
                     </td>
-                    <td className="cifra px-4 py-2.5 text-right text-xs text-tenue">
+                    <td className="cifra px-4 py-2.5 text-right whitespace-nowrap text-xs text-tenue">
                       {formatMoney(view.totalDebitBalance)} /{" "}
                       {formatMoney(view.totalCreditBalance)}
                     </td>

@@ -26,18 +26,18 @@ const IrWithholdingPrintButton = ({
   return (
     <>
       <Button
-        size="md"
+        size="sm"
         variant="ghost"
         loading={isLoading}
         loadingText="Preparando…"
         aria-label={`Imprimir constancia ${number}`}
         onClick={() => void printCertificate(withholdingUuid)}
       >
-        <Printer size={16} aria-hidden="true" />
+        <Printer size={15} aria-hidden="true" />
         Constancia
       </Button>
       {error ? (
-        <span role="alert" className="text-xs font-medium text-error">
+        <span role="alert" className="text-xs font-medium text-error-texto">
           {error}
         </span>
       ) : null}

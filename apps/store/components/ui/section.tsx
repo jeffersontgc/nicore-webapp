@@ -10,23 +10,28 @@ interface Props {
   flush?: boolean;
 }
 
-/** Bloque con encabezado. Agrupa lo que se lee junto. */
+/**
+ * Bloque con encabezado (`.blk` + `.blk-h`). Agrupa lo que se lee junto.
+ *
+ * El encabezado envuelve: en pantallas estrechas el `aside` baja a su propia
+ * línea en vez de aplastar el título.
+ */
 const Section = ({ title, description, aside, children, flush = false }: Props) => {
   return (
     <Card>
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-borde px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-borde-2 px-[15px] py-[11px]">
         <div className="min-w-0 space-y-0.5">
-          <h3 className="text-[15px] font-semibold tracking-tight text-texto">
+          <h3 className="text-[13.5px] leading-snug font-[640] tracking-[-0.014em] text-texto">
             {title}
           </h3>
           {description ? (
-            <p className="text-xs text-tenue">{description}</p>
+            <p className="text-[11.8px] text-tenue">{description}</p>
           ) : null}
         </div>
-        {aside ? <div className="shrink-0">{aside}</div> : null}
+        {aside ? <div className="max-w-full shrink-0">{aside}</div> : null}
       </div>
 
-      <div className={flush ? "" : "px-4 py-4"}>{children}</div>
+      <div className={flush ? "" : "px-[15px] py-3.5"}>{children}</div>
     </Card>
   );
 };

@@ -21,6 +21,7 @@ import { Percent, Plus, UserPlus, Users } from "lucide-react";
 import type { TabProps } from "@/components/commissions/tab-props";
 import RuleForm from "@/components/commissions/rule-form";
 import Button from "@/components/ui/button";
+import { Chip } from "@/components/ui/chip-group";
 import EmptyState from "@/components/ui/empty-state";
 import ErrorNote from "@/components/ui/error-note";
 import Modal from "@/components/ui/modal";
@@ -215,7 +216,7 @@ const PlansTab = ({ storeUuid, overview, reload }: TabProps) => {
         <p
           role="status"
           aria-live="polite"
-          className="rounded-tarjeta border border-exito/30 bg-exito/10 px-4 py-3 text-sm font-medium text-exito"
+          className="rounded-tarjeta border border-exito/30 bg-exito-suave px-4 py-3 text-sm font-medium text-exito-texto"
         >
           {toast}
         </p>
@@ -230,18 +231,11 @@ const PlansTab = ({ storeUuid, overview, reload }: TabProps) => {
         description="Cada plan es un conjunto de reglas. Sin reglas, no paga nada."
         aside={
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              aria-pressed={includeInactive}
+            <Chip
+              label="Ver los inactivos"
+              isActive={includeInactive}
               onClick={() => setIncludeInactive((value) => !value)}
-              className={`h-10 rounded-campo border px-3 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
-                includeInactive
-                  ? "border-violeta bg-violeta-suave text-violeta-texto"
-                  : "border-borde bg-superficie text-texto hover:border-violeta"
-              }`}
-            >
-              Ver los inactivos
-            </button>
+            />
             <Button size="md" onClick={() => openPlan(null)}>
               <Plus size={16} aria-hidden="true" />
               Nuevo plan
@@ -336,7 +330,7 @@ const PlansTab = ({ storeUuid, overview, reload }: TabProps) => {
 
                   {/* Las reglas del plan */}
                   {plan.rules.length === 0 ? (
-                    <p className="rounded-campo bg-aviso/10 px-3 py-2.5 text-xs text-texto">
+                    <p className="rounded-campo bg-aviso-suave px-3 py-2.5 text-xs text-texto">
                       Este plan no tiene ninguna regla. Quien lo tenga asignado
                       no va a comisionar nada.
                     </p>
@@ -430,7 +424,7 @@ const PlansTab = ({ storeUuid, overview, reload }: TabProps) => {
         flush
       >
         {unplanned.length > 0 ? (
-          <p className="border-b border-borde bg-aviso/10 px-4 py-3 text-sm text-texto">
+          <p className="border-b border-borde bg-aviso-suave px-4 py-3 text-sm text-texto">
             <b className="font-semibold">
               {unplanned.length}{" "}
               {unplanned.length === 1
@@ -566,7 +560,7 @@ const PlansTab = ({ storeUuid, overview, reload }: TabProps) => {
             <div className="space-y-1.5">
               <label
                 htmlFor="plan-description"
-                className="block text-sm font-semibold text-texto"
+                className="block text-xs font-semibold text-texto"
               >
                 Para qué es
               </label>
@@ -576,7 +570,7 @@ const PlansTab = ({ storeUuid, overview, reload }: TabProps) => {
                 onChange={(e) => setDescription(e.target.value)}
                 rows={2}
                 placeholder="5 % de todo lo que venda, cobrado"
-                className="w-full rounded-campo border border-borde bg-superficie px-3 py-2.5 text-base text-texto placeholder:text-tenue focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                className="w-full py-2.5 rounded-campo px-3 border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:text-base pointer-coarse:text-base resize-y"
               />
             </div>
 
@@ -584,10 +578,10 @@ const PlansTab = ({ storeUuid, overview, reload }: TabProps) => {
               type="button"
               aria-pressed={isActive}
               onClick={() => setIsActive((value) => !value)}
-              className={`h-11 w-full rounded-campo border px-3.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
+              className={`w-full rounded-campo border font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta h-[38px] px-3 text-[13px] max-sm:min-h-11 pointer-coarse:min-h-11 ${
                 isActive
                   ? "border-violeta bg-violeta-suave text-violeta-texto"
-                  : "border-borde bg-superficie text-tenue hover:border-violeta"
+                  : "border-borde bg-superficie text-tenue hover:border-borde-3"
               }`}
             >
               {isActive ? "Está activo" : "Está inactivo"}
@@ -710,7 +704,7 @@ const PlansTab = ({ storeUuid, overview, reload }: TabProps) => {
             <div className="space-y-1.5">
               <label
                 htmlFor="assign-employee"
-                className="block text-sm font-semibold text-texto"
+                className="block text-xs font-semibold text-texto"
               >
                 A quién
               </label>
@@ -718,7 +712,7 @@ const PlansTab = ({ storeUuid, overview, reload }: TabProps) => {
                 id="assign-employee"
                 value={employeeUuid}
                 onChange={(e) => setEmployeeUuid(e.target.value)}
-                className="h-12 w-full rounded-campo border border-borde bg-superficie px-3 text-base text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                className="w-full h-[38px] rounded-campo px-3 border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:h-11 max-sm:text-base pointer-coarse:h-11 pointer-coarse:text-base"
               >
                 <option value="">Elegí a alguien</option>
                 {staff.map((person) => (
@@ -735,7 +729,7 @@ const PlansTab = ({ storeUuid, overview, reload }: TabProps) => {
             <div className="space-y-1.5">
               <label
                 htmlFor="assign-plan"
-                className="block text-sm font-semibold text-texto"
+                className="block text-xs font-semibold text-texto"
               >
                 Qué plan
               </label>
@@ -743,7 +737,7 @@ const PlansTab = ({ storeUuid, overview, reload }: TabProps) => {
                 id="assign-plan"
                 value={planUuid}
                 onChange={(e) => setPlanUuid(e.target.value)}
-                className="h-12 w-full rounded-campo border border-borde bg-superficie px-3 text-base text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                className="w-full h-[38px] rounded-campo px-3 border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:h-11 max-sm:text-base pointer-coarse:h-11 pointer-coarse:text-base"
               >
                 <option value="">Elegí un plan</option>
                 {plans
@@ -761,7 +755,7 @@ const PlansTab = ({ storeUuid, overview, reload }: TabProps) => {
               <div className="space-y-1.5">
                 <label
                   htmlFor="assign-from"
-                  className="block text-sm font-semibold text-texto"
+                  className="block text-xs font-semibold text-texto"
                 >
                   Desde cuándo
                 </label>
@@ -770,13 +764,13 @@ const PlansTab = ({ storeUuid, overview, reload }: TabProps) => {
                   type="date"
                   value={validFrom}
                   onChange={(e) => setValidFrom(e.target.value)}
-                  className="cifra h-12 w-full rounded-campo border border-borde bg-superficie px-3 text-base text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                  className="cifra w-full h-[38px] rounded-campo px-3 border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:h-11 max-sm:text-base pointer-coarse:h-11 pointer-coarse:text-base"
                 />
               </div>
               <div className="space-y-1.5">
                 <label
                   htmlFor="assign-to"
-                  className="block text-sm font-semibold text-texto"
+                  className="block text-xs font-semibold text-texto"
                 >
                   Hasta cuándo
                 </label>
@@ -786,7 +780,7 @@ const PlansTab = ({ storeUuid, overview, reload }: TabProps) => {
                   value={validTo}
                   min={validFrom}
                   onChange={(e) => setValidTo(e.target.value)}
-                  className="cifra h-12 w-full rounded-campo border border-borde bg-superficie px-3 text-base text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                  className="cifra w-full h-[38px] rounded-campo px-3 border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:h-11 max-sm:text-base pointer-coarse:h-11 pointer-coarse:text-base"
                 />
               </div>
             </div>
@@ -844,7 +838,7 @@ const PlansTab = ({ storeUuid, overview, reload }: TabProps) => {
           <div className="mt-3 space-y-1.5">
             <label
               htmlFor="end-assign-to"
-              className="block text-sm font-semibold text-texto"
+              className="block text-xs font-semibold text-texto"
             >
               Último día que cuenta
             </label>
@@ -854,7 +848,7 @@ const PlansTab = ({ storeUuid, overview, reload }: TabProps) => {
               value={validTo}
               min={activeAssignment.validFrom}
               onChange={(e) => setValidTo(e.target.value)}
-              className="cifra h-12 w-full rounded-campo border border-borde bg-superficie px-3 text-base text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+              className="cifra w-full h-[38px] rounded-campo px-3 border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:h-11 max-sm:text-base pointer-coarse:h-11 pointer-coarse:text-base"
             />
           </div>
 

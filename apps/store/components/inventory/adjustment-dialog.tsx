@@ -5,6 +5,7 @@ import type { InventoryStockRow as StockRow } from "@nicore/data";
 import { Trash2, TriangleAlert } from "lucide-react";
 
 import VariantPicker from "@/components/inventory/variant-picker";
+import Textarea from "@/components/ui/textarea";
 import Button from "@/components/ui/button";
 import Modal from "@/components/ui/modal";
 import { formatQuantity, toNumber } from "@/lib/inventory-labels";
@@ -36,7 +37,7 @@ interface Props {
 }
 
 const FIELD =
-  "h-12 w-full rounded-campo border border-borde bg-superficie-2 px-3.5 text-base text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta";
+  "h-[38px] max-sm:h-11 pointer-coarse:h-11 w-full rounded-campo border border-borde bg-superficie px-3.5 text-[13px] max-sm:text-base pointer-coarse:text-base text-texto placeholder:text-tenue-2 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden";
 const LABEL =
   "mb-1.5 block text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase";
 
@@ -215,7 +216,7 @@ const AdjustmentDialog = ({
                       {written && difference !== 0 ? (
                         <b
                           className={`ml-1.5 font-semibold ${
-                            difference < 0 ? "text-error" : "text-exito"
+                            difference < 0 ? "text-error-texto" : "text-exito-texto"
                           }`}
                         >
                           {difference > 0 ? "sobran " : "faltan "}
@@ -223,7 +224,7 @@ const AdjustmentDialog = ({
                         </b>
                       ) : null}
                       {written && difference === 0 ? (
-                        <b className="ml-1.5 font-semibold text-exito">cuadra</b>
+                        <b className="ml-1.5 font-semibold text-exito-texto">cuadra</b>
                       ) : null}
                     </p>
                   </div>
@@ -244,10 +245,10 @@ const AdjustmentDialog = ({
                     }
                     placeholder="hay…"
                     aria-label={`Contado de ${line.productName}`}
-                    className="cifra h-11 w-full rounded-campo border border-borde bg-superficie px-3 text-right text-base font-semibold text-texto placeholder:font-normal placeholder:text-tenue focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                    className="cifra h-[38px] max-sm:h-11 pointer-coarse:h-11 w-full rounded-campo border border-borde bg-superficie px-3 text-right text-[13px] max-sm:text-base pointer-coarse:text-base font-semibold text-texto placeholder:font-normal placeholder:text-tenue-2 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden"
                   />
 
-                  <button
+                  <Button
                     type="button"
                     onClick={() =>
                       setLines((current) =>
@@ -257,10 +258,12 @@ const AdjustmentDialog = ({
                       )
                     }
                     aria-label={`Quitar ${line.productName}`}
-                    className="grid h-11 w-11 place-items-center rounded-campo text-tenue transition-colors hover:bg-error/10 hover:text-error focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
+                    variant="dangerGhost"
+                    size="md"
+                    iconOnly
                   >
                     <Trash2 size={16} aria-hidden="true" />
-                  </button>
+                  </Button>
                 </div>
               );
             })}
@@ -273,24 +276,12 @@ const AdjustmentDialog = ({
           </div>
         ) : null}
 
-        <div>
-          <label htmlFor="adjustment-notes" className={LABEL}>
-            Nota (opcional)
-          </label>
-          <textarea
-            id="adjustment-notes"
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            maxLength={2000}
-            placeholder="Detalles del conteo…"
-            className="min-h-[72px] w-full resize-y rounded-campo border border-borde bg-superficie-2 px-3.5 py-3 text-[15px] text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-          />
-        </div>
+        <Textarea label="Nota (opcional)" id="adjustment-notes" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={2000} placeholder="Detalles del conteo…" />
 
         {error ? (
           <p
             role="alert"
-            className="flex items-start gap-2.5 rounded-campo border border-error/30 bg-error/10 px-3.5 py-3 text-sm font-medium text-error"
+            className="flex items-start gap-2.5 rounded-campo border border-error/30 bg-error-suave px-3.5 py-3 text-sm font-medium text-error-texto"
           >
             <TriangleAlert
               size={17}

@@ -15,6 +15,7 @@ import BarChart, { type BarPoint } from "@/components/ui/bar-chart";
 import Money from "@/components/ui/money";
 import Section from "@/components/ui/section";
 import StatCard from "@/components/ui/stat-card";
+import StatGrid from "@/components/ui/stat-grid";
 import ReportState from "@/components/reports/report-state";
 import useReport from "@/hooks/useReport";
 import {
@@ -75,8 +76,9 @@ const SummaryTab = ({ filters, isActive }: Props) => {
     >
       {data ? (
         <>
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+          <StatGrid columns={3}>
             <StatCard
+              bare
               label="Vendido"
               icon={Receipt}
               value={<Money amount={data.sales.netSold} currency={currency} />}
@@ -88,6 +90,7 @@ const SummaryTab = ({ filters, isActive }: Props) => {
             />
 
             <StatCard
+              bare
               label="Entró en caja"
               icon={Banknote}
               value={<Money amount={data.sales.collected} currency={currency} />}
@@ -95,6 +98,7 @@ const SummaryTab = ({ filters, isActive }: Props) => {
             />
 
             <StatCard
+              bare
               label="Quedó fiado"
               icon={HandCoins}
               value={<Money amount={data.sales.credited} currency={currency} />}
@@ -107,6 +111,7 @@ const SummaryTab = ({ filters, isActive }: Props) => {
             />
 
             <StatCard
+              bare
               label="Utilidad bruta"
               icon={TrendingUp}
               value={<Money amount={data.profit.profit} currency={currency} />}
@@ -115,6 +120,7 @@ const SummaryTab = ({ filters, isActive }: Props) => {
             />
 
             <StatCard
+              bare
               label="Gastos"
               icon={Wallet}
               value={<Money amount={data.expenses} currency={currency} />}
@@ -122,6 +128,7 @@ const SummaryTab = ({ filters, isActive }: Props) => {
             />
 
             <StatCard
+              bare
               label="Resultado"
               value={
                 <Money amount={data.operatingResult} currency={currency} />
@@ -129,11 +136,11 @@ const SummaryTab = ({ filters, isActive }: Props) => {
               tone={data.operatingResult >= 0 ? "success" : "danger"}
               hint="Utilidad bruta − gastos. Aproximado"
             />
-          </div>
+          </StatGrid>
 
           {/* El costo faltante infla la utilidad, y callarlo la vuelve mentira. */}
           {data.profit.linesWithoutCost > 0 ? (
-            <p className="flex items-start gap-2.5 rounded-tarjeta border border-aviso/30 bg-aviso/10 px-4 py-3 text-sm text-aviso">
+            <p className="flex items-start gap-2.5 rounded-tarjeta border border-aviso/30 bg-aviso-suave px-4 py-3 text-sm text-aviso-texto">
               <Info size={17} aria-hidden="true" className="mt-px shrink-0" />
               <span>
                 {data.profit.linesWithoutCost} de {data.profit.totalLines}{" "}

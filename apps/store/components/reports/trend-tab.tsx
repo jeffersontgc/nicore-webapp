@@ -103,7 +103,7 @@ const TrendTab = ({ storeUuid, branchUuid, isActive }: Props) => {
       align: "right",
       hideBelow: "md",
       render: (row) => (
-        <span className={row.credited > 0 ? "text-aviso" : "text-tenue"}>
+        <span className={row.credited > 0 ? "text-aviso-texto" : "text-tenue"}>
           <Money amount={row.credited} currency={currency} />
         </span>
       ),
@@ -124,7 +124,7 @@ const TrendTab = ({ storeUuid, branchUuid, isActive }: Props) => {
       header: "Utilidad",
       align: "right",
       render: (row) => (
-        <span className={row.profit >= 0 ? "text-exito" : "text-error"}>
+        <span className={row.profit >= 0 ? "text-exito-texto" : "text-error-texto"}>
           <Money amount={row.profit} currency={currency} />
         </span>
       ),

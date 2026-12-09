@@ -4,6 +4,7 @@ import React from "react";
 import type { CatalogTax, CatalogUnit } from "@nicore/data";
 import { Barcode, Trash2 } from "lucide-react";
 
+import Button from "@/components/ui/button";
 import { margin, toCode } from "@/lib/catalog-labels";
 
 /** Una variante mientras se está escribiendo, todo en texto. */
@@ -74,7 +75,7 @@ interface Props {
 }
 
 const FIELD =
-  "h-12 w-full rounded-campo border border-borde bg-superficie-2 px-3.5 text-base text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta";
+  "h-[38px] max-sm:h-11 pointer-coarse:h-11 w-full rounded-campo border border-borde bg-superficie px-3.5 text-[13px] max-sm:text-base pointer-coarse:text-base text-texto placeholder:text-tenue-2 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden";
 const LABEL =
   "mb-1.5 block text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase";
 
@@ -136,14 +137,17 @@ const VariantFields = ({
             />
           </div>
           {onRemove ? (
-            <button
+            <Button
               type="button"
               onClick={onRemove}
               aria-label={`Quitar la variante ${index + 1}`}
-              className="mt-6 grid h-12 w-12 shrink-0 place-items-center rounded-campo text-tenue transition-colors hover:bg-error/10 hover:text-error focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
+              variant="dangerGhost"
+              size="md"
+              iconOnly
+              className="mt-6"
             >
               <Trash2 size={17} aria-hidden="true" />
-            </button>
+            </Button>
           ) : null}
         </div>
       ) : null}
@@ -185,7 +189,7 @@ const VariantFields = ({
       {losesMoney ? (
         <p
           role="alert"
-          className="rounded-campo bg-error/10 px-3.5 py-2.5 text-[13px] font-medium text-error"
+          className="rounded-campo bg-error-suave px-3.5 py-2.5 text-[13px] font-medium text-error-texto"
         >
           El precio está por debajo del costo: cada venta pierde dinero.
         </p>

@@ -19,7 +19,7 @@ interface Props {
 }
 
 const FIELD =
-  "h-12 w-full rounded-campo border border-borde bg-superficie-2 px-3.5 text-base text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta";
+  "h-[38px] max-sm:h-11 pointer-coarse:h-11 w-full rounded-campo border border-borde bg-superficie px-3.5 text-[13px] max-sm:text-base pointer-coarse:text-base text-texto placeholder:text-tenue-2 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden";
 
 /**
  * Los códigos de barras de una variante.
@@ -115,7 +115,7 @@ const BarcodeDialog = ({
         {error ? (
           <p
             role="alert"
-            className="flex items-start gap-2.5 rounded-campo border border-error/30 bg-error/10 px-3.5 py-3 text-sm font-medium text-error"
+            className="flex items-start gap-2.5 rounded-campo border border-error/30 bg-error-suave px-3.5 py-3 text-sm font-medium text-error-texto"
           >
             <TriangleAlert
               size={17}
@@ -154,7 +154,7 @@ const BarcodeDialog = ({
                     disabled={row.isPrimary || isBusy}
                     aria-label={`Marcar ${row.barcode} como principal`}
                     title="Marcar como principal"
-                    className={`grid h-10 w-10 place-items-center rounded-campo transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
+                    className={`grid h-9 w-9 max-sm:h-11 max-sm:w-11 pointer-coarse:h-11 pointer-coarse:w-11 place-items-center rounded-campo transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
                       row.isPrimary
                         ? "text-violeta"
                         : "text-tenue hover:bg-violeta-suave hover:text-violeta-texto"
@@ -166,15 +166,17 @@ const BarcodeDialog = ({
                       fill={row.isPrimary ? "currentColor" : "none"}
                     />
                   </button>
-                  <button
+                  <Button
                     type="button"
                     onClick={() => onRemove(row.uuid)}
                     disabled={isBusy}
                     aria-label={`Quitar ${row.barcode}`}
-                    className="grid h-10 w-10 place-items-center rounded-campo text-tenue transition-colors hover:bg-error/10 hover:text-error focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
+                    variant="dangerGhost"
+                    size="md"
+                    iconOnly
                   >
                     <Trash2 size={16} aria-hidden="true" />
-                  </button>
+                  </Button>
                 </div>
               </li>
             ))}

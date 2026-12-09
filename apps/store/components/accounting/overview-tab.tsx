@@ -22,6 +22,7 @@ import Button from "@/components/ui/button";
 import Money from "@/components/ui/money";
 import Section from "@/components/ui/section";
 import StatCard from "@/components/ui/stat-card";
+import StatGrid from "@/components/ui/stat-grid";
 import StatusChip from "@/components/ui/status-chip";
 import {
   balanceState,
@@ -79,11 +80,11 @@ const OverviewTab = ({ storeUuid, from, to, overview, reload }: TabProps) => {
       {pendingCount > 0 ? (
         <div
           role="status"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-tarjeta border border-aviso/40 bg-aviso/10 px-4 py-3.5"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-tarjeta border border-aviso/40 bg-aviso-suave px-4 py-3.5"
         >
           <div className="min-w-0">
             <p className="flex items-center gap-2 text-sm font-semibold text-texto">
-              <AlertTriangle size={16} aria-hidden="true" className="text-aviso" />
+              <AlertTriangle size={16} aria-hidden="true" className="text-aviso-texto" />
               Faltan {pendingCount}{" "}
               {pendingCount === 1 ? "operación" : "operaciones"} por contabilizar
             </p>
@@ -97,14 +98,14 @@ const OverviewTab = ({ storeUuid, from, to, overview, reload }: TabProps) => {
           </Button>
         </div>
       ) : (
-        <p className="flex items-center gap-2 rounded-tarjeta border border-exito/30 bg-exito/10 px-4 py-3 text-sm font-medium text-exito">
+        <p className="flex items-center gap-2 rounded-tarjeta border border-exito/30 bg-exito-suave px-4 py-3 text-sm font-medium text-exito-texto">
           <CheckCircle2 size={16} aria-hidden="true" />
           El libro está al día: no hay ninguna operación sin contabilizar.
         </p>
       )}
 
       {overview.draftCount > 0 ? (
-        <p className="rounded-tarjeta border border-aviso/40 bg-aviso/10 px-4 py-3 text-sm text-texto">
+        <p className="rounded-tarjeta border border-aviso/40 bg-aviso-suave px-4 py-3 text-sm text-texto">
           Hay{" "}
           <b className="cifra font-semibold">{overview.draftCount}</b>{" "}
           {overview.draftCount === 1 ? "asiento" : "asientos"} en borrador.
@@ -128,12 +129,12 @@ const OverviewTab = ({ storeUuid, from, to, overview, reload }: TabProps) => {
 
       {/* ─── El período y el cuadre ───────────────────────────────────────── */}
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <StatGrid columns={4}>
         <StatCard
+          bare
           label="Período en curso"
-          value={
-            <span className="text-lg">{overview.periodName ?? "—"}</span>
-          }
+          isText
+          value={overview.periodName ?? "—"}
           hint={
             overview.periodStatus
               ? PERIOD_STATUS[overview.periodStatus].hint
@@ -142,9 +143,10 @@ const OverviewTab = ({ storeUuid, from, to, overview, reload }: TabProps) => {
           tone={overview.periodStatus === "OPEN" ? "success" : "neutral"}
         />
         <StatCard
+          bare
           label="El libro cuadra"
           value={
-            <span className={cuadre.tone === "exito" ? "text-exito" : "text-error"}>
+            <span className={cuadre.tone === "exito" ? "text-exito-texto" : "text-error-texto"}>
               {cuadre.tone === "exito" ? "Sí" : "No"}
             </span>
           }
@@ -157,12 +159,14 @@ const OverviewTab = ({ storeUuid, from, to, overview, reload }: TabProps) => {
           icon={Scale}
         />
         <StatCard
+          bare
           label="Utilidad del período"
           value={<Money amount={overview.result} compact />}
           tone={overview.result >= 0 ? "success" : "danger"}
           hint={`Vendido C$ ${formatMoney(overview.revenue)}`}
         />
         <StatCard
+          bare
           label="Impuesto neto"
           value={<Money amount={overview.taxDue} compact />}
           tone={overview.taxDue > 0 ? "warning" : "neutral"}
@@ -173,7 +177,7 @@ const OverviewTab = ({ storeUuid, from, to, overview, reload }: TabProps) => {
           }
           icon={Receipt}
         />
-      </div>
+      </StatGrid>
 
       {/* ─── Los saldos que importan ──────────────────────────────────────── */}
 
@@ -226,7 +230,7 @@ const OverviewTab = ({ storeUuid, from, to, overview, reload }: TabProps) => {
                 </span>
                 <b
                   className={`cifra mt-1 block text-lg font-bold ${
-                    item.amount < 0 ? "text-error" : "text-texto"
+                    item.amount < 0 ? "text-error-texto" : "text-texto"
                   }`}
                 >
                   <Money amount={item.amount} />
@@ -238,7 +242,7 @@ const OverviewTab = ({ storeUuid, from, to, overview, reload }: TabProps) => {
         </ul>
 
         {overview.cashBalance < 0 ? (
-          <p className="mt-3 rounded-campo bg-aviso/10 px-3 py-2.5 text-xs text-aviso">
+          <p className="mt-3 rounded-campo bg-aviso-suave px-3 py-2.5 text-xs text-aviso-texto">
             La caja tiene saldo negativo, que en contabilidad no debería pasar:
             significa que salió más plata de la que entró según el libro. Casi
             siempre es que falta contabilizar entradas, o que un retiro se
@@ -306,7 +310,7 @@ const OverviewTab = ({ storeUuid, from, to, overview, reload }: TabProps) => {
                   </span>
                   <b
                     className={`cifra shrink-0 font-semibold tabular-nums ${
-                      row.value < 0 ? "text-error" : "text-texto"
+                      row.value < 0 ? "text-error-texto" : "text-texto"
                     }`}
                   >
                     {row.value < 0 ? "−" : "+"} <Money amount={Math.abs(row.value)} />
@@ -333,7 +337,7 @@ const OverviewTab = ({ storeUuid, from, to, overview, reload }: TabProps) => {
                 <b className="text-sm font-semibold text-texto">Utilidad</b>
                 <b
                   className={`cifra text-lg font-bold tabular-nums ${
-                    overview.result >= 0 ? "text-exito" : "text-error"
+                    overview.result >= 0 ? "text-exito-texto" : "text-error-texto"
                   }`}
                 >
                   <Money amount={overview.result} />

@@ -58,6 +58,7 @@ const ANNEX_COLUMNS: Column<VatCreditAnnexRow>[] = [
   {
     key: "issueDate",
     header: "Emisión",
+    isNoWrap: true,
     render: (row) => formatDate(row.issueDate),
   },
   {

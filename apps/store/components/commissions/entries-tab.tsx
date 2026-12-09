@@ -14,16 +14,17 @@ import {
 import {
   ChevronDown,
   ListChecks,
-  Search,
   SlidersHorizontal,
 } from "lucide-react";
 
 import type { TabProps } from "@/components/commissions/tab-props";
 import Button from "@/components/ui/button";
+import ChipGroup, { Chip } from "@/components/ui/chip-group";
 import EmptyState from "@/components/ui/empty-state";
 import ErrorNote from "@/components/ui/error-note";
 import Modal from "@/components/ui/modal";
 import Money from "@/components/ui/money";
+import SearchField from "@/components/ui/search-field";
 import Pagination from "@/components/ui/pagination";
 import Section from "@/components/ui/section";
 import StatusChip from "@/components/ui/status-chip";
@@ -348,7 +349,7 @@ const EntriesTab = ({ storeUuid, from, to, overview, reload }: TabProps) => {
       render: (row) => (
         <b
           className={`cifra font-semibold whitespace-nowrap ${
-            row.isClawback ? "text-error" : "text-texto"
+            row.isClawback ? "text-error-texto" : "text-texto"
           }`}
         >
           {row.isClawback ? "−" : ""}
@@ -391,7 +392,7 @@ const EntriesTab = ({ storeUuid, from, to, overview, reload }: TabProps) => {
         <p
           role="status"
           aria-live="polite"
-          className="rounded-tarjeta border border-exito/30 bg-exito/10 px-4 py-3 text-sm font-medium text-exito"
+          className="rounded-tarjeta border border-exito/30 bg-exito-suave px-4 py-3 text-sm font-medium text-exito-texto"
         >
           {toast}
         </p>
@@ -406,25 +407,20 @@ const EntriesTab = ({ storeUuid, from, to, overview, reload }: TabProps) => {
       >
         {/* La barra de siempre */}
         <div className="grid gap-2.5 border-b border-borde p-3 lg:grid-cols-[minmax(0,1fr)_auto_auto]">
-          <div className="relative min-w-0">
-            <Search
-              size={18}
-              aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-tenue"
-            />
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => {
+          <SearchField
+            label="Buscar comisiones"
+            value={search}
+            onChange={(e) => {
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              autoComplete="off"
-              placeholder="Buscar por persona, venta o liquidación…"
-              aria-label="Buscar comisiones"
-              className="h-12 w-full rounded-campo border border-borde bg-superficie-2 pr-3 pl-11 text-base text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-            />
-          </div>
+            onClear={() => {
+                setSearch("");
+                setPage(1);
+              }}
+            autoComplete="off"
+            placeholder="Buscar por persona, venta o liquidación…"
+          />
 
           <select
             value={employeeUuid}
@@ -433,7 +429,7 @@ const EntriesTab = ({ storeUuid, from, to, overview, reload }: TabProps) => {
               setPage(1);
             }}
             aria-label="De quién"
-            className="h-12 w-full min-w-0 rounded-campo border border-borde bg-superficie-2 px-3 text-sm text-texto focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta lg:w-56"
+            className="w-full min-w-0 lg:w-56 h-9 rounded-campo px-3 border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:h-11 max-sm:text-base pointer-coarse:h-11 pointer-coarse:text-base"
           >
             <option value="">De todo el equipo</option>
             {people.map((person) => (
@@ -447,10 +443,10 @@ const EntriesTab = ({ storeUuid, from, to, overview, reload }: TabProps) => {
             type="button"
             aria-expanded={showAdvanced}
             onClick={() => setShowAdvanced((value) => !value)}
-            className={`flex h-12 items-center justify-center gap-2 rounded-campo border px-4 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
+            className={`flex items-center justify-center gap-2 rounded-campo border font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta h-9 px-3 text-[13px] max-sm:min-h-11 pointer-coarse:min-h-11 ${
               activeAdvanced > 0
                 ? "border-violeta bg-violeta-suave text-violeta-texto"
-                : "border-borde bg-superficie-2 text-texto hover:border-violeta"
+                : "border-borde bg-superficie text-texto hover:border-borde-3"
             }`}
           >
             <SlidersHorizontal size={16} aria-hidden="true" />
@@ -470,29 +466,17 @@ const EntriesTab = ({ storeUuid, from, to, overview, reload }: TabProps) => {
         </div>
 
         {/* El eje con el que se lee: en qué etapa está */}
-        <div
-          role="group"
-          aria-label="Filtrar por etapa"
-          className="flex flex-wrap gap-1.5 border-b border-borde px-3 py-2.5"
-        >
-          {STATUS_GROUPS.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              aria-pressed={group === item.id}
-              onClick={() => {
-                setGroup(item.id);
-                setPage(1);
-              }}
-              className={`h-10 rounded-campo border px-3.5 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
-                group === item.id
-                  ? "border-violeta bg-violeta-suave text-violeta-texto"
-                  : "border-borde bg-superficie-2 text-texto hover:border-violeta"
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
+        <div className="border-b border-borde px-3 py-2.5">
+          <ChipGroup
+            ariaLabel="Filtrar por etapa"
+            items={STATUS_GROUPS}
+            value={group}
+            onChange={(id) => {
+              setGroup(id);
+              setPage(1);
+            }}
+            layout="wrap"
+          />
         </div>
 
         {/* Los avanzados */}
@@ -506,7 +490,7 @@ const EntriesTab = ({ storeUuid, from, to, overview, reload }: TabProps) => {
                   setPage(1);
                 }}
                 aria-label="Por qué regla se pagó"
-                className="h-11 w-full rounded-campo border border-borde bg-superficie px-3 text-sm text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                className="w-full h-[38px] rounded-campo px-3 border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:h-11 max-sm:text-base pointer-coarse:h-11 pointer-coarse:text-base"
               >
                 <option value="">Por cualquier regla</option>
                 {Object.entries(RULE_TYPE).map(([key, item]) => (
@@ -523,7 +507,7 @@ const EntriesTab = ({ storeUuid, from, to, overview, reload }: TabProps) => {
                   setPage(1);
                 }}
                 aria-label="De qué plan"
-                className="h-11 w-full rounded-campo border border-borde bg-superficie px-3 text-sm text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                className="w-full h-[38px] rounded-campo px-3 border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:h-11 max-sm:text-base pointer-coarse:h-11 pointer-coarse:text-base"
               >
                 <option value="">De cualquier plan</option>
                 {plans.map((plan) => (
@@ -540,7 +524,7 @@ const EntriesTab = ({ storeUuid, from, to, overview, reload }: TabProps) => {
                   setPage(1);
                 }}
                 aria-label="Cómo se ordena"
-                className="h-11 w-full rounded-campo border border-borde bg-superficie px-3 text-sm text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                className="w-full h-[38px] rounded-campo px-3 border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:h-11 max-sm:text-base pointer-coarse:h-11 pointer-coarse:text-base"
               >
                 <option value="RECENT">Lo más reciente primero</option>
                 <option value="AMOUNT">Las de más importe primero</option>
@@ -558,7 +542,7 @@ const EntriesTab = ({ storeUuid, from, to, overview, reload }: TabProps) => {
                     setPage(1);
                   }}
                   placeholder="Desde C$"
-                  className="cifra h-11 w-0 min-w-0 flex-1 rounded-campo border border-borde bg-superficie px-3 text-right text-sm text-texto placeholder:text-tenue focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                  className="cifra w-0 min-w-0 flex-1 text-right h-[38px] rounded-campo px-3 border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:h-11 max-sm:text-base pointer-coarse:h-11 pointer-coarse:text-base"
                 />
                 <input
                   type="text"
@@ -570,7 +554,7 @@ const EntriesTab = ({ storeUuid, from, to, overview, reload }: TabProps) => {
                     setPage(1);
                   }}
                   placeholder="Hasta C$"
-                  className="cifra h-11 w-0 min-w-0 flex-1 rounded-campo border border-borde bg-superficie px-3 text-right text-sm text-texto placeholder:text-tenue focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                  className="cifra w-0 min-w-0 flex-1 text-right h-[38px] rounded-campo px-3 border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:h-11 max-sm:text-base pointer-coarse:h-11 pointer-coarse:text-base"
                 />
               </div>
             </div>
@@ -596,23 +580,16 @@ const EntriesTab = ({ storeUuid, from, to, overview, reload }: TabProps) => {
                   title: "Las que ya entraron en un documento de pago",
                 },
               ].map((toggle) => (
-                <button
+                <Chip
                   key={toggle.label}
-                  type="button"
-                  aria-pressed={toggle.on}
+                  label={toggle.label}
+                  isActive={toggle.on}
                   title={toggle.title}
                   onClick={() => {
                     toggle.set((value) => !value);
                     setPage(1);
                   }}
-                  className={`h-10 rounded-campo border px-3.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
-                    toggle.on
-                      ? "border-violeta bg-violeta-suave text-violeta-texto"
-                      : "border-borde bg-superficie text-texto hover:border-violeta"
-                  }`}
-                >
-                  {toggle.label}
-                </button>
+                />
               ))}
 
               {activeAdvanced > 0 ? (
@@ -639,7 +616,7 @@ const EntriesTab = ({ storeUuid, from, to, overview, reload }: TabProps) => {
             {view.filteredClawbacks > 0 ? (
               <span className="text-tenue">
                 Ajustes{" "}
-                <b className="cifra font-bold text-error">
+                <b className="cifra font-bold text-error-texto">
                   −<Money amount={view.filteredClawbacks} />
                 </b>
               </span>
@@ -750,7 +727,7 @@ const EntriesTab = ({ storeUuid, from, to, overview, reload }: TabProps) => {
                   value: (
                     <b
                       className={`cifra font-bold ${
-                        active.isClawback ? "text-error" : "text-texto"
+                        active.isClawback ? "text-error-texto" : "text-texto"
                       }`}
                     >
                       {active.isClawback ? "−" : ""}
@@ -869,7 +846,7 @@ const EntriesTab = ({ storeUuid, from, to, overview, reload }: TabProps) => {
           <div className="mt-3 space-y-1.5">
             <label
               htmlFor="cancel-reason"
-              className="block text-sm font-semibold text-texto"
+              className="block text-xs font-semibold text-texto"
             >
               Por qué se cancela
             </label>
@@ -879,7 +856,7 @@ const EntriesTab = ({ storeUuid, from, to, overview, reload }: TabProps) => {
               onChange={(e) => setReason(e.target.value)}
               rows={3}
               placeholder="Se aplicó dos veces por un plan mal configurado"
-              className="w-full rounded-campo border border-borde bg-superficie px-3 py-2.5 text-base text-texto placeholder:text-tenue focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+              className="w-full py-2.5 rounded-campo px-3 border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:text-base pointer-coarse:text-base resize-y"
             />
             <p className="text-xs text-tenue">
               Al menos cuatro caracteres. Lo va a leer quien revise esto en tres

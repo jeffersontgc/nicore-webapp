@@ -10,12 +10,14 @@ import {
 import {
   ChevronDown,
   RotateCcw,
-  Search,
   SlidersHorizontal,
   TriangleAlert,
 } from "lucide-react";
 
+import { Chip } from "@/components/ui/chip-group";
 import Pagination from "@/components/ui/pagination";
+import SearchField from "@/components/ui/search-field";
+import PageHeader from "@/components/ui/page-header";
 import { DateRangeField } from "@nicore/ui";
 import Select from "@/components/ui/select";
 import StatusChip from "@/components/ui/status-chip";
@@ -49,8 +51,10 @@ const ACTOR_TYPES: AuditActorType[] = ["USER", "SYSTEM", "API", "JOB"];
 const personName = (row: AuditRow): string => {
   if (row.user) {
     return (
-      [row.user.firstname, row.user.lastname].filter(Boolean).join(" ").trim() ||
-      row.user.email
+      [row.user.firstname, row.user.lastname]
+        .filter(Boolean)
+        .join(" ")
+        .trim() || row.user.email
     );
   }
   return AUDIT_ACTOR_LABEL[row.actorType] ?? "El sistema";
@@ -65,14 +69,6 @@ const personName = (row: AuditRow): string => {
  * de verdad —el backend los calcula—, así que no hay opciones que no devuelvan
  * nada.
  */
-/** Una ficha de filtro: la misma forma que en el resto de la aplicación. */
-const chipClass = (isOn: boolean): string =>
-  `h-9 rounded-campo border px-3 text-[13.5px] font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
-    isOn
-      ? "border-violeta bg-violeta-suave text-violeta-texto"
-      : "border-borde bg-superficie-2 text-texto hover:border-violeta"
-  }`;
-
 const AuditView = () => {
   const { context } = useShell();
 
@@ -170,14 +166,10 @@ const AuditView = () => {
 
   return (
     <div className="space-y-5">
-      <header className="space-y-1">
-        <h1 className="text-2xl font-bold tracking-tight text-texto">
-          Auditoría
-        </h1>
-        <p className="text-[15px] text-tenue">
-          Quién hizo qué en tu tienda, cuándo y desde dónde.
-        </p>
-      </header>
+      <PageHeader
+        title="Auditoría"
+        description="Quién hizo qué en tu tienda, cuándo y desde dónde."
+      />
 
       {/* ── Filtros ────────────────────────────────────────────────────────
 
@@ -192,31 +184,24 @@ const AuditView = () => {
           borró»), y el resto plegado detrás de «Más filtros» con un contador de
           cuántos hay puestos. De 260 px a unos 100, y sin perder ni un filtro.
        */}
-      <section className="rounded-tarjeta border border-borde bg-superficie">
+      <section className="rounded-tarjeta border border-borde bg-superficie shadow-sm">
         <h2 className="sr-only">Filtros</h2>
 
         <div className="flex flex-wrap items-center gap-2 p-3">
-          <div className="relative min-w-0 flex-1">
-            <Search
-              size={16}
-              aria-hidden="true"
-              className="absolute top-1/2 left-3 -translate-y-1/2 text-tenue"
-            />
-            <input
-              type="search"
-              value={rawSearch}
-              onChange={(e) => setRawSearch(e.target.value)}
-              placeholder="Buscar en la descripción"
-              aria-label="Buscar en la auditoría"
-              className="h-11 w-full rounded-campo border border-borde bg-superficie-2 pr-3 pl-9 text-base text-texto placeholder:text-tenue/70 focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-            />
-          </div>
+          <SearchField
+            className="flex-1"
+            label="Buscar en la auditoría"
+            placeholder="Buscar en la descripción"
+            value={rawSearch}
+            onChange={(e) => setRawSearch(e.target.value)}
+            onClear={() => setRawSearch("")}
+          />
 
           <button
             type="button"
             aria-expanded={showAdvanced}
             onClick={() => setShowAdvanced((value) => !value)}
-            className="flex h-11 shrink-0 items-center gap-2 rounded-campo border border-borde bg-superficie px-3.5 text-sm font-semibold text-texto transition-colors hover:border-violeta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
+            className="inline-flex h-9 shrink-0 touch-manipulation items-center gap-2 rounded-campo border border-borde bg-superficie px-3.5 text-[13px] font-semibold text-texto-2 transition-colors hover:border-borde-3 hover:bg-superficie-2 max-sm:min-h-11 pointer-coarse:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
           >
             <SlidersHorizontal size={15} aria-hidden="true" />
             Más filtros
@@ -228,7 +213,11 @@ const AuditView = () => {
             <ChevronDown
               size={15}
               aria-hidden="true"
-              className={showAdvanced ? "rotate-180 transition-transform" : "transition-transform"}
+              className={
+                showAdvanced
+                  ? "rotate-180 transition-transform"
+                  : "transition-transform"
+              }
             />
           </button>
         </div>
@@ -237,28 +226,22 @@ const AuditView = () => {
         <div
           role="group"
           aria-label="Filtrar por acción"
-          className="flex flex-wrap gap-1.5 border-t border-borde px-3 py-2.5"
+          className="flex flex-wrap gap-1.5 border-t border-borde-2 px-3 py-2.5"
         >
-          <button
-            type="button"
-            aria-pressed={!filters.action}
+          <Chip
+            label="Todo"
+            isActive={!filters.action}
             onClick={() => set({ action: "" })}
-            className={chipClass(!filters.action)}
-          >
-            Todo
-          </button>
+          />
           {(catalogs?.myAuditActions ?? []).map((action) => (
-            <button
+            <Chip
               key={action}
-              type="button"
-              aria-pressed={filters.action === action}
+              label={AUDIT_ACTION_LABEL[action]?.label ?? action}
+              isActive={filters.action === action}
               onClick={() =>
                 set({ action: filters.action === action ? "" : action })
               }
-              className={chipClass(filters.action === action)}
-            >
-              {AUDIT_ACTION_LABEL[action]?.label ?? action}
-            </button>
+            />
           ))}
         </div>
 
@@ -324,7 +307,7 @@ const AuditView = () => {
                 <button
                   type="button"
                   onClick={reset}
-                  className="inline-flex h-11 items-center gap-1.5 rounded-campo text-sm font-medium text-violeta-texto transition-colors hover:text-violeta-hondo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-campo text-[13px] font-semibold text-violeta-texto max-sm:h-11 transition-colors hover:text-violeta-hondo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
                 >
                   <RotateCcw size={14} aria-hidden="true" />
                   Quitar los filtros
@@ -338,9 +321,13 @@ const AuditView = () => {
       {error ? (
         <p
           role="alert"
-          className="flex items-start gap-2.5 rounded-campo border border-error/30 bg-error/10 px-4 py-3 text-sm font-medium text-error"
+          className="flex items-start gap-2.5 rounded-campo border border-error/30 bg-error-suave px-4 py-3 text-sm font-medium text-error-texto"
         >
-          <TriangleAlert size={17} aria-hidden="true" className="mt-px shrink-0" />
+          <TriangleAlert
+            size={17}
+            aria-hidden="true"
+            className="mt-px shrink-0"
+          />
           {error}
         </p>
       ) : null}
@@ -377,47 +364,47 @@ const AuditView = () => {
             isLoading ? "opacity-60" : ""
           }`}
         >
-          <div className="overflow-x-auto">
+          <div className="scroll-shadow-x overflow-x-auto">
             <table className="w-full min-w-[38rem] border-collapse text-left">
               <caption className="sr-only">
                 Registro de auditoría de la tienda, del más reciente al más
                 antiguo
               </caption>
               <thead>
-                <tr className="border-b border-borde bg-superficie-2">
+                <tr className="border-b border-borde-2 bg-superficie-2">
                   <th
                     scope="col"
-                    className="px-4 py-2.5 text-xs font-semibold tracking-[0.04em] text-tenue uppercase"
+                    className="px-4 py-2.5 text-[10.5px] font-bold tracking-[0.06em] whitespace-nowrap text-tenue uppercase"
                   >
                     Cuándo
                   </th>
                   <th
                     scope="col"
-                    className="px-4 py-2.5 text-xs font-semibold tracking-[0.04em] text-tenue uppercase"
+                    className="px-4 py-2.5 text-[10.5px] font-bold tracking-[0.06em] whitespace-nowrap text-tenue uppercase"
                   >
                     Acción
                   </th>
                   <th
                     scope="col"
-                    className="px-4 py-2.5 text-xs font-semibold tracking-[0.04em] text-tenue uppercase"
+                    className="px-4 py-2.5 text-[10.5px] font-bold tracking-[0.06em] whitespace-nowrap text-tenue uppercase"
                   >
                     Qué pasó
                   </th>
                   <th
                     scope="col"
-                    className="px-4 py-2.5 text-xs font-semibold tracking-[0.04em] text-tenue uppercase"
+                    className="px-4 py-2.5 text-[10.5px] font-bold tracking-[0.06em] whitespace-nowrap text-tenue uppercase"
                   >
                     Quién
                   </th>
                   <th
                     scope="col"
-                    className="hidden px-4 py-2.5 text-xs font-semibold tracking-[0.04em] text-tenue uppercase lg:table-cell"
+                    className="hidden px-4 py-2.5 text-[10.5px] font-bold tracking-[0.06em] whitespace-nowrap text-tenue uppercase lg:table-cell"
                   >
                     Sucursal
                   </th>
                   <th
                     scope="col"
-                    className="hidden px-4 py-2.5 text-xs font-semibold tracking-[0.04em] text-tenue uppercase md:table-cell"
+                    className="hidden px-4 py-2.5 text-[10.5px] font-bold tracking-[0.06em] whitespace-nowrap text-tenue uppercase md:table-cell"
                   >
                     Sobre qué
                   </th>
@@ -431,9 +418,9 @@ const AuditView = () => {
                   return (
                     <tr
                       key={row.uuid}
-                      className="relative border-b border-borde transition-colors last:border-0 hover:bg-superficie-2 focus-within:bg-superficie-2"
+                      className="relative border-b border-borde-2 transition-colors last:border-0 hover:bg-superficie-2 focus-within:bg-superficie-2"
                     >
-                      <td className="cifra px-4 py-3 align-top text-sm whitespace-nowrap text-tenue">
+                      <td className="cifra px-4 py-2.5 align-top text-[13px] whitespace-nowrap text-tenue">
                         {formatDateTime(row.createdAt)}
                       </td>
 
@@ -496,8 +483,6 @@ const AuditView = () => {
           }
         />
       ) : null}
-
-
     </div>
   );
 };

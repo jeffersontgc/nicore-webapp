@@ -28,6 +28,7 @@ import VariantFields, {
   type VariantDraft,
 } from "@/components/catalog/variant-fields";
 import { useShell } from "@/components/layout/shell-provider";
+import Textarea from "@/components/ui/textarea";
 import Button from "@/components/ui/button";
 import ErrorNote from "@/components/ui/error-note";
 import Section from "@/components/ui/section";
@@ -36,7 +37,7 @@ const errorText = (error: unknown): string =>
   error instanceof Error ? error.message : "No se pudo guardar el producto.";
 
 const FIELD =
-  "h-12 w-full rounded-campo border border-borde bg-superficie-2 px-3.5 text-base text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta";
+  "h-[38px] max-sm:h-11 pointer-coarse:h-11 w-full rounded-campo border border-borde bg-superficie px-3.5 text-[13px] max-sm:text-base pointer-coarse:text-base text-texto placeholder:text-tenue-2 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden";
 const LABEL =
   "mb-1.5 block text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase";
 
@@ -275,7 +276,7 @@ const ProductForm = () => {
                     setQuick("category");
                   }}
                   aria-label="Crear una categoría"
-                  className="grid h-12 w-12 shrink-0 place-items-center rounded-campo border border-borde bg-superficie-2 text-tenue transition-colors hover:border-violeta hover:text-violeta-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
+                  className="grid h-[38px] w-[38px] max-sm:h-11 max-sm:w-11 pointer-coarse:h-11 pointer-coarse:w-11 shrink-0 place-items-center rounded-campo border border-borde bg-superficie text-tenue transition-colors hover:border-violeta hover:text-violeta-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
                 >
                   <Plus size={18} aria-hidden="true" />
                 </button>
@@ -308,19 +309,7 @@ const ProductForm = () => {
             </div>
           </div>
 
-          <div>
-            <label htmlFor="product-description" className={LABEL}>
-              Descripción (opcional)
-            </label>
-            <textarea
-              id="product-description"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              maxLength={2000}
-              placeholder="Notas internas sobre el producto…"
-              className="min-h-[84px] w-full resize-y rounded-campo border border-borde bg-superficie-2 px-3.5 py-3 text-[15px] text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-            />
-          </div>
+          <Textarea label="Descripción (opcional)" id="product-description" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={2000} placeholder="Notas internas sobre el producto…" />
 
           {branches.length > 1 ? (
             <div>
@@ -436,7 +425,7 @@ const ProductForm = () => {
       {saveError ? (
         <p
           role="alert"
-          className="flex items-start gap-2.5 rounded-tarjeta border border-error/30 bg-error/10 px-4 py-3 text-sm font-medium text-error"
+          className="flex items-start gap-2.5 rounded-tarjeta border border-error/30 bg-error-suave px-4 py-3 text-sm font-medium text-error-texto"
         >
           <TriangleAlert size={17} aria-hidden="true" className="mt-px shrink-0" />
           {saveError}

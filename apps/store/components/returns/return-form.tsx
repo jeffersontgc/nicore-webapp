@@ -13,6 +13,7 @@ import Button from "@/components/ui/button";
 import ErrorNote from "@/components/ui/error-note";
 import Modal from "@/components/ui/modal";
 import Money from "@/components/ui/money";
+import Textarea from "@/components/ui/textarea";
 import TextField from "@/components/ui/text-field";
 import {
   formatDate,
@@ -194,7 +195,7 @@ const ReturnForm = ({ storeUuid, methods, onClose, onDone }: Props) => {
                 autoComplete="off"
                 autoFocus
                 placeholder="V-000123, o solo 123"
-                className="cifra h-12 w-full rounded-campo border border-borde bg-superficie pr-3 pl-11 text-base text-texto placeholder:text-tenue focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                className="cifra h-[38px] max-sm:h-11 pointer-coarse:h-11 w-full rounded-campo border border-borde bg-superficie pr-3 pl-11 text-[13px] max-sm:text-base pointer-coarse:text-base text-texto placeholder:text-tenue-2 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden"
               />
             </div>
             <Button
@@ -215,7 +216,7 @@ const ReturnForm = ({ storeUuid, methods, onClose, onDone }: Props) => {
         {notFound ? (
           <p
             role="status"
-            className="rounded-campo bg-aviso/10 px-3 py-2.5 text-sm text-texto"
+            className="rounded-campo bg-aviso-suave px-3 py-2.5 text-sm text-texto"
           >
             No hay ninguna venta con ese número. Revisá el ticket: puede ser de
             otra sucursal.
@@ -225,12 +226,12 @@ const ReturnForm = ({ storeUuid, methods, onClose, onDone }: Props) => {
         {sale?.blockedReason ? (
           <p
             role="status"
-            className="flex items-start gap-2 rounded-campo bg-error/10 px-3 py-2.5 text-sm text-texto"
+            className="flex items-start gap-2 rounded-campo bg-error-suave px-3 py-2.5 text-sm text-texto"
           >
             <AlertTriangle
               size={16}
               aria-hidden="true"
-              className="mt-0.5 shrink-0 text-error"
+              className="mt-0.5 shrink-0 text-error-texto"
             />
             {sale.blockedReason}
           </p>
@@ -255,7 +256,7 @@ const ReturnForm = ({ storeUuid, methods, onClose, onDone }: Props) => {
                   label: sale.owed > 0 ? "Todavía debe" : "Devuelto antes",
                   value:
                     sale.owed > 0 ? (
-                      <b className="font-semibold text-aviso">
+                      <b className="font-semibold text-aviso-texto">
                         <Money amount={sale.owed} />
                       </b>
                     ) : (
@@ -318,7 +319,7 @@ const ReturnForm = ({ storeUuid, methods, onClose, onDone }: Props) => {
                               }))
                             }
                             placeholder="0"
-                            className="cifra h-11 w-20 rounded-campo border border-borde bg-superficie px-2.5 text-right text-sm text-texto placeholder:text-tenue focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                            className="cifra h-[38px] max-sm:h-11 pointer-coarse:h-11 w-20 rounded-campo border border-borde bg-superficie px-2.5 text-right text-[13px] max-sm:text-base pointer-coarse:text-base text-texto placeholder:text-tenue-2 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden"
                           />
                           <button
                             type="button"
@@ -369,7 +370,7 @@ const ReturnForm = ({ storeUuid, methods, onClose, onDone }: Props) => {
                 {split.againstDebt > 0 ? (
                   <p className="flex flex-wrap items-baseline justify-between gap-2 text-sm text-tenue">
                     <span>Bajan la deuda del cliente</span>
-                    <b className="cifra font-semibold text-exito">
+                    <b className="cifra font-semibold text-exito-texto">
                       <Money amount={split.againstDebt} />
                     </b>
                   </p>
@@ -378,7 +379,7 @@ const ReturnForm = ({ storeUuid, methods, onClose, onDone }: Props) => {
                 {split.inMoney > 0 ? (
                   <p className="flex flex-wrap items-baseline justify-between gap-2 text-sm text-tenue">
                     <span>Se le entregan</span>
-                    <b className="cifra font-semibold text-aviso">
+                    <b className="cifra font-semibold text-aviso-texto">
                       <Money amount={split.inMoney} />
                     </b>
                   </p>
@@ -408,7 +409,7 @@ const ReturnForm = ({ storeUuid, methods, onClose, onDone }: Props) => {
                     id="ret-method"
                     value={methodUuid}
                     onChange={(e) => setMethodUuid(e.target.value)}
-                    className="h-12 w-full rounded-campo border border-borde bg-superficie px-3 text-base text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                    className="h-[38px] max-sm:h-11 pointer-coarse:h-11 w-full rounded-campo border border-borde bg-superficie px-3 text-[13px] max-sm:text-base pointer-coarse:text-base text-texto focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden"
                   >
                     <option value="">Elegí uno</option>
                     {methods.map((method) => (
@@ -419,7 +420,7 @@ const ReturnForm = ({ storeUuid, methods, onClose, onDone }: Props) => {
                   </select>
                   {methods.find((m) => m.uuid === methodUuid)?.type ===
                   "CASH" ? (
-                    <p className="text-xs text-aviso">
+                    <p className="text-xs text-aviso-texto">
                       Sale de la gaveta: se registra el retiro para que el arqueo
                       cuadre, y no puede pasar de lo que hay dentro.
                     </p>
@@ -443,19 +444,13 @@ const ReturnForm = ({ storeUuid, methods, onClose, onDone }: Props) => {
             {/* ─── 5. Por qué ────────────────────────────────────────────── */}
 
             <div className="space-y-1.5">
-              <label
-                htmlFor="ret-reason"
-                className="block text-sm font-semibold text-texto"
-              >
-                Por qué vuelve
-              </label>
-              <textarea
+              <Textarea
+                label="Por qué vuelve"
                 id="ret-reason"
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 rows={2}
                 placeholder="Se equivocó de medida; trae el tubo sin usar"
-                className="w-full rounded-campo border border-borde bg-superficie px-3 py-2.5 text-base text-texto placeholder:text-tenue focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
               />
               <p className="text-xs text-tenue">
                 Al menos cuatro caracteres. Sin motivo, es mercadería que

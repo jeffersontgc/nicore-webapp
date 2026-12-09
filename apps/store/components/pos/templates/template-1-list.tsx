@@ -36,7 +36,7 @@ const TemplateList = (pos: PosLayoutProps) => {
     <div className="grid min-h-0 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_360px]">
       {/* ─── El catálogo, en lista ──────────────────────────────────────── */}
       <section className="flex min-h-0 flex-col bg-fondo" aria-label="Catálogo">
-        <div className="grid gap-2 border-b border-borde bg-superficie px-3.5 py-2.5">
+        <div className="grid gap-2 border-b border-borde-2 bg-superficie px-3.5 py-2.5">
           <SearchBar
             value={pos.search}
             onChange={pos.onSearch}
@@ -96,7 +96,7 @@ const TemplateList = (pos: PosLayoutProps) => {
         className="flex min-h-0 flex-col overflow-y-auto border-borde bg-superficie lg:overflow-visible lg:border-l"
         aria-label="Carrito"
       >
-        <div className="flex items-center gap-2 border-b border-borde px-3.5 py-2">
+        <div className="flex items-center gap-2 border-b border-borde-2 px-3.5 py-2">
           <h2 className="text-[15px] font-bold text-texto">Carrito</h2>
           <div className="ml-auto">
             <ParkControls
@@ -109,7 +109,7 @@ const TemplateList = (pos: PosLayoutProps) => {
           </div>
         </div>
 
-        <div className="border-b border-borde px-3.5 py-2.5">
+        <div className="border-b border-borde-2 px-3.5 py-2.5">
           <CustomerPicker
             customers={pos.customers}
             value={pos.customerUuid}
@@ -136,7 +136,7 @@ const TemplateList = (pos: PosLayoutProps) => {
           )}
         </div>
 
-        <div className="grid gap-2 border-t border-borde px-3.5 py-2.5">
+        <div className="grid gap-3 border-t border-borde-2 bg-superficie-2 px-3.5 py-3">
           <Totals
             discountTotal={pos.discountTotal}
             taxTotal={pos.taxTotal}

@@ -70,7 +70,7 @@ const LoginFormFields = () => {
       {error ? (
         <p
           role="alert"
-          className="flex items-start gap-2.5 rounded-campo border border-error/30 bg-error/10 px-4 py-3 text-sm font-medium text-error"
+          className="flex items-start gap-2.5 rounded-campo border border-error/30 bg-error-suave px-4 py-3 text-sm font-medium text-error-texto"
         >
           <TriangleAlert
             size={17}

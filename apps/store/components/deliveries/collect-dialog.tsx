@@ -10,6 +10,8 @@ import { TriangleAlert } from "lucide-react";
 
 import Button from "@/components/ui/button";
 import Modal from "@/components/ui/modal";
+import Select from "@/components/ui/select";
+import TextField from "@/components/ui/text-field";
 import Money from "@/components/ui/money";
 import { toNumber } from "@/lib/delivery-labels";
 
@@ -27,11 +29,6 @@ interface Props {
   isBusy: boolean;
   error: string | null;
 }
-
-const FIELD =
-  "h-12 w-full rounded-campo border border-borde bg-superficie-2 px-3.5 text-base text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta";
-const LABEL =
-  "mb-1.5 block text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase";
 
 /**
  * El repartidor volvió con la plata.
@@ -80,7 +77,8 @@ const CollectDialog = ({
   const value = toNumber(amount);
   const tooMuch = owed > 0 && value > owed;
   const left = owed - value;
-  const isCash = !methodUuid || methods.find((m) => m.uuid === methodUuid)?.type === "CASH";
+  const isCash =
+    !methodUuid || methods.find((m) => m.uuid === methodUuid)?.type === "CASH";
   const nothingOwed = owed <= 0;
 
   return (
@@ -116,7 +114,7 @@ const CollectDialog = ({
         {error ? (
           <p
             role="alert"
-            className="rounded-campo border border-error/30 bg-error/10 px-3.5 py-2.5 text-sm font-medium text-error"
+            className="rounded-campo border border-error/30 bg-error-suave px-3.5 py-2.5 text-sm font-medium text-error-texto"
           >
             {error}
           </p>
@@ -151,65 +149,54 @@ const CollectDialog = ({
             </div>
 
             <div>
-              <label htmlFor="col-amount" className={LABEL}>
-                Cuánto trajo
-              </label>
-              <input
+              <TextField
+                label="Cuánto trajo"
                 id="col-amount"
                 type="text"
                 inputMode="decimal"
                 autoComplete="off"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                className={`cifra text-right text-xl font-bold ${FIELD}`}
+                className="cifra text-right text-xl font-bold"
               />
               {tooMuch ? (
-                <p role="alert" className="mt-1.5 text-xs font-medium text-error">
+                <p
+                  role="alert"
+                  className="mt-1.5 text-xs font-medium text-error-texto"
+                >
                   No se puede cobrar más de lo que se debe.
                 </p>
               ) : left > 0 ? (
-                <p className="mt-1.5 text-xs text-aviso">
+                <p className="mt-1.5 text-xs text-aviso-texto">
                   Quedarían debiendo C$ {left.toFixed(2)}, fiados en su cuenta.
                 </p>
               ) : (
-                <p className="mt-1.5 text-xs text-exito">
+                <p className="mt-1.5 text-xs text-exito-texto">
                   Con esto la venta queda pagada.
                 </p>
               )}
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
-              <div>
-                <label htmlFor="col-method" className={LABEL}>
-                  Con qué pagó
-                </label>
-                <select
-                  id="col-method"
-                  value={methodUuid}
-                  onChange={(e) => setMethodUuid(e.target.value)}
-                  className={FIELD}
-                >
-                  <option value="">Efectivo</option>
-                  {methods.map((method) => (
-                    <option key={method.uuid} value={method.uuid}>
-                      {method.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label htmlFor="col-reference" className={LABEL}>
-                  Referencia
-                </label>
-                <input
-                  id="col-reference"
-                  value={reference}
-                  onChange={(e) => setReference(e.target.value)}
-                  autoComplete="off"
-                  placeholder="Número de recibo"
-                  className={FIELD}
-                />
-              </div>
+              <Select
+                label="Con qué pagó"
+                value={methodUuid}
+                onChange={setMethodUuid}
+                placeholder="Efectivo"
+                isEmptyValueMeaningful
+                options={methods.map((method) => ({
+                  value: method.uuid,
+                  label: method.name,
+                }))}
+              />
+              <TextField
+                label="Referencia"
+                id="col-reference"
+                value={reference}
+                onChange={(e) => setReference(e.target.value)}
+                autoComplete="off"
+                placeholder="Número de recibo"
+              />
             </div>
 
             <p className="flex items-start gap-2 rounded-campo border border-violeta/30 bg-violeta-suave px-3.5 py-2.5 text-[13px] text-violeta-texto">
@@ -219,12 +206,12 @@ const CollectDialog = ({
                 className="mt-0.5 shrink-0"
               />
               <span>
-                Se registra como abono{delivery.customerName ? ` de ${delivery.customerName}` : ""}: baja
-                su saldo{isCash ? " y el efectivo entra a la caja abierta" : ""}.
-                No hace falta apuntarlo en ningún otro lado.
-                {isCash
-                  ? " Hace falta un turno de caja abierto."
-                  : ""}
+                Se registra como abono
+                {delivery.customerName ? ` de ${delivery.customerName}` : ""}:
+                baja su saldo
+                {isCash ? " y el efectivo entra a la caja abierta" : ""}. No
+                hace falta apuntarlo en ningún otro lado.
+                {isCash ? " Hace falta un turno de caja abierto." : ""}
               </span>
             </p>
           </>

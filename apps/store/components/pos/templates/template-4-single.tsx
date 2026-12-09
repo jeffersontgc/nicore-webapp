@@ -50,7 +50,7 @@ const TemplateSingle = (pos: PosLayoutProps) => {
   return (
     <div className="relative flex min-h-0 flex-col bg-fondo">
       {/* ─── El catálogo, a todo lo ancho ───────────────────────────────── */}
-      <div className="grid gap-2 border-b border-borde bg-superficie px-3.5 py-2.5">
+      <div className="grid gap-2 border-b border-borde-2 bg-superficie px-3.5 py-2.5">
         <SearchBar
           value={pos.search}
           onChange={pos.onSearch}
@@ -104,7 +104,7 @@ const TemplateSingle = (pos: PosLayoutProps) => {
               type="button"
               aria-label="Cerrar el carrito"
               onClick={() => setIsOpen(false)}
-              className="absolute inset-0 z-10 bg-black/45"
+              className="absolute inset-0 z-10 bg-velo"
             />
           ) : null}
 
@@ -119,7 +119,7 @@ const TemplateSingle = (pos: PosLayoutProps) => {
              * Y el alto cerrado tiene que caber de verdad: la cabecera mide
              * 96 px y el cobro otros 68, así que 176 y no 96.
              */
-            className={`absolute inset-x-0 bottom-0 z-20 flex flex-col overflow-hidden rounded-t-tarjeta border-t border-borde bg-superficie shadow-lg transition-[max-height] duration-200 ${
+            className={`absolute inset-x-0 bottom-0 z-20 flex flex-col overflow-hidden rounded-t-tarjeta border-t border-borde-2 bg-superficie shadow-xl transition-[max-height] duration-200 ${
               isOpen ? "max-h-[78%]" : "max-h-44"
             }`}
           >
@@ -140,7 +140,7 @@ const TemplateSingle = (pos: PosLayoutProps) => {
                 <span className="block text-[13px] text-tenue">
                   {isOpen ? "Tocá para cerrar" : "Tocá para ver el carrito"}
                 </span>
-                <b className="cifra block text-[26px] leading-tight font-bold text-texto">
+                <b className="cifra block text-[30px] leading-tight font-bold tracking-[-0.034em] whitespace-nowrap text-texto">
                   <Money amount={pos.total} />
                 </b>
               </span>
@@ -156,7 +156,7 @@ const TemplateSingle = (pos: PosLayoutProps) => {
 
             {isOpen ? (
               <>
-                <div className="border-t border-borde px-3.5 py-2.5">
+                <div className="border-t border-borde-2 px-3.5 py-2.5">
                   <CustomerPicker
                     customers={pos.customers}
                     value={pos.customerUuid}
@@ -184,7 +184,7 @@ const TemplateSingle = (pos: PosLayoutProps) => {
                   )}
                 </div>
 
-                <div className="grid gap-2 border-t border-borde px-3.5 py-2.5">
+                <div className="grid gap-2 border-t border-borde-2 px-3.5 py-2.5">
                   <Totals
                     discountTotal={pos.discountTotal}
                     taxTotal={pos.taxTotal}
@@ -225,7 +225,7 @@ const TemplateSingle = (pos: PosLayoutProps) => {
                   type="button"
                   onClick={pos.onCharge}
                   disabled={pos.isBusy || pos.isTotalPending}
-                  className="grid h-14 w-full place-items-center rounded-campo bg-violeta text-lg font-semibold text-sobre-violeta transition-colors hover:bg-violeta-hondo disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
+                  className="grid h-14 w-full place-items-center rounded-campo bg-violeta text-lg font-semibold text-sobre-violeta shadow-sm transition-colors hover:bg-violeta-hondo disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
                 >
                   Cobrar
                 </button>

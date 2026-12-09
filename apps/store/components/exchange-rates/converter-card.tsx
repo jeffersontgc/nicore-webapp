@@ -133,7 +133,7 @@ const ConverterCard = ({ storeUuid, currencies, from, to }: Props) => {
         <div className="space-y-1.5">
           <label
             htmlFor="conv-amount"
-            className="block text-sm font-semibold text-texto"
+            className="block text-xs font-semibold text-texto"
           >
             Cuánto
           </label>
@@ -148,13 +148,13 @@ const ConverterCard = ({ storeUuid, currencies, from, to }: Props) => {
               // veinte caracteres por omisión como tamaño mínimo, y en un
               // teléfono de 375 px eso empujaba la tarjeta —y con ella la
               // página entera— veintiún píxeles de más hacia la derecha.
-              className="cifra h-12 w-0 min-w-0 flex-1 rounded-campo border border-borde bg-superficie px-3.5 text-right text-base text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+              className="cifra w-0 min-w-0 flex-1 text-right h-[38px] rounded-campo px-3 border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:h-11 max-sm:text-base pointer-coarse:h-11 pointer-coarse:text-base"
             />
             <select
               value={fromCode}
               onChange={(e) => setFromCode(e.target.value)}
               aria-label="Moneda de origen"
-              className="h-12 w-24 shrink-0 rounded-campo border border-borde bg-superficie-2 px-2 text-sm font-semibold text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+              className="w-24 shrink-0 px-2 font-semibold h-[38px] rounded-campo border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:h-11 max-sm:text-base pointer-coarse:h-11 pointer-coarse:text-base"
             >
               {options.map((currency) => (
                 <option key={currency.code} value={currency.code}>
@@ -166,7 +166,7 @@ const ConverterCard = ({ storeUuid, currencies, from, to }: Props) => {
         </div>
 
         {/* La línea con el botón en medio: dice que lo de arriba y lo de abajo
-            son los dos extremos de la misma operación. 48 px de lado porque se
+            son los dos extremos de la misma operación. 36 px de lado (44 al tacto) porque se
             pulsa con el pulgar en mitad de una conversión. */}
         <div className="flex items-center gap-3">
           <span aria-hidden="true" className="h-px flex-1 bg-borde" />
@@ -174,7 +174,7 @@ const ConverterCard = ({ storeUuid, currencies, from, to }: Props) => {
             type="button"
             onClick={swap}
             aria-label="Cambiar el sentido de la conversión"
-            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-campo border border-borde bg-superficie-2 text-tenue transition-colors hover:border-violeta hover:text-violeta-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
+            className="flex size-9 shrink-0 items-center justify-center rounded-campo border border-borde bg-superficie text-tenue shadow-sm transition-colors max-sm:size-11 pointer-coarse:size-11 hover:border-borde-3 hover:text-violeta-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
           >
             <ArrowLeftRight size={16} aria-hidden="true" />
           </button>
@@ -182,14 +182,14 @@ const ConverterCard = ({ storeUuid, currencies, from, to }: Props) => {
         </div>
 
         <div className="space-y-1.5">
-          <span className="block text-sm font-semibold text-texto">
+          <span className="block text-xs font-semibold text-texto">
             Queda en
           </span>
           <div className="flex gap-2">
             <output
               htmlFor="conv-amount"
               aria-live="polite"
-              className={`cifra flex h-12 w-0 min-w-0 flex-1 items-center justify-end rounded-campo border border-borde px-3.5 text-lg font-bold ${
+              className={`cifra flex h-[38px] w-0 min-w-0 flex-1 items-center justify-end rounded-campo border border-borde px-3 text-lg max-sm:h-11 font-bold ${
                 result
                   ? "bg-violeta-suave text-violeta-texto"
                   : "bg-superficie-2 text-tenue"
@@ -208,7 +208,7 @@ const ConverterCard = ({ storeUuid, currencies, from, to }: Props) => {
               value={toCode}
               onChange={(e) => setToCode(e.target.value)}
               aria-label="Moneda de destino"
-              className="h-12 w-24 shrink-0 rounded-campo border border-borde bg-superficie-2 px-2 text-sm font-semibold text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+              className="w-24 shrink-0 px-2 font-semibold h-[38px] rounded-campo border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:h-11 max-sm:text-base pointer-coarse:h-11 pointer-coarse:text-base"
             >
               {options.map((currency) => (
                 <option key={currency.code} value={currency.code}>
@@ -222,7 +222,7 @@ const ConverterCard = ({ storeUuid, currencies, from, to }: Props) => {
         <div className="space-y-1.5">
           <label
             htmlFor="conv-date"
-            className="block text-sm font-semibold text-texto"
+            className="block text-xs font-semibold text-texto"
           >
             Con la tasa de
           </label>
@@ -232,12 +232,12 @@ const ConverterCard = ({ storeUuid, currencies, from, to }: Props) => {
             value={date}
             max={today()}
             onChange={(e) => setDate(e.target.value)}
-            className="cifra h-11 w-full rounded-campo border border-borde bg-superficie px-3 text-sm text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+            className="cifra w-full h-[38px] rounded-campo px-3 border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:h-11 max-sm:text-base pointer-coarse:h-11 pointer-coarse:text-base"
           />
         </div>
 
         {failure ? (
-          <p role="alert" className="text-sm font-medium text-error">
+          <p role="alert" className="text-sm font-medium text-error-texto">
             {failure}
           </p>
         ) : null}
@@ -256,7 +256,7 @@ const ConverterCard = ({ storeUuid, currencies, from, to }: Props) => {
             {!applied.isExactDate ? (
               <>
                 {" "}
-                <b className="font-semibold text-aviso">
+                <b className="font-semibold text-aviso-texto">
                   No hay tasa de ese día
                 </b>
                 : se usó la del {formatDate(applied.effectiveDate)}.

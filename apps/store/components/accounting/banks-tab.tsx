@@ -26,6 +26,7 @@ import { Check, Landmark, Plus, Trash2 } from "lucide-react";
 
 import type { TabProps } from "@/components/accounting/tab-props";
 import Button from "@/components/ui/button";
+import { Chip } from "@/components/ui/chip-group";
 import EmptyState from "@/components/ui/empty-state";
 import ErrorNote from "@/components/ui/error-note";
 import Modal from "@/components/ui/modal";
@@ -244,7 +245,7 @@ const BanksTab = ({ storeUuid, from, to, reload }: TabProps) => {
         <p
           role="status"
           aria-live="polite"
-          className="rounded-tarjeta border border-exito/30 bg-exito/10 px-4 py-3 text-sm font-medium text-exito"
+          className="rounded-tarjeta border border-exito/30 bg-exito-suave px-4 py-3 text-sm font-medium text-exito-texto"
         >
           {toast}
         </p>
@@ -342,21 +343,14 @@ const BanksTab = ({ storeUuid, from, to, reload }: TabProps) => {
           description="Tecleados del estado de cuenta del banco. Marcá los que aparecen en el papel."
           aside={
             <div className="flex flex-wrap gap-1.5">
-              <button
-                type="button"
-                aria-pressed={pendingOnly}
+              <Chip
+                label="Solo sin marcar"
+                isActive={pendingOnly}
                 onClick={() => {
                   setPendingOnly((value) => !value);
                   setPage(1);
                 }}
-                className={`h-10 rounded-campo border px-3 text-xs font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
-                  pendingOnly
-                    ? "border-violeta bg-violeta-suave text-violeta-texto"
-                    : "border-borde bg-superficie-2 text-texto hover:border-violeta"
-                }`}
-              >
-                Solo sin marcar
-              </button>
+              />
               <Button
                 size="md"
                 variant="secondary"
@@ -388,20 +382,20 @@ const BanksTab = ({ storeUuid, from, to, reload }: TabProps) => {
               </span>
               <span className="text-tenue">
                 Entró{" "}
-                <b className="cifra font-semibold text-exito">
+                <b className="cifra font-semibold text-exito-texto">
                   <Money amount={movements.filteredIn} />
                 </b>
               </span>
               <span className="text-tenue">
                 Salió{" "}
-                <b className="cifra font-semibold text-error">
+                <b className="cifra font-semibold text-error-texto">
                   <Money amount={movements.filteredOut} />
                 </b>
               </span>
               {movements.pendingCount > 0 ? (
                 <span className="text-tenue">
                   Sin marcar{" "}
-                  <b className="cifra font-semibold text-aviso">
+                  <b className="cifra font-semibold text-aviso-texto">
                     {movements.pendingCount}
                   </b>
                 </span>
@@ -447,7 +441,7 @@ const BanksTab = ({ storeUuid, from, to, reload }: TabProps) => {
                         }
                         className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-campo border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
                           movement.reconciled
-                            ? "border-exito bg-exito/15 text-exito"
+                            ? "border-exito bg-exito-suave text-exito-texto"
                             : "border-borde bg-superficie-2 text-tenue hover:border-violeta"
                         }`}
                       >
@@ -471,7 +465,7 @@ const BanksTab = ({ storeUuid, from, to, reload }: TabProps) => {
                     <span className="flex shrink-0 items-center gap-3">
                       <b
                         className={`cifra text-sm font-semibold ${
-                          movement.signedAmount < 0 ? "text-error" : "text-exito"
+                          movement.signedAmount < 0 ? "text-error-texto" : "text-exito-texto"
                         }`}
                       >
                         {movement.signedAmount < 0 ? "−" : "+"}
@@ -496,7 +490,7 @@ const BanksTab = ({ storeUuid, from, to, reload }: TabProps) => {
                             false,
                           )
                         }
-                        className="flex h-9 w-9 items-center justify-center rounded-campo text-tenue transition-colors enabled:hover:bg-error/10 enabled:hover:text-error disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
+                        className="flex h-9 w-9 items-center justify-center rounded-campo text-tenue transition-colors enabled:hover:bg-error-suave enabled:hover:text-error-texto disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
                       >
                         <Trash2 size={15} aria-hidden="true" />
                       </button>
@@ -608,8 +602,8 @@ const BanksTab = ({ storeUuid, from, to, reload }: TabProps) => {
                     <b
                       className={`cifra shrink-0 text-sm font-semibold ${
                         Math.abs(rec.differenceAmount) < 0.005
-                          ? "text-exito"
-                          : "text-error"
+                          ? "text-exito-texto"
+                          : "text-error-texto"
                       }`}
                     >
                       {Math.abs(rec.differenceAmount) < 0.005
@@ -683,7 +677,7 @@ const BanksTab = ({ storeUuid, from, to, reload }: TabProps) => {
               <div className="space-y-1.5">
                 <label
                   htmlFor="fa-type"
-                  className="block text-sm font-semibold text-texto"
+                  className="block text-xs font-semibold text-texto"
                 >
                   Qué es
                 </label>
@@ -693,7 +687,7 @@ const BanksTab = ({ storeUuid, from, to, reload }: TabProps) => {
                   onChange={(e) =>
                     setAccountKind(e.target.value as FinancialAccountType)
                   }
-                  className="h-12 w-full rounded-campo border border-borde bg-superficie px-3 text-base text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                  className="w-full h-[38px] rounded-campo px-3 border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:h-11 max-sm:text-base pointer-coarse:h-11 pointer-coarse:text-base"
                 >
                   {(["BANK", "CASH", "OTHER"] as const).map((kind) => (
                     <option key={kind} value={kind}>
@@ -721,7 +715,7 @@ const BanksTab = ({ storeUuid, from, to, reload }: TabProps) => {
             <div className="space-y-1.5">
               <label
                 htmlFor="fa-account"
-                className="block text-sm font-semibold text-texto"
+                className="block text-xs font-semibold text-texto"
               >
                 Cuenta contable
               </label>
@@ -729,7 +723,7 @@ const BanksTab = ({ storeUuid, from, to, reload }: TabProps) => {
                 id="fa-account"
                 value={accountingUuid}
                 onChange={(e) => setAccountingUuid(e.target.value)}
-                className="h-12 w-full rounded-campo border border-borde bg-superficie px-3 text-base text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                className="w-full h-[38px] rounded-campo px-3 border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:h-11 max-sm:text-base pointer-coarse:h-11 pointer-coarse:text-base"
               >
                 <option value="">Sin enlazar</option>
                 {chart.map((account) => (
@@ -818,7 +812,7 @@ const BanksTab = ({ storeUuid, from, to, reload }: TabProps) => {
               <div className="space-y-1.5">
                 <label
                   htmlFor="bt-type"
-                  className="block text-sm font-semibold text-texto"
+                  className="block text-xs font-semibold text-texto"
                 >
                   Qué fue
                 </label>
@@ -828,7 +822,7 @@ const BanksTab = ({ storeUuid, from, to, reload }: TabProps) => {
                   onChange={(e) =>
                     setMovementType(e.target.value as BankMovementType)
                   }
-                  className="h-12 w-full rounded-campo border border-borde bg-superficie px-3 text-base text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                  className="w-full h-[38px] rounded-campo px-3 border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:h-11 max-sm:text-base pointer-coarse:h-11 pointer-coarse:text-base"
                 >
                   {(
                     Object.keys(BANK_MOVEMENT) as Array<BankMovementType>
@@ -960,6 +954,7 @@ const BanksTab = ({ storeUuid, from, to, reload }: TabProps) => {
 
           <div className="mt-4 space-y-4">
             <DateRangeField
+              size="form"
               label="El período del estado"
               from={statementFrom}
               to={statementTo}

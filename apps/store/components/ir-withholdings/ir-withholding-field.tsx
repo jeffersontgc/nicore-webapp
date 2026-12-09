@@ -27,7 +27,7 @@ interface IrWithholdingFieldProps {
 }
 
 const FIELD =
-  "h-11 w-full rounded-campo border border-borde bg-superficie-2 px-3 text-[15px] text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta";
+  "w-full h-[38px] rounded-campo px-3 border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:h-11 max-sm:text-base pointer-coarse:h-11 pointer-coarse:text-base";
 const LABEL =
   "mb-1.5 block text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase";
 
@@ -46,7 +46,7 @@ const IrWithholdingField = ({
 
   if (settings.error !== null) {
     return (
-      <p role="alert" className="text-[13px] text-aviso">
+      <p role="alert" className="text-[13px] text-aviso-texto">
         No se pudo consultar si la tienda retiene IR.{" "}
         <button
           type="button"
@@ -106,7 +106,7 @@ const IrWithholdingField = ({
           ) : null}
 
           {form.proposalError ? (
-            <p role="alert" className="text-sm font-medium text-error">
+            <p role="alert" className="text-sm font-medium text-error-texto">
               {form.proposalError}{" "}
               <button
                 type="button"
@@ -158,7 +158,7 @@ const IrWithholdingField = ({
           {suggestionMessage ? (
             <p
               role="note"
-              className="rounded-campo bg-aviso/12 px-3 py-2 text-[13px] font-medium text-aviso"
+              className="rounded-campo bg-aviso-suave px-3 py-2 text-[13px] font-medium text-aviso-texto"
             >
               {suggestionMessage}
             </p>

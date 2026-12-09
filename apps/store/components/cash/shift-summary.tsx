@@ -29,7 +29,7 @@ export const SummaryRow = ({
     <b
       className={`cifra whitespace-nowrap ${
         emphasis ? "text-lg font-bold text-texto" : "font-semibold"
-      } ${subtract ? "text-error" : "text-texto"}`}
+      } ${subtract ? "text-error-texto" : "text-texto"}`}
     >
       {subtract ? "− " : ""}
       <Money amount={value} />

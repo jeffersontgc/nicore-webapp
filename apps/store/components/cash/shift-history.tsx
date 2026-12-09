@@ -131,7 +131,7 @@ const ShiftHistory = ({ shifts }: Props) => {
             {difference !== 0 ? (
               <b
                 className={`cifra font-semibold ${
-                  difference < 0 ? "text-error" : "text-aviso"
+                  difference < 0 ? "text-error-texto" : "text-aviso-texto"
                 }`}
               >
                 {difference < 0 ? "− " : "+ "}
@@ -148,7 +148,7 @@ const ShiftHistory = ({ shifts }: Props) => {
       header: "",
       align: "right",
       render: (row) => (
-        <Button size="md" variant="ghost" href={`/cash/${row.uuid}`}>
+        <Button size="lg" variant="ghost" href={`/cash/${row.uuid}`}>
           Ver
         </Button>
       ),

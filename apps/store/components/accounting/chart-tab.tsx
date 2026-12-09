@@ -11,14 +11,16 @@ import {
   type ChartAccount,
   type NormalBalance,
 } from "@nicore/data";
-import { Building2, Plus, Search } from "lucide-react";
+import { Building2, Plus } from "lucide-react";
 
 import type { TabProps } from "@/components/accounting/tab-props";
 import Button from "@/components/ui/button";
+import { Chip } from "@/components/ui/chip-group";
 import EmptyState from "@/components/ui/empty-state";
 import ErrorNote from "@/components/ui/error-note";
 import Modal from "@/components/ui/modal";
 import Money from "@/components/ui/money";
+import SearchField from "@/components/ui/search-field";
 import Section from "@/components/ui/section";
 import StatusChip from "@/components/ui/status-chip";
 import TextField from "@/components/ui/text-field";
@@ -173,7 +175,7 @@ const ChartTab = ({ storeUuid, reload }: TabProps) => {
         <p
           role="status"
           aria-live="polite"
-          className="rounded-tarjeta border border-exito/30 bg-exito/10 px-4 py-3 text-sm font-medium text-exito"
+          className="rounded-tarjeta border border-exito/30 bg-exito-suave px-4 py-3 text-sm font-medium text-exito-texto"
         >
           {toast}
         </p>
@@ -195,34 +197,19 @@ const ChartTab = ({ storeUuid, reload }: TabProps) => {
         flush
       >
         <div className="grid gap-2.5 border-b border-borde p-3 lg:grid-cols-[minmax(0,1fr)_auto]">
-          <div className="relative min-w-0">
-            <Search
-              size={18}
-              aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-tenue"
-            />
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              autoComplete="off"
-              placeholder="Buscar por código o nombre…"
-              aria-label="Buscar cuentas"
-              className="h-12 w-full rounded-campo border border-borde bg-superficie-2 pr-3 pl-11 text-base text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-            />
-          </div>
-          <button
-            type="button"
-            aria-pressed={includeInactive}
+          <SearchField
+            label="Buscar cuentas"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            onClear={() => setSearch("")}
+            autoComplete="off"
+            placeholder="Buscar por código o nombre…"
+          />
+          <Chip
+            label="Ver las apagadas"
+            isActive={includeInactive}
             onClick={() => setIncludeInactive((value) => !value)}
-            className={`h-12 rounded-campo border px-4 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
-              includeInactive
-                ? "border-violeta bg-violeta-suave text-violeta-texto"
-                : "border-borde bg-superficie-2 text-texto hover:border-violeta"
-            }`}
-          >
-            Ver las apagadas
-          </button>
+          />
         </div>
 
         <div
@@ -290,7 +277,7 @@ const ChartTab = ({ storeUuid, reload }: TabProps) => {
                   <span className="flex shrink-0 items-center gap-3">
                     <b
                       className={`cifra text-sm font-semibold ${
-                        account.balance < 0 ? "text-error" : "text-texto"
+                        account.balance < 0 ? "text-error-texto" : "text-texto"
                       }`}
                     >
                       {account.balance === 0 ? (
@@ -349,7 +336,7 @@ const ChartTab = ({ storeUuid, reload }: TabProps) => {
                 onChange={(e) => moveMapping(mapping.mappingCode, e.target.value)}
                 disabled={isBusy}
                 aria-label={`Cuenta de ${mapping.mappingCode}`}
-                className="h-11 w-full rounded-campo border border-borde bg-superficie px-3 text-sm text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta disabled:opacity-50"
+                className="w-full disabled:opacity-50 h-[38px] rounded-campo px-3 border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:h-11 max-sm:text-base pointer-coarse:h-11 pointer-coarse:text-base"
               >
                 {movable.map((account) => (
                   <option key={account.uuid} value={account.uuid}>
@@ -419,7 +406,7 @@ const ChartTab = ({ storeUuid, reload }: TabProps) => {
               <div className="space-y-1.5">
                 <label
                   htmlFor="acc-type"
-                  className="block text-sm font-semibold text-texto"
+                  className="block text-xs font-semibold text-texto"
                 >
                   Grupo
                 </label>
@@ -438,7 +425,7 @@ const ChartTab = ({ storeUuid, reload }: TabProps) => {
                     );
                   }}
                   disabled={editing?.isSystem}
-                  className="h-12 w-full rounded-campo border border-borde bg-superficie px-3 text-base text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta disabled:opacity-50"
+                  className="w-full disabled:opacity-50 h-[38px] rounded-campo px-3 border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:h-11 max-sm:text-base pointer-coarse:h-11 pointer-coarse:text-base"
                 >
                   {(
                     ["ASSET", "LIABILITY", "EQUITY", "REVENUE", "EXPENSE"] as const
@@ -453,7 +440,7 @@ const ChartTab = ({ storeUuid, reload }: TabProps) => {
               <div className="space-y-1.5">
                 <label
                   htmlFor="acc-balance"
-                  className="block text-sm font-semibold text-texto"
+                  className="block text-xs font-semibold text-texto"
                 >
                   Lado natural
                 </label>
@@ -464,7 +451,7 @@ const ChartTab = ({ storeUuid, reload }: TabProps) => {
                     setNormalBalance(e.target.value as NormalBalance)
                   }
                   disabled={editing?.isSystem}
-                  className="h-12 w-full rounded-campo border border-borde bg-superficie px-3 text-base text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta disabled:opacity-50"
+                  className="w-full disabled:opacity-50 h-[38px] rounded-campo px-3 border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:h-11 max-sm:text-base pointer-coarse:h-11 pointer-coarse:text-base"
                 >
                   <option value="DEBIT">Deudora — el debe le suma</option>
                   <option value="CREDIT">Acreedora — el haber le suma</option>
@@ -475,7 +462,7 @@ const ChartTab = ({ storeUuid, reload }: TabProps) => {
             <div className="space-y-1.5">
               <label
                 htmlFor="acc-parent"
-                className="block text-sm font-semibold text-texto"
+                className="block text-xs font-semibold text-texto"
               >
                 Dentro de
               </label>
@@ -483,7 +470,7 @@ const ChartTab = ({ storeUuid, reload }: TabProps) => {
                 id="acc-parent"
                 value={parentUuid}
                 onChange={(e) => setParentUuid(e.target.value)}
-                className="h-12 w-full rounded-campo border border-borde bg-superficie px-3 text-base text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                className="w-full h-[38px] rounded-campo px-3 border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:h-11 max-sm:text-base pointer-coarse:h-11 pointer-coarse:text-base"
               >
                 <option value="">Sin cuenta madre</option>
                 {accounts

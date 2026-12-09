@@ -34,6 +34,7 @@ const ReportFilters = ({ value, onChange, branches }: Props) => {
 
       <div className="grid gap-3 sm:grid-cols-2">
         <DateRangeField
+          size="form"
           label="Período"
           from={value.from}
           to={value.to}

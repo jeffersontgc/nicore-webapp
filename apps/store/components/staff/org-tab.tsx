@@ -22,6 +22,7 @@ import Modal from "@/components/ui/modal";
 import Money from "@/components/ui/money";
 import Section from "@/components/ui/section";
 import StatusChip from "@/components/ui/status-chip";
+import Textarea from "@/components/ui/textarea";
 import TextField from "@/components/ui/text-field";
 
 const errorText = (error: unknown): string =>
@@ -169,7 +170,7 @@ const OrgTab = ({ storeUuid, reload }: TabProps) => {
         <p
           role="status"
           aria-live="polite"
-          className="rounded-tarjeta border border-exito/30 bg-exito/10 px-4 py-3 text-sm font-medium text-exito"
+          className="rounded-tarjeta border border-exito/30 bg-exito-suave px-4 py-3 text-sm font-medium text-exito-texto"
         >
           {toast}
         </p>
@@ -447,21 +448,13 @@ const OrgTab = ({ storeUuid, reload }: TabProps) => {
               }
             />
 
-            <div className="space-y-1.5">
-              <label
-                htmlFor="org-description"
-                className="block text-sm font-semibold text-texto"
-              >
-                Para qué es
-              </label>
-              <textarea
-                id="org-description"
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                rows={2}
-                className="w-full rounded-campo border border-borde bg-superficie px-3 py-2.5 text-base text-texto placeholder:text-tenue focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-              />
-            </div>
+            <Textarea
+              id="org-description"
+              label="Para qué es"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              rows={2}
+            />
 
             {kind === "position" ? (
               <div className="space-y-1.5">
@@ -475,7 +468,7 @@ const OrgTab = ({ storeUuid, reload }: TabProps) => {
                   id="org-department"
                   value={departmentUuid}
                   onChange={(e) => setDepartmentUuid(e.target.value)}
-                  className="h-12 w-full rounded-campo border border-borde bg-superficie px-3 text-base text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                  className="h-11 sm:h-[38px] w-full rounded-campo border border-borde bg-superficie px-3 text-base sm:text-[13px] text-texto focus:border-violeta focus:outline-none focus:ring-[3px] focus:ring-violeta-suave"
                 >
                   <option value="">Sin área</option>
                   {departments
@@ -495,10 +488,10 @@ const OrgTab = ({ storeUuid, reload }: TabProps) => {
                   type="button"
                   aria-pressed={isPaid}
                   onClick={() => setIsPaid((value) => !value)}
-                  className={`h-12 w-full rounded-campo border px-3.5 text-left text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
+                  className={`h-11 sm:h-9 w-full rounded-campo border px-3.5 text-left text-[13px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
                     isPaid
-                      ? "border-exito bg-exito/10 text-texto"
-                      : "border-aviso bg-aviso/10 text-texto"
+                      ? "border-exito bg-exito-suave text-texto"
+                      : "border-aviso bg-aviso-suave text-texto"
                   }`}
                 >
                   {isPaid
@@ -514,10 +507,10 @@ const OrgTab = ({ storeUuid, reload }: TabProps) => {
                   type="button"
                   aria-pressed={requiresApproval}
                   onClick={() => setRequiresApproval((value) => !value)}
-                  className={`h-12 w-full rounded-campo border px-3.5 text-left text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
+                  className={`h-11 sm:h-9 w-full rounded-campo border px-3.5 text-left text-[13px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
                     requiresApproval
                       ? "border-violeta bg-violeta-suave text-violeta-texto"
-                      : "border-borde bg-superficie text-tenue hover:border-violeta"
+                      : "border-borde bg-superficie text-tenue hover:border-borde-3"
                   }`}
                 >
                   {requiresApproval
@@ -531,10 +524,10 @@ const OrgTab = ({ storeUuid, reload }: TabProps) => {
               type="button"
               aria-pressed={isActive}
               onClick={() => setIsActive((value) => !value)}
-              className={`h-11 w-full rounded-campo border px-3.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
+              className={`h-11 sm:h-9 w-full rounded-campo border px-3.5 text-[13px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
                 isActive
                   ? "border-violeta bg-violeta-suave text-violeta-texto"
-                  : "border-borde bg-superficie text-tenue hover:border-violeta"
+                  : "border-borde bg-superficie text-tenue hover:border-borde-3"
               }`}
             >
               {isActive ? "Está activo" : "Está inactivo"}

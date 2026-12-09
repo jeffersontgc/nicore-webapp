@@ -128,7 +128,7 @@ const RateForm = ({
           <div className="space-y-1.5">
             <label
               htmlFor="rate-from"
-              className="block text-sm font-semibold text-texto"
+              className="block text-xs font-semibold text-texto"
             >
               De
             </label>
@@ -136,7 +136,7 @@ const RateForm = ({
               id="rate-from"
               value={fromCode}
               onChange={(e) => setFromCode(e.target.value)}
-              className="h-12 w-full rounded-campo border border-borde bg-superficie px-3 text-base text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+              className="w-full h-[38px] rounded-campo px-3 border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:h-11 max-sm:text-base pointer-coarse:h-11 pointer-coarse:text-base"
             >
               {options.map((currency) => (
                 <option key={currency.code} value={currency.code}>
@@ -149,7 +149,7 @@ const RateForm = ({
           <div className="space-y-1.5">
             <label
               htmlFor="rate-to"
-              className="block text-sm font-semibold text-texto"
+              className="block text-xs font-semibold text-texto"
             >
               A
             </label>
@@ -157,7 +157,7 @@ const RateForm = ({
               id="rate-to"
               value={toCode}
               onChange={(e) => setToCode(e.target.value)}
-              className="h-12 w-full rounded-campo border border-borde bg-superficie px-3 text-base text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+              className="w-full h-[38px] rounded-campo px-3 border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:h-11 max-sm:text-base pointer-coarse:h-11 pointer-coarse:text-base"
             >
               {options.map((currency) => (
                 <option key={currency.code} value={currency.code}>
@@ -169,7 +169,7 @@ const RateForm = ({
         </div>
 
         {samePair ? (
-          <p className="text-sm font-medium text-error">
+          <p className="text-sm font-medium text-error-texto">
             Las dos monedas son la misma. Elegí un par distinto.
           </p>
         ) : null}
@@ -193,7 +193,7 @@ const RateForm = ({
         {/* La advertencia va debajo del campo, junto a lo que la provoca, y no
             en un cartel al principio del formulario. */}
         {jump !== null && jump > 3 ? (
-          <p className="rounded-campo border border-aviso/40 bg-aviso/10 px-3 py-2.5 text-sm text-aviso">
+          <p className="rounded-campo border border-aviso/40 bg-aviso-suave px-3 py-2.5 text-sm text-aviso-texto">
             Se aparta un{" "}
             <b className="cifra font-semibold">{jump.toFixed(1)} %</b> de la
             vigente, que es{" "}
@@ -217,7 +217,7 @@ const RateForm = ({
           <div className="space-y-1.5">
             <label
               htmlFor="rate-source"
-              className="block text-sm font-semibold text-texto"
+              className="block text-xs font-semibold text-texto"
             >
               De dónde sale
             </label>
@@ -225,7 +225,7 @@ const RateForm = ({
               id="rate-source"
               value={source}
               onChange={(e) => setSource(e.target.value as RateSource)}
-              className="h-12 w-full rounded-campo border border-borde bg-superficie px-3 text-base text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+              className="w-full h-[38px] rounded-campo px-3 border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:h-11 max-sm:text-base pointer-coarse:h-11 pointer-coarse:text-base"
             >
               {SOURCES.map((item) => (
                 <option key={item} value={item}>
@@ -286,7 +286,7 @@ const RateForm = ({
         <div className="space-y-1.5">
           <label
             htmlFor="rate-notes"
-            className="block text-sm font-semibold text-texto"
+            className="block text-xs font-semibold text-texto"
           >
             Nota
           </label>
@@ -297,7 +297,7 @@ const RateForm = ({
             rows={2}
             maxLength={500}
             placeholder="Por qué esta tasa es distinta, si lo es."
-            className="w-full rounded-campo border border-borde bg-superficie px-3.5 py-2.5 text-base text-texto placeholder:text-tenue/70 focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+            className="w-full py-2.5 rounded-campo px-3 border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:text-base pointer-coarse:text-base resize-y"
           />
           <p className="text-sm text-tenue">
             Se puede buscar por la nota en el histórico.

@@ -41,7 +41,9 @@ import Modal from "@/components/ui/modal";
 import Money from "@/components/ui/money";
 import Section from "@/components/ui/section";
 import StatCard from "@/components/ui/stat-card";
+import StatGrid from "@/components/ui/stat-grid";
 import StatusChip from "@/components/ui/status-chip";
+import Textarea from "@/components/ui/textarea";
 import TextField from "@/components/ui/text-field";
 import { useStoreToday } from "@/hooks/use-store-today";
 import {
@@ -120,7 +122,9 @@ const ProfileView = ({ employeeUuid }: { employeeUuid: string }) => {
   // Cambio de situación.
   const [newStatus, setNewStatus] = React.useState<StaffStatus>("ACTIVE");
   const [reason, setReason] = React.useState<string>("");
-  const [effectiveDate, setEffectiveDate] = React.useState<string>(() => today());
+  const [effectiveDate, setEffectiveDate] = React.useState<string>(() =>
+    today(),
+  );
 
   // Contrato.
   const [contractType, setContractType] =
@@ -134,7 +138,9 @@ const ProfileView = ({ employeeUuid }: { employeeUuid: string }) => {
   const [compensationType, setCompensationType] =
     React.useState<StaffCompensationType>("BASE_SALARY");
   const [amount, setAmount] = React.useState<string>("");
-  const [effectiveFrom, setEffectiveFrom] = React.useState<string>(() => today());
+  const [effectiveFrom, setEffectiveFrom] = React.useState<string>(() =>
+    today(),
+  );
 
   // Papel.
   const [documentType, setDocumentType] =
@@ -270,7 +276,7 @@ const ProfileView = ({ employeeUuid }: { employeeUuid: string }) => {
 
             <div className="min-w-0 space-y-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-2xl font-bold tracking-tight text-texto">
+                <h1 className="text-[23px] leading-tight font-[660] tracking-[-0.028em] text-texto">
                   {person.fullName}
                 </h1>
                 <StatusChip
@@ -306,15 +312,16 @@ const ProfileView = ({ employeeUuid }: { employeeUuid: string }) => {
                 variant={person.isClockedIn ? "secondary" : "primary"}
                 onClick={() => {
                   setIsBusy(true);
-                  void (person.isClockedIn
-                    ? staffCheckOut({ storeUuid, employeeUuid })
-                    : staffCheckIn({
-                        storeUuid,
-                        employeeUuid,
-                        ...(branches.length === 1 && {
-                          branchUuid: branches[0].uuid,
-                        }),
-                      })
+                  void (
+                    person.isClockedIn
+                      ? staffCheckOut({ storeUuid, employeeUuid })
+                      : staffCheckIn({
+                          storeUuid,
+                          employeeUuid,
+                          ...(branches.length === 1 && {
+                            branchUuid: branches[0].uuid,
+                          }),
+                        })
                   )
                     .then((result) => {
                       notify(result.message);
@@ -362,7 +369,7 @@ const ProfileView = ({ employeeUuid }: { employeeUuid: string }) => {
         <p
           role="status"
           aria-live="polite"
-          className="rounded-tarjeta border border-exito/30 bg-exito/10 px-4 py-3 text-sm font-medium text-exito"
+          className="rounded-tarjeta border border-exito/30 bg-exito-suave px-4 py-3 text-sm font-medium text-exito-texto"
         >
           {toast}
         </p>
@@ -373,10 +380,10 @@ const ProfileView = ({ employeeUuid }: { employeeUuid: string }) => {
       {/* ─── Lo que falta ──────────────────────────────────────────────────── */}
 
       {currentContract === undefined && person.status === "ACTIVE" ? (
-        <p className="flex flex-wrap items-center justify-between gap-3 rounded-tarjeta border border-aviso/40 bg-aviso/10 px-4 py-3 text-sm text-texto">
+        <p className="flex flex-wrap items-center justify-between gap-3 rounded-tarjeta border border-aviso/40 bg-aviso-suave px-4 py-3 text-sm text-texto">
           <span>
-            <b className="font-semibold">Trabaja sin contrato vigente.</b> No hay
-            papel que diga en qué condiciones ni por cuánto.
+            <b className="font-semibold">Trabaja sin contrato vigente.</b> No
+            hay papel que diga en qué condiciones ni por cuánto.
           </span>
           <Button
             size="md"
@@ -397,7 +404,7 @@ const ProfileView = ({ employeeUuid }: { employeeUuid: string }) => {
 
       {contractHint &&
       (contractHint.tone === "error" || contractHint.tone === "aviso") ? (
-        <p className="rounded-tarjeta border border-aviso/40 bg-aviso/10 px-4 py-3 text-sm text-texto">
+        <p className="rounded-tarjeta border border-aviso/40 bg-aviso-suave px-4 py-3 text-sm text-texto">
           <b className="font-semibold">El contrato {contractHint.label}.</b>{" "}
           Renovalo antes de la fecha o se termina solo.
         </p>
@@ -422,52 +429,56 @@ const ProfileView = ({ employeeUuid }: { employeeUuid: string }) => {
       </div>
 
       <div
-        className={`grid gap-3 sm:grid-cols-2 lg:grid-cols-4 ${
-          isLoading ? "opacity-60 transition-opacity" : ""
-        }`}
+        className={isLoading ? "opacity-60 transition-opacity" : ""}
         aria-busy={isLoading}
       >
-        <StatCard
-          label="Horas trabajadas"
-          value={formatDuration(person.workedMinutes)}
-          hint={
-            person.overtimeMinutes > 0
-              ? `${formatDuration(person.overtimeMinutes)} de extra`
-              : "sin horas extra"
-          }
-          icon={CalendarClock}
-        />
-        <StatCard
-          label="Cómo llegó"
-          value={
-            person.lateCount === 0 && person.absentCount === 0
-              ? "Sin novedades"
-              : `${person.lateCount} tarde`
-          }
-          tone={
-            person.absentCount > 0
-              ? "danger"
-              : person.lateCount > 0
-                ? "warning"
-                : "success"
-          }
-          hint={
-            person.absentCount > 0
-              ? `${person.absentCount} días sin venir`
-              : "vino todos los días"
-          }
-        />
-        <StatCard
-          label="Vendió"
-          value={<Money amount={profile.salesTotal} compact />}
-          hint={`${profile.salesCount} ventas en el rango`}
-        />
-        <StatCard
-          label="Comisión sin pagar"
-          value={<Money amount={profile.commissionOwed} compact />}
-          tone={profile.commissionOwed > 0 ? "warning" : "neutral"}
-          hint={person.commissionPlanName ?? "sin plan de comisión"}
-        />
+        <StatGrid columns={4}>
+          <StatCard
+            bare
+            label="Horas trabajadas"
+            value={formatDuration(person.workedMinutes)}
+            hint={
+              person.overtimeMinutes > 0
+                ? `${formatDuration(person.overtimeMinutes)} de extra`
+                : "sin horas extra"
+            }
+            icon={CalendarClock}
+          />
+          <StatCard
+            bare
+            label="Cómo llegó"
+            value={
+              person.lateCount === 0 && person.absentCount === 0
+                ? "Sin novedades"
+                : `${person.lateCount} tarde`
+            }
+            tone={
+              person.absentCount > 0
+                ? "danger"
+                : person.lateCount > 0
+                  ? "warning"
+                  : "success"
+            }
+            hint={
+              person.absentCount > 0
+                ? `${person.absentCount} días sin venir`
+                : "vino todos los días"
+            }
+          />
+          <StatCard
+            bare
+            label="Vendió"
+            value={<Money amount={profile.salesTotal} compact />}
+            hint={`${profile.salesCount} ventas en el rango`}
+          />
+          <StatCard
+            bare
+            label="Comisión sin pagar"
+            value={<Money amount={profile.commissionOwed} compact />}
+            tone={profile.commissionOwed > 0 ? "warning" : "neutral"}
+            hint={person.commissionPlanName ?? "sin plan de comisión"}
+          />
+        </StatGrid>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
@@ -786,7 +797,7 @@ const ProfileView = ({ employeeUuid }: { employeeUuid: string }) => {
                 <b className="cifra shrink-0 text-sm font-semibold text-texto">
                   {formatDuration(day.workedMinutes)}
                   {day.overtimeMinutes > 0 ? (
-                    <span className="font-normal text-info">
+                    <span className="font-normal text-info-texto">
                       {" "}
                       +{formatDuration(day.overtimeMinutes)}
                     </span>
@@ -829,8 +840,7 @@ const ProfileView = ({ employeeUuid }: { employeeUuid: string }) => {
                       {leave.startDate === leave.endDate
                         ? formatDate(leave.startDate)
                         : `${formatDate(leave.startDate)} – ${formatDate(leave.endDate)}`}{" "}
-                      · {leave.dayCount}{" "}
-                      {leave.dayCount === 1 ? "día" : "días"}
+                      · {leave.dayCount} {leave.dayCount === 1 ? "día" : "días"}
                     </p>
                   </div>
                   <StatusChip
@@ -892,10 +902,7 @@ const ProfileView = ({ employeeUuid }: { employeeUuid: string }) => {
                           {document.name}
                         </Link>
                         {state ? (
-                          <StatusChip
-                            tone={state.tone}
-                            label={state.label}
-                          />
+                          <StatusChip tone={state.tone} label={state.label} />
                         ) : null}
                       </p>
                       <p className="truncate text-xs text-tenue">
@@ -1075,7 +1082,7 @@ const ProfileView = ({ employeeUuid }: { employeeUuid: string }) => {
                 id="status-next"
                 value={newStatus}
                 onChange={(e) => setNewStatus(e.target.value as StaffStatus)}
-                className="h-12 w-full rounded-campo border border-borde bg-superficie px-3 text-base text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                className="h-11 sm:h-[38px] w-full rounded-campo border border-borde bg-superficie px-3 text-base sm:text-[13px] text-texto focus:border-violeta focus:outline-none focus:ring-[3px] focus:ring-violeta-suave"
               >
                 {Object.entries(STAFF_STATUS).map(([key, item]) => (
                   <option key={key} value={key}>
@@ -1089,7 +1096,7 @@ const ProfileView = ({ employeeUuid }: { employeeUuid: string }) => {
             </div>
 
             {newStatus === "TERMINATED" ? (
-              <p className="rounded-campo bg-error/10 px-3 py-2.5 text-sm text-texto">
+              <p className="rounded-campo bg-error-suave px-3 py-2.5 text-sm text-texto">
                 <b className="font-semibold">
                   Se le quita el acceso al sistema.
                 </b>{" "}
@@ -1112,29 +1119,19 @@ const ProfileView = ({ employeeUuid }: { employeeUuid: string }) => {
                 type="date"
                 value={effectiveDate}
                 onChange={(e) => setEffectiveDate(e.target.value)}
-                className="cifra h-12 w-full rounded-campo border border-borde bg-superficie px-3 text-base text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                className="cifra h-11 sm:h-[38px] w-full rounded-campo border border-borde bg-superficie px-3 text-base sm:text-[13px] text-texto focus:border-violeta focus:outline-none focus:ring-[3px] focus:ring-violeta-suave"
               />
             </div>
 
-            <div className="space-y-1.5">
-              <label
-                htmlFor="status-reason"
-                className="block text-sm font-semibold text-texto"
-              >
-                Por qué
-              </label>
-              <textarea
-                id="status-reason"
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
-                rows={3}
-                placeholder="Renunció para irse a estudiar"
-                className="w-full rounded-campo border border-borde bg-superficie px-3 py-2.5 text-base text-texto placeholder:text-tenue focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-              />
-              <p className="text-xs text-tenue">
-                Queda en el historial con quién lo cambió y cuándo.
-              </p>
-            </div>
+            <Textarea
+              id="status-reason"
+              label="Por qué"
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              rows={3}
+              placeholder="Renunció para irse a estudiar"
+              helper="Queda en el historial con quién lo cambió y cuándo."
+            />
           </div>
         </Modal>
       ) : null}
@@ -1201,7 +1198,7 @@ const ProfileView = ({ employeeUuid }: { employeeUuid: string }) => {
                 onChange={(e) =>
                   setContractType(e.target.value as StaffContractType)
                 }
-                className="h-12 w-full rounded-campo border border-borde bg-superficie px-3 text-base text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                className="h-11 sm:h-[38px] w-full rounded-campo border border-borde bg-superficie px-3 text-base sm:text-[13px] text-texto focus:border-violeta focus:outline-none focus:ring-[3px] focus:ring-violeta-suave"
               >
                 {Object.entries(CONTRACT_TYPE).map(([key, item]) => (
                   <option key={key} value={key}>
@@ -1227,7 +1224,7 @@ const ProfileView = ({ employeeUuid }: { employeeUuid: string }) => {
                   type="date"
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
-                  className="cifra h-12 w-full rounded-campo border border-borde bg-superficie px-3 text-base text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                  className="cifra h-11 sm:h-[38px] w-full rounded-campo border border-borde bg-superficie px-3 text-base sm:text-[13px] text-texto focus:border-violeta focus:outline-none focus:ring-[3px] focus:ring-violeta-suave"
                 />
               </div>
               <div className="space-y-1.5">
@@ -1243,14 +1240,16 @@ const ProfileView = ({ employeeUuid }: { employeeUuid: string }) => {
                   value={endDate}
                   min={startDate}
                   onChange={(e) => setEndDate(e.target.value)}
-                  className="cifra h-12 w-full rounded-campo border border-borde bg-superficie px-3 text-base text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                  className="cifra h-11 sm:h-[38px] w-full rounded-campo border border-borde bg-superficie px-3 text-base sm:text-[13px] text-texto focus:border-violeta focus:outline-none focus:ring-[3px] focus:ring-violeta-suave"
                 />
                 {CONTRACT_TYPE[contractType].hasEnd ? (
                   <p className="text-xs text-tenue">
                     Este tipo de contrato la necesita.
                   </p>
                 ) : (
-                  <p className="text-xs text-tenue">Dejala vacía si no vence.</p>
+                  <p className="text-xs text-tenue">
+                    Dejala vacía si no vence.
+                  </p>
                 )}
               </div>
             </div>
@@ -1340,7 +1339,7 @@ const ProfileView = ({ employeeUuid }: { employeeUuid: string }) => {
                 onChange={(e) =>
                   setCompensationType(e.target.value as StaffCompensationType)
                 }
-                className="h-12 w-full rounded-campo border border-borde bg-superficie px-3 text-base text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                className="h-11 sm:h-[38px] w-full rounded-campo border border-borde bg-superficie px-3 text-base sm:text-[13px] text-texto focus:border-violeta focus:outline-none focus:ring-[3px] focus:ring-violeta-suave"
               >
                 {Object.entries(COMPENSATION_TYPE).map(([key, item]) => (
                   <option key={key} value={key}>
@@ -1374,7 +1373,7 @@ const ProfileView = ({ employeeUuid }: { employeeUuid: string }) => {
                 type="date"
                 value={effectiveFrom}
                 onChange={(e) => setEffectiveFrom(e.target.value)}
-                className="cifra h-12 w-full rounded-campo border border-borde bg-superficie px-3 text-base text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                className="cifra h-11 sm:h-[38px] w-full rounded-campo border border-borde bg-superficie px-3 text-base sm:text-[13px] text-texto focus:border-violeta focus:outline-none focus:ring-[3px] focus:ring-violeta-suave"
               />
               <p className="text-xs text-tenue">
                 El monto anterior del mismo concepto se cierra el día antes: así
@@ -1442,7 +1441,7 @@ const ProfileView = ({ employeeUuid }: { employeeUuid: string }) => {
                 onChange={(e) =>
                   setDocumentType(e.target.value as StaffDocumentType)
                 }
-                className="h-12 w-full rounded-campo border border-borde bg-superficie px-3 text-base text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                className="h-11 sm:h-[38px] w-full rounded-campo border border-borde bg-superficie px-3 text-base sm:text-[13px] text-texto focus:border-violeta focus:outline-none focus:ring-[3px] focus:ring-violeta-suave"
               >
                 {Object.entries(DOCUMENT_TYPE).map(([key, label]) => (
                   <option key={key} value={key}>
@@ -1481,7 +1480,7 @@ const ProfileView = ({ employeeUuid }: { employeeUuid: string }) => {
                 type="date"
                 value={expiresAt}
                 onChange={(e) => setExpiresAt(e.target.value)}
-                className="cifra h-12 w-full rounded-campo border border-borde bg-superficie px-3 text-base text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                className="cifra h-11 sm:h-[38px] w-full rounded-campo border border-borde bg-superficie px-3 text-base sm:text-[13px] text-texto focus:border-violeta focus:outline-none focus:ring-[3px] focus:ring-violeta-suave"
               />
               <p className="text-xs text-tenue">
                 Opcional. Si la ponés, la ficha avisa treinta días antes.

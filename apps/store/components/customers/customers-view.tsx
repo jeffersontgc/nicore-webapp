@@ -9,17 +9,22 @@ import {
   type CustomerStatus,
   type CustomerType,
 } from "@nicore/data";
-import { Plus, Search, UsersRound } from "lucide-react";
+import { Plus, UsersRound } from "lucide-react";
 
 import CustomerForm from "@/components/customers/customer-form";
 import { useShell } from "@/components/layout/shell-provider";
 import Button from "@/components/ui/button";
+import ChipGroup from "@/components/ui/chip-group";
 import EmptyState from "@/components/ui/empty-state";
 import ErrorNote from "@/components/ui/error-note";
 import Money from "@/components/ui/money";
+import PageHeader from "@/components/ui/page-header";
 import Pagination from "@/components/ui/pagination";
+import SearchField from "@/components/ui/search-field";
 import Section from "@/components/ui/section";
+import Select from "@/components/ui/select";
 import StatCard from "@/components/ui/stat-card";
+import StatGrid from "@/components/ui/stat-grid";
 import StatusChip from "@/components/ui/status-chip";
 import Table, { type Column } from "@/components/ui/table";
 import useDebounce from "@/hooks/useDebounce";
@@ -41,6 +46,15 @@ const FILTERS: Array<{ id: Filter; label: string }> = [
   { id: "all", label: "Todos" },
   { id: "credit", label: "Con fiado" },
   { id: "debt", label: "Deben" },
+];
+
+const STATUS_OPTIONS = (Object.keys(CUSTOMER_STATUS) as CustomerStatus[]).map(
+  (item) => ({ value: item, label: CUSTOMER_STATUS[item].label }),
+);
+
+const TYPE_OPTIONS = [
+  { value: "PERSON", label: "Solo personas" },
+  { value: "BUSINESS", label: "Solo negocios" },
 ];
 
 /**
@@ -264,7 +278,7 @@ const CustomersView = () => {
               <Money amount={row.balance} />
             </b>
             {row.overdue > 0 ? (
-              <span className="cifra text-[11px] font-semibold text-error">
+              <span className="cifra text-[11px] font-semibold text-error-texto">
                 <Money amount={row.overdue} /> vencido
               </span>
             ) : row.oldestDebtDays !== null ? (
@@ -287,7 +301,7 @@ const CustomersView = () => {
         row.creditEnabled ? (
           <b
             className={`cifra font-semibold whitespace-nowrap ${
-              row.available < 0 ? "text-error" : "text-texto"
+              row.available < 0 ? "text-error-texto" : "text-texto"
             }`}
           >
             <Money amount={row.available} />
@@ -310,62 +324,61 @@ const CustomersView = () => {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight text-texto">
-            Clientes
-          </h1>
-          <p className="text-sm text-tenue">
-            Quiénes son, cuánto deben y cuánto crédito les queda.
-          </p>
-        </div>
+      <PageHeader
+        title="Clientes"
+        description="Quiénes son, cuánto deben y cuánto crédito les queda."
+        actions={
+          <>
+            <Button size="md" variant="secondary" href="/store-credit">
+              Salir a cobrar
+            </Button>
+            <Button
+              size="md"
+              onClick={() => {
+                setFormError(null);
+                setIsFormOpen(true);
+              }}
+            >
+              <Plus size={16} aria-hidden="true" />
+              Nuevo cliente
+            </Button>
+          </>
+        }
+      />
 
-        <div className="flex flex-wrap gap-2">
-          <Button size="md" variant="secondary" href="/store-credit">
-            Salir a cobrar
-          </Button>
-          <Button
-            size="md"
-            onClick={() => {
-              setFormError(null);
-              setIsFormOpen(true);
-            }}
-          >
-            <Plus size={16} aria-hidden="true" />
-            Nuevo cliente
-          </Button>
-        </div>
-      </header>
-
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <StatGrid>
         <StatCard
+          bare
           label="Me deben"
           value={<Money amount={totals.owed} compact />}
           hint={`${totals.withDebt} ${totals.withDebt === 1 ? "cliente" : "clientes"} con saldo`}
         />
         <StatCard
+          bare
           label="Vencido"
           value={<Money amount={totals.overdue} compact />}
           tone={totals.overdue > 0 ? "danger" : "success"}
           hint={totals.overdue > 0 ? "Cobralo primero" : "Todo al día"}
         />
         <StatCard
+          bare
           label="Clientes activos"
           value={totals.active}
           hint={`${totals.total} en total con estos filtros`}
         />
         <StatCard
+          bare
           label="Con fiado abierto"
           value={totals.withCredit}
           hint="A estos se les puede fiar"
         />
-      </div>
+      </StatGrid>
 
       {toast ? (
         <p
           role="status"
           aria-live="polite"
-          className="rounded-tarjeta border border-exito/30 bg-exito/10 px-4 py-3 text-sm font-medium text-exito"
+          className="rounded-tarjeta border border-exito/30 bg-exito-suave px-4 py-3 text-sm font-medium text-exito-texto"
         >
           {toast}
         </p>
@@ -378,82 +391,56 @@ const CustomersView = () => {
         description="Los que deben van arriba, y entre ellos primero el que lleva más tiempo debiendo."
         flush
       >
-        <div className="grid gap-2.5 border-b border-borde p-3 lg:grid-cols-[minmax(0,1fr)_auto_170px_150px]">
-          <div className="relative min-w-0">
-            <Search
-              size={18}
-              aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-tenue"
-            />
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
-              autoComplete="off"
-              placeholder="Buscar por nombre, cédula o teléfono…"
-              aria-label="Buscar clientes"
-              className="h-12 w-full rounded-campo border border-borde bg-superficie-2 pr-3 pl-11 text-base text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-            />
-          </div>
+        <div className="grid gap-2.5 border-b border-borde-2 p-3 lg:grid-cols-[minmax(0,1fr)_auto_170px_170px] lg:items-end">
+          <SearchField
+            label="Buscar clientes"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+            onClear={() => {
+              setSearch("");
+              setPage(1);
+            }}
+            placeholder="Buscar por nombre, cédula o teléfono…"
+          />
 
-          <div
-            role="group"
-            aria-label="Filtrar por fiado"
-            className="flex gap-1.5"
-          >
-            {FILTERS.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                aria-pressed={filter === item.id}
-                onClick={() => {
-                  setFilter(item.id);
-                  setPage(1);
-                }}
-                className={`h-12 flex-1 rounded-campo border px-3.5 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta lg:flex-none ${
-                  filter === item.id
-                    ? "border-violeta bg-violeta-suave text-violeta-texto"
-                    : "border-borde bg-superficie-2 text-texto hover:border-violeta"
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
+          <ChipGroup
+            ariaLabel="Filtrar por fiado"
+            items={FILTERS}
+            value={filter}
+            onChange={(id) => {
+              setFilter(id as Filter);
+              setPage(1);
+            }}
+          />
 
-          <select
+          <Select
+            label="Estado del cliente"
+            hideLabel
+            fieldSize="sm"
             value={status}
-            onChange={(e) => {
-              setStatus(e.target.value as CustomerStatus | "");
+            onChange={(next) => {
+              setStatus(next as CustomerStatus | "");
               setPage(1);
             }}
-            aria-label="Estado del cliente"
-            className="h-12 w-full rounded-campo border border-borde bg-superficie-2 px-3.5 text-[15px] text-texto focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-          >
-            <option value="">Cualquier estado</option>
-            {(Object.keys(CUSTOMER_STATUS) as CustomerStatus[]).map((item) => (
-              <option key={item} value={item}>
-                {CUSTOMER_STATUS[item].label}
-              </option>
-            ))}
-          </select>
+            placeholder="Cualquier estado"
+            options={STATUS_OPTIONS}
+          />
 
-          <select
+          <Select
+            label="Tipo de cliente"
+            hideLabel
+            fieldSize="sm"
             value={type}
-            onChange={(e) => {
-              setType(e.target.value as CustomerType | "");
+            onChange={(next) => {
+              setType(next as CustomerType | "");
               setPage(1);
             }}
-            aria-label="Tipo de cliente"
-            className="h-12 w-full rounded-campo border border-borde bg-superficie-2 px-3.5 text-[15px] text-texto focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-          >
-            <option value="">Personas y negocios</option>
-            <option value="PERSON">Solo personas</option>
-            <option value="BUSINESS">Solo negocios</option>
-          </select>
+            placeholder="Personas y negocios"
+            options={TYPE_OPTIONS}
+          />
         </div>
 
         <div

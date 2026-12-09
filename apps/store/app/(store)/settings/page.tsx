@@ -12,6 +12,8 @@ import {
   Wallet,
 } from "lucide-react";
 
+import PageHeader from "@/components/ui/page-header";
+
 export const metadata: Metadata = { title: "Configuración · Nicore" };
 
 interface Section {
@@ -98,14 +100,10 @@ const SECTIONS: Section[] = [
 const ConfigPage = () => {
   return (
     <div className="space-y-6">
-      <header className="space-y-1">
-        <h1 className="text-2xl font-bold tracking-tight text-texto">
-          Configuración
-        </h1>
-        <p className="text-[15px] text-tenue">
-          Tienda, sucursales, cajas y quién tiene acceso.
-        </p>
-      </header>
+      <PageHeader
+        title="Configuración"
+        description="Tienda, sucursales, cajas y quién tiene acceso."
+      />
 
       {/* `items-stretch` en la rejilla y `h-full` en el enlace: sin los dos, la
           tarjeta se ajusta a su texto y las de una línea quedan más bajas que
@@ -115,16 +113,16 @@ const ConfigPage = () => {
           <li key={label}>
             <Link
               href={href}
-              className="flex h-full gap-3 rounded-tarjeta border border-borde bg-superficie p-4 transition-colors hover:border-violeta/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
+              className="flex h-full gap-3 rounded-tarjeta border border-borde bg-superficie p-4 shadow-sm transition-colors hover:border-borde-3 hover:bg-superficie-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
             >
-              <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-campo bg-superficie-2 text-tenue">
+              <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-campo bg-superficie-3 text-tenue">
                 <Icon size={19} />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-[15px] font-semibold text-texto">
+                <span className="block text-[13.5px] font-[640] tracking-[-0.014em] text-texto">
                   {label}
                 </span>
-                <span className="mt-0.5 block text-sm text-tenue">
+                <span className="mt-0.5 block text-[13px] text-tenue">
                   {detail}
                 </span>
               </span>

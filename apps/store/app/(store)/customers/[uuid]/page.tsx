@@ -18,7 +18,7 @@ const CustomerDetailPage = async ({ params }: Props) => {
     <div className="space-y-5">
       <Link
         href="/customers"
-        className="inline-flex items-center gap-1 text-xs font-semibold text-tenue transition-colors hover:text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
+        className="inline-flex min-h-9 items-center gap-1 text-xs font-semibold text-tenue max-sm:min-h-11 transition-colors hover:text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
       >
         <ArrowLeft size={13} aria-hidden="true" />
         Clientes

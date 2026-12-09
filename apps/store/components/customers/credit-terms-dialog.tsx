@@ -5,6 +5,7 @@ import type { CustomerProfile } from "@nicore/data";
 
 import Button from "@/components/ui/button";
 import Modal from "@/components/ui/modal";
+import TextField from "@/components/ui/text-field";
 import Money from "@/components/ui/money";
 import { toNumber } from "@/lib/customer-labels";
 
@@ -20,11 +21,6 @@ interface Props {
   isBusy: boolean;
   error: string | null;
 }
-
-const FIELD =
-  "h-12 w-full rounded-campo border border-borde bg-superficie-2 px-3.5 text-base text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta";
-const LABEL =
-  "mb-1.5 block text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase";
 
 /**
  * A quién se le fía y hasta cuánto.
@@ -82,14 +78,14 @@ const CreditTermsDialog = ({
         {error ? (
           <p
             role="alert"
-            className="rounded-campo border border-error/30 bg-error/10 px-3.5 py-2.5 text-sm font-medium text-error"
+            className="rounded-campo border border-error/30 bg-error-suave px-3.5 py-2.5 text-sm font-medium text-error-texto"
           >
             {error}
           </p>
         ) : null}
 
         {!customer.storeAllowsCredit ? (
-          <p className="rounded-campo border border-aviso/30 bg-aviso/10 px-3.5 py-2.5 text-[13px] font-medium text-aviso">
+          <p className="rounded-campo border border-aviso/30 bg-aviso-suave px-3.5 py-2.5 text-[13px] font-medium text-aviso-texto">
             Esta tienda tiene el fiado apagado en su configuración. Aunque se lo
             actives al cliente, la venta a crédito no se lo va a permitir.
           </p>
@@ -111,25 +107,18 @@ const CreditTermsDialog = ({
           </span>
         </label>
 
-        <div>
-          <label htmlFor="ct-limit" className={LABEL}>
-            Hasta cuánto se le fía
-          </label>
-          <input
-            id="ct-limit"
-            type="text"
-            inputMode="decimal"
-            value={limit}
-            onChange={(e) => setLimit(e.target.value)}
-            autoComplete="off"
-            disabled={!enabled}
-            className={`cifra text-right ${FIELD} disabled:opacity-50`}
-          />
-          <p className="mt-1.5 text-xs text-tenue">
-            Al llegar al límite se avisa, no se bloquea: pasarse lo autoriza el
-            dueño y queda registrado.
-          </p>
-        </div>
+        <TextField
+          label="Hasta cuánto se le fía"
+          id="ct-limit"
+          type="text"
+          inputMode="decimal"
+          value={limit}
+          onChange={(e) => setLimit(e.target.value)}
+          autoComplete="off"
+          disabled={!enabled}
+          className="cifra text-right disabled:opacity-50"
+          helper="Al llegar al límite se avisa, no se bloquea: pasarse lo autoriza el dueño y queda registrado."
+        />
 
         {customer.balance > 0 ? (
           <div className="grid gap-px overflow-hidden rounded-campo border border-borde bg-borde">
@@ -145,7 +134,9 @@ const CreditTermsDialog = ({
               </span>
               <b
                 className={`cifra font-bold ${
-                  value - customer.balance < 0 ? "text-error" : "text-texto"
+                  value - customer.balance < 0
+                    ? "text-error-texto"
+                    : "text-texto"
                 }`}
               >
                 <Money amount={value - customer.balance} />
@@ -155,7 +146,7 @@ const CreditTermsDialog = ({
         ) : null}
 
         {belowDebt ? (
-          <p className="rounded-campo border border-aviso/30 bg-aviso/10 px-3.5 py-2.5 text-[13px] font-medium text-aviso">
+          <p className="rounded-campo border border-aviso/30 bg-aviso-suave px-3.5 py-2.5 text-[13px] font-medium text-aviso-texto">
             El límite queda por debajo de lo que ya debe. No se le quita la
             deuda: se le cierra el grifo hasta que abone.
           </p>

@@ -10,6 +10,8 @@ import { TriangleAlert } from "lucide-react";
 
 import Button from "@/components/ui/button";
 import Modal from "@/components/ui/modal";
+import Select from "@/components/ui/select";
+import TextField from "@/components/ui/text-field";
 import Money from "@/components/ui/money";
 import { toNumber } from "@/lib/customer-labels";
 
@@ -35,11 +37,6 @@ interface Props {
   isBusy: boolean;
   error: string | null;
 }
-
-const FIELD =
-  "h-12 w-full rounded-campo border border-borde bg-superficie-2 px-3.5 text-base text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta";
-const LABEL =
-  "mb-1.5 block text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase";
 
 /**
  * Recibir un abono.
@@ -128,7 +125,7 @@ const PaymentDialog = ({
         {error ? (
           <p
             role="alert"
-            className="rounded-campo border border-error/30 bg-error/10 px-3.5 py-2.5 text-sm font-medium text-error"
+            className="rounded-campo border border-error/30 bg-error-suave px-3.5 py-2.5 text-sm font-medium text-error-texto"
           >
             {error}
           </p>
@@ -144,7 +141,7 @@ const PaymentDialog = ({
           {overdue > 0 ? (
             <div className="flex items-baseline justify-between gap-3 bg-superficie px-3.5 py-2.5">
               <span className="text-sm text-tenue">De eso, vencido</span>
-              <b className="cifra font-semibold text-error">
+              <b className="cifra font-semibold text-error-texto">
                 <Money amount={overdue} />
               </b>
             </div>
@@ -160,92 +157,85 @@ const PaymentDialog = ({
         </div>
 
         <div>
-          <label htmlFor="ab-amount" className={LABEL}>
-            Cuánto abona
-          </label>
-          <input
+          <TextField
+            label="Cuánto abona"
             id="ab-amount"
             type="text"
             inputMode="decimal"
             autoComplete="off"
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
-            className={`cifra text-right text-xl font-bold ${FIELD}`}
+            className="cifra text-right text-xl font-bold"
           />
 
           <div className="mt-2 flex flex-wrap gap-2">
-            <button
-              type="button"
+            <Button
+              size="sm"
+              variant="secondary"
               onClick={() => setAmount(String(balance))}
-              className="h-9 rounded-campo border border-borde bg-superficie-2 px-3 text-xs font-semibold text-texto transition-colors hover:border-violeta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
             >
               Todo
-            </button>
+            </Button>
             {overdue > 0 && overdue < balance ? (
-              <button
-                type="button"
+              <Button
+                size="sm"
+                variant="dangerGhost"
                 onClick={() => setAmount(String(overdue))}
-                className="h-9 rounded-campo border border-error/40 bg-error/10 px-3 text-xs font-semibold text-error transition-colors hover:border-error focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
               >
                 Solo lo vencido
-              </button>
+              </Button>
             ) : null}
-            <button
-              type="button"
+            <Button
+              size="sm"
+              variant="secondary"
               onClick={() => setAmount(String(Math.round(balance / 2)))}
-              className="h-9 rounded-campo border border-borde bg-superficie-2 px-3 text-xs font-semibold text-texto transition-colors hover:border-violeta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
             >
               La mitad
-            </button>
+            </Button>
           </div>
 
           {tooMuch ? (
-            <p role="alert" className="mt-2 text-xs font-medium text-error">
+            <p
+              role="alert"
+              className="mt-2 text-xs font-medium text-error-texto"
+            >
               No se puede abonar más de lo que se debe. Esta cuenta no lleva
               saldo a favor.
             </p>
           ) : left <= 0 ? (
-            <p className="mt-2 text-xs text-exito">Con esto queda al día.</p>
+            <p className="mt-2 text-xs text-exito-texto">
+              Con esto queda al día.
+            </p>
           ) : null}
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
-            <label htmlFor="ab-method" className={LABEL}>
-              Con qué paga
-            </label>
-            <select
-              id="ab-method"
+            <Select
+              label="Con qué paga"
               value={methodUuid}
-              onChange={(e) => setMethodUuid(e.target.value)}
-              className={FIELD}
-            >
-              <option value="">Efectivo</option>
-              {methods.map((method) => (
-                <option key={method.uuid} value={method.uuid}>
-                  {method.name}
-                </option>
-              ))}
-            </select>
+              onChange={setMethodUuid}
+              placeholder="Efectivo"
+              isEmptyValueMeaningful
+              options={methods.map((method) => ({
+                value: method.uuid,
+                label: method.name,
+              }))}
+            />
           </div>
 
           {branches.length > 1 ? (
             <div>
-              <label htmlFor="ab-branch" className={LABEL}>
-                Dónde entra
-              </label>
-              <select
-                id="ab-branch"
+              <Select
+                label="Dónde entra"
                 value={branch}
-                onChange={(e) => setBranch(e.target.value)}
-                className={FIELD}
-              >
-                {branches.map((item) => (
-                  <option key={item.uuid} value={item.uuid}>
-                    {item.name}
-                  </option>
-                ))}
-              </select>
+                onChange={setBranch}
+                hasEmptyOption={false}
+                options={branches.map((item) => ({
+                  value: item.uuid,
+                  label: item.name,
+                }))}
+              />
               <p className="mt-1.5 text-xs text-tenue">
                 Puede abonar en cualquier sucursal, no solo donde fió.
               </p>
@@ -256,7 +246,7 @@ const PaymentDialog = ({
         </div>
 
         {isCash ? (
-          <p className="flex items-start gap-2 rounded-campo border border-aviso/30 bg-aviso/10 px-3.5 py-2.5 text-[13px] text-aviso">
+          <p className="flex items-start gap-2 rounded-campo border border-aviso/30 bg-aviso-suave px-3.5 py-2.5 text-[13px] text-aviso-texto">
             <TriangleAlert
               size={16}
               aria-hidden="true"
@@ -271,32 +261,22 @@ const PaymentDialog = ({
         ) : null}
 
         <div className="grid gap-3 sm:grid-cols-2">
-          <div>
-            <label htmlFor="ab-reference" className={LABEL}>
-              Referencia
-            </label>
-            <input
-              id="ab-reference"
-              value={reference}
-              onChange={(e) => setReference(e.target.value)}
-              autoComplete="off"
-              placeholder="Número de recibo o transferencia"
-              className={FIELD}
-            />
-          </div>
-          <div>
-            <label htmlFor="ab-notes" className={LABEL}>
-              Nota
-            </label>
-            <input
-              id="ab-notes"
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              autoComplete="off"
-              placeholder="Lo trajo el hijo"
-              className={FIELD}
-            />
-          </div>
+          <TextField
+            label="Referencia"
+            id="ab-reference"
+            value={reference}
+            onChange={(e) => setReference(e.target.value)}
+            autoComplete="off"
+            placeholder="Número de recibo o transferencia"
+          />
+          <TextField
+            label="Nota"
+            id="ab-notes"
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            autoComplete="off"
+            placeholder="Lo trajo el hijo"
+          />
         </div>
       </div>
     </Modal>

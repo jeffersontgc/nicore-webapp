@@ -60,7 +60,7 @@ const Fact = ({ icon: Icon, label, children, hint }: FactProps) => (
   <div className="flex gap-3 rounded-campo border border-borde bg-superficie px-4 py-3.5">
     <Icon size={17} className="mt-0.5 shrink-0 text-tenue" aria-hidden="true" />
     <div className="min-w-0">
-      <dt className="text-xs font-semibold tracking-[0.06em] text-tenue uppercase">
+      <dt className="text-[11px] font-bold tracking-[0.07em] text-tenue uppercase">
         {label}
       </dt>
       <dd className="mt-1 text-[15px] font-semibold text-texto">{children}</dd>
@@ -180,10 +180,10 @@ const SuspensionView = () => {
       <div className="space-y-4" role="status" aria-live="polite">
         {status === "released" ? (
           <>
-            <span className="flex h-12 w-12 items-center justify-center rounded-tarjeta bg-exito/10 text-exito">
+            <span className="flex h-12 w-12 items-center justify-center rounded-tarjeta bg-exito-suave text-exito-texto">
               <CircleCheck size={22} aria-hidden="true" />
             </span>
-            <h1 className="text-2xl font-bold tracking-tight text-texto">
+            <h1 className="text-[23px] leading-tight font-[660] tracking-[-0.028em] text-texto">
               Tu tienda ya está activa
             </h1>
             <p className="text-[15px] text-tenue">Entrando…</p>
@@ -205,12 +205,12 @@ const SuspensionView = () => {
   if (status === "error" || !detail) {
     return (
       <div className="space-y-6">
-        <span className="flex h-12 w-12 items-center justify-center rounded-tarjeta bg-error/10 text-error">
+        <span className="flex h-12 w-12 items-center justify-center rounded-tarjeta bg-error-suave text-error-texto">
           <TriangleAlert size={22} aria-hidden="true" />
         </span>
 
         <div className="space-y-2">
-          <h1 className="text-2xl font-bold tracking-tight text-texto">
+          <h1 className="text-[23px] leading-tight font-[660] tracking-[-0.028em] text-texto">
             No se pudo comprobar tu tienda
           </h1>
           <p
@@ -252,12 +252,12 @@ const SuspensionView = () => {
   return (
     <div className="space-y-7">
       <header className="space-y-4">
-        <span className="flex h-12 w-12 items-center justify-center rounded-tarjeta bg-error/10 text-error">
+        <span className="flex h-12 w-12 items-center justify-center rounded-tarjeta bg-error-suave text-error-texto">
           <Lock size={22} aria-hidden="true" />
         </span>
 
         <div className="space-y-1.5">
-          <h1 className="text-3xl font-bold tracking-tight text-texto">
+          <h1 className="text-[26px] leading-tight font-[660] tracking-[-0.028em] text-texto">
             Tu tienda está suspendida
           </h1>
           <p className="text-[15px] text-tenue">
@@ -269,8 +269,8 @@ const SuspensionView = () => {
       {/* El motivo va primero y enmarcado: es lo que escribió quien suspendió y
           normalmente trae el teléfono al que hay que llamar. Enterrarlo entre
           las cifras es dejar al dueño sin saber a quién acudir. */}
-      <section className="rounded-tarjeta border border-error/25 bg-error/5 px-5 py-4">
-        <h2 className="text-xs font-semibold tracking-[0.06em] text-error uppercase">
+      <section className="rounded-tarjeta border border-error/25 bg-error-suave px-5 py-4">
+        <h2 className="text-[11px] font-bold tracking-[0.07em] text-error-texto uppercase">
           Motivo
         </h2>
         <p className="mt-1.5 text-[15px] leading-relaxed text-texto text-pretty">

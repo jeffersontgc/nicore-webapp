@@ -12,8 +12,6 @@ export interface StoreBranding {
   /** El color de la marca. Es el que toma `bg-primary`. */
   primaryColor: string;
   buttonColor: string;
-  /** El identificador corto de la tipografía: `geist`, `inter`… */
-  fontFamily: string;
   /**
    * El fondo de pantalla: `white`, `gray`, `dark`, `black` o `system`.
    *
@@ -42,7 +40,7 @@ export const fetchStoreBranding = (
   request<{ storeBranding: StoreBranding }>(
     `query StoreBranding($storeUuid: String!) {
        storeBranding(storeUuid: $storeUuid) {
-         uuid primaryColor buttonColor fontFamily background
+         uuid primaryColor buttonColor background
        }
      }`,
     { storeUuid },
@@ -53,7 +51,6 @@ export interface UpdateStoreBrandingInput {
   /** `#rrggbb`. El servidor rechaza la forma corta. */
   primaryColor?: string;
   buttonColor?: string;
-  fontFamily?: string;
   background?: string;
 }
 
@@ -67,7 +64,7 @@ export const updateStoreBranding = (
     { input },
   ).then((data) => data.updateStoreBranding);
 
-/** Vuelve a los colores y la tipografía de Nicore. */
+/** Vuelve a los colores y el fondo de Nicore. */
 export const resetStoreBranding = (
   storeUuid: string,
 ): Promise<BrandingSuccess> =>

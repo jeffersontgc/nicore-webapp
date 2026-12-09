@@ -9,17 +9,22 @@ import {
   type SupplierStatus,
   type SupplierType,
 } from "@nicore/data";
-import { Plus, Search, Users } from "lucide-react";
+import { Plus, Users } from "lucide-react";
 
 import { useShell } from "@/components/layout/shell-provider";
 import SupplierForm from "@/components/suppliers/supplier-form";
 import Button from "@/components/ui/button";
+import SearchField from "@/components/ui/search-field";
+import PageHeader from "@/components/ui/page-header";
 import EmptyState from "@/components/ui/empty-state";
 import ErrorNote from "@/components/ui/error-note";
 import Money from "@/components/ui/money";
 import Pagination from "@/components/ui/pagination";
+import ChipGroup from "@/components/ui/chip-group";
+import Select from "@/components/ui/select";
 import Section from "@/components/ui/section";
 import StatCard from "@/components/ui/stat-card";
+import StatGrid from "@/components/ui/stat-grid";
 import StatusChip from "@/components/ui/status-chip";
 import Table, { type Column } from "@/components/ui/table";
 import useDebounce from "@/hooks/useDebounce";
@@ -36,6 +41,11 @@ const errorText = (error: unknown): string =>
 const TAKE = 20;
 
 type Filter = "all" | "debt" | "overdue";
+
+const SUPPLIER_TYPE_FILTER_OPTIONS: Array<{ value: SupplierType; label: string }> = [
+  { value: "BUSINESS", label: "Solo negocios" },
+  { value: "PERSON", label: "Solo personas" },
+];
 
 const FILTERS: Array<{ id: Filter; label: string }> = [
   { id: "all", label: "Todos" },
@@ -277,7 +287,7 @@ const SuppliersView = () => {
               <Money amount={row.balance} />
             </b>
             {row.overdue > 0 ? (
-              <span className="cifra text-[11px] font-semibold text-error">
+              <span className="cifra text-[11px] font-semibold text-error-texto">
                 <Money amount={row.overdue} /> vencido
               </span>
             ) : (
@@ -305,17 +315,11 @@ const SuppliersView = () => {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight text-texto">
-            Proveedores
-          </h1>
-          <p className="text-sm text-tenue">
-            Con quién se compra, cuánto se le debe y a quién hay que llamar.
-          </p>
-        </div>
-
-        <Button
+      <PageHeader
+        title="Proveedores"
+        description="Con quién se compra, cuánto se le debe y a quién hay que llamar."
+        actions={
+<Button
           size="md"
           onClick={() => {
             setFormError(null);
@@ -325,32 +329,36 @@ const SuppliersView = () => {
           <Plus size={16} aria-hidden="true" />
           Nuevo proveedor
         </Button>
-      </header>
+        }
+      />
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <StatGrid columns={3}>
         <StatCard
+          bare
           label="Se le debe a proveedores"
           value={<Money amount={totals.owed} compact />}
           hint={`${totals.withDebt} ${totals.withDebt === 1 ? "proveedor" : "proveedores"} con saldo`}
         />
         <StatCard
+          bare
           label="Vencido"
           value={<Money amount={totals.overdue} compact />}
           tone={totals.overdue > 0 ? "danger" : "neutral"}
           hint={totals.overdue > 0 ? "Pagalo primero" : "Todo al día"}
         />
         <StatCard
+          bare
           label="Proveedores activos"
           value={totals.active}
           hint={`${totals.total} en total con estos filtros`}
         />
-      </div>
+      </StatGrid>
 
       {toast ? (
         <p
           role="status"
           aria-live="polite"
-          className="rounded-tarjeta border border-exito/30 bg-exito/10 px-4 py-3 text-sm font-medium text-exito"
+          className="rounded-tarjeta border border-exito/30 bg-exito-suave px-4 py-3 text-sm font-medium text-exito-texto"
         >
           {toast}
         </p>
@@ -364,81 +372,59 @@ const SuppliersView = () => {
         flush
       >
         <div className="grid gap-2.5 border-b border-borde p-3 lg:grid-cols-[minmax(0,1fr)_auto_170px_150px]">
-          <div className="relative min-w-0">
-            <Search
-              size={18}
-              aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-tenue"
-            />
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
-              autoComplete="off"
-              placeholder="Buscar por nombre, código, RUC o teléfono…"
-              aria-label="Buscar proveedores"
-              className="h-12 w-full rounded-campo border border-borde bg-superficie-2 pr-3 pl-11 text-base text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-            />
-          </div>
+          <SearchField
+            label="Buscar proveedores"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+            onClear={() => {
+              setSearch("");
+              setPage(1);
+            }}
+            placeholder="Buscar por nombre, código, RUC o teléfono…"
+          />
 
-          <div
-            role="group"
-            aria-label="Filtrar por deuda"
-            className="flex gap-1.5"
-          >
-            {FILTERS.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                aria-pressed={filter === item.id}
-                onClick={() => {
-                  setFilter(item.id);
-                  setPage(1);
-                }}
-                className={`h-12 flex-1 rounded-campo border px-3.5 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta lg:flex-none ${
-                  filter === item.id
-                    ? "border-violeta bg-violeta-suave text-violeta-texto"
-                    : "border-borde bg-superficie-2 text-texto hover:border-violeta"
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
+          <ChipGroup
+            ariaLabel="Filtrar por deuda"
+            items={FILTERS}
+            value={filter}
+            onChange={(id) => {
+              const next = FILTERS.find((item) => item.id === id);
+              if (!next) return;
+              setFilter(next.id);
+              setPage(1);
+            }}
+          />
 
-          <select
+          <Select
+            label="Estado del proveedor"
+            hideLabel
+            fieldSize="sm"
             value={status}
-            onChange={(e) => {
-              setStatus(e.target.value as SupplierStatus | "");
+            onChange={(value) => {
+              setStatus(value as SupplierStatus | "");
               setPage(1);
             }}
-            aria-label="Estado del proveedor"
-            className="h-12 w-full rounded-campo border border-borde bg-superficie-2 px-3.5 text-[15px] text-texto focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-          >
-            <option value="">Cualquier estado</option>
-            {(Object.keys(SUPPLIER_STATUS) as SupplierStatus[]).map((item) => (
-              <option key={item} value={item}>
-                {SUPPLIER_STATUS[item].label}
-              </option>
-            ))}
-          </select>
+            placeholder="Cualquier estado"
+            options={(Object.keys(SUPPLIER_STATUS) as SupplierStatus[]).map(
+              (item) => ({ value: item, label: SUPPLIER_STATUS[item].label }),
+            )}
+          />
 
-          <select
+          <Select
+            label="Tipo de proveedor"
+            hideLabel
+            fieldSize="sm"
             value={type}
-            onChange={(e) => {
-              setType(e.target.value as SupplierType | "");
+            onChange={(value) => {
+              setType(value as SupplierType | "");
               setPage(1);
             }}
-            aria-label="Tipo de proveedor"
-            className="h-12 w-full rounded-campo border border-borde bg-superficie-2 px-3.5 text-[15px] text-texto focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-          >
-            <option value="">Negocios y personas</option>
-            <option value="BUSINESS">Solo negocios</option>
-            <option value="PERSON">Solo personas</option>
-          </select>
+            placeholder="Negocios y personas"
+            options={SUPPLIER_TYPE_FILTER_OPTIONS}
+          />
         </div>
 
         <div

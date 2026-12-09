@@ -18,6 +18,9 @@ import CourierSelect from "@/components/deliveries/courier-select";
 import VariantPicker from "@/components/inventory/variant-picker";
 import Button from "@/components/ui/button";
 import Modal from "@/components/ui/modal";
+import Textarea from "@/components/ui/textarea";
+import Select from "@/components/ui/select";
+import TextField from "@/components/ui/text-field";
 import {
   DELIVERY_TYPE,
   formatQuantity,
@@ -59,10 +62,30 @@ interface Line {
   quantity: string;
 }
 
-const FIELD =
-  "h-12 w-full rounded-campo border border-borde bg-superficie-2 px-3.5 text-base text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta";
-const LABEL =
-  "mb-1.5 block text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase";
+const LABEL = "mb-1.5 block text-xs font-semibold text-texto";
+
+interface FormSectionProps {
+  title?: string;
+  children: React.ReactNode;
+}
+
+/** Bloque del formulario: filete tenue y, si lleva título, su eyebrow. */
+const FormSection = ({ title, children }: FormSectionProps) => (
+  <section className="space-y-3 border-t border-borde-2 pt-4">
+    {title ? (
+      <h3 className="text-[11px] font-bold tracking-[0.1em] text-tenue uppercase">
+        {title}
+      </h3>
+    ) : null}
+    {children}
+  </section>
+);
+
+const PAYMENT_OPTIONS = [
+  { value: "PAID", label: "Ya está pagada" },
+  { value: "COD", label: "Contra entrega" },
+  { value: "UNPAID", label: "Sin pagar" },
+];
 
 /**
  * El alta y la edición de una entrega.
@@ -232,246 +255,149 @@ const DeliveryForm = ({
         </>
       }
     >
-      <div className="space-y-4">
+      <div className="space-y-5">
         {error ? (
           <p
             role="alert"
-            className="rounded-campo border border-error/30 bg-error/10 px-3.5 py-2.5 text-sm font-medium text-error"
+            className="rounded-campo border border-error/30 bg-error-suave px-3.5 py-2.5 text-sm font-medium text-error-texto"
           >
             {error}
           </p>
         ) : null}
 
-        <fieldset>
-          <legend className={LABEL}>Cómo llega</legend>
-          <div className="grid grid-cols-3 gap-2">
-            {(
-              ["LOCAL_DELIVERY", "PICKUP", "THIRD_PARTY"] as DeliveryType[]
-            ).map((option) => (
-              <button
-                key={option}
-                type="button"
-                aria-pressed={type === option}
-                onClick={() => setType(option)}
-                className={`h-12 rounded-campo border px-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
-                  type === option
-                    ? "border-violeta bg-violeta-suave text-violeta-texto"
-                    : "border-borde bg-superficie-2 text-texto hover:border-violeta"
-                }`}
-              >
-                {DELIVERY_TYPE[option].short}
-              </button>
-            ))}
-          </div>
-          {type === "PICKUP" ? (
-            <p className="mt-1.5 text-xs text-tenue">
-              El cliente viene a buscarlo, así que no hace falta dirección.
-            </p>
-          ) : null}
-        </fieldset>
-
-        <div className="grid gap-3 sm:grid-cols-2">
-          {branches.length > 1 && !isEditing ? (
-            <div>
-              <label htmlFor="ent-branch" className={LABEL}>
-                Sale de
-              </label>
-              <select
-                id="ent-branch"
-                value={branchUuid}
-                onChange={(e) => setBranchUuid(e.target.value)}
-                className={FIELD}
-              >
-                {branches.map((branch) => (
-                  <option key={branch.uuid} value={branch.uuid}>
-                    {branch.name}
-                  </option>
-                ))}
-              </select>
+        <div className="grid items-start gap-4 sm:grid-cols-2">
+          <fieldset>
+            <legend className={LABEL}>Cómo llega</legend>
+            <div className="grid grid-cols-3 gap-2">
+              {(
+                ["LOCAL_DELIVERY", "PICKUP", "THIRD_PARTY"] as DeliveryType[]
+              ).map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  aria-pressed={type === option}
+                  onClick={() => setType(option)}
+                  className={`h-12 rounded-campo border px-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
+                    type === option
+                      ? "border-violeta bg-violeta-suave text-violeta-texto"
+                      : "border-borde bg-superficie text-texto-2 hover:border-borde-3 hover:bg-superficie-2"
+                  }`}
+                >
+                  {DELIVERY_TYPE[option].short}
+                </button>
+              ))}
             </div>
-          ) : (
-            <div />
-          )}
+            {type === "PICKUP" ? (
+              <p className="mt-1.5 text-xs text-tenue">
+                El cliente viene a buscarlo, así que no hace falta dirección.
+              </p>
+            ) : null}
+          </fieldset>
 
-          <div>
-            <label htmlFor="ent-scheduled" className={LABEL}>
-              Para cuándo
-            </label>
-            <input
+          <div className="space-y-3">
+            {branches.length > 1 && !isEditing ? (
+              <Select
+                label="Sale de"
+                value={branchUuid}
+                onChange={setBranchUuid}
+                hasEmptyOption={false}
+                options={branches.map((branch) => ({
+                  value: branch.uuid,
+                  label: branch.name,
+                }))}
+              />
+            ) : null}
+
+            <TextField
+              label="Para cuándo"
               id="ent-scheduled"
               type="datetime-local"
               value={scheduledAt}
               onChange={(e) => setScheduledAt(e.target.value)}
-              className={`cifra ${FIELD}`}
+              helper={
+                scheduledAt
+                  ? "De aquí sale la lista de lo de hoy y lo atrasado."
+                  : "Sin fecha no aparece en lo de hoy ni en lo atrasado."
+              }
             />
-            <p className="mt-1.5 text-xs text-tenue">
-              {scheduledAt
-                ? "De aquí sale la lista de lo de hoy y lo atrasado."
-                : "Sin fecha no aparece en lo de hoy ni en lo atrasado."}
-            </p>
           </div>
         </div>
 
         {needsAddress ? (
           <>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div>
-                <label htmlFor="ent-customer" className={LABEL}>
-                  Cliente
-                </label>
-                <select
-                  id="ent-customer"
+            <FormSection title="Quién recibe">
+              <div className="grid items-start gap-3 sm:grid-cols-2">
+                <Select
+                  label="Cliente"
                   value={customerUuid}
-                  onChange={(e) => pickCustomer(e.target.value)}
-                  className={FIELD}
+                  onChange={pickCustomer}
                   disabled={isEditing}
-                >
-                  <option value="">Sin cliente registrado</option>
-                  {customers.map((customer) => (
-                    <option key={customer.uuid} value={customer.uuid}>
-                      {customer.businessName?.trim() ||
-                        [customer.firstname, customer.lastname]
-                          .filter(Boolean)
-                          .join(" ")}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label htmlFor="ent-recipient" className={LABEL}>
-                  Quién recibe
-                </label>
-                <input
+                  placeholder="Sin cliente registrado"
+                  options={customers.map((customer) => ({
+                    value: customer.uuid,
+                    label:
+                      customer.businessName?.trim() ||
+                      [customer.firstname, customer.lastname]
+                        .filter(Boolean)
+                        .join(" "),
+                  }))}
+                />
+                <TextField
+                  label="Quién recibe"
                   id="ent-recipient"
                   value={recipientName}
                   onChange={(e) => setRecipientName(e.target.value)}
                   autoComplete="off"
                   placeholder="Doña Chepa"
-                  className={FIELD}
                 />
+                <div className="sm:col-span-2">
+                  <TextField
+                    label="Teléfono"
+                    id="ent-phone"
+                    type="tel"
+                    inputMode="tel"
+                    value={recipientPhone}
+                    onChange={(e) => setRecipientPhone(e.target.value)}
+                    autoComplete="off"
+                    placeholder="8888-0000"
+                    helper="Casi ninguna dirección de barrio se encuentra sin llamar."
+                  />
+                </div>
               </div>
-            </div>
+            </FormSection>
 
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div>
-                <label htmlFor="ent-phone" className={LABEL}>
-                  Teléfono
-                </label>
-                <input
-                  id="ent-phone"
-                  type="tel"
-                  inputMode="tel"
-                  value={recipientPhone}
-                  onChange={(e) => setRecipientPhone(e.target.value)}
-                  autoComplete="off"
-                  placeholder="8888-0000"
-                  className={FIELD}
-                />
-                <p className="mt-1.5 text-xs text-tenue">
-                  Casi ninguna dirección de barrio se encuentra sin llamar.
-                </p>
-              </div>
-              <div>
-                <label htmlFor="ent-city" className={LABEL}>
-                  Ciudad o barrio
-                </label>
-                <input
-                  id="ent-city"
-                  value={city}
-                  onChange={(e) => setCity(e.target.value)}
-                  autoComplete="off"
-                  placeholder="Managua"
-                  className={FIELD}
-                />
-              </div>
-            </div>
-
-            <div>
-              <label htmlFor="ent-address" className={LABEL}>
-                Dirección
-              </label>
-              <textarea
+            <FormSection title="Dónde">
+              <TextField
+                label="Ciudad o barrio"
+                id="ent-city"
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+                autoComplete="off"
+                placeholder="Managua"
+              />
+              <Textarea
+                label="Dirección"
                 id="ent-address"
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
                 rows={2}
                 placeholder="Del parque 2 cuadras al sur"
-                className="w-full rounded-campo border border-borde bg-superficie-2 px-3.5 py-2.5 text-base text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
               />
-            </div>
-
-            <div>
-              <label htmlFor="ent-reference" className={LABEL}>
-                Cómo se encuentra
-              </label>
-              <input
+              <TextField
+                label="Cómo se encuentra"
                 id="ent-reference"
                 value={reference}
                 onChange={(e) => setReference(e.target.value)}
                 autoComplete="off"
                 placeholder="Portón verde, frente a la pulpería"
-                className={FIELD}
+                helper="Es lo que de verdad usa quien va conduciendo."
               />
-              <p className="mt-1.5 text-xs text-tenue">
-                Es lo que de verdad usa quien va conduciendo.
-              </p>
-            </div>
+            </FormSection>
           </>
         ) : null}
 
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div>
-            <label htmlFor="ent-payment" className={LABEL}>
-              Cómo se cobra
-            </label>
-            <select
-              id="ent-payment"
-              value={paymentStatus}
-              onChange={(e) =>
-                setPaymentStatus(e.target.value as DeliveryPaymentStatus)
-              }
-              className={FIELD}
-            >
-              <option value="PAID">Ya está pagada</option>
-              <option value="COD">Contra entrega</option>
-              <option value="UNPAID">Sin pagar</option>
-            </select>
-          </div>
-          <div>
-            <label htmlFor="ent-courier" className={LABEL}>
-              Quién la lleva
-            </label>
-            <CourierSelect
-              id="ent-courier"
-              couriers={couriers}
-              value={courierUuid}
-              onChange={setCourierUuid}
-              placeholder="Se asigna después"
-            />
-          </div>
-        </div>
-
-        {paymentStatus === "COD" ? (
-          <p className="flex items-start gap-2 rounded-campo border border-aviso/30 bg-aviso/10 px-3.5 py-2.5 text-[13px] text-aviso">
-            <TriangleAlert
-              size={16}
-              aria-hidden="true"
-              className="mt-0.5 shrink-0"
-            />
-            <span>
-              Sale mercadería y vuelve plata. Cuando el repartidor regrese hay
-              que registrar el cobro desde la ficha de la entrega; hasta
-              entonces cuenta como dinero en la calle.
-            </span>
-          </p>
-        ) : null}
-
         {!isEditing ? (
-          <fieldset className="space-y-3 rounded-campo border border-borde bg-superficie-2 p-3.5">
-            <legend className="px-1 text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase">
-              Qué lleva
-            </legend>
-
+          <FormSection title="Qué lleva">
             <VariantPicker
               storeUuid={storeUuid}
               branchUuid={branchUuid}
@@ -515,20 +441,20 @@ const DeliveryForm = ({
                           ),
                         )
                       }
-                      className="cifra h-11 w-20 rounded-campo border border-borde bg-superficie-2 px-2 text-right text-base text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                      className="cifra h-11 w-20 rounded-campo border border-borde bg-superficie px-2 text-right text-base text-texto transition-colors hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden"
                     />
-                    <button
-                      type="button"
+                    <Button
+                      variant="dangerGhost"
+                      iconOnly
                       aria-label={`Quitar ${line.label}`}
                       onClick={() =>
                         setLines((current) =>
                           current.filter((_, i) => i !== index),
                         )
                       }
-                      className="flex size-11 shrink-0 items-center justify-center rounded-campo text-tenue transition-colors hover:bg-superficie-2 hover:text-error focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
                     >
                       <Trash2 size={16} aria-hidden="true" />
-                    </button>
+                    </Button>
                   </li>
                 ))}
               </ul>
@@ -536,30 +462,60 @@ const DeliveryForm = ({
 
             {lines.length > 0 ? (
               <p className="text-xs text-tenue">
-                {lines.length}{" "}
-                {lines.length === 1 ? "artículo" : "artículos"} ·{" "}
+                {lines.length} {lines.length === 1 ? "artículo" : "artículos"} ·{" "}
                 {formatQuantity(total)} en total
               </p>
             ) : null}
-          </fieldset>
+          </FormSection>
         ) : null}
 
-        <div>
-          <label htmlFor="ent-notes" className={LABEL}>
-            Notas
-          </label>
-          <textarea
+        <FormSection title="Cobro y reparto">
+          <div className="grid items-start gap-3 sm:grid-cols-2">
+            <Select
+              label="Cómo se cobra"
+              value={paymentStatus}
+              onChange={(next) =>
+                setPaymentStatus(next as DeliveryPaymentStatus)
+              }
+              hasEmptyOption={false}
+              options={PAYMENT_OPTIONS}
+            />
+            <CourierSelect
+              label="Quién la lleva"
+              couriers={couriers}
+              value={courierUuid}
+              onChange={setCourierUuid}
+              placeholder="Se asigna después"
+            />
+          </div>
+
+          {paymentStatus === "COD" ? (
+            <p className="flex items-start gap-2 rounded-campo border border-aviso/30 bg-aviso-suave px-3.5 py-2.5 text-[13px] text-aviso-texto">
+              <TriangleAlert
+                size={16}
+                aria-hidden="true"
+                className="mt-0.5 shrink-0"
+              />
+              <span>
+                Sale mercadería y vuelve plata. Cuando el repartidor regrese hay
+                que registrar el cobro desde la ficha de la entrega; hasta
+                entonces cuenta como dinero en la calle.
+              </span>
+            </p>
+          ) : null}
+        </FormSection>
+
+        <FormSection>
+          <Textarea
+            label="Notas"
             id="ent-notes"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             rows={2}
             placeholder="Llamar antes de llegar. No tocar el timbre."
-            className="w-full rounded-campo border border-borde bg-superficie-2 px-3.5 py-2.5 text-base text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+            helper="Se pueden buscar: es donde queda la seña del sitio."
           />
-          <p className="mt-1.5 text-xs text-tenue">
-            Se pueden buscar: es donde queda la seña del sitio.
-          </p>
-        </div>
+        </FormSection>
       </div>
     </Modal>
   );

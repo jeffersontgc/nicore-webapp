@@ -19,6 +19,7 @@ import {
 
 import BranchDialog from "@/components/settings/branch-dialog";
 import Button from "@/components/ui/button";
+import PageHeader from "@/components/ui/page-header";
 import InheritToggle from "@/components/ui/inherit-toggle";
 import Modal from "@/components/ui/modal";
 import { useShell } from "@/components/layout/shell-provider";
@@ -110,29 +111,29 @@ const BranchesView = () => {
 
   return (
     <div className="space-y-5">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-texto">
-            Sucursales
-          </h1>
-          <p className="mt-0.5 text-sm text-tenue">
-            Cada una factura con su propio código y puede tener su propia
-            configuración.
-          </p>
-        </div>
-
-        <Button type="button" onClick={() => setDialog({ kind: "create" })}>
-          <Plus size={17} aria-hidden="true" />
-          Nueva sucursal
-        </Button>
-      </header>
+      <PageHeader
+        title="Sucursales"
+        description="Cada una factura con su propio código y puede tener su propia configuración."
+        actions={
+          <>
+            <Button type="button" onClick={() => setDialog({ kind: "create" })}>
+              <Plus size={17} aria-hidden="true" />
+              Nueva sucursal
+            </Button>
+          </>
+        }
+      />
 
       {error ? (
         <p
           role="alert"
-          className="flex items-start gap-2.5 rounded-campo border border-error/30 bg-error/10 px-4 py-3 text-sm font-medium text-error"
+          className="flex items-start gap-2.5 rounded-campo border border-error/30 bg-error-suave px-4 py-3 text-sm font-medium text-error-texto"
         >
-          <TriangleAlert size={17} aria-hidden="true" className="mt-px shrink-0" />
+          <TriangleAlert
+            size={17}
+            aria-hidden="true"
+            className="mt-px shrink-0"
+          />
           {error}
         </p>
       ) : null}
@@ -176,7 +177,7 @@ const BranchesView = () => {
                     ) : null}
                     {/* El estado va con palabra, no solo con el atenuado. */}
                     {isClosed ? (
-                      <span className="rounded-full bg-aviso/15 px-2 py-0.5 text-[11px] font-semibold text-aviso">
+                      <span className="rounded-full bg-aviso-suave px-2 py-0.5 text-[11px] font-semibold text-aviso-texto">
                         Cerrada
                       </span>
                     ) : null}
@@ -367,7 +368,7 @@ const SettingsDialog = ({ branch, onClose, onDone }: SettingsProps) => {
         {error ? (
           <p
             role="alert"
-            className="mb-4 flex items-start gap-2.5 rounded-campo border border-error/30 bg-error/10 px-4 py-3 text-sm font-medium text-error"
+            className="mb-4 flex items-start gap-2.5 rounded-campo border border-error/30 bg-error-suave px-4 py-3 text-sm font-medium text-error-texto"
           >
             <TriangleAlert
               size={17}

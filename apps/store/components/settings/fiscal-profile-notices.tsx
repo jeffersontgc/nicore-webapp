@@ -16,7 +16,7 @@ const FiscalProfileNotices = ({
       {isRegimeUndeclared ? (
         <p
           role="status"
-          className="flex gap-2.5 rounded-campo border border-aviso/40 bg-aviso/10 px-3.5 py-3 text-sm text-texto"
+          className="flex gap-2.5 rounded-campo border border-aviso/40 bg-aviso-suave px-3.5 py-3 text-sm text-texto"
         >
           <Info size={16} aria-hidden="true" className="mt-0.5 shrink-0" />
           Todavía no declaraste tu régimen ante la DGI. Elegilo abajo para
@@ -27,12 +27,12 @@ const FiscalProfileNotices = ({
       {isTaxIdValid ? null : (
         <p
           role="alert"
-          className="flex gap-2.5 rounded-campo border border-error/30 bg-error/10 px-3.5 py-3 text-sm text-texto"
+          className="flex gap-2.5 rounded-campo border border-error/30 bg-error-suave px-3.5 py-3 text-sm text-texto"
         >
           <TriangleAlert
             size={16}
             aria-hidden="true"
-            className="mt-0.5 shrink-0 text-error"
+            className="mt-0.5 shrink-0 text-error-texto"
           />
           <span>
             El RUC guardado no tiene el formato de 14 caracteres.{" "}

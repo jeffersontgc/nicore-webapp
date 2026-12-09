@@ -22,8 +22,10 @@ interface Props {
   /**
    * `md` (48 px) es la medida del store; `sm` (40 px) la del console. Va como
    * prop y no como dos componentes porque lo único que cambia es el alto.
+   * `toolbar` (36 px) y `form` (38 px) son las de una barra de filtros y de un
+   * campo de formulario; ambas suben a 44 px en móvil y al tacto.
    */
-  size?: "sm" | "md";
+  size?: DateRangeSize;
   /** En barras de filtros donde ningún campo lleva rótulo visible. */
   hideLabel?: boolean;
   /**
@@ -146,9 +148,14 @@ const FUTURE_SHORTCUTS: Shortcut[] = [
   },
 ];
 
-const TRIGGER_SIZE: Record<"sm" | "md", string> = {
+type DateRangeSize = "sm" | "md" | "toolbar" | "form";
+
+const TRIGGER_SIZE: Record<DateRangeSize, string> = {
   sm: "h-10 text-sm",
   md: "h-12 text-base",
+  toolbar:
+    "h-9 text-[13px] max-sm:h-11 max-sm:text-base pointer-coarse:h-11 pointer-coarse:text-base",
+  form: "h-[38px] text-[13px] max-sm:h-11 max-sm:text-base pointer-coarse:h-11 pointer-coarse:text-base",
 };
 
 /**

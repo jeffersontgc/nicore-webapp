@@ -44,7 +44,8 @@ export const DiscountDialog = ({
       : `El descuento no puede pasar del total, que es ${formatCordobas(gross)}.`
     : null;
 
-  const shortcuts = type === "PERCENTAGE" ? [5, 10, 15, 20] : [50, 100, 200, 500];
+  const shortcuts =
+    type === "PERCENTAGE" ? [5, 10, 15, 20] : [50, 100, 200, 500];
 
   return (
     <Modal
@@ -53,10 +54,15 @@ export const DiscountDialog = ({
       onClose={onClose}
       footer={
         <>
-          <Button variant="secondary" onClick={() => onApply(null)}>
+          <Button
+            size="touch"
+            variant="secondary"
+            onClick={() => onApply(null)}
+          >
             Quitar
           </Button>
           <Button
+            size="touch"
             onClick={() => onApply({ discountType: type, value })}
             disabled={value <= 0 || exceeded}
           >
@@ -81,10 +87,10 @@ export const DiscountDialog = ({
                 setType(option);
                 setValueText("");
               }}
-              className={`h-11 rounded-campo border text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
+              className={`h-12 rounded-campo border text-sm font-semibold shadow-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
                 type === option
                   ? "border-violeta bg-violeta-suave text-violeta-texto"
-                  : "border-borde bg-superficie-2 text-texto hover:border-violeta/40"
+                  : "border-borde bg-superficie text-texto hover:border-borde-3 hover:bg-superficie-2"
               }`}
             >
               {label}
@@ -95,7 +101,7 @@ export const DiscountDialog = ({
         <div>
           <label
             htmlFor="discount-value"
-            className="mb-2 block text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase"
+            className="mb-2 block text-[11px] font-bold tracking-[0.07em] text-tenue uppercase"
           >
             {type === "PERCENTAGE"
               ? "Porcentaje sobre el total"
@@ -109,7 +115,7 @@ export const DiscountDialog = ({
             value={valueText}
             onChange={(e) => setValueText(e.target.value)}
             placeholder="0"
-            className="cifra h-14 w-full rounded-campo border border-borde bg-superficie-2 px-4 text-right text-2xl font-bold text-texto focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+            className="cifra h-14 w-full rounded-campo border border-borde bg-superficie px-4 text-right text-2xl font-bold text-texto shadow-sm focus:border-violeta focus:outline-none focus:ring-3 focus:ring-violeta-suave"
           />
           <div className="mt-2.5 flex flex-wrap gap-2">
             {shortcuts.map((shortcut) => (
@@ -117,7 +123,7 @@ export const DiscountDialog = ({
                 key={shortcut}
                 type="button"
                 onClick={() => setValueText(String(shortcut))}
-                className="cifra h-11 rounded-full border border-borde px-4 text-[15px] font-semibold text-texto transition-colors hover:border-violeta hover:text-violeta-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
+                className="cifra h-12 rounded-campo border border-borde bg-superficie px-4 text-[15px] font-semibold text-texto shadow-sm transition-colors hover:border-borde-3 hover:bg-superficie-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
               >
                 {type === "PERCENTAGE"
                   ? `${shortcut} %`
@@ -130,9 +136,13 @@ export const DiscountDialog = ({
         {error ? (
           <p
             role="alert"
-            className="flex items-start gap-2.5 rounded-campo bg-aviso/12 px-3.5 py-3 text-sm font-medium text-aviso"
+            className="flex items-start gap-2.5 rounded-campo bg-aviso-suave px-3.5 py-3 text-sm font-medium text-aviso-texto"
           >
-            <TriangleAlert size={17} aria-hidden="true" className="mt-px shrink-0" />
+            <TriangleAlert
+              size={17}
+              aria-hidden="true"
+              className="mt-px shrink-0"
+            />
             {error}
           </p>
         ) : null}
@@ -159,10 +169,12 @@ export const NoteDialog = ({ current, onClose, onSave }: NoteProps) => {
       onClose={onClose}
       footer={
         <>
-          <Button variant="secondary" onClick={() => onSave("")}>
+          <Button size="touch" variant="secondary" onClick={() => onSave("")}>
             Quitar
           </Button>
-          <Button onClick={() => onSave(text.trim())}>Guardar</Button>
+          <Button size="touch" onClick={() => onSave(text.trim())}>
+            Guardar
+          </Button>
         </>
       }
     >
@@ -172,7 +184,7 @@ export const NoteDialog = ({ current, onClose, onSave }: NoteProps) => {
         maxLength={240}
         placeholder="Escribí la nota…"
         aria-label="Nota de la venta"
-        className="min-h-[110px] w-full resize-y rounded-campo border border-borde bg-superficie-2 px-3.5 py-3 text-[15px] text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+        className="min-h-[110px] w-full resize-y rounded-campo border border-borde bg-superficie px-3.5 py-3 text-[15px] text-texto placeholder:text-tenue shadow-sm focus:border-violeta focus:outline-none focus:ring-3 focus:ring-violeta-suave"
       />
     </Modal>
   );
@@ -207,7 +219,7 @@ export const ParkedSalesDialog = ({
     subtitle="Se guardan como borrador y no tocan la caja ni el inventario hasta que se cobran."
     onClose={onClose}
     footer={
-      <Button variant="secondary" onClick={onClose}>
+      <Button size="touch" variant="secondary" onClick={onClose}>
         Volver
       </Button>
     }
@@ -236,11 +248,15 @@ export const ParkedSalesDialog = ({
               </p>
             </div>
             <div className="flex gap-1.5">
-              <Button size="md" onClick={() => onResume(s.uuid)} disabled={isBusy}>
+              <Button
+                size="touch"
+                onClick={() => onResume(s.uuid)}
+                disabled={isBusy}
+              >
                 Retomar
               </Button>
               <Button
-                size="md"
+                size="touch"
                 variant="ghost"
                 onClick={() => onDiscard(s.uuid)}
                 disabled={isBusy}
@@ -295,19 +311,25 @@ export const ReceiptDialog = ({
     }
     subtitle={receipt.saleNumber}
     badge={
-      <span className="grid h-8 w-8 place-items-center rounded-full bg-exito/15 text-exito">
+      <span className="grid h-8 w-8 place-items-center rounded-full bg-exito-suave text-exito-texto">
         <Check size={17} strokeWidth={2.5} aria-hidden="true" />
       </span>
     }
     onClose={onClose}
     footer={
       <>
-        <Button variant="ghost" onClick={onCancelSale} disabled={isBusy}>
+        <Button
+          size="touch"
+          variant="ghost"
+          onClick={onCancelSale}
+          disabled={isBusy}
+        >
           Anular
         </Button>
         {onPrint ? (
           <>
             <Button
+              size="touch"
               variant="secondary"
               onClick={() => onPrint("letter")}
               disabled={isBusy || isPrinting}
@@ -315,6 +337,7 @@ export const ReceiptDialog = ({
               Imprimir en carta
             </Button>
             <Button
+              size="touch"
               variant="secondary"
               onClick={() => onPrint("80mm")}
               disabled={isBusy}
@@ -326,7 +349,7 @@ export const ReceiptDialog = ({
             </Button>
           </>
         ) : null}
-        <Button onClick={onClose} disabled={isBusy}>
+        <Button size="touch" onClick={onClose} disabled={isBusy}>
           Siguiente venta
         </Button>
       </>
@@ -344,7 +367,7 @@ export const ReceiptDialog = ({
 
       {receipt.changeTotal > 0 ? (
         <div className="rounded-campo bg-superficie-2 px-4 py-4 text-center">
-          <p className="text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase">
+          <p className="text-[11px] font-bold tracking-[0.07em] text-tenue uppercase">
             Vuelto
           </p>
           <p className="cifra mt-1 text-4xl font-bold tracking-tight text-texto">
@@ -357,7 +380,9 @@ export const ReceiptDialog = ({
         {[
           ["Subtotal", receipt.subtotal],
           ...(receipt.discountTotal > 0
-            ? ([["Descuento", receipt.discountTotal]] as Array<[string, number]>)
+            ? ([["Descuento", receipt.discountTotal]] as Array<
+                [string, number]
+              >)
             : []),
           // El impuesto solo se pinta si de verdad hubo: una línea "IVA C$0.00"
           // en una tienda de cuota fija parece un fallo del sistema.
@@ -385,7 +410,7 @@ export const ReceiptDialog = ({
       </dl>
 
       {receipt.customerBalance !== null ? (
-        <p className="rounded-campo bg-aviso/12 px-3.5 py-3 text-[13.5px] font-medium text-aviso">
+        <p className="rounded-campo bg-aviso-suave px-3.5 py-3 text-[13.5px] font-medium text-aviso-texto">
           Con esta venta el cliente debe{" "}
           <b className="cifra">
             <Money amount={receipt.customerBalance} />

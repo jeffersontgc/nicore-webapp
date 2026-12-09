@@ -7,6 +7,7 @@ import EmptyState from "@/components/ui/empty-state";
 import Money from "@/components/ui/money";
 import Section from "@/components/ui/section";
 import StatCard from "@/components/ui/stat-card";
+import StatGrid from "@/components/ui/stat-grid";
 import StatusChip from "@/components/ui/status-chip";
 import Table, { type Column } from "@/components/ui/table";
 import ReportState from "@/components/reports/report-state";
@@ -137,8 +138,9 @@ const InventoryTab = ({ storeUuid, branchUuid, isActive }: Props) => {
             arriba: el sistema no guarda cuánto había en una fecha pasada.
           </p>
 
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <StatGrid columns={4}>
             <StatCard
+              bare
               label="Valor a costo"
               icon={Boxes}
               value={
@@ -147,6 +149,7 @@ const InventoryTab = ({ storeUuid, branchUuid, isActive }: Props) => {
               hint={`${formatQuantity(data.totalUnits)} unidades en ${data.variantCount} productos`}
             />
             <StatCard
+              bare
               label="Valor a precio"
               value={
                 <Money amount={data.stockValueAtRetail} currency={currency} />
@@ -154,6 +157,7 @@ const InventoryTab = ({ storeUuid, branchUuid, isActive }: Props) => {
               hint="Si se vendiera todo al precio base"
             />
             <StatCard
+              bare
               label="Bajo mínimo"
               value={<span className="cifra">{data.lowStockCount}</span>}
               tone={data.lowStockCount > 0 ? "warning" : "success"}
@@ -164,12 +168,13 @@ const InventoryTab = ({ storeUuid, branchUuid, isActive }: Props) => {
               }
             />
             <StatCard
+              bare
               label="Sin rotación"
               value={<span className="cifra">{data.staleCount}</span>}
               tone={data.staleCount > 0 ? "warning" : "neutral"}
               hint={`Sin salir en ${data.staleDays} días`}
             />
-          </div>
+          </StatGrid>
 
           <Section
             title="Hay que reponer"

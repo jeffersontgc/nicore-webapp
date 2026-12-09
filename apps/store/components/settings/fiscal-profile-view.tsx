@@ -9,6 +9,7 @@ import { useShell } from "@/components/layout/shell-provider";
 import FiscalProfileKnownData from "@/components/settings/fiscal-profile-known-data";
 import FiscalProfileNotices from "@/components/settings/fiscal-profile-notices";
 import Button from "@/components/ui/button";
+import PageHeader from "@/components/ui/page-header";
 import ErrorNote from "@/components/ui/error-note";
 import Section from "@/components/ui/section";
 import Select, { type SelectOption } from "@/components/ui/select";
@@ -87,22 +88,17 @@ const FiscalProfileView = () => {
           <ChevronLeft size={15} aria-hidden="true" />
           Configuración
         </Link>
-        <header className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight text-texto">
-            Perfil fiscal
-          </h1>
-          <p className="text-[15px] text-tenue">
-            Cómo declarás ante la DGI: régimen, categoría, retenciones y
-            municipio.
-          </p>
-        </header>
+        <PageHeader
+          title="Perfil fiscal"
+          description="Cómo declarás ante la DGI: régimen, categoría, retenciones y municipio."
+        />
       </div>
 
       {loadError ? <ErrorNote message={loadError} onRetry={reload} /> : null}
       {toast ? (
         <p
           role="status"
-          className="rounded-campo border border-exito/40 bg-exito/10 px-3.5 py-2.5 text-sm text-texto"
+          className="rounded-campo border border-exito/40 bg-exito-suave px-3.5 py-2.5 text-sm text-texto"
         >
           {toast}
         </p>
@@ -167,9 +163,7 @@ const FiscalProfileView = () => {
                   label="Municipio"
                   value={form.municipality}
                   maxLength={100}
-                  onChange={(e) =>
-                    updateForm({ municipality: e.target.value })
-                  }
+                  onChange={(e) => updateForm({ municipality: e.target.value })}
                 />
 
                 <TextField
@@ -213,11 +207,7 @@ const FiscalProfileView = () => {
             ) : null}
 
             <div className="mt-4 flex flex-wrap items-center justify-end gap-3 border-t border-borde pt-4">
-              <Button
-                variant="ghost"
-                onClick={resetEdits}
-                disabled={isSaving}
-              >
+              <Button variant="ghost" onClick={resetEdits} disabled={isSaving}>
                 Deshacer
               </Button>
               <Button

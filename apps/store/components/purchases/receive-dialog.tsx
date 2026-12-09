@@ -11,6 +11,7 @@ import { Trash2, TriangleAlert } from "lucide-react";
 
 import SupplierSelect from "@/components/purchases/supplier-select";
 import VariantPicker from "@/components/inventory/variant-picker";
+import Textarea from "@/components/ui/textarea";
 import Button from "@/components/ui/button";
 import Modal from "@/components/ui/modal";
 import Money from "@/components/ui/money";
@@ -56,7 +57,7 @@ interface Props {
 }
 
 const FIELD =
-  "h-12 w-full rounded-campo border border-borde bg-superficie-2 px-3.5 text-base text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta";
+  "h-[38px] max-sm:h-11 pointer-coarse:h-11 w-full rounded-campo border border-borde bg-superficie px-3.5 text-[13px] max-sm:text-base pointer-coarse:text-base text-texto placeholder:text-tenue-2 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden";
 const LABEL =
   "mb-1.5 block text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase";
 
@@ -291,12 +292,12 @@ const ReceiveDialog = ({
                           ? `se esperaban ${formatQuantity(line.pending)} ${line.unit}`
                           : line.unit}
                         {short ? (
-                          <b className="ml-1.5 font-semibold text-aviso">
+                          <b className="ml-1.5 font-semibold text-aviso-texto">
                             faltan {formatQuantity(line.pending! - quantity)}
                           </b>
                         ) : null}
                         {over ? (
-                          <b className="ml-1.5 font-semibold text-info">
+                          <b className="ml-1.5 font-semibold text-info-texto">
                             llegaron {formatQuantity(quantity - line.pending!)}{" "}
                             de más
                           </b>
@@ -320,7 +321,7 @@ const ReceiveDialog = ({
                       }
                       placeholder="llegó"
                       aria-label={`Cantidad recibida de ${line.productName}`}
-                      className={`cifra h-11 w-full rounded-campo border bg-superficie px-2.5 text-right text-[15px] font-semibold text-texto placeholder:text-xs placeholder:font-normal placeholder:text-tenue focus:outline-2 focus:outline-offset-0 focus:outline-violeta ${
+                      className={`cifra h-[38px] max-sm:h-11 pointer-coarse:h-11 w-full rounded-campo border bg-superficie px-2.5 text-right text-[13px] max-sm:text-base pointer-coarse:text-base font-semibold text-texto placeholder:text-xs placeholder:font-normal placeholder:text-tenue-2 focus:ring-3 focus:ring-violeta-suave focus:outline-hidden ${
                         short ? "border-aviso" : "border-borde focus:border-violeta"
                       }`}
                     />
@@ -341,10 +342,10 @@ const ReceiveDialog = ({
                       }
                       placeholder="costo"
                       aria-label={`Costo de ${line.productName}`}
-                      className="cifra h-11 w-full rounded-campo border border-borde bg-superficie px-2.5 text-right text-[15px] text-texto placeholder:text-xs placeholder:text-tenue focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                      className="cifra h-[38px] max-sm:h-11 pointer-coarse:h-11 w-full rounded-campo border border-borde bg-superficie px-2.5 text-right text-[13px] max-sm:text-base pointer-coarse:text-base text-texto placeholder:text-xs placeholder:text-tenue-2 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden"
                     />
 
-                    <button
+                    <Button
                       type="button"
                       onClick={() =>
                         setLines((current) =>
@@ -354,10 +355,12 @@ const ReceiveDialog = ({
                         )
                       }
                       aria-label={`Quitar ${line.productName}`}
-                      className="grid h-11 w-11 place-items-center rounded-campo text-tenue transition-colors hover:bg-error/10 hover:text-error focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
+                      variant="dangerGhost"
+                      size="md"
+                      iconOnly
                     >
                       <Trash2 size={16} aria-hidden="true" />
-                    </button>
+                    </Button>
                   </div>
 
                   <div className="grid grid-cols-2 gap-2">
@@ -376,7 +379,7 @@ const ReceiveDialog = ({
                       }
                       placeholder="Lote (opcional)"
                       aria-label={`Lote de ${line.productName}`}
-                      className="cifra h-10 w-full rounded-campo border border-borde bg-superficie px-2.5 text-sm text-texto placeholder:text-tenue focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                      className="cifra h-[38px] max-sm:h-11 pointer-coarse:h-11 w-full rounded-campo border border-borde bg-superficie px-2.5 text-[13px] max-sm:text-base pointer-coarse:text-base text-texto placeholder:text-tenue-2 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden"
                     />
                     <input
                       type="date"
@@ -391,7 +394,7 @@ const ReceiveDialog = ({
                         )
                       }
                       aria-label={`Vencimiento de ${line.productName}`}
-                      className="cifra h-10 w-full rounded-campo border border-borde bg-superficie px-2.5 text-sm text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                      className="cifra h-[38px] max-sm:h-11 pointer-coarse:h-11 w-full rounded-campo border border-borde bg-superficie px-2.5 text-[13px] max-sm:text-base pointer-coarse:text-base text-texto focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden"
                     />
                   </div>
                 </div>
@@ -424,24 +427,12 @@ const ReceiveDialog = ({
           </span>
         </label>
 
-        <div>
-          <label htmlFor="receipt-notes" className={LABEL}>
-            Nota (opcional)
-          </label>
-          <textarea
-            id="receipt-notes"
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            maxLength={2000}
-            placeholder="Cómo venía la mercadería, quién la recibió…"
-            className="min-h-[72px] w-full resize-y rounded-campo border border-borde bg-superficie-2 px-3.5 py-3 text-[15px] text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-          />
-        </div>
+        <Textarea label="Nota (opcional)" id="receipt-notes" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={2000} placeholder="Cómo venía la mercadería, quién la recibió…" />
 
         {error ? (
           <p
             role="alert"
-            className="flex items-start gap-2.5 rounded-campo border border-error/30 bg-error/10 px-3.5 py-3 text-sm font-medium text-error"
+            className="flex items-start gap-2.5 rounded-campo border border-error/30 bg-error-suave px-3.5 py-3 text-sm font-medium text-error-texto"
           >
             <TriangleAlert
               size={17}

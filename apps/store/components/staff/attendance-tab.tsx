@@ -15,6 +15,7 @@ import { CalendarCheck, ChevronDown, SlidersHorizontal } from "lucide-react";
 import type { TabProps } from "@/components/staff/tab-props";
 import { useShell } from "@/components/layout/shell-provider";
 import Button from "@/components/ui/button";
+import { Chip } from "@/components/ui/chip-group";
 import EmptyState from "@/components/ui/empty-state";
 import ErrorNote from "@/components/ui/error-note";
 import Modal from "@/components/ui/modal";
@@ -22,6 +23,7 @@ import Pagination from "@/components/ui/pagination";
 import Section from "@/components/ui/section";
 import StatusChip from "@/components/ui/status-chip";
 import Table, { type Column } from "@/components/ui/table";
+import Textarea from "@/components/ui/textarea";
 import { useStoreToday } from "@/hooks/use-store-today";
 import { dateIn, todayIn } from "@/lib/fechas";
 import {
@@ -237,7 +239,7 @@ const AttendanceTab = ({ storeUuid, from, to, reload }: TabProps) => {
             {row.checkOut === null ? (
               <span
                 className={
-                  isStale(row) ? "font-semibold text-error" : "text-tenue"
+                  isStale(row) ? "font-semibold text-error-texto" : "text-tenue"
                 }
               >
                 {isStale(row) ? "nadie fichó la salida" : "sigue adentro"}
@@ -274,7 +276,7 @@ const AttendanceTab = ({ storeUuid, from, to, reload }: TabProps) => {
             {formatDuration(row.workedMinutes)}
           </b>
           {row.overtimeMinutes > 0 ? (
-            <p className="cifra text-xs font-semibold text-info">
+            <p className="cifra text-xs font-semibold text-info-texto">
               +{formatDuration(row.overtimeMinutes)} extra
             </p>
           ) : null}
@@ -317,7 +319,7 @@ const AttendanceTab = ({ storeUuid, from, to, reload }: TabProps) => {
         <p
           role="status"
           aria-live="polite"
-          className="rounded-tarjeta border border-exito/30 bg-exito/10 px-4 py-3 text-sm font-medium text-exito"
+          className="rounded-tarjeta border border-exito/30 bg-exito-suave px-4 py-3 text-sm font-medium text-exito-texto"
         >
           {toast}
         </p>
@@ -326,7 +328,7 @@ const AttendanceTab = ({ storeUuid, from, to, reload }: TabProps) => {
       {loadError ? <ErrorNote message={loadError} /> : null}
 
       {staleCount > 0 ? (
-        <p className="rounded-tarjeta border border-error/40 bg-error/10 px-4 py-3 text-sm text-texto">
+        <p className="rounded-tarjeta border border-error/40 bg-error-suave px-4 py-3 text-sm text-texto">
           <b className="font-semibold">
             {staleCount}{" "}
             {staleCount === 1
@@ -353,7 +355,7 @@ const AttendanceTab = ({ storeUuid, from, to, reload }: TabProps) => {
               setPage(1);
             }}
             aria-label="De quién"
-            className="h-12 w-full min-w-0 rounded-campo border border-borde bg-superficie-2 px-3 text-base text-texto focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+            className="h-11 sm:h-[38px] w-full min-w-0 rounded-campo border border-borde bg-superficie px-3 text-base sm:text-[13px] text-texto focus:border-violeta focus:outline-none focus:ring-[3px] focus:ring-violeta-suave"
           >
             <option value="">De todo el equipo</option>
             {people.map((person) => (
@@ -367,10 +369,10 @@ const AttendanceTab = ({ storeUuid, from, to, reload }: TabProps) => {
             type="button"
             aria-expanded={showAdvanced}
             onClick={() => setShowAdvanced((value) => !value)}
-            className={`flex h-12 items-center justify-center gap-2 rounded-campo border px-4 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
+            className={`inline-flex h-9 touch-manipulation items-center justify-center gap-2 rounded-campo border px-3.5 text-[13px] font-semibold whitespace-nowrap transition-colors max-sm:min-h-11 pointer-coarse:min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
               activeAdvanced > 0
                 ? "border-violeta bg-violeta-suave text-violeta-texto"
-                : "border-borde bg-superficie-2 text-texto hover:border-violeta"
+                : "border-borde bg-superficie text-texto-2 hover:border-borde-3 hover:bg-superficie-2"
             }`}
           >
             <SlidersHorizontal size={16} aria-hidden="true" />
@@ -399,7 +401,7 @@ const AttendanceTab = ({ storeUuid, from, to, reload }: TabProps) => {
                   setPage(1);
                 }}
                 aria-label="De qué sucursal"
-                className="h-11 w-full rounded-campo border border-borde bg-superficie px-3 text-sm text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                className="h-11 sm:h-[38px] w-full rounded-campo border border-borde bg-superficie px-3 text-[13px] text-texto focus:border-violeta focus:outline-none focus:ring-[3px] focus:ring-violeta-suave"
               >
                 <option value="">De cualquier sucursal</option>
                 {branches.map((branch) => (
@@ -416,7 +418,7 @@ const AttendanceTab = ({ storeUuid, from, to, reload }: TabProps) => {
                   setPage(1);
                 }}
                 aria-label="Cómo llegó"
-                className="h-11 w-full rounded-campo border border-borde bg-superficie px-3 text-sm text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                className="h-11 sm:h-[38px] w-full rounded-campo border border-borde bg-superficie px-3 text-[13px] text-texto focus:border-violeta focus:outline-none focus:ring-[3px] focus:ring-violeta-suave"
               >
                 <option value="">Como sea</option>
                 {Object.entries(ATTENDANCE_STATUS).map(([key, item]) => (
@@ -442,23 +444,16 @@ const AttendanceTab = ({ storeUuid, from, to, reload }: TabProps) => {
                   title: "Trabajó por encima de su horario",
                 },
               ].map((toggle) => (
-                <button
+                <Chip
                   key={toggle.label}
-                  type="button"
-                  aria-pressed={toggle.on}
+                  label={toggle.label}
+                  isActive={toggle.on}
                   title={toggle.title}
                   onClick={() => {
                     toggle.set((value) => !value);
                     setPage(1);
                   }}
-                  className={`h-10 rounded-campo border px-3.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
-                    toggle.on
-                      ? "border-violeta bg-violeta-suave text-violeta-texto"
-                      : "border-borde bg-superficie text-texto hover:border-violeta"
-                  }`}
-                >
-                  {toggle.label}
-                </button>
+                />
               ))}
 
               {activeAdvanced > 0 ? (
@@ -495,7 +490,7 @@ const AttendanceTab = ({ storeUuid, from, to, reload }: TabProps) => {
             {view.overtimeMinutes > 0 ? (
               <span className="text-tenue">
                 Extra{" "}
-                <b className="cifra font-bold text-info">
+                <b className="cifra font-bold text-info-texto">
                   {formatDuration(view.overtimeMinutes)}
                 </b>
               </span>
@@ -503,7 +498,7 @@ const AttendanceTab = ({ storeUuid, from, to, reload }: TabProps) => {
             {view.lateCount > 0 ? (
               <span className="text-tenue">
                 Llegadas tarde{" "}
-                <b className="cifra font-semibold text-aviso">
+                <b className="cifra font-semibold text-aviso-texto">
                   {view.lateCount}
                 </b>
               </span>
@@ -511,7 +506,7 @@ const AttendanceTab = ({ storeUuid, from, to, reload }: TabProps) => {
             {view.openCount > 0 ? (
               <span className="text-tenue">
                 Sin cerrar{" "}
-                <b className="cifra font-semibold text-error">
+                <b className="cifra font-semibold text-error-texto">
                   {view.openCount}
                 </b>
               </span>
@@ -588,7 +583,7 @@ const AttendanceTab = ({ storeUuid, from, to, reload }: TabProps) => {
 
           <div className="space-y-3">
             {isStale(active) ? (
-              <p className="rounded-campo bg-error/10 px-3 py-2.5 text-sm text-texto">
+              <p className="rounded-campo bg-error-suave px-3 py-2.5 text-sm text-texto">
                 Este turno quedó abierto desde{" "}
                 <b className="cifra">{formatDate(active.checkIn)}</b>. Poné la
                 hora en que realmente salió: mientras esté abierto, las horas de
@@ -609,7 +604,7 @@ const AttendanceTab = ({ storeUuid, from, to, reload }: TabProps) => {
                   type="datetime-local"
                   value={checkIn}
                   onChange={(e) => setCheckIn(e.target.value)}
-                  className="cifra h-12 w-full rounded-campo border border-borde bg-superficie px-3 text-base text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                  className="cifra h-11 sm:h-[38px] w-full rounded-campo border border-borde bg-superficie px-3 text-base sm:text-[13px] text-texto focus:border-violeta focus:outline-none focus:ring-[3px] focus:ring-violeta-suave"
                 />
               </div>
               <div className="space-y-1.5">
@@ -625,7 +620,7 @@ const AttendanceTab = ({ storeUuid, from, to, reload }: TabProps) => {
                   value={checkOut}
                   min={checkIn}
                   onChange={(e) => setCheckOut(e.target.value)}
-                  className="cifra h-12 w-full rounded-campo border border-borde bg-superficie px-3 text-base text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                  className="cifra h-11 sm:h-[38px] w-full rounded-campo border border-borde bg-superficie px-3 text-base sm:text-[13px] text-texto focus:border-violeta focus:outline-none focus:ring-[3px] focus:ring-violeta-suave"
                 />
               </div>
             </div>
@@ -641,7 +636,7 @@ const AttendanceTab = ({ storeUuid, from, to, reload }: TabProps) => {
                 id="adjust-status"
                 value={newStatus}
                 onChange={(e) => setNewStatus(e.target.value)}
-                className="h-12 w-full rounded-campo border border-borde bg-superficie px-3 text-base text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                className="h-11 sm:h-[38px] w-full rounded-campo border border-borde bg-superficie px-3 text-base sm:text-[13px] text-texto focus:border-violeta focus:outline-none focus:ring-[3px] focus:ring-violeta-suave"
               >
                 {Object.entries(ATTENDANCE_STATUS).map(([key, item]) => (
                   <option key={key} value={key}>
@@ -651,26 +646,15 @@ const AttendanceTab = ({ storeUuid, from, to, reload }: TabProps) => {
               </select>
             </div>
 
-            <div className="space-y-1.5">
-              <label
-                htmlFor="adjust-notes"
-                className="block text-sm font-semibold text-texto"
-              >
-                Por qué se corrige
-              </label>
-              <textarea
-                id="adjust-notes"
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                rows={2}
-                placeholder="Se le olvidó fichar la salida; cerró la tienda a las 6"
-                className="w-full rounded-campo border border-borde bg-superficie px-3 py-2.5 text-base text-texto placeholder:text-tenue focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-              />
-              <p className="text-xs text-tenue">
-                Queda escrito quién lo cambió. Sin eso, un registro de horas no
-                sirve para discutir un pago.
-              </p>
-            </div>
+            <Textarea
+              id="adjust-notes"
+              label="Por qué se corrige"
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              rows={2}
+              placeholder="Se le olvidó fichar la salida; cerró la tienda a las 6"
+              helper="Queda escrito quién lo cambió. Sin eso, un registro de horas no sirve para discutir un pago."
+            />
           </div>
         </Modal>
       ) : null}

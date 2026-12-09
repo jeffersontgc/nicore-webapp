@@ -12,6 +12,7 @@ import { ListTree } from "lucide-react";
 
 import type { TabProps } from "@/components/accounting/tab-props";
 import EmptyState from "@/components/ui/empty-state";
+import { Chip } from "@/components/ui/chip-group";
 import ErrorNote from "@/components/ui/error-note";
 import Money from "@/components/ui/money";
 import Pagination from "@/components/ui/pagination";
@@ -178,7 +179,7 @@ const LedgerTab = ({ storeUuid, from, to }: TabProps) => {
       render: (row) => (
         <b
           className={`cifra font-semibold whitespace-nowrap ${
-            row.runningBalance < 0 ? "text-error" : "text-texto"
+            row.runningBalance < 0 ? "text-error-texto" : "text-texto"
           }`}
         >
           <Money amount={row.runningBalance} />
@@ -200,7 +201,7 @@ const LedgerTab = ({ storeUuid, from, to }: TabProps) => {
           <div className="space-y-1.5">
             <label
               htmlFor="ledger-account"
-              className="block text-sm font-semibold text-texto"
+              className="block text-xs font-semibold text-texto"
             >
               Cuenta
             </label>
@@ -211,7 +212,7 @@ const LedgerTab = ({ storeUuid, from, to }: TabProps) => {
                 setAccountUuid(e.target.value);
                 setPage(1);
               }}
-              className="h-12 w-full rounded-campo border border-borde bg-superficie px-3 text-base text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+              className="w-full h-[38px] rounded-campo px-3 border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:h-11 max-sm:text-base pointer-coarse:h-11 pointer-coarse:text-base"
             >
               {accounts.map((account) => (
                 <option key={account.uuid} value={account.uuid}>
@@ -223,22 +224,15 @@ const LedgerTab = ({ storeUuid, from, to }: TabProps) => {
           </div>
 
           <div className="flex items-end">
-            <button
-              type="button"
-              aria-pressed={includeDrafts}
+            <Chip
+              label="Contar los borradores"
+              isActive={includeDrafts}
               title="Para ver qué pasaría al contabilizarlos"
               onClick={() => {
                 setIncludeDrafts((value) => !value);
                 setPage(1);
               }}
-              className={`h-12 rounded-campo border px-4 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
-                includeDrafts
-                  ? "border-violeta bg-violeta-suave text-violeta-texto"
-                  : "border-borde bg-superficie-2 text-texto hover:border-violeta"
-              }`}
-            >
-              Contar los borradores
-            </button>
+            />
           </div>
         </div>
 
@@ -268,7 +262,7 @@ const LedgerTab = ({ storeUuid, from, to }: TabProps) => {
                   <b
                     className={`cifra block font-bold ${
                       item.strong ? "text-lg" : "text-[15px]"
-                    } ${item.amount < 0 ? "text-error" : "text-texto"}`}
+                    } ${item.amount < 0 ? "text-error-texto" : "text-texto"}`}
                   >
                     <Money amount={item.amount} />
                   </b>

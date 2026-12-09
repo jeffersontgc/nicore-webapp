@@ -833,9 +833,9 @@ const PosView = () => {
 
   return (
     <div className="grid h-dvh grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] overflow-hidden">
-      <header className="flex h-12 items-center gap-3.5 bg-indigo px-3.5 text-[#ECEEFA]">
+      <header className="flex h-14 items-center gap-3 bg-indigo px-3.5 text-[#ECEEFA]">
         <Logo tone="dark" variant="mark" size={21} />
-        <span className="hidden text-sm text-[#ECEEFA]/80 sm:inline">
+        <span className="hidden min-w-0 truncate text-sm font-medium text-[#ECEEFA]/80 sm:inline">
           {store.name} · {branch.name}
         </span>
 
@@ -844,7 +844,7 @@ const PosView = () => {
           onClick={() =>
             session ? void openCashCount() : setPanel("openRegister")
           }
-          className="ml-auto flex h-8.5 items-center gap-2 rounded-full px-3 text-[13px] text-[#ECEEFA]/85 transition-colors hover:bg-[#ECEEFA]/12 hover:text-[#ECEEFA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
+          className="ml-auto flex h-11 min-w-0 items-center gap-2 rounded-full border border-[#ECEEFA]/20 px-3.5 text-[13px] font-semibold whitespace-nowrap text-[#ECEEFA]/85 transition-colors hover:bg-[#ECEEFA]/12 hover:text-[#ECEEFA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
         >
           <span
             className={`h-2 w-2 shrink-0 rounded-full ${session ? "bg-exito" : "bg-error"}`}
@@ -868,7 +868,7 @@ const PosView = () => {
             que es cuando alguien tiene prisa. */}
         <Link
           href="/dashboard"
-          className="flex h-9 items-center gap-2 rounded-campo px-3 text-sm text-[#ECEEFA]/85 transition-colors hover:bg-[#ECEEFA]/12 hover:text-[#ECEEFA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
+          className="flex h-11 shrink-0 items-center gap-2 rounded-campo px-3 text-sm font-semibold text-[#ECEEFA]/85 transition-colors hover:bg-[#ECEEFA]/12 hover:text-[#ECEEFA] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
         >
           <LogOut size={16} aria-hidden="true" />
           Salir
@@ -885,7 +885,7 @@ const PosView = () => {
         <p
           role="status"
           aria-live="polite"
-          className="fixed bottom-4 left-1/2 z-60 flex max-w-[92vw] -translate-x-1/2 items-center gap-2.5 rounded-full bg-indigo px-4 py-2.5 text-sm font-medium text-[#ECEEFA] shadow-lg"
+          className="fixed bottom-4 left-1/2 z-60 flex max-w-[92vw] -translate-x-1/2 items-center gap-2.5 rounded-full bg-indigo px-4 py-3 text-sm font-medium text-[#ECEEFA] shadow-xl"
         >
           <TriangleAlert size={15} aria-hidden="true" className="shrink-0" />
           {toast}

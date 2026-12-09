@@ -4,6 +4,8 @@ import React from "react";
 
 import Button from "@/components/ui/button";
 import Modal from "@/components/ui/modal";
+import Textarea from "@/components/ui/textarea";
+import TextField from "@/components/ui/text-field";
 import Money from "@/components/ui/money";
 import { toNumber } from "@/lib/customer-labels";
 
@@ -21,10 +23,7 @@ interface Props {
   error: string | null;
 }
 
-const FIELD =
-  "h-12 w-full rounded-campo border border-borde bg-superficie-2 px-3.5 text-base text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta";
-const LABEL =
-  "mb-1.5 block text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase";
+const LABEL = "mb-1.5 block text-xs font-semibold text-texto";
 
 /**
  * Corregir el saldo a mano.
@@ -80,7 +79,7 @@ const AdjustDialog = ({
         {error ? (
           <p
             role="alert"
-            className="rounded-campo border border-error/30 bg-error/10 px-3.5 py-2.5 text-sm font-medium text-error"
+            className="rounded-campo border border-error/30 bg-error-suave px-3.5 py-2.5 text-sm font-medium text-error-texto"
           >
             {error}
           </p>
@@ -101,7 +100,7 @@ const AdjustDialog = ({
                 className={`h-12 rounded-campo border text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
                   direction === option.id
                     ? "border-violeta bg-violeta-suave text-violeta-texto"
-                    : "border-borde bg-superficie-2 text-texto hover:border-violeta"
+                    : "border-borde bg-superficie text-texto-2 hover:border-borde-3 hover:bg-superficie-2"
                 }`}
               >
                 {option.label}
@@ -110,20 +109,16 @@ const AdjustDialog = ({
           </div>
         </fieldset>
 
-        <div>
-          <label htmlFor="aj-amount" className={LABEL}>
-            Cuánto
-          </label>
-          <input
-            id="aj-amount"
-            type="text"
-            inputMode="decimal"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            autoComplete="off"
-            className={`cifra text-right text-xl font-bold ${FIELD}`}
-          />
-        </div>
+        <TextField
+          label="Cuánto"
+          id="aj-amount"
+          type="text"
+          inputMode="decimal"
+          value={amount}
+          onChange={(e) => setAmount(e.target.value)}
+          autoComplete="off"
+          className="cifra text-right text-xl font-bold"
+        />
 
         <div className="grid gap-px overflow-hidden rounded-campo border border-borde bg-borde">
           <div className="flex items-baseline justify-between gap-3 bg-superficie px-3.5 py-2.5">
@@ -138,7 +133,7 @@ const AdjustDialog = ({
             </span>
             <b
               className={`cifra text-lg font-bold ${
-                negative ? "text-error" : "text-texto"
+                negative ? "text-error-texto" : "text-texto"
               }`}
             >
               <Money amount={after} />
@@ -147,29 +142,21 @@ const AdjustDialog = ({
         </div>
 
         {negative ? (
-          <p role="alert" className="text-xs font-medium text-error">
+          <p role="alert" className="text-xs font-medium text-error-texto">
             La corrección deja el saldo en negativo. Esta cuenta no lleva saldo
             a favor: se leería como crédito disponible.
           </p>
         ) : null}
 
-        <div>
-          <label htmlFor="aj-reason" className={LABEL}>
-            Por qué
-          </label>
-          <textarea
-            id="aj-reason"
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-            rows={2}
-            placeholder="Se le perdonaron cien por el error del sábado"
-            className="w-full rounded-campo border border-borde bg-superficie-2 px-3.5 py-2.5 text-base text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-          />
-          <p className="mt-1.5 text-xs text-tenue">
-            Queda en el estado de cuenta. Es lo que explica, meses después, por
-            qué el saldo bajó sin que entrara un peso.
-          </p>
-        </div>
+        <Textarea
+          label="Por qué"
+          id="aj-reason"
+          value={reason}
+          onChange={(e) => setReason(e.target.value)}
+          rows={2}
+          placeholder="Se le perdonaron cien por el error del sábado"
+          helper="Queda en el estado de cuenta. Es lo que explica, meses después, por qué el saldo bajó sin que entrara un peso."
+        />
       </div>
     </Modal>
   );

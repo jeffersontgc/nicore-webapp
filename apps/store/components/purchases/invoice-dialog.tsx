@@ -17,6 +17,7 @@ import InvoiceLineRow from "@/components/purchases/invoice-line-row";
 import InvoiceTotalsPanel from "@/components/purchases/invoice-totals";
 import SupplierSelect from "@/components/purchases/supplier-select";
 import VariantPicker from "@/components/inventory/variant-picker";
+import Textarea from "@/components/ui/textarea";
 import Button from "@/components/ui/button";
 import Modal from "@/components/ui/modal";
 import Money from "@/components/ui/money";
@@ -69,7 +70,7 @@ interface Props {
 }
 
 const FIELD =
-  "h-12 w-full rounded-campo border border-borde bg-superficie-2 px-3.5 text-base text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta";
+  "h-[38px] max-sm:h-11 pointer-coarse:h-11 w-full rounded-campo border border-borde bg-superficie px-3.5 text-[13px] max-sm:text-base pointer-coarse:text-base text-texto placeholder:text-tenue-2 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden";
 const LABEL =
   "mb-1.5 block text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase";
 
@@ -360,7 +361,7 @@ const InvoiceDialog = ({
         {taxError ? (
           <p
             role="alert"
-            className="flex items-start gap-2.5 rounded-campo border border-aviso/30 bg-aviso/12 px-3.5 py-3 text-sm font-medium text-aviso"
+            className="flex items-start gap-2.5 rounded-campo border border-aviso/30 bg-aviso-suave px-3.5 py-3 text-sm font-medium text-aviso-texto"
           >
             <TriangleAlert size={17} aria-hidden="true" className="mt-px shrink-0" />
             {taxError}
@@ -454,7 +455,7 @@ const InvoiceDialog = ({
         />
 
         {isCash && paid > 0 ? (
-          <p className="rounded-campo bg-aviso/12 px-3.5 py-2.5 text-[13px] font-medium text-aviso">
+          <p className="rounded-campo bg-aviso-suave px-3.5 py-2.5 text-[13px] font-medium text-aviso-texto">
             Pagar en efectivo saca el dinero de la caja abierta y queda como
             retiro en el arqueo. Hace falta tener la caja abierta.
           </p>
@@ -476,24 +477,12 @@ const InvoiceDialog = ({
           </p>
         ) : null}
 
-        <div>
-          <label htmlFor="invoice-notes" className={LABEL}>
-            Nota (opcional)
-          </label>
-          <textarea
-            id="invoice-notes"
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            maxLength={2000}
-            placeholder="Condiciones, descuentos acordados…"
-            className="min-h-[72px] w-full resize-y rounded-campo border border-borde bg-superficie-2 px-3.5 py-3 text-[15px] text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-          />
-        </div>
+        <Textarea label="Nota (opcional)" id="invoice-notes" value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={2000} placeholder="Condiciones, descuentos acordados…" />
 
         {error ? (
           <p
             role="alert"
-            className="flex items-start gap-2.5 rounded-campo border border-error/30 bg-error/10 px-3.5 py-3 text-sm font-medium text-error"
+            className="flex items-start gap-2.5 rounded-campo border border-error/30 bg-error-suave px-3.5 py-3 text-sm font-medium text-error-texto"
           >
             <TriangleAlert
               size={17}

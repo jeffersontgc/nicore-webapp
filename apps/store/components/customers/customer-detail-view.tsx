@@ -44,8 +44,12 @@ import Card from "@/components/ui/card";
 import EmptyState from "@/components/ui/empty-state";
 import ErrorNote from "@/components/ui/error-note";
 import Money from "@/components/ui/money";
+import PageHeader from "@/components/ui/page-header";
 import Section from "@/components/ui/section";
 import StatCard from "@/components/ui/stat-card";
+import StatGrid from "@/components/ui/stat-grid";
+import Tabs from "@/components/ui/tabs";
+import { Chip } from "@/components/ui/chip-group";
 import StatusChip from "@/components/ui/status-chip";
 import Table, { type Column } from "@/components/ui/table";
 import {
@@ -324,7 +328,7 @@ const CustomerDetailView = ({ uuid }: { uuid: string }) => {
       render: (row) => (
         <b
           className={`cifra font-semibold whitespace-nowrap ${
-            row.signedAmount > 0 ? "text-texto" : "text-exito"
+            row.signedAmount > 0 ? "text-texto" : "text-exito-texto"
           }`}
         >
           {row.signedAmount > 0 ? "+" : "−"}{" "}
@@ -352,7 +356,9 @@ const CustomerDetailView = ({ uuid }: { uuid: string }) => {
       render: (row) => (
         <div className="min-w-0">
           <p className="flex flex-wrap items-center gap-2">
-            <span className="cifra font-medium text-texto">{row.saleNumber}</span>
+            <span className="cifra font-medium text-texto">
+              {row.saleNumber}
+            </span>
             <SaleStatusChip status={row.status} />
           </p>
           <p className="truncate text-xs text-tenue">
@@ -389,7 +395,7 @@ const CustomerDetailView = ({ uuid }: { uuid: string }) => {
         row.status === "CANCELLED" ? (
           <span className="text-xs text-tenue">—</span>
         ) : row.creditAmount > 0 ? (
-          <b className="cifra font-semibold whitespace-nowrap text-aviso">
+          <b className="cifra font-semibold whitespace-nowrap text-aviso-texto">
             <Money amount={row.creditAmount} />
           </b>
         ) : (
@@ -429,68 +435,70 @@ const CustomerDetailView = ({ uuid }: { uuid: string }) => {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 space-y-1.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight text-texto">
-              {profile.name}
-            </h1>
+      <PageHeader
+        title={profile.name}
+        badges={
+          <>
             <StatusChip tone={statusChip.tone} label={statusChip.label} />
             {profile.status === "ACTIVE" && profile.balance > 0 ? (
               <StatusChip tone={state.tone} label={state.label} />
             ) : null}
-          </div>
-          <p className="text-sm text-tenue">
+          </>
+        }
+        description={
+          <>
             {CUSTOMER_TYPE[profile.type]}
             {profile.identityDocument ? ` · ${profile.identityDocument}` : ""}
             {profile.taxId ? ` · RUC ${profile.taxId}` : ""}
             {` · cliente desde ${formatDate(profile.createdAt)}`}
-          </p>
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          {profile.balance > 0 ? (
-            <Button
-              size="md"
-              onClick={() => {
-                setPanelError(null);
-                setPanel("payment");
-              }}
-            >
-              <Wallet size={16} aria-hidden="true" />
-              Recibir abono
-            </Button>
-          ) : null}
-          {isOwner ? (
-            <>
+          </>
+        }
+        actions={
+          <>
+            {profile.balance > 0 ? (
               <Button
                 size="md"
-                variant="secondary"
                 onClick={() => {
                   setPanelError(null);
-                  setPanel("terms");
+                  setPanel("payment");
                 }}
               >
-                Fiado
+                <Wallet size={16} aria-hidden="true" />
+                Recibir abono
               </Button>
-              <Button
-                size="md"
-                variant="secondary"
-                onClick={() => {
-                  setPanelError(null);
-                  setPanel("edit");
-                }}
-              >
-                <Pencil size={16} aria-hidden="true" />
-                Editar
-              </Button>
-            </>
-          ) : null}
-        </div>
-      </header>
+            ) : null}
+            {isOwner ? (
+              <>
+                <Button
+                  size="md"
+                  variant="secondary"
+                  onClick={() => {
+                    setPanelError(null);
+                    setPanel("terms");
+                  }}
+                >
+                  Fiado
+                </Button>
+                <Button
+                  size="md"
+                  variant="secondary"
+                  onClick={() => {
+                    setPanelError(null);
+                    setPanel("edit");
+                  }}
+                >
+                  <Pencil size={16} aria-hidden="true" />
+                  Editar
+                </Button>
+              </>
+            ) : null}
+          </>
+        }
+      />
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <StatGrid>
         <StatCard
+          bare
           label="Debe"
           value={<Money amount={profile.balance} compact />}
           tone={profile.overdue > 0 ? "danger" : "neutral"}
@@ -501,6 +509,7 @@ const CustomerDetailView = ({ uuid }: { uuid: string }) => {
           }
         />
         <StatCard
+          bare
           label="Vencido"
           value={<Money amount={profile.overdue} compact />}
           tone={profile.overdue > 0 ? "danger" : "success"}
@@ -511,6 +520,7 @@ const CustomerDetailView = ({ uuid }: { uuid: string }) => {
           }
         />
         <StatCard
+          bare
           label="Le queda de crédito"
           value={
             profile.creditEnabled ? (
@@ -533,6 +543,7 @@ const CustomerDetailView = ({ uuid }: { uuid: string }) => {
           }
         />
         <StatCard
+          bare
           label="Comprado en 12 meses"
           value={<Money amount={profile.purchasedLastYear} compact />}
           hint={
@@ -541,7 +552,7 @@ const CustomerDetailView = ({ uuid }: { uuid: string }) => {
               : "Todavía no ha comprado"
           }
         />
-      </div>
+      </StatGrid>
 
       {printJob ? (
         <SaleDocumentPrintPortal
@@ -556,7 +567,7 @@ const CustomerDetailView = ({ uuid }: { uuid: string }) => {
         <p
           role="status"
           aria-live="polite"
-          className="rounded-tarjeta border border-exito/30 bg-exito/10 px-4 py-3 text-sm font-medium text-exito"
+          className="rounded-tarjeta border border-exito/30 bg-exito-suave px-4 py-3 text-sm font-medium text-exito-texto"
         >
           {toast}
         </p>
@@ -607,9 +618,9 @@ const CustomerDetailView = ({ uuid }: { uuid: string }) => {
               <dd
                 className={`truncate text-xs ${
                   item.tone === "aviso"
-                    ? "font-medium text-aviso"
+                    ? "font-medium text-aviso-texto"
                     : item.tone === "exito"
-                      ? "font-medium text-exito"
+                      ? "font-medium text-exito-texto"
                       : "text-tenue"
                 }`}
               >
@@ -628,28 +639,12 @@ const CustomerDetailView = ({ uuid }: { uuid: string }) => {
 
       {/* ─── Pestañas ─────────────────────────────────────────────────── */}
 
-      <div
-        role="tablist"
-        aria-label="Secciones del cliente"
-        className="flex flex-wrap gap-1.5 border-b border-borde"
-      >
-        {TABS.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            role="tab"
-            aria-selected={tab === item.id}
-            onClick={() => setTab(item.id)}
-            className={`-mb-px h-11 rounded-t-campo border-b-2 px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
-              tab === item.id
-                ? "border-violeta text-violeta-texto"
-                : "border-transparent text-tenue hover:text-texto"
-            }`}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
+      <Tabs
+        ariaLabel="Secciones del cliente"
+        items={TABS}
+        value={tab}
+        onChange={(id) => setTab(id as Tab)}
+      />
 
       {tab === "credit" ? (
         <Section
@@ -657,18 +652,11 @@ const CustomerDetailView = ({ uuid }: { uuid: string }) => {
           description="Cada fiado sube la deuda; cada abono la baja. Los abonos saldan primero lo más viejo."
           aside={
             <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                aria-pressed={openOnly}
+              <Chip
+                label="Solo lo que debe"
+                isActive={openOnly}
                 onClick={() => setOpenOnly((value) => !value)}
-                className={`h-10 rounded-campo border px-3.5 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
-                  openOnly
-                    ? "border-aviso bg-aviso/12 text-aviso"
-                    : "border-borde bg-superficie-2 text-texto hover:border-violeta"
-                }`}
-              >
-                Solo lo que debe
-              </button>
+              />
               {isOwner && profile.balance > 0 ? (
                 <Button
                   size="md"
@@ -709,7 +697,7 @@ const CustomerDetailView = ({ uuid }: { uuid: string }) => {
                 </span>
                 <span className="text-tenue">
                   Abonado{" "}
-                  <b className="cifra font-semibold text-exito">
+                  <b className="cifra font-semibold text-exito-texto">
                     <Money amount={statementTotals.paid} />
                   </b>
                 </span>
@@ -745,7 +733,7 @@ const CustomerDetailView = ({ uuid }: { uuid: string }) => {
                     <Money amount={salesTotals.total} />
                   </b>{" "}
                   se le fiaron{" "}
-                  <b className="cifra font-semibold text-aviso">
+                  <b className="cifra font-semibold text-aviso-texto">
                     <Money amount={salesTotals.credit} />
                   </b>
                 </>

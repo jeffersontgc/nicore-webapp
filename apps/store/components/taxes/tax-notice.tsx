@@ -10,9 +10,9 @@ const TaxNotice = ({ title, children }: Props) => {
   return (
     <div
       role="note"
-      className="flex gap-2.5 rounded-tarjeta border border-aviso/30 bg-aviso/10 px-4 py-3 text-sm"
+      className="flex gap-2.5 rounded-tarjeta border border-aviso/30 bg-aviso-suave px-4 py-3 text-sm"
     >
-      <TriangleAlert size={17} aria-hidden="true" className="mt-px shrink-0 text-aviso" />
+      <TriangleAlert size={17} aria-hidden="true" className="mt-px shrink-0 text-aviso-texto" />
       <div className="min-w-0 space-y-1">
         <p className="font-semibold text-texto">{title}</p>
         {children ? <div className="text-tenue">{children}</div> : null}

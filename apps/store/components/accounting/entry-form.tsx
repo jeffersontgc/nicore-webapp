@@ -197,7 +197,7 @@ const EntryForm = ({ storeUuid, accounts, detail, onClose, onSaved }: Props) => 
           <div className="space-y-1.5">
             <label
               htmlFor="entry-journal"
-              className="block text-sm font-semibold text-texto"
+              className="block text-xs font-semibold text-texto"
             >
               Diario
             </label>
@@ -205,7 +205,7 @@ const EntryForm = ({ storeUuid, accounts, detail, onClose, onSaved }: Props) => 
               id="entry-journal"
               value={journalCode}
               onChange={(e) => setJournalCode(e.target.value)}
-              className="h-12 w-full rounded-campo border border-borde bg-superficie px-3 text-base text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+              className="w-full h-[38px] rounded-campo px-3 border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:h-11 max-sm:text-base pointer-coarse:h-11 pointer-coarse:text-base"
             >
               {JOURNALS.filter((item) => item.code !== "CIE").map((item) => (
                 <option key={item.code} value={item.code}>
@@ -259,7 +259,7 @@ const EntryForm = ({ storeUuid, accounts, detail, onClose, onSaved }: Props) => 
                     patch(line.key, { accountUuid: e.target.value })
                   }
                   aria-label="Cuenta"
-                  className="h-11 w-full min-w-0 rounded-campo border border-borde bg-superficie px-3 text-sm text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+                  className="w-full min-w-0 h-[38px] rounded-campo px-3 border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:h-11 max-sm:text-base pointer-coarse:h-11 pointer-coarse:text-base"
                 >
                   <option value="">Elegí la cuenta…</option>
                   {accounts.map((account) => (
@@ -281,7 +281,7 @@ const EntryForm = ({ storeUuid, accounts, detail, onClose, onSaved }: Props) => 
                     // rechaza. Mejor que no se pueda teclear.
                     patch(line.key, { debit: e.target.value, credit: "" })
                   }
-                  className="cifra h-11 w-0 min-w-0 rounded-campo border border-borde bg-superficie px-3 text-right text-sm text-texto placeholder:text-tenue focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta lg:w-auto"
+                  className="cifra w-0 min-w-0 text-right lg:w-auto h-[38px] rounded-campo px-3 border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:h-11 max-sm:text-base pointer-coarse:h-11 pointer-coarse:text-base"
                 />
                 <input
                   type="text"
@@ -292,7 +292,7 @@ const EntryForm = ({ storeUuid, accounts, detail, onClose, onSaved }: Props) => 
                   onChange={(e) =>
                     patch(line.key, { credit: e.target.value, debit: "" })
                   }
-                  className="cifra h-11 w-0 min-w-0 rounded-campo border border-borde bg-superficie px-3 text-right text-sm text-texto placeholder:text-tenue focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta lg:w-auto"
+                  className="cifra w-0 min-w-0 text-right lg:w-auto h-[38px] rounded-campo px-3 border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:h-11 max-sm:text-base pointer-coarse:h-11 pointer-coarse:text-base"
                 />
 
                 <button
@@ -311,7 +311,7 @@ const EntryForm = ({ storeUuid, accounts, detail, onClose, onSaved }: Props) => 
                       ? "Un asiento necesita al menos dos líneas"
                       : "Quitar la línea"
                   }
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-campo text-tenue transition-colors enabled:hover:bg-error/10 enabled:hover:text-error disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
+                  className="flex size-9 shrink-0 items-center justify-center rounded-campo text-tenue max-sm:size-11 pointer-coarse:size-11 transition-colors enabled:hover:bg-error-suave enabled:hover:text-error-texto disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
                 >
                   <Trash2 size={15} aria-hidden="true" />
                 </button>
@@ -325,10 +325,10 @@ const EntryForm = ({ storeUuid, accounts, detail, onClose, onSaved }: Props) => 
         <div
           className={`flex flex-wrap items-baseline justify-between gap-3 rounded-campo px-3 py-2.5 ${
             balances && debit > 0
-              ? "bg-exito/10"
+              ? "bg-exito-suave"
               : debit === 0 && credit === 0
                 ? "bg-superficie-2"
-                : "bg-aviso/10"
+                : "bg-aviso-suave"
           }`}
         >
           <span className="text-sm">
@@ -342,10 +342,10 @@ const EntryForm = ({ storeUuid, accounts, detail, onClose, onSaved }: Props) => 
             aria-live="polite"
             className={`text-sm font-semibold ${
               balances && debit > 0
-                ? "text-exito"
+                ? "text-exito-texto"
                 : debit === 0 && credit === 0
                   ? "text-tenue"
-                  : "text-aviso"
+                  : "text-aviso-texto"
             }`}
           >
             {debit === 0 && credit === 0
@@ -359,7 +359,7 @@ const EntryForm = ({ storeUuid, accounts, detail, onClose, onSaved }: Props) => 
         </div>
 
         {filled.length < 2 && debit > 0 ? (
-          <p className="text-sm text-aviso">
+          <p className="text-sm text-aviso-texto">
             Hace falta al menos una línea en el debe y una en el haber, cada una
             con su cuenta.
           </p>

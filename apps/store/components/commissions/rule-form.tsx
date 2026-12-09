@@ -113,7 +113,7 @@ const VariantPicker = ({
       <div className="space-y-1.5">
         <label
           htmlFor="rule-product"
-          className="block text-sm font-semibold text-texto"
+          className="block text-xs font-semibold text-texto"
         >
           En qué producto
         </label>
@@ -149,7 +149,7 @@ const VariantPicker = ({
               onChange={(e) => setSearch(e.target.value)}
               autoComplete="off"
               placeholder="Buscar por nombre o código…"
-              className="h-12 w-full rounded-campo border border-borde bg-superficie pr-3 pl-11 text-base text-texto placeholder:text-tenue focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+              className="w-full pr-3 pl-11 h-[38px] rounded-campo border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:h-11 max-sm:text-base pointer-coarse:h-11 pointer-coarse:text-base"
             />
           </div>
         )}
@@ -370,7 +370,7 @@ const RuleForm = ({
         <div className="space-y-1.5">
           <label
             htmlFor="rule-type"
-            className="block text-sm font-semibold text-texto"
+            className="block text-xs font-semibold text-texto"
           >
             Qué clase de regla
           </label>
@@ -381,7 +381,7 @@ const RuleForm = ({
               setRuleType(e.target.value as CommissionRuleType);
               setError(null);
             }}
-            className="h-12 w-full rounded-campo border border-borde bg-superficie px-3 text-base text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+            className="w-full h-[38px] rounded-campo px-3 border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:h-11 max-sm:text-base pointer-coarse:h-11 pointer-coarse:text-base"
           >
             {Object.entries(RULE_TYPE).map(([key, item]) => (
               <option key={key} value={key}>
@@ -395,7 +395,7 @@ const RuleForm = ({
         <p
           className={`rounded-campo px-3 py-2.5 text-xs ${
             meta.stacks
-              ? "bg-info/10 text-texto"
+              ? "bg-info-suave text-texto"
               : "bg-superficie-2 text-tenue"
           }`}
         >
@@ -472,7 +472,7 @@ const RuleForm = ({
           <div className="space-y-1.5">
             <label
               htmlFor="rule-category"
-              className="block text-sm font-semibold text-texto"
+              className="block text-xs font-semibold text-texto"
             >
               En qué categoría
             </label>
@@ -480,7 +480,7 @@ const RuleForm = ({
               id="rule-category"
               value={categoryUuid}
               onChange={(e) => setCategoryUuid(e.target.value)}
-              className="h-12 w-full rounded-campo border border-borde bg-superficie px-3 text-base text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
+              className="w-full h-[38px] rounded-campo px-3 border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:h-11 max-sm:text-base pointer-coarse:h-11 pointer-coarse:text-base"
             >
               <option value="">Elegí una categoría</option>
               {categories.map((category) => (
@@ -516,17 +516,17 @@ const RuleForm = ({
           />
 
           <div className="space-y-1.5">
-            <span className="block text-sm font-semibold text-texto">
+            <span className="block text-xs font-semibold text-texto">
               Si está aplicando
             </span>
             <button
               type="button"
               aria-pressed={isActive}
               onClick={() => setIsActive((value) => !value)}
-              className={`h-12 w-full rounded-campo border px-3.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
+              className={`w-full rounded-campo border font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta h-[38px] px-3 text-[13px] max-sm:min-h-11 pointer-coarse:min-h-11 ${
                 isActive
                   ? "border-violeta bg-violeta-suave text-violeta-texto"
-                  : "border-borde bg-superficie text-tenue hover:border-violeta"
+                  : "border-borde bg-superficie text-tenue hover:border-borde-3"
               }`}
             >
               {isActive ? "Está activa" : "Está inactiva"}
@@ -537,7 +537,7 @@ const RuleForm = ({
         {missing ? (
           <p
             role="status"
-            className="rounded-campo bg-aviso/10 px-3 py-2.5 text-sm font-medium text-texto"
+            className="rounded-campo bg-aviso-suave px-3 py-2.5 text-sm font-medium text-texto"
           >
             {missing}
           </p>

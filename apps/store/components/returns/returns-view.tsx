@@ -10,10 +10,8 @@ import {
 } from "@nicore/data";
 import {
   Banknote,
-  ChevronDown,
   HandCoins,
   PackageOpen,
-  Search,
   SlidersHorizontal,
   Undo2,
 } from "lucide-react";
@@ -21,14 +19,18 @@ import {
 import ReturnForm from "@/components/returns/return-form";
 import { useShell } from "@/components/layout/shell-provider";
 import Button from "@/components/ui/button";
+import SearchField from "@/components/ui/search-field";
 import { DateRangeField } from "@nicore/ui";
 import EmptyState from "@/components/ui/empty-state";
 import ErrorNote from "@/components/ui/error-note";
 import Modal from "@/components/ui/modal";
 import Money from "@/components/ui/money";
 import Pagination from "@/components/ui/pagination";
+import { Chip } from "@/components/ui/chip-group";
+import PageHeader from "@/components/ui/page-header";
 import Section from "@/components/ui/section";
 import StatCard from "@/components/ui/stat-card";
+import StatGrid from "@/components/ui/stat-grid";
 import StatusChip from "@/components/ui/status-chip";
 import Table, { type Column } from "@/components/ui/table";
 import useDebounce from "@/hooks/useDebounce";
@@ -275,47 +277,47 @@ const ReturnsView = () => {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight text-texto">
-            Devoluciones
-          </h1>
-          <p className="text-sm text-tenue">
-            Cuando el cliente vuelve con el ticket. Devolver no es anular: la
-            venta sigue existiendo y se emite una nota de crédito.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-end gap-2">
-          {/*
-            `DateRangeField` y no dos `input type="date"`: el nativo se pinta con
-            el calendario del sistema —distinto en cada navegador— y sobre todo
-            **no sabe que las dos fechas son un rango**, así que deja elegir un
-            "hasta" anterior al "desde" sin decir nada. Este además trae los
-            atajos de hoy, ayer y este mes, que es lo que se pide de verdad.
-          */}
-          <DateRangeField
-            label="Cuándo"
-            from={from}
-            to={to}
-            onChange={(range) => {
-              setFrom(range.from);
-              setTo(range.to);
-              setPage(1);
-            }}
-          />
-          <Button onClick={() => setIsCreating(true)}>
-            <Undo2 size={16} aria-hidden="true" />
-            Devolver mercadería
-          </Button>
-        </div>
-      </header>
+      <PageHeader
+        title="Devoluciones"
+        description="Cuando el cliente vuelve con el ticket. Devolver no es anular: la venta sigue existiendo y se emite una nota de crédito."
+        actions={
+          <>
+            {/*
+              `DateRangeField` y no dos `input type="date"`: el nativo se pinta con
+              el calendario del sistema —distinto en cada navegador— y sobre todo
+              **no sabe que las dos fechas son un rango**, así que deja elegir un
+              "hasta" anterior al "desde" sin decir nada. Este además trae los
+              atajos de hoy, ayer y este mes, que es lo que se pide de verdad.
+            */}
+            <div className="max-sm:col-span-2">
+            <DateRangeField
+              size="toolbar"
+              label="Cuándo"
+              from={from}
+              to={to}
+              onChange={(range) => {
+                setFrom(range.from);
+                setTo(range.to);
+                setPage(1);
+              }}
+            />
+            </div>
+            <Button
+              className="max-sm:col-span-2"
+              onClick={() => setIsCreating(true)}
+            >
+              <Undo2 size={16} aria-hidden="true" />
+              Devolver mercadería
+            </Button>
+          </>
+        }
+      />
 
       {toast ? (
         <p
           role="status"
           aria-live="polite"
-          className="rounded-tarjeta border border-exito/30 bg-exito/10 px-4 py-3 text-sm font-medium text-exito"
+          className="rounded-tarjeta border border-exito/30 bg-exito-suave px-4 py-3 text-sm font-medium text-exito-texto"
         >
           {toast}
         </p>
@@ -326,37 +328,41 @@ const ReturnsView = () => {
       {/* ─── Las tres preguntas distintas ──────────────────────────────────── */}
 
       <div
-        className={`grid gap-3 sm:grid-cols-2 lg:grid-cols-4 ${
-          isLoading ? "opacity-60 transition-opacity" : ""
-        }`}
+        className={isLoading ? "opacity-60 transition-opacity" : ""}
         aria-busy={isLoading}
       >
-        <StatCard
-          label="Devuelto en el rango"
-          value={<Money amount={view?.filteredTotal ?? 0} compact />}
-          hint={`${view?.total ?? 0} ${(view?.total ?? 0) === 1 ? "nota" : "notas"} de crédito`}
-          icon={Undo2}
-        />
-        <StatCard
-          label="Salió de la caja"
-          value={<Money amount={view?.filteredCash ?? 0} compact />}
-          tone={(view?.filteredCash ?? 0) > 0 ? "warning" : "neutral"}
-          hint="Efectivo entregado al cliente"
-          icon={Banknote}
-        />
-        <StatCard
-          label="Bajó deuda"
-          value={<Money amount={view?.filteredAgainstDebt ?? 0} compact />}
-          tone="success"
-          hint="No tocó la gaveta"
-          icon={HandCoins}
-        />
-        <StatCard
-          label="Volvió al inventario"
-          value={formatQuantity(view?.filteredQuantity ?? 0)}
-          hint="Artículos que se pueden vender otra vez"
-          icon={PackageOpen}
-        />
+        <StatGrid columns={4}>
+          <StatCard
+            bare
+            label="Devuelto en el rango"
+            value={<Money amount={view?.filteredTotal ?? 0} compact />}
+            hint={`${view?.total ?? 0} ${(view?.total ?? 0) === 1 ? "nota" : "notas"} de crédito`}
+            icon={Undo2}
+          />
+          <StatCard
+            bare
+            label="Salió de la caja"
+            value={<Money amount={view?.filteredCash ?? 0} compact />}
+            tone={(view?.filteredCash ?? 0) > 0 ? "warning" : "neutral"}
+            hint="Efectivo entregado al cliente"
+            icon={Banknote}
+          />
+          <StatCard
+            bare
+            label="Bajó deuda"
+            value={<Money amount={view?.filteredAgainstDebt ?? 0} compact />}
+            tone="success"
+            hint="No tocó la gaveta"
+            icon={HandCoins}
+          />
+          <StatCard
+            bare
+            label="Volvió al inventario"
+            value={formatQuantity(view?.filteredQuantity ?? 0)}
+            hint="Artículos que se pueden vender otra vez"
+            icon={PackageOpen}
+          />
+        </StatGrid>
       </div>
 
       {/* ─── El historial ──────────────────────────────────────────────────── */}
@@ -367,50 +373,28 @@ const ReturnsView = () => {
         flush
       >
         <div className="grid gap-2.5 border-b border-borde p-3 lg:grid-cols-[minmax(0,1fr)_auto]">
-          <div className="relative min-w-0">
-            <Search
-              size={18}
-              aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-tenue"
-            />
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
-              autoComplete="off"
-              placeholder="Buscar por nota, venta o cliente…"
-              aria-label="Buscar devoluciones"
-              className="h-12 w-full rounded-campo border border-borde bg-superficie-2 pr-3 pl-11 text-base text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-            />
-          </div>
+          <SearchField
+            label="Buscar devoluciones"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+            onClear={() => {
+              setSearch("");
+              setPage(1);
+            }}
+            placeholder="Buscar por nota, venta o cliente…"
+          />
 
-          <button
-            type="button"
-            aria-expanded={showAdvanced}
+          <Chip
+            label="Más filtros"
+            icon={SlidersHorizontal}
+            count={activeAdvanced > 0 ? activeAdvanced : undefined}
+            isActive={activeAdvanced > 0}
+            isExpanded={showAdvanced}
             onClick={() => setShowAdvanced((value) => !value)}
-            className={`flex h-12 items-center justify-center gap-2 rounded-campo border px-4 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
-              activeAdvanced > 0
-                ? "border-violeta bg-violeta-suave text-violeta-texto"
-                : "border-borde bg-superficie-2 text-texto hover:border-violeta"
-            }`}
-          >
-            <SlidersHorizontal size={16} aria-hidden="true" />
-            Más filtros
-            {activeAdvanced > 0 ? (
-              <span className="cifra rounded-full bg-violeta px-1.5 text-xs font-bold text-sobre-violeta">
-                {activeAdvanced}
-              </span>
-            ) : (
-              <ChevronDown
-                size={15}
-                aria-hidden="true"
-                className={showAdvanced ? "rotate-180" : ""}
-              />
-            )}
-          </button>
+          />
         </div>
 
         {showAdvanced ? (
@@ -429,23 +413,16 @@ const ReturnsView = () => {
                 title: "No tocaron la gaveta",
               },
             ].map((toggle) => (
-              <button
+              <Chip
                 key={toggle.label}
-                type="button"
-                aria-pressed={toggle.on}
+                label={toggle.label}
+                isActive={toggle.on}
                 title={toggle.title}
                 onClick={() => {
                   toggle.set((value) => !value);
                   setPage(1);
                 }}
-                className={`h-10 rounded-campo border px-3.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
-                  toggle.on
-                    ? "border-violeta bg-violeta-suave text-violeta-texto"
-                    : "border-borde bg-superficie text-texto hover:border-violeta"
-                }`}
-              >
-                {toggle.label}
-              </button>
+              />
             ))}
 
             {activeAdvanced > 0 ? (
@@ -581,7 +558,7 @@ const ReturnsView = () => {
               {active.againstDebt > 0.005 ? (
                 <p className="flex justify-between gap-2">
                   <span className="text-tenue">Bajó la deuda del cliente</span>
-                  <b className="cifra font-semibold text-exito">
+                  <b className="cifra font-semibold text-exito-texto">
                     <Money amount={active.againstDebt} />
                   </b>
                 </p>
@@ -589,7 +566,7 @@ const ReturnsView = () => {
               {active.refundedInCash > 0 ? (
                 <p className="flex justify-between gap-2">
                   <span className="text-tenue">Salió de la caja</span>
-                  <b className="cifra font-semibold text-aviso">
+                  <b className="cifra font-semibold text-aviso-texto">
                     <Money amount={active.refundedInCash} />
                   </b>
                 </p>

@@ -30,18 +30,26 @@ const IrWithholdingCell = ({
 
   return (
     <div className="flex flex-col items-start gap-0.5">
-      <span className="cifra whitespace-nowrap font-semibold text-texto">
-        <Money amount={withholding.amount} />
+      <span className="flex flex-wrap items-baseline gap-x-2">
+        <span className="cifra font-semibold whitespace-nowrap text-texto">
+          <Money amount={withholding.amount} />
+        </span>
+        <span className="cifra text-xs whitespace-nowrap text-tenue">
+          {withholding.number}
+        </span>
       </span>
-      <span className="cifra text-xs text-tenue">{withholding.number}</span>
-      <span className="flex flex-wrap items-center gap-1">
+      <span className="-ml-2 flex flex-wrap items-center gap-0.5">
         <IrWithholdingPrintButton
           storeUuid={storeUuid}
           withholdingUuid={withholding.uuid}
           number={withholding.number}
         />
         {isOwner ? (
-          <Button size="md" variant="ghost" onClick={() => setIsVoiding(true)}>
+          <Button
+            size="sm"
+            variant="dangerGhost"
+            onClick={() => setIsVoiding(true)}
+          >
             Anular retención
           </Button>
         ) : null}

@@ -22,9 +22,9 @@ interface ExpenseLineRowProps {
 }
 
 const SELECT_CLASS =
-  "h-11 w-full rounded-campo border border-borde bg-superficie-2 px-3 text-sm text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta";
+  "w-full h-[38px] rounded-campo px-3 border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:h-11 max-sm:text-base pointer-coarse:h-11 pointer-coarse:text-base";
 const NUMBER_CLASS =
-  "cifra h-11 rounded-campo border border-borde bg-superficie-2 px-2 text-right text-sm text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta";
+  "cifra px-2 text-right h-[38px] rounded-campo border border-borde bg-superficie text-[13px] text-texto transition-colors placeholder:text-tenue-2 hover:border-borde-3 focus:border-violeta focus:ring-3 focus:ring-violeta-suave focus:outline-hidden max-sm:h-11 max-sm:text-base pointer-coarse:h-11 pointer-coarse:text-base";
 const SMALL_LABEL = "mb-1 block text-[10px] font-semibold text-tenue uppercase";
 
 /** Una línea del gasto: categoría, detalle, cantidad, precio e IVA. */
@@ -123,7 +123,7 @@ const ExpenseLineRow = ({
           aria-label={`Quitar la línea ${index + 1}`}
           disabled={!canRemove}
           onClick={() => onRemove(index)}
-          className="mt-6 flex size-11 shrink-0 items-center justify-center rounded-campo text-tenue transition-colors hover:bg-superficie-2 hover:text-error focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta disabled:opacity-40 disabled:hover:text-tenue"
+          className="mt-6 flex size-[38px] shrink-0 max-sm:size-11 pointer-coarse:size-11 items-center justify-center rounded-campo text-tenue transition-colors hover:bg-superficie-2 hover:text-error-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta disabled:opacity-40 disabled:hover:text-tenue"
         >
           <Trash2 size={16} aria-hidden="true" />
         </button>

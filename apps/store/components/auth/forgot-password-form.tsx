@@ -56,7 +56,7 @@ const ForgotPasswordForm = () => {
         </span>
 
         <div className="space-y-2">
-          <h1 className="text-2xl font-bold tracking-tight text-texto">
+          <h1 className="text-[23px] leading-tight font-[660] tracking-[-0.028em] text-texto">
             Revisá tu correo
           </h1>
           <p
@@ -83,7 +83,7 @@ const ForgotPasswordForm = () => {
   return (
     <div className="space-y-8">
       <header className="space-y-1.5">
-        <h1 className="text-3xl font-bold tracking-tight text-texto">
+        <h1 className="text-[26px] leading-tight font-[660] tracking-[-0.028em] text-texto">
           Recuperar contraseña
         </h1>
         <p className="text-[15px] leading-relaxed text-tenue text-pretty">
@@ -95,7 +95,7 @@ const ForgotPasswordForm = () => {
         {error ? (
           <p
             role="alert"
-            className="flex items-start gap-2.5 rounded-campo border border-error/30 bg-error/10 px-4 py-3 text-sm font-medium text-error"
+            className="flex items-start gap-2.5 rounded-campo border border-error/30 bg-error-suave px-4 py-3 text-sm font-medium text-error-texto"
           >
             <TriangleAlert
               size={17}
