@@ -5,7 +5,6 @@ import type { CatalogItem, PosCustomer } from "@nicore/data";
 import { Pause, Search, ShoppingCart, Trash2 } from "lucide-react";
 
 import type { CartLine, Discount } from "@/components/pos/cart-panel";
-import { discountAmount } from "@/components/pos/cart-panel";
 import Money from "@/components/ui/money";
 import {
   customerName,
@@ -385,6 +384,41 @@ export const CustomerPicker = ({
 
 // ─── Totales ────────────────────────────────────────────────────────────────
 
+/** Avisa, sin parpadeos, que el total aún no es el del carrito actual. */
+export const TotalStatus = ({
+  isCalculating,
+  errorMessage,
+  onRetry,
+}: {
+  isCalculating: boolean;
+  errorMessage: string | null;
+  onRetry: () => void;
+}) => {
+  if (errorMessage) {
+    return (
+      <div
+        role="alert"
+        className="flex items-center justify-end gap-2 text-[12.5px] text-error"
+      >
+        <span>{errorMessage}</span>
+        <button
+          type="button"
+          onClick={onRetry}
+          className="shrink-0 rounded-md px-2 py-1 font-semibold underline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-violeta"
+        >
+          Reintentar
+        </button>
+      </div>
+    );
+  }
+  if (!isCalculating) return null;
+  return (
+    <p role="status" className="text-right text-[12px] text-tenue">
+      Calculando…
+    </p>
+  );
+};
+
 /**
  * El bloque de totales.
  *
@@ -392,22 +426,28 @@ export const CustomerPicker = ({
  * voz alta con el cliente enfrente, y es la única cifra que se lee de lejos.
  */
 export const Totals = ({
-  gross,
   discount,
+  discountTotal,
+  taxTotal,
   note,
   pieces,
   total,
+  isCalculating,
+  errorMessage,
+  onRetry,
   size = "md",
 }: {
-  gross: number;
   discount: Discount | null;
+  discountTotal: number;
+  taxTotal: number;
   note: string;
   pieces: number;
   total: number;
+  isCalculating: boolean;
+  errorMessage: string | null;
+  onRetry: () => void;
   size?: "md" | "lg";
 }) => {
-  const reduction = discountAmount(gross, discount);
-
   /*
    * `content-start`: en una celda más alta que su contenido, una rejilla
    * reparte el hueco entre sus filas y el total se va al borde de abajo. Se vio
@@ -431,7 +471,16 @@ export const Totals = ({
               : ""}
           </span>
           <b className="cifra font-semibold text-exito">
-            − <Money amount={reduction} />
+            − <Money amount={discountTotal} />
+          </b>
+        </div>
+      ) : null}
+
+      {taxTotal > 0 ? (
+        <div className="flex items-baseline justify-between text-[13px] text-tenue">
+          <span>Impuesto</span>
+          <b className="cifra font-semibold text-texto">
+            <Money amount={taxTotal} />
           </b>
         </div>
       ) : null}
@@ -454,6 +503,12 @@ export const Totals = ({
           <Money amount={total} />
         </b>
       </div>
+
+      <TotalStatus
+        isCalculating={isCalculating}
+        errorMessage={errorMessage}
+        onRetry={onRetry}
+      />
     </div>
   );
 };
@@ -469,6 +524,7 @@ export const Totals = ({
 export const CartActions = ({
   hasLines,
   isBusy,
+  isChargeBlocked,
   discount,
   note,
   onDiscount,
@@ -480,6 +536,8 @@ export const CartActions = ({
 }: {
   hasLines: boolean;
   isBusy: boolean;
+  /** El total no corresponde al carrito actual: no se puede cobrar. */
+  isChargeBlocked: boolean;
   discount: Discount | null;
   note: string;
   onDiscount: () => void;
@@ -522,7 +580,7 @@ export const CartActions = ({
     <button
       type="button"
       onClick={onCharge}
-      disabled={!hasLines || isBusy}
+      disabled={!hasLines || isBusy || isChargeBlocked}
       className={`grid place-items-center rounded-campo bg-violeta font-semibold text-sobre-violeta transition-colors hover:bg-violeta-hondo disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
         size === "lg" ? "h-16 text-xl" : "h-12.5 text-[16.5px]"
       }`}

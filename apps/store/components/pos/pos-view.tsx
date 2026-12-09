@@ -61,6 +61,7 @@ import SaleDocumentPrintPortal from "@/components/sale-document/sale-document-pr
 import { usePrintSaleDocument } from "@/hooks/use-print-sale-document";
 import { useShell } from "@/components/layout/shell-provider";
 import useDebounce from "@/hooks/useDebounce";
+import { useSalePreview } from "@/hooks/use-sale-preview";
 import { formatCordobas, formatQuantity, formatTime } from "@/lib/pos-visual";
 
 /** Qué diálogo está abierto. Uno a la vez, siempre. */
@@ -90,10 +91,9 @@ const errorText = (error: unknown): string =>
  * con una pared en vez de dejar intentarlo: una venta sin turno quedaría fuera
  * del arqueo y del corte del día.
  *
- * Los totales del carrito son una **previsión**. El impuesto por variante y el
- * prorrateo del descuento los resuelve el servidor al cobrar, y el ticket que
- * vuelve es el que manda. Se calculan aquí igual porque el cajero tiene que
- * poder decir cuánto es antes de tocar nada.
+ * El total del carrito sale de `previewSale` (el mismo cálculo que `createSale`:
+ * impuestos y descuento prorrateado). Mientras esa respuesta no corresponde al
+ * carrito actual no se puede cobrar; el último total válido sigue a la vista.
  */
 const PosView = () => {
   const { context, isLoading: isShellLoading } = useShell();
@@ -438,7 +438,7 @@ const PosView = () => {
   // ─── Totales previstos ──────────────────────────────────────────────────
 
   const gross = lines.reduce((a, l) => a + l.price * l.quantity, 0);
-  const total = gross - discountAmount(gross, discount);
+  const localDiscount = discountAmount(gross, discount);
   const pieces = lines.reduce((a, l) => a + l.quantity, 0);
   const inCart = Object.fromEntries(
     lines.map((l) => [l.variantUuid, l.quantity]),
@@ -451,6 +451,25 @@ const PosView = () => {
     printSale,
     clearJob: clearPrintJob,
   } = usePrintSaleDocument(store?.uuid ?? null, notify);
+
+  const salePreview = useSalePreview(
+    store && branch && lines.length > 0
+      ? {
+          storeUuid: store.uuid,
+          branchUuid: branch.uuid,
+          items: lines.map((l) => ({
+            variantUuid: l.variantUuid,
+            quantity: l.quantity,
+            unitPrice: l.price,
+          })),
+          discount: discount ?? undefined,
+        }
+      : null,
+  );
+  // Sin respuesta del servidor todavía, la cifra local solo es una previsión.
+  const total = salePreview.preview?.total ?? gross - localDiscount;
+  const taxTotal = salePreview.preview?.taxTotal ?? 0;
+  const discountTotal = salePreview.preview?.discountTotal ?? localDiscount;
 
   const saleInput = () => ({
     storeUuid: store?.uuid ?? "",
@@ -788,8 +807,13 @@ const PosView = () => {
     discount,
     note,
 
-    gross,
     total,
+    taxTotal,
+    discountTotal,
+    isTotalPending: !salePreview.isCurrent,
+    isTotalCalculating: salePreview.isCalculating,
+    totalError: salePreview.errorMessage,
+    onRetryTotal: salePreview.retry,
     pieces,
 
     onCharge: () => {
@@ -871,6 +895,9 @@ const PosView = () => {
       {panel === "checkout" ? (
         <CheckoutDialog
           total={total}
+          isTotalPending={!salePreview.isCurrent}
+          totalError={salePreview.errorMessage}
+          onRetryTotal={salePreview.retry}
           itemCount={pieces}
           methods={methods}
           customer={customer}

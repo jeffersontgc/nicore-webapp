@@ -67,10 +67,20 @@ export interface PosLayoutProps {
   // los resuelve el servidor al cobrar. Se pasan hechos para que las seis
   // plantillas no los calculen cada una a su manera.
 
-  /** Suma de las líneas, antes del descuento. */
-  gross: number;
   /** Lo que se va a cobrar. */
   total: number;
+  /** Impuesto que se suma o está incluido, según el servidor. */
+  taxTotal: number;
+  /** Descuento aplicado, según el servidor. */
+  discountTotal: number;
+  /** `true` si el total no corresponde aún al carrito actual: no se puede cobrar. */
+  isTotalPending: boolean;
+  /** `true` mientras se espera la respuesta del servidor. */
+  isTotalCalculating: boolean;
+  /** Por qué el servidor no pudo calcular el total, si falló. */
+  totalError: string | null;
+  /** Reintenta el cálculo del total tras un error. */
+  onRetryTotal: () => void;
   /** Cuántos artículos, contando cantidades. */
   pieces: number;
 

@@ -138,15 +138,20 @@ const TemplateList = (pos: PosLayoutProps) => {
 
         <div className="grid gap-2 border-t border-borde px-3.5 py-2.5">
           <Totals
-            gross={pos.gross}
+            discountTotal={pos.discountTotal}
+            taxTotal={pos.taxTotal}
             discount={pos.discount}
             note={pos.note}
             pieces={pos.pieces}
             total={pos.total}
+            isCalculating={pos.isTotalCalculating}
+            errorMessage={pos.totalError}
+            onRetry={pos.onRetryTotal}
           />
           <CartActions
             hasLines={hasLines}
             isBusy={pos.isBusy}
+            isChargeBlocked={pos.isTotalPending}
             discount={pos.discount}
             note={pos.note}
             onDiscount={pos.onDiscount}

@@ -604,6 +604,7 @@ export {
   registerCashMovement,
   fetchPosInvoicing,
   fetchSaleDocument,
+  previewSale,
 } from "./pos";
 export type {
   CashRegisterOption,
@@ -623,6 +624,8 @@ export type {
   SaleDocumentTax,
   SaleDocumentType,
   SaleItemInput,
+  SalePreview,
+  SalePreviewLine,
   SaleReceipt,
 } from "./pos";
 export { fetchShellContext } from "./shell-context";

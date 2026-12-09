@@ -42,6 +42,13 @@ const DefaultTemplate = (pos: PosLayoutProps) => (
       onCustomer={pos.onCustomer}
       discount={pos.discount}
       note={pos.note}
+      total={pos.total}
+      taxTotal={pos.taxTotal}
+      discountTotal={pos.discountTotal}
+      isTotalPending={pos.isTotalPending}
+      isTotalCalculating={pos.isTotalCalculating}
+      totalError={pos.totalError}
+      onRetryTotal={pos.onRetryTotal}
       parkedCount={pos.parkedCount}
       onPark={pos.onPark}
       onViewParked={pos.onViewParked}

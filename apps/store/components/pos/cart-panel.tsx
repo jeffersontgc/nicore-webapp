@@ -5,6 +5,7 @@ import type { PosCustomer } from "@nicore/data";
 import { Pause, ShoppingCart, Trash2 } from "lucide-react";
 
 import Money from "@/components/ui/money";
+import { TotalStatus } from "@/components/pos/templates/parts";
 import useDarkTheme from "@/hooks/useDarkTheme";
 import { customerName, formatQuantity, portraitOf } from "@/lib/pos-visual";
 
@@ -38,6 +39,13 @@ interface Props {
   onCustomer: (uuid: string) => void;
   discount: Discount | null;
   note: string;
+  total: number;
+  taxTotal: number;
+  discountTotal: number;
+  isTotalPending: boolean;
+  isTotalCalculating: boolean;
+  totalError: string | null;
+  onRetryTotal: () => void;
   parkedCount: number;
   onPark: () => void;
   onViewParked: () => void;
@@ -96,11 +104,9 @@ export const discountAmount = (
 /**
  * El carrito.
  *
- * Los totales que pinta son **una previsión**, no la verdad: el impuesto por
- * variante y el prorrateo del descuento los resuelve el servidor al cobrar, y
- * el ticket que vuelve es el que manda. Se calculan aquí igual porque el cajero
- * necesita decir "son ciento sesenta y siete" antes de tocar nada — pero por
- * eso el bloque de arriba dice "estimado" mientras la tienda traslade impuesto.
+ * El total, el impuesto y el descuento vienen de la vista previa del servidor
+ * (el mismo cálculo que el cobro). Mientras no correspondan al carrito actual,
+ * se muestra el último valor válido como «Calculando…» y no se puede cobrar.
  */
 const CartPanel = ({
   lines,
@@ -112,6 +118,13 @@ const CartPanel = ({
   onCustomer,
   discount,
   note,
+  total,
+  taxTotal,
+  discountTotal,
+  isTotalPending,
+  isTotalCalculating,
+  totalError,
+  onRetryTotal,
   parkedCount,
   onPark,
   onViewParked,
@@ -122,9 +135,6 @@ const CartPanel = ({
   isBusy,
 }: Props) => {
   const isDark = useDarkTheme();
-  const gross = lines.reduce((a, l) => a + l.price * l.quantity, 0);
-  const reduction = discountAmount(gross, discount);
-  const total = gross - reduction;
   const pieces = lines.reduce((a, l) => a + l.quantity, 0);
   const hasLines = lines.length > 0;
 
@@ -286,7 +296,16 @@ const CartPanel = ({
                 : ""}
             </span>
             <b className="cifra font-semibold text-exito">
-              − <Money amount={reduction} />
+              − <Money amount={discountTotal} />
+            </b>
+          </div>
+        ) : null}
+
+        {taxTotal > 0 ? (
+          <div className="flex items-baseline justify-between text-[13px] text-tenue">
+            <span>Impuesto</span>
+            <b className="cifra font-semibold text-texto">
+              <Money amount={taxTotal} />
             </b>
           </div>
         ) : null}
@@ -305,6 +324,11 @@ const CartPanel = ({
             <Money amount={total} />
           </b>
         </div>
+        <TotalStatus
+          isCalculating={isTotalCalculating}
+          errorMessage={totalError}
+          onRetry={onRetryTotal}
+        />
       </div>
 
       <div className="grid gap-1.5 px-3.5 pb-3">
@@ -340,7 +364,7 @@ const CartPanel = ({
         <button
           type="button"
           onClick={onCharge}
-          disabled={!hasLines || isBusy}
+          disabled={!hasLines || isBusy || isTotalPending}
           className="grid h-12.5 place-items-center rounded-campo bg-violeta text-[16.5px] font-semibold text-sobre-violeta transition-colors hover:bg-violeta-hondo disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
         >
           Cobrar

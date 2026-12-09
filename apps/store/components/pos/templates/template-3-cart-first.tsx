@@ -100,16 +100,21 @@ const TemplateCartFirst = (pos: PosLayoutProps) => {
             cobro a la derecha, donde cae el pulgar en una tablet apaisada. */}
         <div className="grid gap-3 border-t border-borde px-4 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,320px)]">
           <Totals
-            gross={pos.gross}
+            discountTotal={pos.discountTotal}
+            taxTotal={pos.taxTotal}
             discount={pos.discount}
             note={pos.note}
             pieces={pos.pieces}
             total={pos.total}
+            isCalculating={pos.isTotalCalculating}
+            errorMessage={pos.totalError}
+            onRetry={pos.onRetryTotal}
             size="lg"
           />
           <CartActions
             hasLines={hasLines}
             isBusy={pos.isBusy}
+            isChargeBlocked={pos.isTotalPending}
             discount={pos.discount}
             note={pos.note}
             onDiscount={pos.onDiscount}
