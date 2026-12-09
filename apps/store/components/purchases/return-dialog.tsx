@@ -281,12 +281,17 @@ const ReturnDialog = ({
 
             <div className="flex items-baseline justify-between rounded-campo bg-superficie-2 px-3.5 py-2.5">
               <span className="text-[13px] text-tenue">
-                Baja de la deuda con el proveedor
+                Baja de la deuda (sin IVA)
               </span>
               <b className="cifra text-lg font-bold text-texto">
                 <Money amount={total} />
               </b>
             </div>
+            <p className="text-[13px] text-tenue">
+              Si la compra llevó IVA, se descuenta al guardar con las mismas
+              tasas de la factura original; el total final lo calcula el
+              sistema.
+            </p>
           </div>
         ) : null}
 

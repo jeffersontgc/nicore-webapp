@@ -935,6 +935,10 @@ const SupplierDetailView = ({ uuid }: { uuid: string }) => {
                       lastname: values.lastname,
                     }),
                 taxId: values.taxId,
+                // Omitido = sin cambio: el servidor no deja volver a "sin declarar".
+                ...(values.fiscalRegime && {
+                  fiscalRegime: values.fiscalRegime,
+                }),
                 email: values.email,
                 phone: values.phone,
                 paymentTermsDays: values.paymentTermsDays,

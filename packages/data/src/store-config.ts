@@ -1,3 +1,4 @@
+import type { TaxClassification } from "./fiscal-profile";
 import { request } from "./graphql-client";
 
 export interface StoreConfigSuccess {
@@ -266,6 +267,7 @@ export interface StoreCatalogTax {
   /** Si el precio del estante ya lo lleva dentro. */
   isInclusive: boolean;
   isActive: boolean;
+  classification: TaxClassification;
   /** El que se le pone a un producto nuevo. No se puede retirar. */
   isDefault: boolean;
   variantCount: number;
@@ -324,7 +326,7 @@ export const fetchStoreCatalogs = (
        storeCatalogs(storeUuid: $storeUuid) {
          taxEnabled
          taxes {
-           uuid name code rate isInclusive isActive isDefault
+           uuid name code rate isInclusive isActive isDefault classification
            variantCount soldLineCount
          }
          priceLists {
@@ -348,6 +350,7 @@ export const updateTax = (input: {
   /** Fracción, no porcentaje. */
   rate?: number;
   isInclusive?: boolean;
+  classification?: TaxClassification;
 }): Promise<StoreConfigSuccess> =>
   request<{ updateTax: StoreConfigSuccess }>(
     `mutation UpdateTax($input: UpdateTaxInput!) {
@@ -374,6 +377,7 @@ export const createTax = (input: {
   code: string;
   rate: number;
   isInclusive?: boolean;
+  classification?: TaxClassification;
 }): Promise<StoreConfigSuccess> =>
   request<{ createTax: StoreConfigSuccess }>(
     `mutation CreateTax($input: CreateTaxInput!) {

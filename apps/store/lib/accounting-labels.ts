@@ -78,6 +78,7 @@ export const JOURNALS: Array<{ code: string; label: string }> = [
 export const SOURCE_TYPE: Record<string, string> = {
   SALE: "Venta",
   SALE_RETURN: "Devolución",
+  PURCHASE_RETURN: "Devolución a proveedor",
   SALE_CANCEL: "Anulación de venta",
   PURCHASE: "Compra",
   PURCHASE_PAYMENT: "Pago a proveedor",

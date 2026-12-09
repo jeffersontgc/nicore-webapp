@@ -1,3 +1,4 @@
+import type { VatCreditStatus } from "./fiscal-profile";
 import { request } from "./graphql-client";
 
 // ─── Tipos ───────────────────────────────────────────────────────────────────
@@ -66,6 +67,12 @@ export interface PurchaseInvoiceRow {
   supplierName: string;
   branchName: string;
   purchaseDate: string;
+  /** Fecha del papel del proveedor. */
+  supplierInvoiceDate: string;
+  supplierTaxId: string | null;
+  vatCreditStatus: VatCreditStatus;
+  /** Ajuste por redondeo ya incluido en `taxTotal`. */
+  taxAdjustment: number;
   dueDate: string | null;
   /** Días de atraso. Negativo si todavía no vence. Lo calcula el servidor. */
   daysOverdue: number | null;
@@ -87,6 +94,8 @@ export interface PurchaseReturnRow {
   purchaseNumber: string | null;
   reason: string | null;
   lineCount: number;
+  subtotal: number;
+  taxTotal: number;
   total: number;
   createdAt: string;
 }
@@ -274,7 +283,8 @@ export const fetchPurchaseInvoices = (filters: {
         data {
           uuid purchaseNumber supplierInvoiceNumber status
           supplierUuid supplierName branchName
-          purchaseDate dueDate daysOverdue
+          purchaseDate supplierInvoiceDate supplierTaxId vatCreditStatus
+          taxAdjustment dueDate daysOverdue
           lineCount subtotal taxTotal total paidTotal pending createdAt
         }
       }
@@ -303,7 +313,7 @@ export const fetchPurchaseReturns = (filters: {
         total currentPage lastPage
         data {
           uuid returnNumber status supplierName branchName purchaseNumber
-          reason lineCount total createdAt
+          reason lineCount subtotal taxTotal total createdAt
         }
       }
     }`,
@@ -473,16 +483,24 @@ export const createPurchaseInvoice = (input: {
   receiptUuid?: string;
   supplierInvoiceNumber?: string;
   purchaseDate?: string;
+  /** Fecha del papel del proveedor, `YYYY-MM-DD`. */
+  supplierInvoiceDate?: string;
   dueDate?: string;
   paidNow?: number;
   paymentMethodUuid?: string;
   notes?: string;
+  /** Ajuste por redondeo del proveedor, entre -1.00 y 1.00. */
+  taxAdjustment?: number;
   lines: Array<{
     variantUuid: string;
     quantity: number;
     unitCost: number;
     discountAmount?: number;
-    taxAmount?: number;
+    /**
+     * Impuestos del catálogo. Se manda **siempre**, y `[]` es "sin IVA":
+     * omitirlo le diría al servidor que use los de la variante.
+     */
+    taxUuids: string[];
   }>;
 }): Promise<Success> =>
   request<{ createPurchaseInvoice: Success }>(
@@ -497,6 +515,48 @@ export const createPurchaseInvoice = (input: {
       },
     },
   ).then((d) => d.createPurchaseInvoice);
+
+/** Los impuestos activos de una variante: el IVA con que arranca la línea. */
+export interface VariantTaxDefault {
+  variantUuid: string;
+  taxUuids: string[];
+}
+
+const MAX_VARIANTS_PER_TAX_DEFAULTS_QUERY = 200;
+
+const fetchVariantTaxDefaultsChunk = (
+  storeUuid: string,
+  variantUuids: string[],
+): Promise<VariantTaxDefault[]> =>
+  request<{ variantTaxDefaults: VariantTaxDefault[] }>(
+    `query VariantTaxDefaults($storeUuid: String!, $variantUuids: [String!]!) {
+      variantTaxDefaults(storeUuid: $storeUuid, variantUuids: $variantUuids) {
+        variantUuid taxUuids
+      }
+    }`,
+    { storeUuid, variantUuids },
+  ).then((d) => d.variantTaxDefaults);
+
+/** Parte la lista en tandas del máximo que acepta el servidor (200). */
+export const fetchVariantTaxDefaults = async (
+  storeUuid: string,
+  variantUuids: string[],
+): Promise<VariantTaxDefault[]> => {
+  const requests: Array<Promise<VariantTaxDefault[]>> = [];
+  for (
+    let start = 0;
+    start < variantUuids.length;
+    start += MAX_VARIANTS_PER_TAX_DEFAULTS_QUERY
+  ) {
+    requests.push(
+      fetchVariantTaxDefaultsChunk(
+        storeUuid,
+        variantUuids.slice(start, start + MAX_VARIANTS_PER_TAX_DEFAULTS_QUERY),
+      ),
+    );
+  }
+  return (await Promise.all(requests)).flat();
+};
 
 export const payPurchaseInvoice = (input: {
   storeUuid: string;

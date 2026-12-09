@@ -6,6 +6,8 @@ import {
   CANCELLED_LABEL,
   CONSUMER_LABEL,
   EXEMPT_LABEL,
+  EXONERATED_LABEL,
+  ZERO_RATED_LABEL,
   FLAT_RATE_LEGEND,
   formatAuthorization,
   formatIssuedAt,
@@ -123,7 +125,21 @@ const SaleDocumentPrint = ({ document, format }: SaleDocumentPrintProps) => {
         {document.showsTaxBreakdown ? (
           <>
             <TotalRow label="Base gravada" value={money(document.taxableBase)} />
-            <TotalRow label={EXEMPT_LABEL} value={money(document.exemptBase)} />
+            {document.exemptBase > 0 ? (
+              <TotalRow label={EXEMPT_LABEL} value={money(document.exemptBase)} />
+            ) : null}
+            {document.exoneratedBase > 0 ? (
+              <TotalRow
+                label={EXONERATED_LABEL}
+                value={money(document.exoneratedBase)}
+              />
+            ) : null}
+            {document.zeroRatedBase > 0 ? (
+              <TotalRow
+                label={ZERO_RATED_LABEL}
+                value={money(document.zeroRatedBase)}
+              />
+            ) : null}
             {document.taxes.map((tax) => (
               <TotalRow
                 key={`${tax.name}-${tax.rate}`}

@@ -1,3 +1,4 @@
+import type { TaxClassification } from "./fiscal-profile";
 import type { FiscalRegime } from "./fiscal-profile";
 import { request } from "./graphql-client";
 
@@ -191,6 +192,7 @@ export interface SaleDocumentLine {
   taxAmount: number;
   total: number;
   isTaxed: boolean;
+  taxClassification: TaxClassification;
 }
 
 export interface SaleDocumentTax {
@@ -227,7 +229,9 @@ export interface SaleDocument {
   subtotal: number;
   discountTotal: number;
   taxableBase: number;
+  zeroRatedBase: number;
   exemptBase: number;
+  exoneratedBase: number;
   taxes: SaleDocumentTax[];
   taxTotal: number;
   total: number;
@@ -464,9 +468,9 @@ export const fetchSaleDocument = (
         customerName customerTaxId sellerName
         lines {
           description sku quantity unitPrice discountAmount subtotal
-          taxAmount total isTaxed
+          taxAmount total isTaxed taxClassification
         }
-        subtotal discountTotal taxableBase exemptBase
+        subtotal discountTotal taxableBase zeroRatedBase exemptBase exoneratedBase
         taxes { name rate base amount }
         taxTotal total paidTotal changeTotal creditAmount
         payments { methodName amount reference }

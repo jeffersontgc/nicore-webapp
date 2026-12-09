@@ -496,6 +496,7 @@ const SuppliersView = () => {
               ...(values.lastname && { lastname: values.lastname }),
               ...(values.supplierCode && { supplierCode: values.supplierCode }),
               ...(values.taxId && { taxId: values.taxId }),
+              ...(values.fiscalRegime && { fiscalRegime: values.fiscalRegime }),
               ...(values.email && { email: values.email }),
               ...(values.phone && { phone: values.phone }),
               paymentTermsDays: values.paymentTermsDays,

@@ -8,6 +8,8 @@ export const CONSUMER_LABEL = "Consumidor final";
 export const CANCELLED_LABEL = "ANULADA";
 export const FLAT_RATE_LEGEND = "Régimen de cuota fija: no traslada IVA";
 export const EXEMPT_LABEL = "Exento / no gravado";
+export const EXONERATED_LABEL = "Exonerado";
+export const ZERO_RATED_LABEL = "Exportación (tasa 0 %)";
 
 const DEFAULT_CURRENCY_SYMBOL = "C$";
 const DEFAULT_CURRENCY_CODE = "NIO";

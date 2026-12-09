@@ -89,3 +89,22 @@ export const fromPercent = (texto: string): number => {
 /** "34 variantes" o "1 variante", según toque. */
 export const plural = (n: number, uno: string, varios: string): string =>
   `${n} ${n === 1 ? uno : varios}`;
+
+/** La tasa con que arranca un impuesto según su clasificación, en porcentaje. */
+export const DEFAULT_TAXED_PERCENT = "15";
+
+/** Tasa (en texto de porcentaje) que corresponde al cambiar de clasificación. */
+export const percentForClassification = (
+  classification: string,
+  currentPercent: string,
+): string => {
+  if (classification !== "GRAVADO") return "0";
+  return fromPercent(currentPercent) > 0 ? currentPercent : DEFAULT_TAXED_PERCENT;
+};
+
+/** `true` si la tasa es válida para esa clasificación (como la valida el servidor). */
+export const isTaxRateValid = (
+  classification: string,
+  rate: number,
+): boolean =>
+  classification === "GRAVADO" ? rate > 0 && rate <= 1 : rate === 0;

@@ -1,10 +1,13 @@
 import type {
   FiscalRegime,
+  TaxClassification,
   TaxpayerPersonType,
   TaxpayerSize,
+  VatCreditStatus,
 } from "@nicore/data";
 
 import type { SelectOption } from "@/components/ui/select";
+import type { ChipTone } from "@/components/ui/status-chip";
 
 /*
  * Los valores del servidor son términos legales de la DGI. Acá se dicen como los
@@ -61,3 +64,40 @@ export const CASH_FIXED_REGIME: FiscalRegime = "CUOTA_FIJA";
 
 export const UNDECLARED_PLACEHOLDER = "Sin declarar";
 export const TAXPAYER_SIZE_PLACEHOLDER = "Elegí una categoría";
+
+export const TAX_CLASSIFICATION_LABEL: Record<TaxClassification, string> = {
+  GRAVADO: "Gravado",
+  EXENTO: "Exento",
+  EXONERADO: "Exonerado",
+  EXPORTACION: "Exportación (0 %)",
+};
+
+export const TAX_CLASSIFICATION_OPTIONS: SelectOption[] = (
+  Object.keys(TAX_CLASSIFICATION_LABEL) as TaxClassification[]
+).map((classification) => ({
+  value: classification,
+  label: TAX_CLASSIFICATION_LABEL[classification],
+}));
+
+export const SUPPLIER_REGIME_OPTIONS: SelectOption[] = (
+  Object.keys(FISCAL_REGIME_LABEL) as FiscalRegime[]
+).map((regime) => ({ value: regime, label: FISCAL_REGIME_LABEL[regime] }));
+
+/** Por qué el IVA de un documento va al costo y no es crédito fiscal. */
+export const VAT_CREDIT_STATUS_LABEL: Record<VatCreditStatus, string> = {
+  CREDITABLE: "IVA acreditable",
+  NO_VAT: "Sin IVA",
+  STORE_NOT_CREDITING: "IVA al costo (la tienda no acredita IVA)",
+  SUPPLIER_CUOTA_FIJA: "IVA al costo (proveedor de cuota fija)",
+  NO_VALID_SUPPLIER_RUC: "IVA al costo (falta RUC válido del proveedor)",
+  MISSING_DOCUMENT_NUMBER: "IVA al costo (falta el número del documento)",
+};
+
+export const VAT_CREDIT_STATUS_TONE: Record<VatCreditStatus, ChipTone> = {
+  CREDITABLE: "exito",
+  NO_VAT: "neutro",
+  STORE_NOT_CREDITING: "aviso",
+  SUPPLIER_CUOTA_FIJA: "aviso",
+  NO_VALID_SUPPLIER_RUC: "aviso",
+  MISSING_DOCUMENT_NUMBER: "aviso",
+};

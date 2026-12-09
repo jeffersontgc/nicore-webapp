@@ -57,6 +57,10 @@ import StatusChip from "@/components/ui/status-chip";
 import Table, { type Column } from "@/components/ui/table";
 import useDebounce from "@/hooks/useDebounce";
 import {
+  VAT_CREDIT_STATUS_LABEL,
+  VAT_CREDIT_STATUS_TONE,
+} from "@/lib/fiscal-labels";
+import {
   dueState,
   formatDate,
   formatDateTime,
@@ -419,6 +423,14 @@ const PurchasesView = () => {
             {row.supplierName}
             {row.supplierInvoiceNumber ? ` · ${row.supplierInvoiceNumber}` : ""}
           </p>
+          {row.taxTotal > 0 ? (
+            <div className="mt-1">
+              <StatusChip
+                tone={VAT_CREDIT_STATUS_TONE[row.vatCreditStatus]}
+                label={VAT_CREDIT_STATUS_LABEL[row.vatCreditStatus]}
+              />
+            </div>
+          ) : null}
         </div>
       ),
     },
@@ -429,6 +441,11 @@ const PurchasesView = () => {
       render: (row) => (
         <span className="cifra whitespace-nowrap text-tenue">
           {formatDate(row.purchaseDate)}
+          {formatDate(row.supplierInvoiceDate) !== formatDate(row.purchaseDate) ? (
+            <span className="block text-xs">
+              Papel: {formatDate(row.supplierInvoiceDate)}
+            </span>
+          ) : null}
         </span>
       ),
     },
@@ -834,6 +851,11 @@ const PurchasesView = () => {
       render: (row) => (
         <b className="cifra font-semibold whitespace-nowrap text-exito">
           − <Money amount={row.total} />
+          {row.taxTotal > 0 ? (
+            <span className="block text-xs font-normal text-tenue">
+              con IVA <Money amount={row.taxTotal} />
+            </span>
+          ) : null}
         </b>
       ),
     },
@@ -1281,6 +1303,12 @@ const PurchasesView = () => {
                   }),
                   ...(values.supplierInvoiceNumber && {
                     supplierInvoiceNumber: values.supplierInvoiceNumber,
+                  }),
+                  ...(values.supplierInvoiceDate && {
+                    supplierInvoiceDate: values.supplierInvoiceDate,
+                  }),
+                  ...(values.taxAdjustment !== 0 && {
+                    taxAdjustment: values.taxAdjustment,
                   }),
                   ...(values.dueDate && { dueDate: values.dueDate }),
                   ...(values.paidNow > 0 && {

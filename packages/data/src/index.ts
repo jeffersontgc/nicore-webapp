@@ -31,6 +31,7 @@ export {
   fetchPurchaseReceipts,
   fetchPurchaseReturnLines,
   fetchPurchaseReturns,
+  fetchVariantTaxDefaults,
   fetchReceiptLines,
   payPurchaseInvoice,
   receivePurchase,
@@ -50,6 +51,7 @@ export type {
   PurchaseReceiptRow,
   PurchaseReturnPage,
   PurchaseReturnRow,
+  VariantTaxDefault,
 } from "./purchases";
 export {
   convertAmount,
@@ -673,9 +675,11 @@ export {
 export type {
   FiscalRegime,
   StoreFiscalProfile,
+  TaxClassification,
   TaxpayerPersonType,
   TaxpayerSize,
   UpdateStoreFiscalProfileInput,
+  VatCreditStatus,
 } from "./fiscal-profile";
 
 export {

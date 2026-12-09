@@ -3,6 +3,7 @@
 import React from "react";
 import { getRucError, resolveRucForSubmit } from "@nicore/data";
 import type {
+  FiscalRegime,
   SupplierProfile,
   SupplierStatus,
   SupplierType,
@@ -10,6 +11,11 @@ import type {
 
 import Button from "@/components/ui/button";
 import Modal from "@/components/ui/modal";
+import Select from "@/components/ui/select";
+import {
+  SUPPLIER_REGIME_OPTIONS,
+  UNDECLARED_PLACEHOLDER,
+} from "@/lib/fiscal-labels";
 import { SUPPLIER_STATUS, toNumber } from "@/lib/supplier-labels";
 
 export interface SupplierValues {
@@ -19,6 +25,8 @@ export interface SupplierValues {
   lastname: string;
   supplierCode: string;
   taxId: string;
+  /** `""` = sin declarar. */
+  fiscalRegime: FiscalRegime | "";
   email: string;
   phone: string;
   paymentTermsDays: number;
@@ -83,6 +91,9 @@ const SupplierForm = ({
     supplier?.supplierCode ?? "",
   );
   const [taxId, setTaxId] = React.useState<string>(supplier?.taxId ?? "");
+  const [fiscalRegime, setFiscalRegime] = React.useState<FiscalRegime | "">(
+    supplier?.fiscalRegime ?? "",
+  );
   const [email, setEmail] = React.useState<string>(supplier?.email ?? "");
   const [phone, setPhone] = React.useState<string>(supplier?.phone ?? "");
   const [terms, setTerms] = React.useState<string>(
@@ -129,6 +140,7 @@ const SupplierForm = ({
                 lastname: lastname.trim(),
                 supplierCode: supplierCode.trim(),
                 taxId: resolveRucForSubmit(taxId, supplier?.taxId ?? null),
+                fiscalRegime,
                 email: email.trim(),
                 phone: phone.trim(),
                 paymentTermsDays: days,
@@ -273,6 +285,19 @@ const SupplierForm = ({
                 {taxIdError}
               </p>
             ) : null}
+          </div>
+          <div>
+            <Select
+              label="Régimen fiscal"
+              value={fiscalRegime}
+              onChange={(value) => setFiscalRegime(value as FiscalRegime)}
+              options={SUPPLIER_REGIME_OPTIONS}
+              placeholder={UNDECLARED_PLACEHOLDER}
+            />
+            <p className="mt-1.5 text-xs text-tenue">
+              Un proveedor de cuota fija no traslada IVA: lo que se le compra no
+              da crédito fiscal.
+            </p>
           </div>
           {!isEditing ? (
             <div>

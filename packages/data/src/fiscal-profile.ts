@@ -2,6 +2,22 @@ import { request } from "./graphql-client";
 import type { StoreConfigSuccess } from "./store-config";
 
 export type FiscalRegime = "GENERAL" | "CUOTA_FIJA";
+/** Cómo trata la DGI a un impuesto del catálogo. */
+export type TaxClassification =
+  | "GRAVADO"
+  | "EXENTO"
+  | "EXONERADO"
+  | "EXPORTACION";
+
+/** Si el IVA de una compra o un gasto es crédito fiscal, y si no, por qué. */
+export type VatCreditStatus =
+  | "CREDITABLE"
+  | "NO_VAT"
+  | "STORE_NOT_CREDITING"
+  | "SUPPLIER_CUOTA_FIJA"
+  | "NO_VALID_SUPPLIER_RUC"
+  | "MISSING_DOCUMENT_NUMBER";
+
 export type TaxpayerPersonType = "NATURAL" | "JURIDICA";
 export type TaxpayerSize = "GRANDE" | "PRINCIPAL" | "RESTO";
 

@@ -9,6 +9,10 @@ import Modal from "@/components/ui/modal";
 import Money from "@/components/ui/money";
 import StatusChip from "@/components/ui/status-chip";
 import {
+  VAT_CREDIT_STATUS_LABEL,
+  VAT_CREDIT_STATUS_TONE,
+} from "@/lib/fiscal-labels";
+import {
   ACTION_LABEL,
   dueState,
   EXPENSE_STATUS,
@@ -227,6 +231,28 @@ const ExpenseDetailDialog = ({
             ))}
           </ul>
         </div>
+
+        {/* ─── El documento ────────────────────────────────────────────── */}
+
+        {expense.taxTotal > 0 ||
+        expense.vendorTaxId ||
+        expense.vendorName ? (
+          <div className="grid gap-1.5 rounded-campo border border-borde bg-superficie-2 px-3.5 py-3 text-[13px] text-tenue">
+            <p>
+              {expense.vendorName ?? "Emisor sin nombre"}
+              {expense.vendorTaxId ? ` · RUC ${expense.vendorTaxId}` : ""}
+            </p>
+            <p>Fecha del documento: {formatDate(expense.vendorDocumentDate)}</p>
+            {expense.taxTotal > 0 ? (
+              <div>
+                <StatusChip
+                  tone={VAT_CREDIT_STATUS_TONE[expense.vatCreditStatus]}
+                  label={VAT_CREDIT_STATUS_LABEL[expense.vatCreditStatus]}
+                />
+              </div>
+            ) : null}
+          </div>
+        ) : null}
 
         {/* ─── Cómo se ha pagado ───────────────────────────────────────── */}
 
