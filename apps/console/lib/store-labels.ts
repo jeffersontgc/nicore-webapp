@@ -1,3 +1,5 @@
+import type { FiscalRegime } from "@nicore/data";
+
 import type { ChipTone } from "@/components/ui/status-chip";
 import type {
   PlatformPaymentMethod,
@@ -27,6 +29,13 @@ export const SUBSCRIPTION_LABEL: Record<
   SUSPENDED: { label: "Suspendida", tone: "error" },
   CANCELLED: { label: "Cancelada", tone: "neutro" },
 };
+
+export const FISCAL_REGIME_LABEL: Record<FiscalRegime, string> = {
+  GENERAL: "Régimen general",
+  CUOTA_FIJA: "Cuota fija",
+};
+
+export const FISCAL_REGIME_UNDECLARED = "Sin declarar";
 
 /** Estado operativo de la tienda, que es otra cosa que el de su suscripción. */
 export const STORE_STATUS_LABEL: Record<

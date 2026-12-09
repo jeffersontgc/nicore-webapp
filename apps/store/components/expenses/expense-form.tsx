@@ -4,6 +4,8 @@ import React from "react";
 import {
   fetchPaymentMethods,
   fetchSuppliers,
+  getRucError,
+  normalizeRuc,
   supplierName,
   type ExpenseCategoryItem,
   type ExpenseDetail,
@@ -12,12 +14,28 @@ import {
   type ShellBranch,
   type SupplierOption,
 } from "@nicore/data";
-import { Plus, Trash2, TriangleAlert } from "lucide-react";
+import { TriangleAlert } from "lucide-react";
 
+import ExpenseLinesEditor from "@/components/expenses/expense-lines-editor";
+import ExpenseVendorFields from "@/components/expenses/expense-vendor-fields";
 import Button from "@/components/ui/button";
 import Modal from "@/components/ui/modal";
-import Money from "@/components/ui/money";
+import { useExpenseLines } from "@/hooks/use-expense-lines";
+import { useExpenseVendorDocument } from "@/hooks/use-expense-vendor-document";
+import {
+  buildTaxRateByUuid,
+  isAdjustmentValid,
+  parseAdjustment,
+} from "@/lib/purchase-invoice";
+import {
+  computeExpenseTotals,
+  resolveTypedVendorValue,
+  toExpenseLineValues,
+} from "@/lib/expense-document";
 import { today, toNumber } from "@/lib/expense-labels";
+
+const VENDOR_NAME_REQUIRED_MESSAGE =
+  "Para registrar el RUC del emisor hace falta su nombre o razón social.";
 
 export interface ExpenseFormValues {
   branchUuid: string;
@@ -26,6 +44,12 @@ export interface ExpenseFormValues {
   expenseDate: string;
   dueDate: string;
   vendorReference: string;
+  /** `""` = la misma fecha del gasto. */
+  vendorDocumentDate: string;
+  /** `""` = se toma de la ficha del proveedor (o no hay). */
+  vendorTaxId: string;
+  vendorName: string;
+  taxAdjustment: number;
   description: string;
   lines: ExpenseLineValues[];
   paidNow: number;
@@ -44,28 +68,10 @@ interface Props {
   error: string | null;
 }
 
-interface Line {
-  key: string;
-  categoryUuid: string;
-  description: string;
-  quantity: string;
-  unitAmount: string;
-  taxAmount: string;
-}
-
 const FIELD =
   "h-12 w-full rounded-campo border border-borde bg-superficie-2 px-3.5 text-base text-texto placeholder:text-tenue focus:border-violeta focus:bg-superficie focus:outline-2 focus:outline-offset-0 focus:outline-violeta";
 const LABEL =
   "mb-1.5 block text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase";
-
-const blankLine = (key: string, categoryUuid: string): Line => ({
-  key,
-  categoryUuid,
-  description: "",
-  quantity: "1",
-  unitAmount: "",
-  taxAmount: "",
-});
 
 /**
  * El alta y la corrección de un gasto.
@@ -74,9 +80,8 @@ const blankLine = (key: string, categoryUuid: string): Line => ({
  * cosas: el pago al ferretero trae material y flete, y meterlo todo en una
  * categoría hace que el reporte del mes diga que la tienda gasta en "varios".
  *
- * **El impuesto se escribe, no se calcula.** Quien emite el recibo redondea a
- * su manera, y un gasto que no cuadra al centavo con su papel es una discusión
- * cada mes con quien lleva la contabilidad.
+ * **El IVA sale del catálogo de impuestos**, línea por línea. Si quien emite el
+ * recibo redondeó distinto, se corrige con un ajuste de hasta C$ 1,00.
  *
  * **Se puede pagar en el mismo acto**, que es lo que pasa casi siempre en una
  * pulpería: se paga la luz y se apunta, no se apunta y se paga tres días
@@ -118,26 +123,14 @@ const ExpenseForm = ({
   const [paidNow, setPaidNow] = React.useState<string>("");
   const [methodUuid, setMethodUuid] = React.useState<string>("");
 
-  // La clave de cada línea sale de un contador en un `ref` y no de una variable
-  // de módulo: reasignar algo de fuera durante el render es un efecto, y con
-  // dos formularios abiertos las claves se pisarían entre sí.
-  const nextKey = React.useRef(0);
-  const takeKey = (): string => {
-    nextKey.current += 1;
-    return `l${nextKey.current}`;
-  };
-
-  const [lines, setLines] = React.useState<Line[]>(() =>
-    detail
-      ? detail.lines.map((line, index) => ({
-          key: `e${index}`,
-          categoryUuid: line.categoryUuid,
-          description: line.description ?? "",
-          quantity: String(line.quantity),
-          unitAmount: String(line.unitAmount),
-          taxAmount: line.taxAmount > 0 ? String(line.taxAmount) : "",
-        }))
-      : [blankLine("l0", firstCategory)],
+  const { lines, taxes, hasTaxError, addLine, patchLine, removeLine } =
+    useExpenseLines({ storeUuid, detail, firstCategoryUuid: firstCategory });
+  const { values: vendor, patchValues: patchVendor } =
+    useExpenseVendorDocument(detail);
+  const [adjustment, setAdjustment] = React.useState<string>(
+    detail && detail.expense.taxAdjustment !== 0
+      ? String(detail.expense.taxAdjustment)
+      : "",
   );
 
   const [suppliers, setSuppliers] = React.useState<SupplierOption[]>([]);
@@ -161,16 +154,40 @@ const ExpenseForm = ({
     };
   }, [storeUuid]);
 
-  const computed = lines.map((line) => {
-    const quantity = toNumber(line.quantity) || 1;
-    const unit = toNumber(line.unitAmount);
-    const tax = toNumber(line.taxAmount);
-    const subtotal = quantity * unit;
-    return { subtotal, tax, total: subtotal + tax };
-  });
-  const subtotal = computed.reduce((sum, l) => sum + l.subtotal, 0);
-  const taxTotal = computed.reduce((sum, l) => sum + l.tax, 0);
-  const total = subtotal + taxTotal;
+  const supplier = suppliers.find((item) => item.uuid === supplierUuid) ?? null;
+  const rateByUuid = React.useMemo(() => buildTaxRateByUuid(taxes), [taxes]);
+  const adjustmentValue = parseAdjustment(adjustment);
+  const isAdjustmentOk = isAdjustmentValid(adjustmentValue);
+  const totals = computeExpenseTotals(
+    lines,
+    rateByUuid,
+    isAdjustmentOk ? adjustmentValue : 0,
+  );
+  const total = totals.total;
+
+  /**
+   * Al cambiar de proveedor se vacía el RUC/nombre que era el de la ficha
+   * anterior: si no, se reenviaría como tecleado y el servidor no copiaría la
+   * ficha nueva. Lo que se tecleó a mano (distinto de la ficha) se conserva.
+   */
+  const handleSupplierChange = (nextSupplierUuid: string): void => {
+    setSupplierUuid(nextSupplierUuid);
+    if (!supplier) return;
+    const isSameTaxId =
+      normalizeRuc(vendor.taxId) === normalizeRuc(supplier.taxId ?? "");
+    const isSameName = vendor.name.trim() === supplierName(supplier);
+    patchVendor({
+      ...(isSameTaxId && { taxId: "" }),
+      ...(isSameName && { name: "" }),
+    });
+  };
+
+  const rucError = getRucError(vendor.taxId, detail?.expense.vendorTaxId ?? null);
+  const isVendorNameMissing =
+    vendor.taxId.trim() !== "" && vendor.name.trim() === "" && !supplier;
+  const vendorNameError = isVendorNameMissing
+    ? VENDOR_NAME_REQUIRED_MESSAGE
+    : null;
 
   const paid = toNumber(paidNow);
   const isCash =
@@ -178,6 +195,9 @@ const ExpenseForm = ({
   const canSave =
     total > 0 &&
     lines.every((line) => line.categoryUuid) &&
+    isAdjustmentOk &&
+    rucError === null &&
+    !isVendorNameMissing &&
     paid <= total + 0.001;
 
   return (
@@ -207,17 +227,19 @@ const ExpenseForm = ({
                 dueDate,
                 vendorReference: vendorReference.trim(),
                 description: description.trim(),
-                lines: lines.map((line) => ({
-                  categoryUuid: line.categoryUuid,
-                  ...(line.description.trim() && {
-                    description: line.description.trim(),
-                  }),
-                  quantity: toNumber(line.quantity) || 1,
-                  unitAmount: toNumber(line.unitAmount),
-                  ...(toNumber(line.taxAmount) > 0 && {
-                    taxAmount: toNumber(line.taxAmount),
-                  }),
-                })),
+                vendorDocumentDate: vendor.documentDate,
+                vendorTaxId: resolveTypedVendorValue(
+                  vendor.taxId,
+                  supplier?.taxId,
+                  normalizeRuc,
+                ),
+                vendorName: resolveTypedVendorValue(
+                  vendor.name,
+                  supplier ? supplierName(supplier) : "",
+                ),
+                taxAdjustment:
+                  totals.vatBeforeAdjustment > 0 ? adjustmentValue : 0,
+                lines: toExpenseLineValues(lines),
                 paidNow: isEditing ? 0 : paid,
                 paymentMethodUuid: methodUuid,
               })
@@ -291,7 +313,7 @@ const ExpenseForm = ({
             <select
               id="gas-supplier"
               value={supplierUuid}
-              onChange={(e) => setSupplierUuid(e.target.value)}
+              onChange={(e) => handleSupplierChange(e.target.value)}
               className={FIELD}
             >
               <option value="">Sin proveedor registrado</option>
@@ -322,6 +344,15 @@ const ExpenseForm = ({
           </div>
         </div>
 
+        <ExpenseVendorFields
+          values={vendor}
+          supplier={supplier}
+          expenseDate={expenseDate}
+          rucError={rucError}
+          nameError={vendorNameError}
+          onChange={patchVendor}
+        />
+
         {branches.length > 1 && !isEditing ? (
           <div>
             <label htmlFor="gas-branch" className={LABEL}>
@@ -345,199 +376,19 @@ const ExpenseForm = ({
 
         {/* ─── Las líneas ──────────────────────────────────────────────── */}
 
-        <fieldset className="space-y-2.5 rounded-campo border border-borde bg-superficie-2 p-3.5">
-          <legend className="px-1 text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase">
-            En qué se gastó
-          </legend>
-
-          <ul className="space-y-2">
-            {lines.map((line, index) => (
-              <li
-                key={line.key}
-                className="grid gap-2 rounded-campo border border-borde bg-superficie p-2.5 sm:grid-cols-[minmax(0,1fr)_auto]"
-              >
-                <div className="grid min-w-0 gap-2">
-                  <select
-                    value={line.categoryUuid}
-                    aria-label={`Categoría de la línea ${index + 1}`}
-                    onChange={(e) =>
-                      setLines((current) =>
-                        current.map((item, i) =>
-                          i === index
-                            ? { ...item, categoryUuid: e.target.value }
-                            : item,
-                        ),
-                      )
-                    }
-                    className="h-11 w-full rounded-campo border border-borde bg-superficie-2 px-3 text-sm text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-                  >
-                    <option value="">Elegí una categoría…</option>
-                    {active.map((category) => (
-                      <option key={category.uuid} value={category.uuid}>
-                        {category.name}
-                      </option>
-                    ))}
-                  </select>
-                  <input
-                    value={line.description}
-                    aria-label={`Detalle de la línea ${index + 1}`}
-                    onChange={(e) =>
-                      setLines((current) =>
-                        current.map((item, i) =>
-                          i === index
-                            ? { ...item, description: e.target.value }
-                            : item,
-                        ),
-                      )
-                    }
-                    autoComplete="off"
-                    placeholder="Detalle (opcional)"
-                    className="h-11 w-full rounded-campo border border-borde bg-superficie-2 px-3 text-sm text-texto placeholder:text-tenue focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-                  />
-                </div>
-
-                <div className="flex items-start gap-2">
-                  <div>
-                    {/* El campo va dentro de la etiqueta: así quedan
-                        asociados sin inventar un `id` por fila, y las filas
-                        se crean y se borran mientras alguien escribe. */}
-                    <label className="block">
-                      <span className="mb-1 block text-[10px] font-semibold text-tenue uppercase">
-                        Cant.
-                      </span>
-                      <input
-                        type="text"
-                        inputMode="decimal"
-                        value={line.quantity}
-                        aria-label={`Cantidad de la línea ${index + 1}`}
-                        onChange={(e) =>
-                          setLines((current) =>
-                            current.map((item, i) =>
-                              i === index
-                                ? { ...item, quantity: e.target.value }
-                                : item,
-                            ),
-                          )
-                        }
-                        className="cifra h-11 w-16 rounded-campo border border-borde bg-superficie-2 px-2 text-right text-sm text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-                      />
-                    </label>
-                  </div>
-                  <div>
-                    {/* El campo va dentro de la etiqueta: así quedan
-                        asociados sin inventar un `id` por fila, y las filas
-                        se crean y se borran mientras alguien escribe. */}
-                    <label className="block">
-                      <span className="mb-1 block text-[10px] font-semibold text-tenue uppercase">
-                        Precio
-                      </span>
-                      <input
-                        type="text"
-                        inputMode="decimal"
-                        value={line.unitAmount}
-                        aria-label={`Precio de la línea ${index + 1}`}
-                        onChange={(e) =>
-                          setLines((current) =>
-                            current.map((item, i) =>
-                              i === index
-                                ? { ...item, unitAmount: e.target.value }
-                                : item,
-                            ),
-                          )
-                        }
-                        className="cifra h-11 w-24 rounded-campo border border-borde bg-superficie-2 px-2 text-right text-sm font-semibold text-texto focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-                      />
-                    </label>
-                  </div>
-                  <div>
-                    {/* El campo va dentro de la etiqueta: así quedan
-                        asociados sin inventar un `id` por fila, y las filas
-                        se crean y se borran mientras alguien escribe. */}
-                    <label className="block">
-                      <span className="mb-1 block text-[10px] font-semibold text-tenue uppercase">
-                        Impuesto
-                      </span>
-                      <input
-                        type="text"
-                        inputMode="decimal"
-                        value={line.taxAmount}
-                        aria-label={`Impuesto de la línea ${index + 1}`}
-                        onChange={(e) =>
-                          setLines((current) =>
-                            current.map((item, i) =>
-                              i === index
-                                ? { ...item, taxAmount: e.target.value }
-                                : item,
-                            ),
-                          )
-                        }
-                        placeholder="0"
-                        className="cifra h-11 w-20 rounded-campo border border-borde bg-superficie-2 px-2 text-right text-sm text-texto placeholder:text-tenue focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-                      />
-                    </label>
-                  </div>
-                  <button
-                    type="button"
-                    aria-label={`Quitar la línea ${index + 1}`}
-                    disabled={lines.length === 1}
-                    onClick={() =>
-                      setLines((current) =>
-                        current.filter((_, i) => i !== index),
-                      )
-                    }
-                    className="mt-6 flex size-11 shrink-0 items-center justify-center rounded-campo text-tenue transition-colors hover:bg-superficie-2 hover:text-error focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta disabled:opacity-40 disabled:hover:text-tenue"
-                  >
-                    <Trash2 size={16} aria-hidden="true" />
-                  </button>
-                </div>
-              </li>
-            ))}
-          </ul>
-
-          <Button
-            size="md"
-            variant="ghost"
-            onClick={() =>
-              setLines((current) => [
-                ...current,
-                blankLine(takeKey(), firstCategory),
-              ])
-            }
-          >
-            <Plus size={16} aria-hidden="true" />
-            Otra línea
-          </Button>
-
-          <div className="grid gap-px overflow-hidden rounded-campo border border-borde bg-borde">
-            {[
-              ["Subtotal", subtotal, false],
-              ["Impuesto", taxTotal, false],
-              ["Total", total, true],
-            ].map(([label, value, strong]) => (
-              <div
-                key={label as string}
-                className={`flex items-baseline justify-between gap-3 px-3 py-2 ${
-                  strong ? "bg-superficie-2" : "bg-superficie"
-                }`}
-              >
-                <span
-                  className={
-                    strong
-                      ? "text-sm font-semibold text-texto"
-                      : "text-sm text-tenue"
-                  }
-                >
-                  {label}
-                </span>
-                <b
-                  className={`cifra ${strong ? "text-lg font-bold" : "font-semibold"} text-texto`}
-                >
-                  <Money amount={value as number} />
-                </b>
-              </div>
-            ))}
-          </div>
-        </fieldset>
+        <ExpenseLinesEditor
+          lines={lines}
+          categories={active}
+          taxes={taxes}
+          hasTaxError={hasTaxError}
+          totals={totals}
+          adjustment={adjustment}
+          isAdjustmentValid={isAdjustmentOk}
+          onPatchLine={patchLine}
+          onRemoveLine={removeLine}
+          onAddLine={addLine}
+          onAdjustmentChange={setAdjustment}
+        />
 
         {/* ─── Pago en el mismo acto ───────────────────────────────────── */}
 

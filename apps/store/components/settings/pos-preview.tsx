@@ -66,6 +66,7 @@ const DEMO_CUSTOMERS: PosCustomer[] = [
     businessName: null,
     phone: "8899-1010",
     identityDocument: null,
+    taxId: null,
     creditEnabled: true,
   },
   {
@@ -75,6 +76,7 @@ const DEMO_CUSTOMERS: PosCustomer[] = [
     businessName: null,
     phone: null,
     identityDocument: null,
+    taxId: null,
     creditEnabled: false,
   },
 ];
@@ -230,6 +232,9 @@ const PosPreview = ({ initialId, onClose, onChoose, selectedId }: Props) => {
       itemCount: pieces,
       completedAt: new Date().toISOString(),
       cashSessionUuid: null,
+      documentType: "RECEIPT",
+      customerName: null,
+      customerTaxId: null,
       // El saldo que se enseña al fiar es el de después: es lo que el cajero
       // le dice al cliente.
       customerBalance:

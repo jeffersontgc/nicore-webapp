@@ -164,3 +164,18 @@ export const toNumber = (text: string): number =>
 
 /** La fecha de hoy en `YYYY-MM-DD`, para los campos de fecha. */
 export const today = (): string => new Date().toISOString().slice(0, 10);
+
+/**
+ * Estados de una venta que merecen marca en la lista de compras.
+ * Los cobrados con normalidad (PAID, CREDIT…) no llevan chip: se leen por sus montos.
+ */
+const SALE_STATUS_CHIP: Record<string, { label: string; tone: ChipTone }> = {
+  CANCELLED: { label: "Anulada", tone: "error" },
+  REFUNDED: { label: "Devuelta", tone: "aviso" },
+  PARTIALLY_REFUNDED: { label: "Devolución parcial", tone: "aviso" },
+  DRAFT: { label: "Pausada", tone: "neutro" },
+};
+
+export const getSaleStatusChip = (
+  status: string,
+): { label: string; tone: ChipTone } | null => SALE_STATUS_CHIP[status] ?? null;

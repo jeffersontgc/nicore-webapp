@@ -1,3 +1,4 @@
+import type { FiscalRegime } from "./fiscal-profile";
 import { request } from "./graphql-client";
 
 // ─── Tipos ───────────────────────────────────────────────────────────────────
@@ -13,6 +14,9 @@ export interface SupplierOption {
   businessName: string | null;
   supplierCode: string | null;
   phone: string | null;
+  taxId: string | null;
+  /** `null` = sin declarar. */
+  fiscalRegime: FiscalRegime | null;
   status: SupplierStatus;
   /** Días de plazo. De aquí sale el vencimiento de la factura. */
   paymentTermsDays: number;
@@ -36,7 +40,7 @@ const clean = <T extends object>(input: T): Record<string, unknown> =>
   );
 
 export const SUPPLIER_FIELDS = `uuid firstname lastname businessName supplierCode
-  phone status paymentTermsDays creditLimit`;
+  phone taxId fiscalRegime status paymentTermsDays creditLimit`;
 
 // ─── Lectura ─────────────────────────────────────────────────────────────────
 
@@ -83,6 +87,8 @@ export interface SupplierRow {
   type: SupplierType;
   status: SupplierStatus;
   taxId: string | null;
+  /** `null` = sin declarar; no bloquea el crédito fiscal. */
+  fiscalRegime: FiscalRegime | null;
   phone: string | null;
   email: string | null;
   paymentTermsDays: number;
@@ -111,7 +117,7 @@ export interface SupplierDirectory {
   withDebtCount: number;
 }
 
-const SUPPLIER_ROW = `uuid name supplierCode type status taxId phone email
+const SUPPLIER_ROW = `uuid name supplierCode type status taxId fiscalRegime phone email
   paymentTermsDays creditLimit balance overdue openInvoiceCount worstDaysOverdue
   lastPurchaseDate purchaseCount purchasedLastYear productCount
   primaryContact primaryContactPhone`;
@@ -157,6 +163,8 @@ export interface SupplierProfile {
   type: SupplierType;
   status: SupplierStatus;
   taxId: string | null;
+  /** `null` = sin declarar; no bloquea el crédito fiscal. */
+  fiscalRegime: FiscalRegime | null;
   identityDocument: string | null;
   email: string | null;
   phone: string | null;
@@ -193,7 +201,7 @@ export const fetchSupplierProfile = (variables: {
     `query SupplierProfile($storeUuid: String!, $uuid: String!) {
       supplierProfile(storeUuid: $storeUuid, uuid: $uuid) {
         uuid name businessName firstname lastname supplierCode type status
-        taxId identityDocument email phone website paymentTermsDays creditLimit
+        taxId fiscalRegime identityDocument email phone website paymentTermsDays creditLimit
         notes createdAt balance overdue openInvoiceCount worstDaysOverdue available
         purchaseCount purchasedTotal purchasedLastYear paidTotal returnedTotal
         firstPurchaseDate lastPurchaseDate averageDaysToPay
@@ -384,6 +392,7 @@ export const createSupplier = (input: {
   lastname?: string;
   supplierCode?: string;
   taxId?: string;
+  fiscalRegime?: FiscalRegime;
   email?: string;
   phone?: string;
   paymentTermsDays?: number;
@@ -411,6 +420,7 @@ export const updateSupplier = (input: {
   firstname?: string;
   lastname?: string;
   taxId?: string;
+  fiscalRegime?: FiscalRegime;
   email?: string;
   phone?: string;
   paymentTermsDays?: number;

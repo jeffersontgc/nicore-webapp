@@ -4,6 +4,8 @@ import React from "react";
 import Link from "next/link";
 import {
   fetchStoreConfig,
+  getRucError,
+  normalizeRuc,
   updateStoreProfile,
   updateStoreSettings,
   type StoreConfig,
@@ -103,6 +105,9 @@ const StoreDataView = () => {
 
   const reload = (): void => setReloadToken((token) => token + 1);
 
+  const taxIdError =
+    form && config ? getRucError(form.taxId, config.taxId) : null;
+
   /**
    * Manda **solo lo que cambió**.
    *
@@ -115,10 +120,18 @@ const StoreDataView = () => {
     const before = toForm(config);
     const changed: Record<string, string> = {};
     for (const key of Object.keys(form) as Array<keyof ProfileForm>) {
+      if (key === "taxId") continue;
       if (form[key].trim() !== before[key].trim()) {
         changed[key] = form[key].trim();
       }
     }
+    // El RUC se compara y se manda normalizado: uno viejo con guiones que no se
+    // tocó no se reescribe.
+    if (normalizeRuc(form.taxId) !== normalizeRuc(before.taxId)) {
+      changed.taxId = normalizeRuc(form.taxId);
+    }
+
+    if (taxIdError) return;
 
     if (Object.keys(changed).length === 0) {
       setToast("No cambiaste nada.");
@@ -227,10 +240,11 @@ const StoreDataView = () => {
                 helper="El nombre legal, si es distinto del comercial."
               />
               <TextField
-                label="RUC o cédula"
+                label="RUC"
                 value={form.taxId}
                 onChange={(e) => setForm({ ...form, taxId: e.target.value })}
-                helper="Con guiones, tal como está en el papel."
+                error={taxIdError ?? undefined}
+                helper="14 caracteres: una letra y 13 números si es empresa, o 13 números y la letra si es persona. Los guiones se quitan solos."
                 className="cifra"
               />
               <TextField
@@ -265,7 +279,7 @@ const StoreDataView = () => {
                 onClick={() => void saveProfile()}
                 loading={savingProfile}
                 loadingText="Guardando…"
-                disabled={form.name.trim().length < 2}
+                disabled={form.name.trim().length < 2 || taxIdError !== null}
               >
                 Guardar los datos
               </Button>

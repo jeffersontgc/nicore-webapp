@@ -1,3 +1,4 @@
+import type { VatCreditStatus } from "./fiscal-profile";
 import { request } from "./graphql-client";
 
 // ─── Transporte ──────────────────────────────────────────────────────────────
@@ -42,6 +43,13 @@ export interface ExpenseRow {
   supplierName: string | null;
   employeeName: string | null;
   vendorReference: string | null;
+  /** Fecha del papel del emisor. */
+  vendorDocumentDate: string;
+  vendorTaxId: string | null;
+  vendorName: string | null;
+  vatCreditStatus: VatCreditStatus;
+  /** Ajuste por redondeo ya incluido en `taxTotal`. */
+  taxAdjustment: number;
   description: string | null;
   categories: string | null;
   lineCount: number;
@@ -79,6 +87,8 @@ export interface ExpenseLineRow {
   quantity: number;
   unitAmount: number;
   taxAmount: number;
+  /** Impuestos del catálogo de la línea; `[]` si no lleva. */
+  taxUuids: string[];
   subtotal: number;
   total: number;
 }
@@ -148,7 +158,8 @@ export interface ExpenseResult {
 const RESULT = `status uuid message`;
 
 const EXPENSE_ROW = `uuid expenseNumber status expenseDate dueDate branchName
-  supplierUuid supplierName employeeName vendorReference description
+  supplierUuid supplierName employeeName vendorReference vendorDocumentDate
+  vendorTaxId vendorName vatCreditStatus taxAdjustment description
   categories lineCount subtotal taxTotal total paidTotal outstanding
   daysOverdue createdByName approvedByName approvedAt createdAt
   paymentMethods withoutReceipt`;
@@ -230,7 +241,7 @@ export const fetchExpenseDetail = (variables: {
         expense { ${EXPENSE_ROW} }
         lines {
           categoryUuid categoryName description quantity unitAmount
-          taxAmount subtotal total
+          taxAmount taxUuids subtotal total
         }
         payments {
           uuid paidAt amount methodName reference status createdByName
@@ -289,7 +300,8 @@ export interface ExpenseLineValues {
   description?: string;
   quantity?: number;
   unitAmount: number;
-  taxAmount?: number;
+  /** Impuestos del catálogo; omitido o `[]` es sin IVA. */
+  taxUuids?: string[];
 }
 
 export const createExpense = (input: {
@@ -300,6 +312,12 @@ export const createExpense = (input: {
   expenseDate: string;
   dueDate?: string;
   vendorReference?: string;
+  /** Fecha del papel, `YYYY-MM-DD`; omitida = fecha del gasto. */
+  vendorDocumentDate?: string;
+  vendorTaxId?: string;
+  vendorName?: string;
+  /** Ajuste por redondeo, entre -1.00 y 1.00. */
+  taxAdjustment?: number;
   description?: string;
   lines: ExpenseLineValues[];
   paidNow?: number;
@@ -321,6 +339,13 @@ export const updateExpense = (input: {
   expenseDate?: string;
   dueDate?: string;
   vendorReference?: string;
+  /** `""` vuelve a la fecha del gasto. */
+  vendorDocumentDate?: string;
+  /** `""` lo borra (se vuelve a copiar de la ficha si hay proveedor). */
+  vendorTaxId?: string;
+  vendorName?: string;
+  /** Solo junto con `lines`. */
+  taxAdjustment?: number;
   description?: string;
   lines?: ExpenseLineValues[];
 }): Promise<ExpenseResult> =>

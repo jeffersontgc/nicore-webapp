@@ -19,6 +19,7 @@ import {
   type StoreCatalogPriceList,
   type StoreCatalogTax,
   type StoreCatalogs,
+  type TaxClassification,
 } from "@nicore/data";
 import { Switch } from "@nicore/ui";
 import {
@@ -41,13 +42,17 @@ import Section from "@/components/ui/section";
 import Select from "@/components/ui/select";
 import StatusChip from "@/components/ui/status-chip";
 import TextField from "@/components/ui/text-field";
+import TaxClassificationFields from "@/components/settings/tax-classification-fields";
 import {
   asPercent,
   fromPercent,
+  isTaxRateValid,
   PAYMENT_KIND,
   PAYMENT_KINDS,
+  percentForClassification,
   plural,
 } from "@/lib/config-catalog-labels";
+import { TAX_CLASSIFICATION_LABEL } from "@/lib/fiscal-labels";
 
 type Tab = "impuestos" | "listas" | "cobros";
 
@@ -340,6 +345,12 @@ const TaxesTab = ({ data, storeUuid, busy, onRun }: TabProps) => {
                 }
                 chips={
                   <>
+                    {tax.classification === "GRAVADO" ? null : (
+                      <StatusChip
+                        label={TAX_CLASSIFICATION_LABEL[tax.classification]}
+                        tone="info"
+                      />
+                    )}
                     {tax.isDefault ? (
                       <StatusChip label="Se lo llevan los nuevos" tone="info" />
                     ) : null}
@@ -445,10 +456,18 @@ const EditTax = ({
     String(Math.round(tax.rate * 10000) / 100),
   );
   const [inclusive, setInclusive] = React.useState<boolean>(tax.isInclusive);
+  const [classification, setClassification] = React.useState<TaxClassification>(
+    tax.classification,
+  );
   const [isBusy, setIsBusy] = React.useState<boolean>(false);
   const [error, setError] = React.useState<string | null>(null);
 
   const rate = fromPercent(percent);
+
+  const handleClassificationChange = (next: TaxClassification): void => {
+    setClassification(next);
+    setPercent(percentForClassification(next, percent));
+  };
   const cambiaLaTasa = Math.round(rate * 10000) !== Math.round(tax.rate * 10000);
 
   const submit = async (): Promise<void> => {
@@ -462,6 +481,7 @@ const EditTax = ({
         code: code.trim(),
         rate,
         isInclusive: inclusive,
+        classification,
       });
       onDone(res.message ?? "Guardado.");
     } catch (caught: unknown) {
@@ -486,7 +506,7 @@ const EditTax = ({
             onClick={() => void submit()}
             loading={isBusy}
             loadingText="Guardando…"
-            disabled={name.trim().length < 1 || rate <= 0 || rate > 1}
+            disabled={name.trim().length < 1 || !isTaxRateValid(classification, rate)}
           >
             Guardar
           </Button>
@@ -515,13 +535,11 @@ const EditTax = ({
             onChange={(e) => setCode(e.target.value.toUpperCase())}
             className="cifra"
           />
-          <TextField
-            label="Tasa"
-            value={percent}
-            onChange={(e) => setPercent(e.target.value)}
-            inputMode="decimal"
-            helper="En porcentaje: para el IVA, 15."
-            className="cifra text-right"
+          <TaxClassificationFields
+            classification={classification}
+            percent={percent}
+            onClassificationChange={handleClassificationChange}
+            onPercentChange={setPercent}
           />
         </div>
 
@@ -766,6 +784,8 @@ const NewCatalogItem = ({
   const [code, setCode] = React.useState<string>("");
   const [percent, setPercent] = React.useState<string>("15");
   const [inclusive, setInclusive] = React.useState<boolean>(false);
+  const [classification, setClassification] =
+    React.useState<TaxClassification>("GRAVADO");
   const [type, setType] = React.useState<PaymentMethodKind>("CASH");
   const [requiresReference, setRequiresReference] =
     React.useState<boolean>(false);
@@ -775,10 +795,15 @@ const NewCatalogItem = ({
   const rate = fromPercent(percent);
   const listo =
     name.trim().length >= 2 &&
-    (kind !== "impuestos" || (rate > 0 && rate <= 1)) &&
+    (kind !== "impuestos" || isTaxRateValid(classification, rate)) &&
     (kind === "impuestos" ? code.trim().length >= 1 : true) &&
     (kind !== "cobros" || code.trim().length >= 1) &&
     (kind !== "listas" || code.trim().length >= 1);
+
+  const handleClassificationChange = (next: TaxClassification): void => {
+    setClassification(next);
+    setPercent(percentForClassification(next, percent));
+  };
 
   const titulos: Record<Tab, string> = {
     impuestos: "Nuevo impuesto",
@@ -797,7 +822,7 @@ const NewCatalogItem = ({
       };
       const res =
         kind === "impuestos"
-          ? await createTax({ ...comun, rate, isInclusive: inclusive })
+          ? await createTax({ ...comun, rate, isInclusive: inclusive, classification })
           : kind === "listas"
             ? await createPriceList(comun)
             : await createPaymentMethod({ ...comun, type, requiresReference });
@@ -857,14 +882,14 @@ const NewCatalogItem = ({
 
         {kind === "impuestos" ? (
           <>
-            <TextField
-              label="Tasa"
-              value={percent}
-              onChange={(e) => setPercent(e.target.value)}
-              inputMode="decimal"
-              helper="En porcentaje: para el IVA, 15."
-              className="cifra text-right sm:max-w-[12rem]"
-            />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <TaxClassificationFields
+                classification={classification}
+                percent={percent}
+                onClassificationChange={handleClassificationChange}
+                onPercentChange={setPercent}
+              />
+            </div>
             <Switch
               label="El precio del estante ya lo lleva dentro"
               helper="Encendido, el impuesto se saca hacia atrás del precio; apagado, se suma al final."

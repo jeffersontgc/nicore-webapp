@@ -1,3 +1,5 @@
+import type { TaxClassification } from "./fiscal-profile";
+import type { FiscalRegime } from "./fiscal-profile";
 import { request } from "./graphql-client";
 
 // ─── Tipos ───────────────────────────────────────────────────────────────────
@@ -40,6 +42,8 @@ export interface PosCustomer {
   businessName: string | null;
   phone: string | null;
   identityDocument: string | null;
+  /** RUC de la ficha; puede ser legado y no pasar la validación. */
+  taxId: string | null;
   creditEnabled: boolean;
 }
 
@@ -86,6 +90,8 @@ export interface CashRegisterOption {
   isActive: boolean;
 }
 
+export type SaleDocumentType = "RECEIPT" | "INVOICE";
+
 /** Lo que se imprime apenas se cobra. */
 export interface SaleReceipt {
   uuid: string;
@@ -102,6 +108,9 @@ export interface SaleReceipt {
   completedAt: string | null;
   cashSessionUuid: string | null;
   customerBalance: number | null;
+  documentType: SaleDocumentType;
+  customerName: string | null;
+  customerTaxId: string | null;
 }
 
 export interface SaleItemInput {
@@ -130,6 +139,10 @@ export interface CreateSaleInput {
   creditDueDate?: string;
   overLimitApproved?: boolean;
   notes?: string;
+  /** `true` = factura con serie de la sucursal; ausente o `false` = ticket. */
+  issueInvoice?: boolean;
+  customerTaxId?: string;
+  customerName?: string;
 }
 
 /** Una venta pausada, tal como se lista para retomarla. */
@@ -147,6 +160,89 @@ export interface ParkedSale {
     unitPrice: number;
     productVariant: { uuid: string } | null;
   }>;
+}
+
+/** Si la sucursal puede emitir factura y, si no, por qué. */
+export interface PosInvoicing {
+  isAvailable: boolean;
+  /** `null` si y solo si `isAvailable`. */
+  unavailableReason: string | null;
+  series: string | null;
+  fiscalRegime: FiscalRegime | null;
+  hasDgiAuthorization: boolean;
+}
+
+export interface SaleDocumentIssuer {
+  tradeName: string;
+  legalName: string | null;
+  taxId: string | null;
+  address: string | null;
+  phone: string | null;
+  branchName: string;
+  fiscalRegime: FiscalRegime | null;
+}
+
+export interface SaleDocumentLine {
+  description: string;
+  sku: string | null;
+  quantity: number;
+  unitPrice: number;
+  discountAmount: number;
+  subtotal: number;
+  taxAmount: number;
+  total: number;
+  isTaxed: boolean;
+  taxClassification: TaxClassification;
+}
+
+export interface SaleDocumentTax {
+  name: string;
+  /** Fracción: 0.15. */
+  rate: number;
+  base: number;
+  amount: number;
+}
+
+export interface SaleDocumentPayment {
+  methodName: string;
+  amount: number;
+  reference: string | null;
+}
+
+/** El comprobante completo, para imprimir y reimprimir. */
+export interface SaleDocument {
+  uuid: string;
+  documentType: SaleDocumentType;
+  saleNumber: string;
+  invoiceSeries: string | null;
+  status: string;
+  isCancelled: boolean;
+  cancellationReason: string | null;
+  issuedAt: string;
+  isCreditSale: boolean;
+  currencyCode: string;
+  issuer: SaleDocumentIssuer;
+  customerName: string | null;
+  customerTaxId: string | null;
+  sellerName: string | null;
+  lines: SaleDocumentLine[];
+  subtotal: number;
+  discountTotal: number;
+  taxableBase: number;
+  zeroRatedBase: number;
+  exemptBase: number;
+  exoneratedBase: number;
+  taxes: SaleDocumentTax[];
+  taxTotal: number;
+  total: number;
+  paidTotal: number;
+  changeTotal: number;
+  creditAmount: number;
+  payments: SaleDocumentPayment[];
+  showsTaxBreakdown: boolean;
+  dgiAuthorizationNumber: string | null;
+  dgiAuthorizationDate: string | null;
+  notes: string | null;
 }
 
 // ─── Transporte ──────────────────────────────────────────────────────────────
@@ -215,7 +311,7 @@ export const fetchCustomers = (
   request<{ customers: { data: PosCustomer[] } }>(
     `query PosCustomers($storeUuid: String!, $search: String) {
       customers(storeUuid: $storeUuid, search: $search, page: 1, take: 20) {
-        data { uuid firstname lastname businessName phone identityDocument creditEnabled }
+        data { uuid firstname lastname businessName phone identityDocument taxId creditEnabled }
       }
     }`,
     clean({ storeUuid, search }),
@@ -331,7 +427,7 @@ export const registerCashMovement = (input: {
 const RECEIPT_FIELDS = `
   uuid saleNumber status subtotal discountTotal taxTotal total
   paidTotal creditAmount changeTotal itemCount completedAt
-  cashSessionUuid customerBalance`;
+  cashSessionUuid customerBalance documentType customerName customerTaxId`;
 
 /** Cobra. Devuelve el ticket, que es lo que hay que imprimir en el acto. */
 export const createSale = (input: CreateSaleInput): Promise<SaleReceipt> =>
@@ -341,6 +437,48 @@ export const createSale = (input: CreateSaleInput): Promise<SaleReceipt> =>
     }`,
     { input: clean(input) },
   ).then((d) => d.createSale);
+
+/** ¿Puede esta sucursal emitir factura? Si no, `unavailableReason` dice por qué. */
+export const fetchPosInvoicing = (
+  storeUuid: string,
+  branchUuid: string,
+): Promise<PosInvoicing> =>
+  request<{ posInvoicing: PosInvoicing }>(
+    `query PosInvoicing($storeUuid: String!, $branchUuid: String!) {
+      posInvoicing(storeUuid: $storeUuid, branchUuid: $branchUuid) {
+        isAvailable unavailableReason series fiscalRegime hasDgiAuthorization
+      }
+    }`,
+    { storeUuid, branchUuid },
+  ).then((data) => data.posInvoicing);
+
+/** El comprobante de una venta cobrada (ticket o factura). */
+export const fetchSaleDocument = (
+  storeUuid: string,
+  uuid: string,
+): Promise<SaleDocument> =>
+  request<{ saleDocument: SaleDocument }>(
+    `query SaleDocument($storeUuid: String!, $uuid: String!) {
+      saleDocument(storeUuid: $storeUuid, uuid: $uuid) {
+        uuid documentType saleNumber invoiceSeries status isCancelled
+        cancellationReason issuedAt isCreditSale currencyCode
+        issuer {
+          tradeName legalName taxId address phone branchName fiscalRegime
+        }
+        customerName customerTaxId sellerName
+        lines {
+          description sku quantity unitPrice discountAmount subtotal
+          taxAmount total isTaxed taxClassification
+        }
+        subtotal discountTotal taxableBase zeroRatedBase exemptBase exoneratedBase
+        taxes { name rate base amount }
+        taxTotal total paidTotal changeTotal creditAmount
+        payments { methodName amount reference }
+        showsTaxBreakdown dgiAuthorizationNumber dgiAuthorizationDate notes
+      }
+    }`,
+    { storeUuid, uuid },
+  ).then((data) => data.saleDocument);
 
 /** Guarda sin cobrar. No toca inventario, ni caja, ni fiado. */
 export const parkSale = (input: CreateSaleInput): Promise<SaleReceipt> =>

@@ -1,3 +1,5 @@
+import type { FiscalRegime } from "@nicore/data";
+
 import type { SubscriptionStatus } from "@/types/dashboard";
 
 /**
@@ -33,6 +35,10 @@ export interface PlatformStoreRow {
   trialEndsAt: string | null;
   branchCount: number;
   overdueAmount: number;
+  /** Si la tienda traslada IVA. Lo cambia Nicore. */
+  taxEnabled: boolean;
+  /** `null` = sin declarar. */
+  fiscalRegime: FiscalRegime | null;
   createdAt: string;
 }
 
@@ -94,6 +100,10 @@ export interface SuccessResponse {
   status: string;
   uuid: string | null;
   message: string | null;
+}
+
+export interface SetPlatformStoreTaxEnabledData {
+  setPlatformStoreTaxEnabled: SuccessResponse;
 }
 
 export interface CreateStoreData {

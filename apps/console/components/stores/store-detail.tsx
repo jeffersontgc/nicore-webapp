@@ -9,7 +9,10 @@ import Loader from "@/components/ui/loader";
 import Money from "@/components/ui/money";
 import StatCard from "@/components/ui/stat-card";
 import StatusChip from "@/components/ui/status-chip";
+import StoreTaxToggle from "@/components/stores/store-tax-toggle";
 import {
+  FISCAL_REGIME_LABEL,
+  FISCAL_REGIME_UNDECLARED,
   formatDate,
   SIN_SUSCRIPCION,
   STORE_STATUS_LABEL,
@@ -128,11 +131,23 @@ const StoreDetail = ({ uuid }: Props) => {
           <Dato label="Razón social">{store.legalName ?? "—"}</Dato>
           <Dato label="RUC o cédula">{store.taxId ?? "—"}</Dato>
           <Dato label="Giro">{store.businessTypeName}</Dato>
+          <Dato label="Régimen fiscal">
+            {store.fiscalRegime
+              ? FISCAL_REGIME_LABEL[store.fiscalRegime]
+              : FISCAL_REGIME_UNDECLARED}
+          </Dato>
           <Dato label="Teléfono">{store.phone ?? "—"}</Dato>
           <Dato label="Alta">{formatDate(store.createdAt)}</Dato>
           <Dato label="Dueño">{store.ownerName}</Dato>
           <Dato label="Correo del dueño">{store.ownerEmail}</Dato>
         </dl>
+
+        <div className="border-t border-borde px-5 py-4">
+          <StoreTaxToggle
+            storeUuid={store.uuid}
+            taxEnabled={store.taxEnabled}
+          />
+        </div>
       </Card>
     </>
   );

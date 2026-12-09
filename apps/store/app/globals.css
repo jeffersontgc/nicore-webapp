@@ -303,3 +303,53 @@ select:not(:disabled) {
     transform: translateY(0);
   }
 }
+
+/* Comprobante de venta (docs/tauri.md). En pantalla no existe; al imprimir es
+   lo único que queda. Excepción a los tokens: el papel no tiene modo oscuro,
+   así que va en negro sobre blanco. El tamaño de hoja sale de la página con
+   nombre según el formato (80 mm de térmica o carta). */
+#sale-document-print {
+  display: none;
+}
+
+@page sale80 {
+  /* `auto` no es válido en `size`: Chromium descartaría la regla. Alto de A4;
+     el driver de la térmica corta donde termina el contenido. */
+  size: 80mm 297mm;
+  margin: 3mm;
+}
+
+@page saleletter {
+  size: letter;
+  margin: 15mm;
+}
+
+@media print {
+  body > *:not(#sale-document-print) {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+  }
+
+  #sale-document-print {
+    display: block;
+    background: #fff;
+  }
+
+  #sale-document-print,
+  #sale-document-print * {
+    color: #000 !important;
+    border-color: #000 !important;
+  }
+
+  #sale-document-print[data-format="80mm"] {
+    page: sale80;
+  }
+
+  #sale-document-print[data-format="letter"] {
+    page: saleletter;
+  }
+}

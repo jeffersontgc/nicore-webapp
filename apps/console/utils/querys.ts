@@ -179,6 +179,8 @@ export const PLATFORM_STORES = gql`
         trialEndsAt
         branchCount
         overdueAmount
+        taxEnabled
+        fiscalRegime
         createdAt
       }
     }
@@ -206,6 +208,8 @@ export const PLATFORM_STORE = gql`
       trialEndsAt
       branchCount
       overdueAmount
+      taxEnabled
+      fiscalRegime
       createdAt
     }
   }
@@ -248,6 +252,22 @@ export const STORE_FORM_CATALOGS = gql`
 export const CREATE_STORE = gql`
   mutation CreateStore($input: CreateStoreInput!) {
     createStore(input: $input) {
+      status
+      uuid
+      message
+    }
+  }
+`;
+
+/**
+ * Enciende o apaga el IVA de una tienda.
+ *
+ * Al encenderlo el servidor fija el régimen en general. Se refresca el detalle
+ * para ver el régimen nuevo.
+ */
+export const SET_PLATFORM_STORE_TAX_ENABLED = gql`
+  mutation SetPlatformStoreTaxEnabled($storeUuid: String!, $taxEnabled: Boolean!) {
+    setPlatformStoreTaxEnabled(storeUuid: $storeUuid, taxEnabled: $taxEnabled) {
       status
       uuid
       message

@@ -267,3 +267,14 @@ máquina de desarrollo.
 Lo que no cubren las pruebas es hablarle a un aparato de verdad: eso pide una
 impresora enchufada, y es justo lo que hace `printTest` desde la pantalla de
 configuración de la tienda.
+
+## Impresión del comprobante de venta
+
+El comprobante de una venta (ticket o factura) **no pasa por ESC/POS**: se
+monta en un portal de `document.body` (`#sale-document-print`) y se imprime con
+`window.print()`, que en Tauri/WebView2 abre el diálogo de impresión de
+Windows. Una térmica instalada con driver imprime la página como imagen, así
+que acentos y ñ salen bien. Formato 80 mm por defecto (`@page` con nombre
+`sale80`) y carta como segunda opción; el CSS vive en `app/globals.css`.
+ESC/POS sigue siendo solo la prueba de la impresora (`test_ticket`); imprimir
+la venta por ESC/POS nativo queda para una iteración posterior.

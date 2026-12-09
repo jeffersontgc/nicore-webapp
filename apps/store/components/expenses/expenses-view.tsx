@@ -1174,6 +1174,11 @@ const ExpensesView = () => {
                   expenseDate: values.expenseDate,
                   dueDate: values.dueDate,
                   vendorReference: values.vendorReference,
+                  // `""` es "volver a la fecha del gasto" / "tomar de la ficha".
+                  vendorDocumentDate: values.vendorDocumentDate,
+                  vendorTaxId: values.vendorTaxId,
+                  vendorName: values.vendorName,
+                  taxAdjustment: values.taxAdjustment,
                   description: values.description,
                   lines: values.lines,
                 }),
@@ -1191,6 +1196,14 @@ const ExpensesView = () => {
                 ...(values.dueDate && { dueDate: values.dueDate }),
                 ...(values.vendorReference && {
                   vendorReference: values.vendorReference,
+                }),
+                ...(values.vendorDocumentDate && {
+                  vendorDocumentDate: values.vendorDocumentDate,
+                }),
+                ...(values.vendorTaxId && { vendorTaxId: values.vendorTaxId }),
+                ...(values.vendorName && { vendorName: values.vendorName }),
+                ...(values.taxAdjustment !== 0 && {
+                  taxAdjustment: values.taxAdjustment,
                 }),
                 ...(values.description && { description: values.description }),
                 lines: values.lines,

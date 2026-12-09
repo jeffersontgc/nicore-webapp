@@ -1,3 +1,4 @@
+import type { TaxClassification } from "./fiscal-profile";
 import { request } from "./graphql-client";
 
 // ─── Tipos ───────────────────────────────────────────────────────────────────
@@ -99,6 +100,7 @@ export interface CatalogTax {
   rate: number;
   isInclusive: boolean;
   isActive: boolean;
+  classification: TaxClassification;
 }
 
 /** Lo que la pantalla de alta manda por cada variante. */
@@ -239,7 +241,9 @@ export const fetchBrands = (storeUuid: string): Promise<CatalogBrand[]> =>
 export const fetchTaxes = (storeUuid: string): Promise<CatalogTax[]> =>
   request<{ taxes: CatalogTax[] }>(
     `query CatalogTaxes($storeUuid: String!) {
-      taxes(storeUuid: $storeUuid) { uuid name code rate isInclusive isActive }
+      taxes(storeUuid: $storeUuid) {
+        uuid name code rate isInclusive isActive classification
+      }
     }`,
     { storeUuid },
   ).then((d) => d.taxes.filter((t) => t.isActive));

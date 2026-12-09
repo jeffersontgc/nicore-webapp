@@ -3,29 +3,35 @@
 import React from "react";
 import {
   fetchPaymentMethods,
-  fetchReceiptLines,
-  type InventoryStockRow as StockRow,
+  isValidRuc,
+  normalizeRuc,
   type PaymentMethod,
   type PurchaseReceiptRow,
+  type SupplierOption,
 } from "@nicore/data";
-import { Trash2, TriangleAlert } from "lucide-react";
+import { Info, TriangleAlert } from "lucide-react";
 
+import InvoiceLineRow from "@/components/purchases/invoice-line-row";
+import InvoiceTotalsPanel from "@/components/purchases/invoice-totals";
 import SupplierSelect from "@/components/purchases/supplier-select";
 import VariantPicker from "@/components/inventory/variant-picker";
 import Button from "@/components/ui/button";
 import Modal from "@/components/ui/modal";
 import Money from "@/components/ui/money";
+import { useInvoiceLines } from "@/hooks/use-invoice-lines";
+import { getLocalToday } from "@/lib/fechas";
+import {
+  buildTaxRateByUuid,
+  buildVatNotices,
+  computeInvoiceTotals,
+  isAdjustmentValid,
+  parseAdjustment,
+  resolveLineTaxUuids,
+} from "@/lib/purchase-invoice";
 import { toNumber } from "@/lib/purchase-labels";
 
-/** Una línea facturada mientras se escribe. */
-interface InvoiceLine {
-  variantUuid: string;
-  productName: string;
-  unit: string;
-  quantity: string;
-  unitCost: string;
-  taxAmount: string;
-}
+const VAT_HELP =
+  "En la factura del proveedor, los productos con * llevan IVA. Marcá cada línea igual que el papel.";
 
 interface Props {
   storeUuid: string;
@@ -39,6 +45,8 @@ interface Props {
     supplierUuid: string;
     receiptUuid?: string;
     supplierInvoiceNumber: string;
+    supplierInvoiceDate: string;
+    taxAdjustment: number;
     dueDate: string;
     paidNow: number;
     paymentMethodUuid?: string;
@@ -47,7 +55,7 @@ interface Props {
       variantUuid: string;
       quantity: number;
       unitCost: number;
-      taxAmount?: number;
+      taxUuids: string[];
     }>;
   }) => void;
   isBusy: boolean;
@@ -70,9 +78,9 @@ const LABEL =
  * la existencia. La pantalla lo dice, porque es lo primero que preocupa a quien
  * la usa por primera vez.
  *
- * El impuesto se escribe **tal como viene en el papel**, no se calcula: el
- * proveedor redondea a su manera y una factura que no cuadra al centavo con la
- * suya es una discusión cada mes.
+ * El IVA sale de los **impuestos del catálogo**, línea por línea: arranca con el
+ * del producto y se alterna con un toque para que coincida con el papel. Si el
+ * proveedor redondeó distinto, se corrige con un ajuste de hasta C$ 1,00.
  */
 const InvoiceDialog = ({
   storeUuid,
@@ -88,17 +96,36 @@ const InvoiceDialog = ({
   const [supplierUuid, setSupplierUuid] = React.useState<string>(
     receipt?.supplierUuid ?? "",
   );
+  const [supplier, setSupplier] = React.useState<SupplierOption | null>(null);
   const [terms, setTerms] = React.useState<number>(0);
   const [invoiceNumber, setInvoiceNumber] = React.useState<string>("");
+  const [invoiceDate, setInvoiceDate] = React.useState<string>(getLocalToday());
+  const [adjustment, setAdjustment] = React.useState<string>("");
   const [dueDate, setDueDate] = React.useState<string>("");
   const [paidNow, setPaidNow] = React.useState<string>("");
   const [methodUuid, setMethodUuid] = React.useState<string>("");
   const [notes, setNotes] = React.useState<string>("");
-  const [lines, setLines] = React.useState<InvoiceLine[]>([]);
   const [methods, setMethods] = React.useState<PaymentMethod[]>([]);
-  const [isLoadingReceipt, setIsLoadingReceipt] = React.useState<boolean>(
-    Boolean(receipt),
-  );
+
+  const isFixedFeeSupplier = supplier?.fiscalRegime === "CUOTA_FIJA";
+  const {
+    lines,
+    taxes,
+    taxError,
+    isLoadingReceipt,
+    taxedUuids,
+    canTurnOnVat,
+    addLine,
+    setField,
+    removeLine,
+    clearLines,
+    toggleVat,
+    setLineTax,
+  } = useInvoiceLines({
+    storeUuid,
+    receiptUuid: receipt?.uuid ?? null,
+    isFixedFeeSupplier,
+  });
 
   React.useEffect((): (() => void) => {
     let active = true;
@@ -112,58 +139,25 @@ const InvoiceDialog = ({
     };
   }, [storeUuid]);
 
-  // Con recepción, las líneas vienen puestas con lo que entró y su costo: es lo
-  // que el proveedor va a facturar, y corregirlo es la excepción.
-  React.useEffect((): (() => void) => {
-    if (!receipt) return () => undefined;
-    let active = true;
-
-    fetchReceiptLines(storeUuid, receipt.uuid)
-      .then((rows) => {
-        if (!active) return;
-        setLines(
-          rows.map((row) => ({
-            variantUuid: row.variantUuid,
-            productName: row.productName,
-            unit: row.unit,
-            quantity: String(row.quantity),
-            unitCost: String(row.unitCost),
-            taxAmount: "",
-          })),
-        );
-      })
-      .catch(() => undefined)
-      .finally(() => {
-        if (active) setIsLoadingReceipt(false);
-      });
-
-    return (): void => {
-      active = false;
-    };
-  }, [storeUuid, receipt]);
-
-  const add = (row: StockRow): void => {
-    setLines((current) => [
-      ...current,
-      {
-        variantUuid: row.variantUuid,
-        productName: row.productName,
-        unit: row.unit,
-        quantity: "",
-        unitCost: row.averageCost > 0 ? String(row.averageCost) : "",
-        taxAmount: "",
-      },
-    ]);
-  };
-
-  const subtotal = lines.reduce(
-    (sum, line) => sum + toNumber(line.quantity) * toNumber(line.unitCost),
-    0,
+  const rateByUuid = React.useMemo(() => buildTaxRateByUuid(taxes), [taxes]);
+  const adjustmentValue = parseAdjustment(adjustment);
+  const isAdjustmentOk = isAdjustmentValid(adjustmentValue);
+  const totals = computeInvoiceTotals(
+    lines,
+    rateByUuid,
+    isFixedFeeSupplier,
+    isAdjustmentOk ? adjustmentValue : 0,
   );
-  const taxTotal = lines.reduce((sum, line) => sum + toNumber(line.taxAmount), 0);
-  const total = subtotal + taxTotal;
+  const total = totals.total;
   const paid = Math.min(toNumber(paidNow), total);
   const credit = total - paid;
+
+  const vatNotices = buildVatNotices({
+    isFixedFeeSupplier,
+    hasSupplierTaxId: isValidRuc(normalizeRuc(supplier?.taxId ?? "")),
+    hasInvoiceNumber: invoiceNumber.trim() !== "",
+    hasVat: totals.vatBeforeAdjustment > 0,
+  });
 
   const selectedMethod = methods.find((m) => m.uuid === methodUuid);
   const isCash = selectedMethod?.type === "CASH";
@@ -174,6 +168,8 @@ const InvoiceDialog = ({
     lines.every(
       (line) => toNumber(line.quantity) > 0 && toNumber(line.unitCost) >= 0,
     ) &&
+    isAdjustmentOk &&
+    invoiceDate !== "" &&
     (paid === 0 || methodUuid !== "");
 
   /** Vencimiento sugerido con el plazo del proveedor. */
@@ -200,6 +196,8 @@ const InvoiceDialog = ({
                 supplierUuid,
                 ...(receipt && { receiptUuid: receipt.uuid }),
                 supplierInvoiceNumber: invoiceNumber.trim(),
+                supplierInvoiceDate: invoiceDate,
+                taxAdjustment: totals.vatBeforeAdjustment > 0 ? adjustmentValue : 0,
                 dueDate,
                 paidNow: paid,
                 ...(paid > 0 && { paymentMethodUuid: methodUuid }),
@@ -208,9 +206,7 @@ const InvoiceDialog = ({
                   variantUuid: line.variantUuid,
                   quantity: toNumber(line.quantity),
                   unitCost: toNumber(line.unitCost),
-                  ...(toNumber(line.taxAmount) > 0 && {
-                    taxAmount: toNumber(line.taxAmount),
-                  }),
+                  taxUuids: resolveLineTaxUuids(line, isFixedFeeSupplier),
                 })),
               })
             }
@@ -233,9 +229,10 @@ const InvoiceDialog = ({
           <SupplierSelect
             storeUuid={storeUuid}
             value={supplierUuid}
-            onChange={(uuid, supplier) => {
+            onResolved={setSupplier}
+            onChange={(uuid, chosen) => {
               setSupplierUuid(uuid);
-              const days = supplier?.paymentTermsDays ?? 0;
+              const days = chosen?.paymentTermsDays ?? 0;
               setTerms(days);
               if (days > 0) setDueDate(suggestedDue(days));
             }}
@@ -262,6 +259,23 @@ const InvoiceDialog = ({
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="invoice-date" className={LABEL}>
+              Fecha de la factura
+            </label>
+            <input
+              id="invoice-date"
+              type="date"
+              value={invoiceDate}
+              max={getLocalToday()}
+              onChange={(e) => setInvoiceDate(e.target.value)}
+              className={`cifra ${FIELD}`}
+            />
+            <p className="mt-1.5 text-xs text-tenue">
+              La que trae el papel, no la de hoy.
+            </p>
+          </div>
+
           <div>
             <label htmlFor="invoice-due" className={LABEL}>
               Vence
@@ -290,7 +304,7 @@ const InvoiceDialog = ({
                 value={branchUuid}
                 onChange={(e) => {
                   onBranch(e.target.value);
-                  setLines([]);
+                  clearLines();
                 }}
                 className={FIELD}
               >
@@ -309,7 +323,7 @@ const InvoiceDialog = ({
             storeUuid={storeUuid}
             branchUuid={branchUuid}
             chosen={lines.map((line) => line.variantUuid)}
-            onPick={add}
+            onPick={(row) => void addLine(row)}
             label="Agregar producto a la factura"
             placeholder="Buscá lo que viene en el papel…"
           />
@@ -327,92 +341,53 @@ const InvoiceDialog = ({
           </div>
         ) : null}
 
+        {taxError ? (
+          <p
+            role="alert"
+            className="flex items-start gap-2.5 rounded-campo border border-aviso/30 bg-aviso/12 px-3.5 py-3 text-sm font-medium text-aviso"
+          >
+            <TriangleAlert size={17} aria-hidden="true" className="mt-px shrink-0" />
+            {taxError}
+          </p>
+        ) : null}
+
         {lines.length > 0 ? (
           <div className="grid gap-2">
             <span className={LABEL}>Lo facturado</span>
+            <p className="flex items-start gap-2 text-[13px] text-tenue">
+              <Info size={15} aria-hidden="true" className="mt-0.5 shrink-0" />
+              {VAT_HELP}
+            </p>
             {lines.map((line) => (
-              <div
+              <InvoiceLineRow
                 key={line.variantUuid}
-                className="grid grid-cols-[minmax(0,1fr)_80px_92px_92px_auto] items-center gap-2 rounded-campo border border-borde bg-superficie-2 px-3 py-2.5"
-              >
-                <p className="truncate text-[14.5px] font-medium text-texto">
-                  {line.productName}
-                </p>
-
-                {(
-                  [
-                    ["quantity", "cant.", `Cantidad de ${line.productName}`],
-                    ["unitCost", "costo", `Costo de ${line.productName}`],
-                    ["taxAmount", "impto.", `Impuesto de ${line.productName}`],
-                  ] as const
-                ).map(([field, placeholder, aria]) => (
-                  <input
-                    key={field}
-                    type="text"
-                    inputMode="decimal"
-                    autoComplete="off"
-                    value={line[field]}
-                    onChange={(e) =>
-                      setLines((current) =>
-                        current.map((item) =>
-                          item.variantUuid === line.variantUuid
-                            ? { ...item, [field]: e.target.value }
-                            : item,
-                        ),
-                      )
-                    }
-                    placeholder={placeholder}
-                    aria-label={aria}
-                    className="cifra h-11 w-full rounded-campo border border-borde bg-superficie px-2 text-right text-[14px] text-texto placeholder:text-xs placeholder:text-tenue focus:border-violeta focus:outline-2 focus:outline-offset-0 focus:outline-violeta"
-                  />
-                ))}
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    setLines((current) =>
-                      current.filter(
-                        (item) => item.variantUuid !== line.variantUuid,
-                      ),
-                    )
-                  }
-                  aria-label={`Quitar ${line.productName}`}
-                  className="grid h-11 w-11 place-items-center rounded-campo text-tenue transition-colors hover:bg-error/10 hover:text-error focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
-                >
-                  <Trash2 size={16} aria-hidden="true" />
-                </button>
-              </div>
+                line={line}
+                taxUuids={resolveLineTaxUuids(line, isFixedFeeSupplier)}
+                taxes={taxes}
+                taxedUuids={taxedUuids}
+                canTurnOnVat={canTurnOnVat}
+                onFieldChange={setField}
+                onToggleVat={toggleVat}
+                onTaxChange={setLineTax}
+                onRemove={removeLine}
+              />
             ))}
 
-            <div className="grid gap-px overflow-hidden rounded-campo border border-borde bg-borde">
-              {[
-                ["Subtotal", subtotal, false],
-                ["Impuesto", taxTotal, false],
-                ["Total", total, true],
-              ].map(([label, value, strong]) => (
-                <div
-                  key={label as string}
-                  className={`flex items-baseline justify-between gap-3 px-3.5 py-2.5 ${
-                    strong ? "bg-superficie-2" : "bg-superficie"
-                  }`}
-                >
-                  <span
-                    className={
-                      strong
-                        ? "text-sm font-semibold text-texto"
-                        : "text-sm text-tenue"
-                    }
-                  >
-                    {label}
-                  </span>
-                  <b
-                    className={`cifra ${strong ? "text-lg font-bold" : "font-semibold"} text-texto`}
-                  >
-                    <Money amount={value as number} />
-                  </b>
-                </div>
-              ))}
-            </div>
+            <InvoiceTotalsPanel
+              totals={totals}
+              adjustment={adjustment}
+              isAdjustmentValid={isAdjustmentOk}
+              canAdjust={totals.vatBeforeAdjustment > 0}
+              onAdjustmentChange={setAdjustment}
+            />
+
+            {vatNotices.length > 0 ? (
+              <ul className="grid gap-1 rounded-campo bg-superficie-2 px-3.5 py-3 text-[13px] text-tenue">
+                {vatNotices.map((notice) => (
+                  <li key={notice}>{notice}</li>
+                ))}
+              </ul>
+            ) : null}
           </div>
         ) : null}
 

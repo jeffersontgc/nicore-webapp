@@ -15,6 +15,11 @@ interface Props {
   /** Deja elegir "todos". En un formulario de alta no tiene sentido. */
   allowEmpty?: boolean;
   disabled?: boolean;
+  /**
+   * Avisa con el proveedor elegido en cuanto se carga la lista (y si cambia el
+   * valor desde afuera, como al facturar una recepción). Tiene que ser estable.
+   */
+  onResolved?: (supplier: SupplierOption | null) => void;
 }
 
 const FIELD =
@@ -38,6 +43,7 @@ const SupplierSelect = ({
   label = "Proveedor",
   allowEmpty = false,
   disabled = false,
+  onResolved,
 }: Props) => {
   const [suppliers, setSuppliers] = React.useState<SupplierOption[]>([]);
 
@@ -54,6 +60,10 @@ const SupplierSelect = ({
       active = false;
     };
   }, [storeUuid]);
+
+  React.useEffect((): void => {
+    onResolved?.(suppliers.find((s) => s.uuid === value) ?? null);
+  }, [suppliers, value, onResolved]);
 
   return (
     <div>

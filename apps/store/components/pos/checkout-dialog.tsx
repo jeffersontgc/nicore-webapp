@@ -1,12 +1,17 @@
 "use client";
 
 import React from "react";
-import type { PaymentMethod, PosCustomer } from "@nicore/data";
+import type { PaymentMethod, PosCustomer, PosInvoicing } from "@nicore/data";
 import { Banknote, CreditCard, HandCoins, TriangleAlert } from "lucide-react";
 
+import InvoiceRequestFields from "@/components/pos/invoice-request-fields";
 import Button from "@/components/ui/button";
 import Modal from "@/components/ui/modal";
 import Money from "@/components/ui/money";
+import {
+  useInvoiceRequest,
+  type InvoiceRequestData,
+} from "@/hooks/use-invoice-request";
 import { customerName, formatCordobas } from "@/lib/pos-visual";
 
 /** Lo que la pantalla arma y el orquestador manda al servidor. */
@@ -15,6 +20,8 @@ export interface ChargeChoice {
   amount: number;
   creditAmount: number;
   overLimitApproved: boolean;
+  /** `null` = ticket. */
+  invoice: InvoiceRequestData | null;
 }
 
 interface Props {
@@ -22,6 +29,11 @@ interface Props {
   itemCount: number;
   methods: PaymentMethod[];
   customer: PosCustomer | null;
+  /**
+   * `null` = no se pudo verificar: la factura queda deshabilitada.
+   * Ausente = no se ofrece elegir comprobante (vista previa de ajustes).
+   */
+  invoicing?: PosInvoicing | null;
   onClose: () => void;
   onCharge: (choice: ChargeChoice) => void;
   isBusy: boolean;
@@ -58,6 +70,7 @@ const CheckoutDialog = ({
   itemCount,
   methods,
   customer,
+  invoicing,
   onClose,
   onCharge,
   isBusy,
@@ -87,9 +100,10 @@ const CheckoutDialog = ({
   const change = received > 0 ? received - due : 0;
   const isShort = received > 0 && change < 0;
 
-  const canCharge = onCredit
-    ? Boolean(customer)
-    : !isCash || received >= due;
+  const invoiceRequest = useInvoiceRequest(invoicing ?? null, customer);
+
+  const canPay = onCredit ? Boolean(customer) : !isCash || received >= due;
+  const canCharge = canPay && invoiceRequest.isValid;
 
   const submit = (): void => {
     if (onCredit) {
@@ -98,6 +112,7 @@ const CheckoutDialog = ({
         amount: downPayment,
         creditAmount,
         overLimitApproved: approved,
+        invoice: invoiceRequest.buildRequest(),
       });
       return;
     }
@@ -108,10 +123,11 @@ const CheckoutDialog = ({
       amount: isCash ? Math.max(received, due) : due,
       creditAmount: 0,
       overLimitApproved: false,
+      invoice: invoiceRequest.buildRequest(),
     });
   };
 
-  const shortcuts = [...BILLS.filter((b) => b >= due).slice(0, 3), due];
+  const shortcuts = [...BILLS.filter((b) => b > due).slice(0, 3), due];
 
   return (
     <Modal
@@ -306,6 +322,14 @@ const CheckoutDialog = ({
               </>
             )}
           </div>
+        ) : null}
+
+        {invoicing !== undefined ? (
+          <InvoiceRequestFields
+            invoicing={invoicing}
+            request={invoiceRequest}
+            hasCustomer={customer !== null}
+          />
         ) : null}
 
         {error ? (
