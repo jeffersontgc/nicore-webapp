@@ -5,11 +5,11 @@ import { convertAmount, type Conversion, type CurrencyRow } from "@nicore/data";
 import { ArrowLeftRight, Calculator } from "lucide-react";
 
 import Card from "@/components/ui/card";
+import { useStoreToday } from "@/hooks/use-store-today";
 import {
   formatDate,
   formatRate,
   RATE_SOURCE,
-  today,
   toNumber,
 } from "@/lib/rate-labels";
 
@@ -42,10 +42,11 @@ const errorText = (error: unknown): string =>
  * a la operación más repetida del día.
  */
 const ConverterCard = ({ storeUuid, currencies, from, to }: Props) => {
+  const { today } = useStoreToday();
   const [amount, setAmount] = React.useState<string>("100");
   const [fromCode, setFromCode] = React.useState<string>(from);
   const [toCode, setToCode] = React.useState<string>(to);
-  const [date, setDate] = React.useState<string>(today());
+  const [date, setDate] = React.useState<string>(() => today());
 
   /**
    * La respuesta va **con la clave de la pregunta**.

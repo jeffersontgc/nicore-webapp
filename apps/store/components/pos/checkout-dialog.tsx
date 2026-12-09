@@ -26,6 +26,12 @@ export interface ChargeChoice {
 
 interface Props {
   total: number;
+  /** El total aún no corresponde al carrito: no se puede cobrar. */
+  isTotalPending?: boolean;
+  /** Por qué el servidor no pudo calcular el total. */
+  totalError?: string | null;
+  /** Reintenta el cálculo del total. */
+  onRetryTotal?: () => void;
   itemCount: number;
   methods: PaymentMethod[];
   customer: PosCustomer | null;
@@ -67,6 +73,9 @@ const BILLS = [50, 100, 200, 500, 1000];
  */
 const CheckoutDialog = ({
   total,
+  isTotalPending = false,
+  totalError = null,
+  onRetryTotal,
   itemCount,
   methods,
   customer,
@@ -103,7 +112,7 @@ const CheckoutDialog = ({
   const invoiceRequest = useInvoiceRequest(invoicing ?? null, customer);
 
   const canPay = onCredit ? Boolean(customer) : !isCash || received >= due;
-  const canCharge = canPay && invoiceRequest.isValid;
+  const canCharge = canPay && invoiceRequest.isValid && !isTotalPending;
 
   const submit = (): void => {
     if (onCredit) {
@@ -138,6 +147,7 @@ const CheckoutDialog = ({
             {formatCordobas(total)}
           </span>{" "}
           · {itemCount} {itemCount === 1 ? "artículo" : "artículos"}
+          {isTotalPending && !totalError ? " · Calculando…" : ""}
         </>
       }
       size="md"
@@ -332,13 +342,18 @@ const CheckoutDialog = ({
           />
         ) : null}
 
-        {error ? (
+        {error ?? totalError ? (
           <p
             role="alert"
             className="flex items-start gap-2.5 rounded-campo border border-error/30 bg-error/10 px-3.5 py-3 text-sm font-medium text-error"
           >
             <TriangleAlert size={17} aria-hidden="true" className="mt-px shrink-0" />
-            {error}
+            <span className="min-w-0 flex-1">{error ?? totalError}</span>
+            {!error && totalError && onRetryTotal ? (
+              <Button variant="secondary" onClick={onRetryTotal}>
+                Reintentar
+              </Button>
+            ) : null}
           </p>
         ) : null}
       </div>

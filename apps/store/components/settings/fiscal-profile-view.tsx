@@ -8,9 +8,6 @@ import { ChevronLeft, Info } from "lucide-react";
 import { useShell } from "@/components/layout/shell-provider";
 import FiscalProfileKnownData from "@/components/settings/fiscal-profile-known-data";
 import FiscalProfileNotices from "@/components/settings/fiscal-profile-notices";
-import {
-  getTodayIsoDate,
-} from "@/components/settings/fiscal-profile-view.helpers";
 import Button from "@/components/ui/button";
 import ErrorNote from "@/components/ui/error-note";
 import Section from "@/components/ui/section";
@@ -27,6 +24,7 @@ import {
   TAX_ENABLED_BLOCKS_CASH_FIXED,
   TAXPAYER_SIZE_OPTIONS,
 } from "@/lib/fiscal-labels";
+import { useStoreToday } from "@/hooks/use-store-today";
 import { useFiscalProfileForm } from "@/lib/useFiscalProfileForm";
 import { useStoreFiscalProfile } from "@/lib/useStoreFiscalProfile";
 
@@ -38,6 +36,7 @@ import { useStoreFiscalProfile } from "@/lib/useStoreFiscalProfile";
  * tienda lo cobre.
  */
 const FiscalProfileView = () => {
+  const { today } = useStoreToday();
   const { context, isLoading: isShellLoading } = useShell();
   const store = context?.stores[0] ?? null;
   const storeUuid = store?.uuid ?? "";
@@ -176,7 +175,7 @@ const FiscalProfileView = () => {
                 <TextField
                   label="Inicio de operaciones"
                   type="date"
-                  max={getTodayIsoDate()}
+                  max={today()}
                   value={form.operationsStartedOn}
                   onChange={(e) =>
                     updateForm({ operationsStartedOn: e.target.value })

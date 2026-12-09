@@ -84,6 +84,8 @@ export const SOURCE_TYPE: Record<string, string> = {
   PURCHASE_PAYMENT: "Pago a proveedor",
   EXPENSE: "Gasto",
   EXPENSE_PAYMENT: "Pago de gasto",
+  IR_WITHHOLDING: "Retenciones IR",
+  IR_WITHHOLDING_VOID: "Retenciones IR anuladas",
   CREDIT_PAYMENT: "Abono de cliente",
   CASH_MOVEMENT: "Movimiento de gaveta",
   CASH_SESSION: "Arqueo",
@@ -258,17 +260,6 @@ export const formatDateTime = (iso: string): string =>
 
 export const toNumber = (text: string): number =>
   parseFloat(text.replace(/[^\d.-]/g, "")) || 0;
-
-/** Hoy en `YYYY-MM-DD`, en hora local. */
-export const today = (): string => {
-  const now = new Date();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return `${now.getFullYear()}-${month}-${day}`;
-};
-
-/** El primer día del mes en curso. */
-export const monthStart = (): string => `${today().slice(0, 7)}-01`;
 
 /**
  * La sangría de una cuenta en el plan.

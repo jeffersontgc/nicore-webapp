@@ -56,6 +56,8 @@ export const TRANSACTION_TYPE: Record<
   RETURN: { label: "Devolución", tone: "info" },
   REVERSAL: { label: "Anulación", tone: "neutro" },
   ADJUSTMENT: { label: "Ajuste", tone: "neutro" },
+  WITHHOLDING: { label: "Retención IR", tone: "info" },
+  WITHHOLDING_VOID: { label: "Retención IR anulada", tone: "neutro" },
 };
 
 /**

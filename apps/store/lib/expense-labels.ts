@@ -144,14 +144,3 @@ export const formatQuantity = (value: number): string =>
 
 export const toNumber = (text: string): number =>
   parseFloat(text.replace(/[^\d.]/g, "")) || 0;
-
-/** Hoy en `YYYY-MM-DD`. */
-export const today = (): string => new Date().toISOString().slice(0, 10);
-
-/** El primer día del mes en curso, para el rango por omisión del resumen. */
-export const monthStart = (): string => {
-  const now = new Date();
-  return new Date(now.getFullYear(), now.getMonth(), 1)
-    .toISOString()
-    .slice(0, 10);
-};

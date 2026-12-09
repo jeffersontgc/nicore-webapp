@@ -34,14 +34,13 @@ import Pagination from "@/components/ui/pagination";
 import Section from "@/components/ui/section";
 import StatusChip from "@/components/ui/status-chip";
 import TextField from "@/components/ui/text-field";
+import { useStoreToday } from "@/hooks/use-store-today";
 import {
   BANK_MOVEMENT,
   FINANCIAL_ACCOUNT_TYPE,
   formatDate,
   formatMoney,
-  monthStart,
   RECONCILIATION_STATUS,
-  today,
   toNumber,
 } from "@/lib/accounting-labels";
 
@@ -65,6 +64,7 @@ const TAKE = 30;
  * movimiento que falta y entonces cuadra.
  */
 const BanksTab = ({ storeUuid, from, to, reload }: TabProps) => {
+  const { today, monthStart } = useStoreToday();
   const [accounts, setAccounts] = React.useState<FinancialAccount[]>([]);
   const [chart, setChart] = React.useState<ChartAccount[]>([]);
   const [recs, setRecs] = React.useState<Reconciliation[]>([]);
@@ -98,7 +98,7 @@ const BanksTab = ({ storeUuid, from, to, reload }: TabProps) => {
   const [openingBalance, setOpeningBalance] = React.useState<string>("0");
 
   // El movimiento
-  const [movementDate, setMovementDate] = React.useState<string>(today());
+  const [movementDate, setMovementDate] = React.useState<string>(() => today());
   const [movementType, setMovementType] =
     React.useState<BankMovementType>("DEPOSIT");
   const [amount, setAmount] = React.useState<string>("");
@@ -107,8 +107,8 @@ const BanksTab = ({ storeUuid, from, to, reload }: TabProps) => {
   const [movementNote, setMovementNote] = React.useState<string>("");
 
   // La conciliación
-  const [statementFrom, setStatementFrom] = React.useState<string>(monthStart());
-  const [statementTo, setStatementTo] = React.useState<string>(today());
+  const [statementFrom, setStatementFrom] = React.useState<string>(() => monthStart());
+  const [statementTo, setStatementTo] = React.useState<string>(() => today());
   const [openingStatement, setOpeningStatement] = React.useState<string>("");
   const [closingStatement, setClosingStatement] = React.useState<string>("");
 

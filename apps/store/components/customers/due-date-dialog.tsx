@@ -6,7 +6,8 @@ import type { CustomerStatementRow } from "@nicore/data";
 import Button from "@/components/ui/button";
 import Modal from "@/components/ui/modal";
 import Money from "@/components/ui/money";
-import { formatDate, formatDateTime, today } from "@/lib/customer-labels";
+import { useStoreToday } from "@/hooks/use-store-today";
+import { formatDate, formatDateTime } from "@/lib/customer-labels";
 
 export interface DueDateValues {
   dueDate?: string;
@@ -53,6 +54,7 @@ const DueDateDialog = ({
   isBusy,
   error,
 }: Props) => {
+  const { today } = useStoreToday();
   const [exact, setExact] = React.useState<string>(
     charge.dueDate ? charge.dueDate.slice(0, 10) : "",
   );

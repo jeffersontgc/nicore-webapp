@@ -24,6 +24,7 @@ const PROTECTED = [
   "/expenses",
   "/exchange-rates",
   "/accounting",
+  "/taxes",
   "/staff",
   "/commissions",
   "/audit",

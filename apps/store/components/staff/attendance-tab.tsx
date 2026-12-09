@@ -22,6 +22,8 @@ import Pagination from "@/components/ui/pagination";
 import Section from "@/components/ui/section";
 import StatusChip from "@/components/ui/status-chip";
 import Table, { type Column } from "@/components/ui/table";
+import { useStoreToday } from "@/hooks/use-store-today";
+import { dateIn, todayIn } from "@/lib/fechas";
 import {
   ATTENDANCE_STATUS,
   formatClock,
@@ -68,6 +70,7 @@ const toLocalInput = (iso: string): string => {
  */
 const AttendanceTab = ({ storeUuid, from, to, reload }: TabProps) => {
   const { context } = useShell();
+  const { timeZone } = useStoreToday();
   const branches = context?.branches ?? [];
 
   const [employeeUuid, setEmployeeUuid] = React.useState<string>("");
@@ -208,7 +211,7 @@ const AttendanceTab = ({ storeUuid, from, to, reload }: TabProps) => {
   /** Un turno abierto que no es de hoy: alguien no fichó la salida. */
   const isStale = (row: StaffAttendance): boolean =>
     row.isOpen &&
-    new Date(row.checkIn).toDateString() !== new Date().toDateString();
+    dateIn(row.checkIn, timeZone) !== todayIn(timeZone);
 
   const columns: Column<StaffAttendance>[] = [
     {

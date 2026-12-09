@@ -26,19 +26,13 @@ const TaxClassificationFields = ({
 }: TaxClassificationFieldsProps) => {
   const isTaxed = classification === "GRAVADO";
 
-  // El Select del sistema siempre ofrece una opción vacía (la de quitar un
-  // filtro); un impuesto no puede quedar sin clasificación, así que se ignora.
-  const handleClassificationChange = (value: string) => {
-    if (!value) return;
-    onClassificationChange(value as TaxClassification);
-  };
-
   return (
     <>
       <Select
         label="Clasificación"
         value={classification}
-        onChange={handleClassificationChange}
+        onChange={(value) => onClassificationChange(value as TaxClassification)}
+        hasEmptyOption={false}
         options={TAX_CLASSIFICATION_OPTIONS}
       />
       <TextField

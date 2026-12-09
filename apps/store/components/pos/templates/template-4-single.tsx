@@ -186,11 +186,15 @@ const TemplateSingle = (pos: PosLayoutProps) => {
 
                 <div className="grid gap-2 border-t border-borde px-3.5 py-2.5">
                   <Totals
-                    gross={pos.gross}
+                    discountTotal={pos.discountTotal}
+                    taxTotal={pos.taxTotal}
                     discount={pos.discount}
                     note={pos.note}
                     pieces={pos.pieces}
                     total={pos.total}
+                    isCalculating={pos.isTotalCalculating}
+                    errorMessage={pos.totalError}
+                    onRetry={pos.onRetryTotal}
                   />
                   <ParkControls
                     hasLines={hasLines}
@@ -202,6 +206,7 @@ const TemplateSingle = (pos: PosLayoutProps) => {
                   <CartActions
                     hasLines={hasLines}
                     isBusy={pos.isBusy}
+                    isChargeBlocked={pos.isTotalPending}
                     discount={pos.discount}
                     note={pos.note}
                     onDiscount={pos.onDiscount}
@@ -219,7 +224,7 @@ const TemplateSingle = (pos: PosLayoutProps) => {
                 <button
                   type="button"
                   onClick={pos.onCharge}
-                  disabled={pos.isBusy}
+                  disabled={pos.isBusy || pos.isTotalPending}
                   className="grid h-14 w-full place-items-center rounded-campo bg-violeta text-lg font-semibold text-sobre-violeta transition-colors hover:bg-violeta-hondo disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
                 >
                   Cobrar

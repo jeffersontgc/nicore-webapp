@@ -32,13 +32,12 @@ import StatCard from "@/components/ui/stat-card";
 import StatusChip from "@/components/ui/status-chip";
 import Table, { type Column } from "@/components/ui/table";
 import useDebounce from "@/hooks/useDebounce";
+import { useStoreToday } from "@/hooks/use-store-today";
 import {
   formatDateTime,
   formatQuantity,
-  monthStart,
   refundShape,
   RETURN_STATUS,
-  today,
 } from "@/lib/return-labels";
 
 const errorText = (error: unknown): string =>
@@ -71,14 +70,15 @@ const TAKE = 25;
  * lo dice, porque es la confusión de la que salen las dos preguntas de soporte.
  */
 const ReturnsView = () => {
+  const { today, monthStart } = useStoreToday();
   const { context, isLoading: isShellLoading } = useShell();
   const store = context?.stores[0] ?? null;
   const storeUuid = store?.uuid ?? null;
 
   const [search, setSearch] = React.useState<string>("");
   const debouncedSearch = useDebounce(search, 300);
-  const [from, setFrom] = React.useState<string>(monthStart());
-  const [to, setTo] = React.useState<string>(today());
+  const [from, setFrom] = React.useState<string>(() => monthStart());
+  const [to, setTo] = React.useState<string>(() => today());
   const [page, setPage] = React.useState<number>(1);
 
   const [showAdvanced, setShowAdvanced] = React.useState<boolean>(false);

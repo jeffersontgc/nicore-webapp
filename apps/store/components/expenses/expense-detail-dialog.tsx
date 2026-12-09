@@ -120,6 +120,9 @@ const ExpenseDetailDialog = ({
             ["Impuesto", expense.taxTotal, false],
             ["Total", expense.total, true],
             ["Ya pagado", expense.paidTotal, false],
+            ...(expense.irWithholding
+              ? [[`Retenido ${expense.irWithholding.number}`, expense.withheldAmount, false]]
+              : []),
             ["Falta pagar", expense.outstanding, true],
           ].map(([label, figure, strong]) => (
             <div

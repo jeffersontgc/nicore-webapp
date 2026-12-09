@@ -9,9 +9,11 @@ import type {
   SupplierType,
 } from "@nicore/data";
 
+import { buildCodeLabel } from "@/components/ir-withholdings/ir-withholding-field.helpers";
 import Button from "@/components/ui/button";
 import Modal from "@/components/ui/modal";
-import Select from "@/components/ui/select";
+import Select, { type SelectOption } from "@/components/ui/select";
+import { useIrWithholdingSettings } from "@/hooks/use-ir-withholding-settings";
 import {
   SUPPLIER_REGIME_OPTIONS,
   UNDECLARED_PLACEHOLDER,
@@ -27,6 +29,9 @@ export interface SupplierValues {
   taxId: string;
   /** `""` = sin declarar. */
   fiscalRegime: FiscalRegime | "";
+  /** `""` = automático (22). */
+  irWithholdingCode: string;
+  isIrWithholdingExempt: boolean;
   email: string;
   phone: string;
   paymentTermsDays: number;
@@ -36,6 +41,7 @@ export interface SupplierValues {
 }
 
 interface Props {
+  storeUuid: string;
   /** Con ficha se edita; sin ella se da de alta. */
   supplier: SupplierProfile | null;
   /** El límite y el estado solo los cambia el dueño. */
@@ -66,6 +72,7 @@ const LABEL =
  * que inventarlo la mitad de las altas terminaría con `PROV-1`, `PROV-2`.
  */
 const SupplierForm = ({
+  storeUuid,
   supplier,
   isOwner,
   onClose,
@@ -94,6 +101,11 @@ const SupplierForm = ({
   const [fiscalRegime, setFiscalRegime] = React.useState<FiscalRegime | "">(
     supplier?.fiscalRegime ?? "",
   );
+  const [irWithholdingCode, setIrWithholdingCode] = React.useState<string>(
+    supplier?.irWithholdingCode ?? "",
+  );
+  const [isIrWithholdingExempt, setIsIrWithholdingExempt] =
+    React.useState<boolean>(supplier?.isIrWithholdingExempt ?? false);
   const [email, setEmail] = React.useState<string>(supplier?.email ?? "");
   const [phone, setPhone] = React.useState<string>(supplier?.phone ?? "");
   const [terms, setTerms] = React.useState<string>(
@@ -115,6 +127,13 @@ const SupplierForm = ({
   const canSave = name.length > 0 && taxIdError === null;
 
   const days = Math.max(0, Math.round(toNumber(terms)));
+
+  const withholdingSettings = useIrWithholdingSettings(storeUuid, true);
+  const withholdingCodeOptions: SelectOption[] = (
+    withholdingSettings.data?.codes ?? []
+  )
+    .filter((code) => code.canWithhold)
+    .map((code) => ({ value: code.code, label: buildCodeLabel(code) }));
 
   return (
     <Modal
@@ -141,6 +160,8 @@ const SupplierForm = ({
                 supplierCode: supplierCode.trim(),
                 taxId: resolveRucForSubmit(taxId, supplier?.taxId ?? null),
                 fiscalRegime,
+                irWithholdingCode,
+                isIrWithholdingExempt,
                 email: email.trim(),
                 phone: phone.trim(),
                 paymentTermsDays: days,
@@ -317,6 +338,48 @@ const SupplierForm = ({
             <div />
           )}
         </div>
+
+        <fieldset className="space-y-3 rounded-campo border border-borde bg-superficie-2 p-3.5">
+          <legend className="px-1 text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase">
+            Retención IR
+          </legend>
+          {withholdingSettings.error ? (
+            <p role="alert" className="text-[13px] text-aviso">
+              No se pudieron cargar los códigos de retención.{" "}
+              <button
+                type="button"
+                onClick={withholdingSettings.reload}
+                className="font-semibold underline underline-offset-2"
+              >
+                Reintentar
+              </button>
+            </p>
+          ) : (
+            <>
+              <Select
+                label="Código de retención por defecto"
+                value={irWithholdingCode}
+                onChange={setIrWithholdingCode}
+                options={withholdingCodeOptions}
+                placeholder="Automático (22)"
+                disabled={withholdingSettings.isLoading}
+              />
+              <p className="text-xs text-tenue">
+                Si es un servicio profesional de persona natural, usá el 27
+                (10 %). Automático retiene con el 22 (2 %).
+              </p>
+            </>
+          )}
+          <label className="flex cursor-pointer items-center gap-2 text-[14px] font-medium text-texto">
+            <input
+              type="checkbox"
+              checked={isIrWithholdingExempt}
+              onChange={(e) => setIsIrWithholdingExempt(e.target.checked)}
+              className="h-4 w-4 accent-[var(--violeta)]"
+            />
+            Exento de retención IR (presentó constancia de no retención)
+          </label>
+        </fieldset>
 
         <div className="grid gap-3 sm:grid-cols-2">
           <div>

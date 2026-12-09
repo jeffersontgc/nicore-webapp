@@ -43,6 +43,7 @@ import Section from "@/components/ui/section";
 import StatCard from "@/components/ui/stat-card";
 import StatusChip from "@/components/ui/status-chip";
 import TextField from "@/components/ui/text-field";
+import { useStoreToday } from "@/hooks/use-store-today";
 import {
   ATTENDANCE_STATUS,
   COMPENSATION_TYPE,
@@ -58,9 +59,7 @@ import {
   formatTenure,
   formatTime,
   LEAVE_STATUS,
-  monthStart,
   STAFF_STATUS,
-  today,
   WEEKDAYS,
 } from "@/lib/staff-labels";
 
@@ -89,13 +88,14 @@ const toNumber = (text: string): number | undefined => {
  * punto de venta y vender, y eso lo descubre el conteo de caja.
  */
 const ProfileView = ({ employeeUuid }: { employeeUuid: string }) => {
+  const { today, monthStart } = useStoreToday();
   const { context, isLoading: isShellLoading } = useShell();
   const store = context?.stores[0] ?? null;
   const storeUuid = store?.uuid ?? null;
   const branches = context?.branches ?? [];
 
-  const [from, setFrom] = React.useState<string>(monthStart());
-  const [to, setTo] = React.useState<string>(today());
+  const [from, setFrom] = React.useState<string>(() => monthStart());
+  const [to, setTo] = React.useState<string>(() => today());
 
   const [profile, setProfile] = React.useState<StaffProfile | null>(null);
   const [positions, setPositions] = React.useState<StaffPosition[]>([]);
@@ -120,12 +120,12 @@ const ProfileView = ({ employeeUuid }: { employeeUuid: string }) => {
   // Cambio de situación.
   const [newStatus, setNewStatus] = React.useState<StaffStatus>("ACTIVE");
   const [reason, setReason] = React.useState<string>("");
-  const [effectiveDate, setEffectiveDate] = React.useState<string>(today());
+  const [effectiveDate, setEffectiveDate] = React.useState<string>(() => today());
 
   // Contrato.
   const [contractType, setContractType] =
     React.useState<StaffContractType>("PERMANENT");
-  const [startDate, setStartDate] = React.useState<string>(today());
+  const [startDate, setStartDate] = React.useState<string>(() => today());
   const [endDate, setEndDate] = React.useState<string>("");
   const [salary, setSalary] = React.useState<string>("");
   const [workingHours, setWorkingHours] = React.useState<string>("48");
@@ -134,7 +134,7 @@ const ProfileView = ({ employeeUuid }: { employeeUuid: string }) => {
   const [compensationType, setCompensationType] =
     React.useState<StaffCompensationType>("BASE_SALARY");
   const [amount, setAmount] = React.useState<string>("");
-  const [effectiveFrom, setEffectiveFrom] = React.useState<string>(today());
+  const [effectiveFrom, setEffectiveFrom] = React.useState<string>(() => today());
 
   // Papel.
   const [documentType, setDocumentType] =

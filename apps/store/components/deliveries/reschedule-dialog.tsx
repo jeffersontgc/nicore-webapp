@@ -5,6 +5,7 @@ import type { DeliveryRow } from "@nicore/data";
 
 import Button from "@/components/ui/button";
 import Modal from "@/components/ui/modal";
+import { useStoreToday } from "@/hooks/use-store-today";
 import {
   formatSchedule,
   inputToIso,
@@ -62,6 +63,7 @@ const RescheduleDialog = ({
   isBusy,
   error,
 }: Props) => {
+  const { timeZone } = useStoreToday();
   const [when, setWhen] = React.useState<string>(
     delivery.scheduledAt ? isoToInput(delivery.scheduledAt) : nowForInput(),
   );
@@ -108,7 +110,7 @@ const RescheduleDialog = ({
         <p className="rounded-campo border border-borde bg-superficie-2 px-3.5 py-2.5 text-sm text-tenue">
           Ahora está prometida para{" "}
           <b className="font-semibold text-texto">
-            {formatSchedule(delivery.scheduledAt)}
+            {formatSchedule(delivery.scheduledAt, timeZone)}
           </b>
           .
         </p>

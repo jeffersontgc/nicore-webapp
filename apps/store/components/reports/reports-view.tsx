@@ -26,6 +26,7 @@ import SummaryTab from "@/components/reports/summary-tab";
 import TrendTab from "@/components/reports/trend-tab";
 import EmptyState from "@/components/ui/empty-state";
 import { useShell } from "@/components/layout/shell-provider";
+import { useStoreToday } from "@/hooks/use-store-today";
 
 type TabKey =
   | "resumen"
@@ -61,28 +62,18 @@ const TABS: Tab[] = [
   { key: "evolucion", label: "Evolución", icon: LineChart },
 ];
 
-/** `Date` → `YYYY-MM-DD` en hora local, que es lo que entiende el backend. */
-const toISODate = (date: Date): string => {
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${date.getFullYear()}-${month}-${day}`;
-};
-
 /**
- * El mes en curso.
+ * El mes en curso, desde el primer día hasta `today` (zona de la tienda).
  *
  * Se pone explícito en vez de dejar el rango vacío: el backend usaría el mes en
  * curso igual, pero el campo de fechas diría "Cualquier fecha" y el dueño
  * creería estar viendo todo el histórico.
  */
-const currentMonth = (): ReportRange => {
-  const now = new Date();
-  return {
-    from: toISODate(new Date(now.getFullYear(), now.getMonth(), 1)),
-    to: toISODate(now),
-    branchUuid: "",
-  };
-};
+const buildCurrentMonth = (today: string, monthStart: string): ReportRange => ({
+  from: monthStart,
+  to: today,
+  branchUuid: "",
+});
 
 /**
  * Reportes de la tienda.
@@ -97,9 +88,12 @@ const currentMonth = (): ReportRange => {
  * que ya se había traído en vez de recargarlo.
  */
 const ReportsView = () => {
+  const { today, monthStart } = useStoreToday();
   const { context, isLoading: isShellLoading } = useShell();
 
-  const [range, setRange] = React.useState<ReportRange>(currentMonth);
+  const [range, setRange] = React.useState<ReportRange>(() =>
+    buildCurrentMonth(today(), monthStart()),
+  );
   const [active, setActive] = React.useState<TabKey>("resumen");
   const [visited, setVisited] = React.useState<TabKey[]>(["resumen"]);
 

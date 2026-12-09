@@ -3,15 +3,20 @@
 import React from "react";
 import {
   fetchPaymentMethods,
+  type IrWithholdingInput,
   type PaymentMethod,
   type PurchaseInvoiceRow,
 } from "@nicore/data";
 import { TriangleAlert } from "lucide-react";
 
+import IrWithholdingField from "@/components/ir-withholdings/ir-withholding-field";
+import IrWithholdingPrintButton from "@/components/ir-withholdings/ir-withholding-print-button";
 import Button from "@/components/ui/button";
 import Modal from "@/components/ui/modal";
 import Money from "@/components/ui/money";
+import { useIrWithholdingForm } from "@/hooks/use-ir-withholding-form";
 import { formatDate, toNumber } from "@/lib/purchase-labels";
+import { roundMoney } from "@/lib/vat";
 
 interface Props {
   storeUuid: string;
@@ -21,6 +26,8 @@ interface Props {
     amount: number;
     paymentMethodUuid?: string;
     reference: string;
+    /** Nulo = no retener. */
+    irWithholding: IrWithholdingInput | null;
   }) => void;
   isBusy: boolean;
   error: string | null;
@@ -50,7 +57,8 @@ const PayDialog = ({
   isBusy,
   error,
 }: Props) => {
-  const [amount, setAmount] = React.useState<string>(String(invoice.pending));
+  // `null` = no lo tocó: sigue al máximo pagable, que baja si se retiene.
+  const [typedAmount, setTypedAmount] = React.useState<string | null>(null);
   const [methodUuid, setMethodUuid] = React.useState<string>("");
   const [reference, setReference] = React.useState<string>("");
   const [methods, setMethods] = React.useState<PaymentMethod[]>([]);
@@ -67,10 +75,26 @@ const PayDialog = ({
     };
   }, [storeUuid]);
 
+  const existingWithholding = invoice.irWithholding;
+  const withholding = useIrWithholdingForm({
+    storeUuid,
+    sourceType: "PURCHASE",
+    documentUuid: invoice.uuid,
+    isOffered: existingWithholding === null,
+    defaultChecked: true,
+  });
+  // `pending` ya viene neto de la retención activa; solo falta la nueva.
+  const remaining = roundMoney(invoice.pending - withholding.amount);
+  const isWithholdingTooHigh = remaining < 0;
+  const maxPayable = Math.max(remaining, 0);
+  const amount = typedAmount ?? String(maxPayable);
+
   const value = toNumber(amount);
-  const tooMuch = value > invoice.pending;
+  const tooMuch = value > maxPayable;
+  // Si no queda nada que pagar pero se retiene, solo se registra la retención.
+  const isWithholdingOnly = value === 0 && withholding.amount > 0;
   const isCash = methods.find((m) => m.uuid === methodUuid)?.type === "CASH";
-  const left = invoice.pending - value;
+  const left = maxPayable - value;
 
   return (
     <Modal
@@ -88,9 +112,15 @@ const PayDialog = ({
                 amount: value,
                 ...(methodUuid && { paymentMethodUuid: methodUuid }),
                 reference: reference.trim(),
+                irWithholding: withholding.input,
               })
             }
-            disabled={value <= 0 || tooMuch}
+            disabled={
+              isWithholdingTooHigh ||
+              (value <= 0 && !isWithholdingOnly) ||
+              tooMuch ||
+              withholding.isBlocking
+            }
             loading={isBusy}
             loadingText="Pagando…"
           >
@@ -104,17 +134,23 @@ const PayDialog = ({
           {[
             ["Total de la factura", invoice.total],
             ["Ya pagado", invoice.paidTotal],
-            ["Pendiente", invoice.pending],
-          ].map(([label, figure], index) => (
+            ...(existingWithholding
+              ? [[`Retenido ${existingWithholding.number}`, existingWithholding.amount]]
+              : []),
+            ...(withholding.amount > 0
+              ? [["Retención IR de este pago", withholding.amount]]
+              : []),
+            ["Pendiente", maxPayable],
+          ].map(([label, figure], index, rows) => (
             <div
               key={label as string}
               className={`flex items-baseline justify-between gap-3 px-3.5 py-2.5 ${
-                index === 2 ? "bg-superficie-2" : "bg-superficie"
+                index === rows.length - 1 ? "bg-superficie-2" : "bg-superficie"
               }`}
             >
               <span
                 className={
-                  index === 2
+                  index === rows.length - 1
                     ? "text-sm font-semibold text-texto"
                     : "text-sm text-tenue"
                 }
@@ -122,13 +158,26 @@ const PayDialog = ({
                 {label}
               </span>
               <b
-                className={`cifra ${index === 2 ? "text-lg font-bold" : "font-semibold"} text-texto`}
+                className={`cifra ${index === rows.length - 1 ? "text-lg font-bold" : "font-semibold"} text-texto`}
               >
                 <Money amount={figure as number} />
               </b>
             </div>
           ))}
         </div>
+
+        {existingWithholding ? (
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-tenue">
+            <span>La retención IR ya está aplicada a esta factura.</span>
+            <IrWithholdingPrintButton
+              storeUuid={storeUuid}
+              withholdingUuid={existingWithholding.uuid}
+              number={existingWithholding.number}
+            />
+          </div>
+        ) : (
+          <IrWithholdingField form={withholding} idPrefix="pay-withholding" />
+        )}
 
         {invoice.dueDate ? (
           <p className="text-[13px] text-tenue">
@@ -154,12 +203,20 @@ const PayDialog = ({
             inputMode="decimal"
             autoComplete="off"
             value={amount}
-            onChange={(e) => setAmount(e.target.value)}
+            onChange={(e) => setTypedAmount(e.target.value)}
             className={`cifra text-right text-xl font-bold ${FIELD}`}
           />
-          {tooMuch ? (
+          {isWithholdingTooHigh ? (
+            <p role="alert" className="mt-1.5 text-xs font-medium text-error">
+              La retención supera lo pendiente: desmarcala o revisá la base.
+            </p>
+          ) : tooMuch ? (
             <p role="alert" className="mt-1.5 text-xs font-medium text-error">
               No se puede pagar más de lo que se debe.
+            </p>
+          ) : isWithholdingOnly ? (
+            <p className="mt-1.5 text-xs text-tenue">
+              Solo se registra la retención.
             </p>
           ) : left > 0 ? (
             <p className="mt-1.5 text-xs text-tenue">

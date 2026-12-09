@@ -20,7 +20,7 @@ import { useShell } from "@/components/layout/shell-provider";
 import ErrorNote from "@/components/ui/error-note";
 import Money from "@/components/ui/money";
 import StatCard from "@/components/ui/stat-card";
-import { monthStart, today } from "@/lib/staff-labels";
+import { useStoreToday } from "@/hooks/use-store-today";
 
 const errorText = (error: unknown): string =>
   error instanceof Error ? error.message : "No se pudo cargar el personal.";
@@ -42,13 +42,14 @@ const TABS: Array<{
  * Personal.
  */
 const StaffView = () => {
+  const { today, monthStart } = useStoreToday();
   const { context, isLoading: isShellLoading } = useShell();
   const store = context?.stores[0] ?? null;
   const storeUuid = store?.uuid ?? null;
 
   const [tab, setTab] = React.useState<TabKey>("directorio");
-  const [from, setFrom] = React.useState<string>(monthStart());
-  const [to, setTo] = React.useState<string>(today());
+  const [from, setFrom] = React.useState<string>(() => monthStart());
+  const [to, setTo] = React.useState<string>(() => today());
 
   const [counters, setCounters] = React.useState<StaffDirectory | null>(null);
   const [isResolved, setIsResolved] = React.useState<boolean>(false);

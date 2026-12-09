@@ -604,6 +604,7 @@ export {
   registerCashMovement,
   fetchPosInvoicing,
   fetchSaleDocument,
+  previewSale,
 } from "./pos";
 export type {
   CashRegisterOption,
@@ -623,6 +624,8 @@ export type {
   SaleDocumentTax,
   SaleDocumentType,
   SaleItemInput,
+  SalePreview,
+  SalePreviewLine,
   SaleReceipt,
 } from "./pos";
 export { fetchShellContext } from "./shell-context";
@@ -691,3 +694,48 @@ export {
   resolveRucForSubmit,
 } from "./ruc";
 export type { RucPersonType } from "./ruc";
+
+export {
+  fetchMonthlyTaxReturn,
+  fetchVatCreditAnnex,
+  fetchVatCreditAnnexFile,
+} from "./fiscal-reports";
+export type {
+  FiscalReturnAvailability,
+  GeneratedFile,
+  MonthlyTaxPeriodArgs,
+  MonthlyTaxReturn,
+  PmdExemptReason,
+  PmdReturn,
+  VatCreditAnnex,
+  VatCreditAnnexRow,
+  VatCreditSourceType,
+  VatReturn,
+  VatSalesLine,
+} from "./fiscal-reports";
+export {
+  fetchIrWithholdingCertificate,
+  fetchIrWithholdingProposal,
+  fetchIrWithholdingSettings,
+  fetchIrWithholdingsMadeReport,
+  voidIrWithholding,
+} from "./ir-withholdings";
+export type {
+  IrWithholdingCertificate,
+  IrWithholdingCertificateIssuer,
+  IrWithholdingCode,
+  IrWithholdingCodeTotal,
+  IrWithholdingDisabledReason,
+  IrWithholdingInput,
+  IrWithholdingMovement,
+  IrWithholdingProposal,
+  IrWithholdingProposalArgs,
+  IrWithholdingReportRow,
+  IrWithholdingResult,
+  IrWithholdingSettings,
+  IrWithholdingSourceType,
+  IrWithholdingStatus,
+  IrWithholdingSuggestion,
+  IrWithholdingSummary,
+  IrWithholdingsMadeReport,
+} from "./ir-withholdings";

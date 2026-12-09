@@ -14,6 +14,8 @@ interface InvoiceTotalsPanelProps {
   /** Solo hay ajuste que hacer si la factura lleva IVA. */
   canAdjust: boolean;
   onAdjustmentChange: (value: string) => void;
+  /** Retención IR que se aplicaría; 0 = no se muestra. */
+  withheldAmount?: number;
 }
 
 const ADJUSTMENT_ERROR_ID = "invoice-adjustment-error";
@@ -25,11 +27,18 @@ const InvoiceTotalsPanel = ({
   isAdjustmentValid,
   canAdjust,
   onAdjustmentChange,
+  withheldAmount = 0,
 }: InvoiceTotalsPanelProps) => {
   const rows: Array<[label: string, value: number, isStrong: boolean]> = [
     ["Subtotal", totals.subtotal, false],
     ["IVA", totals.taxTotal, false],
     ["Total", totals.total, true],
+    ...(withheldAmount > 0
+      ? ([
+          ["Retención IR", -withheldAmount, false],
+          ["A pagar al proveedor", totals.total - withheldAmount, true],
+        ] as Array<[string, number, boolean]>)
+      : []),
   ];
 
   return (

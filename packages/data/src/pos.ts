@@ -438,6 +438,35 @@ export const createSale = (input: CreateSaleInput): Promise<SaleReceipt> =>
     { input: clean(input) },
   ).then((d) => d.createSale);
 
+export interface SalePreviewLine {
+  variantUuid: string;
+  quantity: number;
+  subtotal: number;
+  taxAmount: number;
+  total: number;
+}
+
+/** El total que cobraría `createSale`, calculado sin escribir nada. */
+export interface SalePreview {
+  subtotal: number;
+  discountTotal: number;
+  taxTotal: number;
+  total: number;
+  lines: SalePreviewLine[];
+}
+
+/** Calcula subtotal, impuesto, descuento y total con la misma lógica que `createSale`. */
+export const previewSale = (input: CreateSaleInput): Promise<SalePreview> =>
+  request<{ previewSale: SalePreview }>(
+    `query PreviewSale($input: CreateSaleInput!) {
+      previewSale(input: $input) {
+        subtotal discountTotal taxTotal total
+        lines { variantUuid quantity subtotal taxAmount total }
+      }
+    }`,
+    { input: clean(input) },
+  ).then((d) => d.previewSale);
+
 /** ¿Puede esta sucursal emitir factura? Si no, `unavailableReason` dice por qué. */
 export const fetchPosInvoicing = (
   storeUuid: string,

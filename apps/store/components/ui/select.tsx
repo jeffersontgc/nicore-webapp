@@ -19,6 +19,8 @@ interface Props {
   placeholder?: string;
   hideLabel?: boolean;
   disabled?: boolean;
+  /** Ofrece la opción vacía que quita el filtro. Falso cuando el valor es obligatorio. */
+  hasEmptyOption?: boolean;
 }
 
 /**
@@ -42,6 +44,7 @@ const Select = ({
   placeholder = "Todas",
   hideLabel = false,
   disabled = false,
+  hasEmptyOption = true,
 }: Props) => {
   const selected = options.find((option) => option.value === value);
   /*
@@ -101,17 +104,19 @@ const Select = ({
               {/* La opción vacía es la que quita el filtro. Va primero y con el
                   mismo peso que las demás: esconderla obligaría a recargar la
                   página para dejar de filtrar. */}
-              <BaseSelect.Item
-                value=""
-                className="flex h-11 cursor-pointer items-center gap-2 rounded-campo px-3 text-sm text-tenue outline-none select-none data-[highlighted]:bg-superficie-2 data-[highlighted]:text-texto"
-              >
-                <BaseSelect.ItemIndicator className="shrink-0">
-                  <Check size={15} aria-hidden="true" />
-                </BaseSelect.ItemIndicator>
-                <BaseSelect.ItemText className="flex-1 truncate">
-                  {placeholder}
-                </BaseSelect.ItemText>
-              </BaseSelect.Item>
+              {hasEmptyOption ? (
+                <BaseSelect.Item
+                  value=""
+                  className="flex h-11 cursor-pointer items-center gap-2 rounded-campo px-3 text-sm text-tenue outline-none select-none data-[highlighted]:bg-superficie-2 data-[highlighted]:text-texto"
+                >
+                  <BaseSelect.ItemIndicator className="shrink-0">
+                    <Check size={15} aria-hidden="true" />
+                  </BaseSelect.ItemIndicator>
+                  <BaseSelect.ItemText className="flex-1 truncate">
+                    {placeholder}
+                  </BaseSelect.ItemText>
+                </BaseSelect.Item>
+              ) : null}
 
               {options.map((option) => (
                 <BaseSelect.Item

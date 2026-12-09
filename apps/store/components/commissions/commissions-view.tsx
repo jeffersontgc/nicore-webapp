@@ -34,13 +34,12 @@ import Money from "@/components/ui/money";
 import Section from "@/components/ui/section";
 import StatCard from "@/components/ui/stat-card";
 import StatusChip from "@/components/ui/status-chip";
+import { useStoreToday } from "@/hooks/use-store-today";
 import {
   accrualState,
   formatMoney,
   formatSigned,
-  monthStart,
   rateState,
-  today,
 } from "@/lib/commission-labels";
 
 const errorText = (error: unknown): string =>
@@ -78,13 +77,14 @@ const TABS: Array<{
  * comisiona nada y nadie se entera hasta que reclama; la pantalla lo dice antes.
  */
 const CommissionsView = () => {
+  const { today, monthStart } = useStoreToday();
   const { context, isLoading: isShellLoading } = useShell();
   const store = context?.stores[0] ?? null;
   const storeUuid = store?.uuid ?? null;
 
   const [tab, setTab] = React.useState<TabKey>("resumen");
-  const [from, setFrom] = React.useState<string>(monthStart());
-  const [to, setTo] = React.useState<string>(today());
+  const [from, setFrom] = React.useState<string>(() => monthStart());
+  const [to, setTo] = React.useState<string>(() => today());
 
   const [overview, setOverview] = React.useState<CommissionOverview | null>(
     null,

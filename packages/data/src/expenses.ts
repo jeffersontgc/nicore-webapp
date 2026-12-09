@@ -1,5 +1,10 @@
 import type { VatCreditStatus } from "./fiscal-profile";
 import { request } from "./graphql-client";
+import {
+  IR_WITHHOLDING_SUMMARY_SELECTION,
+  type IrWithholdingInput,
+  type IrWithholdingSummary,
+} from "./ir-withholdings";
 
 // ─── Transporte ──────────────────────────────────────────────────────────────
 
@@ -57,7 +62,12 @@ export interface ExpenseRow {
   taxTotal: number;
   total: number;
   paidTotal: number;
+  /** Ya neto de la retención IR: total − pagado − retenido. */
   outstanding: number;
+  /** 0 sin retención activa. */
+  withheldAmount: number;
+  /** La retención activa; nulo si no hay. */
+  irWithholding: IrWithholdingSummary | null;
   daysOverdue: number | null;
   createdByName: string | null;
   approvedByName: string | null;
@@ -162,7 +172,7 @@ const EXPENSE_ROW = `uuid expenseNumber status expenseDate dueDate branchName
   vendorTaxId vendorName vatCreditStatus taxAdjustment description
   categories lineCount subtotal taxTotal total paidTotal outstanding
   daysOverdue createdByName approvedByName approvedAt createdAt
-  paymentMethods withoutReceipt`;
+  paymentMethods withoutReceipt ${IR_WITHHOLDING_SUMMARY_SELECTION}`;
 
 // ─── Lectura ─────────────────────────────────────────────────────────────────
 
@@ -322,6 +332,8 @@ export const createExpense = (input: {
   lines: ExpenseLineValues[];
   paidNow?: number;
   paymentMethodUuid?: string;
+  /** Solo con `paidNow > 0`. */
+  irWithholding?: IrWithholdingInput;
 }): Promise<ExpenseResult> =>
   request<{ createExpense: ExpenseResult }>(
     `mutation CreateExpense($input: CreateExpenseInput!) {
@@ -379,6 +391,8 @@ export const payExpense = (input: {
   amount: number;
   paymentMethodUuid?: string;
   reference?: string;
+  /** Omitido = no retener (o ya hay una activa). */
+  irWithholding?: IrWithholdingInput;
 }): Promise<ExpenseResult> =>
   request<{ payExpense: ExpenseResult }>(
     `mutation PayExpense($input: PayExpenseInput!) {

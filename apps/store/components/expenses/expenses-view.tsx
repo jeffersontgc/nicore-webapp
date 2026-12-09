@@ -36,6 +36,7 @@ import {
 
 import CategoryDialog from "@/components/expenses/category-dialog";
 import ExpenseDetailDialog from "@/components/expenses/expense-detail-dialog";
+import IrWithholdingCell from "@/components/ir-withholdings/ir-withholding-cell";
 import ExpenseForm from "@/components/expenses/expense-form";
 import PayExpenseDialog from "@/components/expenses/pay-expense-dialog";
 import { useShell } from "@/components/layout/shell-provider";
@@ -50,16 +51,15 @@ import StatCard from "@/components/ui/stat-card";
 import StatusChip from "@/components/ui/status-chip";
 import Table, { type Column } from "@/components/ui/table";
 import useDebounce from "@/hooks/useDebounce";
+import { useStoreToday } from "@/hooks/use-store-today";
 import {
   changeState,
   dueState,
   EXPENSE_STATUS,
   formatDate,
   formatMonth,
-  monthStart,
   shareTone,
   STATUS_GROUPS,
-  today,
   toNumber,
 } from "@/lib/expense-labels";
 
@@ -104,6 +104,7 @@ const GROUPINGS: Array<{ id: ExpenseGrouping; label: string }> = [
  * lista de trabajo en un formulario.
  */
 const ExpensesView = () => {
+  const { today, monthStart } = useStoreToday();
   const { context, isLoading: isShellLoading } = useShell();
   const store = context?.stores[0] ?? null;
   const branches = context?.branches ?? [];
@@ -118,8 +119,8 @@ const ExpensesView = () => {
   const [categoryUuid, setCategoryUuid] = React.useState<string>("");
   const [page, setPage] = React.useState<number>(1);
 
-  const [from, setFrom] = React.useState<string>(monthStart());
-  const [to, setTo] = React.useState<string>(today());
+  const [from, setFrom] = React.useState<string>(() => monthStart());
+  const [to, setTo] = React.useState<string>(() => today());
 
   const [showAdvanced, setShowAdvanced] = React.useState<boolean>(false);
   const [supplierUuid, setSupplierUuid] = React.useState<string>("");
@@ -498,6 +499,22 @@ const ExpensesView = () => {
         ) : (
           <span className="text-xs text-tenue">nada</span>
         ),
+    },
+    {
+      key: "retencion",
+      header: "Retención IR",
+      hideBelow: "lg",
+      render: (row) => (
+        <IrWithholdingCell
+          storeUuid={storeUuid}
+          withholding={row.irWithholding}
+          isOwner={isOwner}
+          onVoided={(message) => {
+            notify(message);
+            reload();
+          }}
+        />
+      ),
     },
     {
       key: "total",
@@ -1209,6 +1226,9 @@ const ExpensesView = () => {
                 lines: values.lines,
                 ...(values.paidNow > 0 && {
                   paidNow: values.paidNow,
+                  ...(values.irWithholding && {
+                    irWithholding: values.irWithholding,
+                  }),
                   ...(values.paymentMethodUuid && {
                     paymentMethodUuid: values.paymentMethodUuid,
                   }),
@@ -1250,6 +1270,9 @@ const ExpensesView = () => {
                   paymentMethodUuid: values.paymentMethodUuid,
                 }),
                 ...(values.reference && { reference: values.reference }),
+                ...(values.irWithholding && {
+                  irWithholding: values.irWithholding,
+                }),
               }),
             )
           }

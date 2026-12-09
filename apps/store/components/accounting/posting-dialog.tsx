@@ -8,6 +8,7 @@ import {
 } from "@nicore/data";
 import { AlertTriangle, Check } from "lucide-react";
 
+import RefreshAccountsButton from "@/components/accounting/refresh-accounts-button";
 import Button from "@/components/ui/button";
 import ErrorNote from "@/components/ui/error-note";
 import Modal from "@/components/ui/modal";
@@ -71,6 +72,9 @@ const PostingDialog = ({
   const broken = (outcome ?? []).filter((item) =>
     item.label.includes("no se pudo"),
   );
+  const hasMissingLinks = broken.some((item) =>
+    item.label.toLowerCase().includes("enlaces"),
+  );
 
   return (
     <Modal
@@ -130,6 +134,15 @@ const PostingDialog = ({
               ? ` ${broken.length} ${broken.length === 1 ? "origen" : "orígenes"} no se pudieron; el resto sí quedó contabilizado.`
               : ""}
           </p>
+
+          {hasMissingLinks ? (
+            <div className="space-y-2 rounded-campo border border-aviso/30 bg-aviso/10 px-3 py-2.5 text-[13px] text-aviso">
+              <p>
+                Faltan cuentas o enlaces nuevos. Traelos y volvé a contabilizar.
+              </p>
+              <RefreshAccountsButton storeUuid={storeUuid} />
+            </div>
+          ) : null}
 
           <ul className="divide-y divide-borde rounded-campo border border-borde">
             {outcome.map((item) => {

@@ -43,6 +43,7 @@ import StatCard from "@/components/ui/stat-card";
 import StatusChip from "@/components/ui/status-chip";
 import Table, { type Column } from "@/components/ui/table";
 import useDebounce from "@/hooks/useDebounce";
+import { useStoreToday } from "@/hooks/use-store-today";
 import {
   changeState,
   formatDate,
@@ -52,7 +53,6 @@ import {
   RANGES,
   RATE_SOURCE,
   spreadState,
-  today,
 } from "@/lib/rate-labels";
 
 const errorText = (error: unknown): string =>
@@ -119,6 +119,7 @@ const openingPair = (
  * afirmar algo que la pantalla no sabe.
  */
 const RatesView = () => {
+  const { today } = useStoreToday();
   const { context, isLoading: isShellLoading } = useShell();
   const store = context?.stores[0] ?? null;
   const isOwner = context?.isOwner ?? false;

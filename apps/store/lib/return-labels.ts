@@ -83,13 +83,3 @@ export const formatQuantity = (value: number): string =>
   Number.isInteger(value)
     ? String(value)
     : value.toLocaleString("es-NI", { maximumFractionDigits: 3 });
-
-/** Hoy en `YYYY-MM-DD`, en hora local. */
-export const today = (): string => {
-  const now = new Date();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return `${now.getFullYear()}-${month}-${day}`;
-};
-
-export const monthStart = (): string => `${today().slice(0, 7)}-01`;

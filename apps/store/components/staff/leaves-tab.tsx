@@ -32,7 +32,8 @@ import Pagination from "@/components/ui/pagination";
 import Section from "@/components/ui/section";
 import StatusChip from "@/components/ui/status-chip";
 import Table, { type Column } from "@/components/ui/table";
-import { formatDate, LEAVE_STATUS, today } from "@/lib/staff-labels";
+import { useStoreToday } from "@/hooks/use-store-today";
+import { formatDate, LEAVE_STATUS } from "@/lib/staff-labels";
 
 const errorText = (error: unknown): string =>
   error instanceof Error ? error.message : "No se pudo completar la operación.";
@@ -66,6 +67,7 @@ const STATUS_GROUPS: Array<{
  * siguiente vez la persona no pida permiso y simplemente falte.
  */
 const LeavesTab = ({ storeUuid, from, to, reload }: TabProps) => {
+  const { today } = useStoreToday();
   const [group, setGroup] = React.useState<string>("pendientes");
   const [employeeUuid, setEmployeeUuid] = React.useState<string>("");
   const [page, setPage] = React.useState<number>(1);
@@ -90,8 +92,8 @@ const LeavesTab = ({ storeUuid, from, to, reload }: TabProps) => {
   const [reason, setReason] = React.useState<string>("");
   const [newEmployee, setNewEmployee] = React.useState<string>("");
   const [newType, setNewType] = React.useState<string>("");
-  const [startDate, setStartDate] = React.useState<string>(today());
-  const [endDate, setEndDate] = React.useState<string>(today());
+  const [startDate, setStartDate] = React.useState<string>(() => today());
+  const [endDate, setEndDate] = React.useState<string>(() => today());
   const [panelError, setPanelError] = React.useState<string | null>(null);
   const [isBusy, setIsBusy] = React.useState<boolean>(false);
   const [toast, setToast] = React.useState<string | null>(null);

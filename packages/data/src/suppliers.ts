@@ -165,6 +165,9 @@ export interface SupplierProfile {
   taxId: string | null;
   /** `null` = sin declarar; no bloquea el crédito fiscal. */
   fiscalRegime: FiscalRegime | null;
+  /** Código de retención IR por defecto; nulo = automático (22). */
+  irWithholdingCode: string | null;
+  isIrWithholdingExempt: boolean;
   identityDocument: string | null;
   email: string | null;
   phone: string | null;
@@ -201,7 +204,7 @@ export const fetchSupplierProfile = (variables: {
     `query SupplierProfile($storeUuid: String!, $uuid: String!) {
       supplierProfile(storeUuid: $storeUuid, uuid: $uuid) {
         uuid name businessName firstname lastname supplierCode type status
-        taxId fiscalRegime identityDocument email phone website paymentTermsDays creditLimit
+        taxId fiscalRegime irWithholdingCode isIrWithholdingExempt identityDocument email phone website paymentTermsDays creditLimit
         notes createdAt balance overdue openInvoiceCount worstDaysOverdue available
         purchaseCount purchasedTotal purchasedLastYear paidTotal returnedTotal
         firstPurchaseDate lastPurchaseDate averageDaysToPay
@@ -319,7 +322,13 @@ export const fetchSupplierProducts = (filters: {
 // ─── Estado de cuenta ────────────────────────────────────────────────────────
 
 export type SupplierTransactionType =
-  "PURCHASE" | "PAYMENT" | "RETURN" | "REVERSAL" | "ADJUSTMENT";
+  | "PURCHASE"
+  | "PAYMENT"
+  | "RETURN"
+  | "REVERSAL"
+  | "ADJUSTMENT"
+  | "WITHHOLDING"
+  | "WITHHOLDING_VOID";
 
 export interface SupplierStatementRow {
   uuid: string;
@@ -393,6 +402,8 @@ export const createSupplier = (input: {
   supplierCode?: string;
   taxId?: string;
   fiscalRegime?: FiscalRegime;
+  irWithholdingCode?: string;
+  isIrWithholdingExempt?: boolean;
   email?: string;
   phone?: string;
   paymentTermsDays?: number;
@@ -421,6 +432,9 @@ export const updateSupplier = (input: {
   lastname?: string;
   taxId?: string;
   fiscalRegime?: FiscalRegime;
+  /** `null` explícito = volver a automático. */
+  irWithholdingCode?: string | null;
+  isIrWithholdingExempt?: boolean;
   email?: string;
   phone?: string;
   paymentTermsDays?: number;

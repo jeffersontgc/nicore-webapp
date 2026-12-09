@@ -297,8 +297,13 @@ const PosPreview = ({ initialId, onClose, onChoose, selectedId }: Props) => {
     discount,
     note,
 
-    gross,
     total,
+    taxTotal: 0,
+    discountTotal: discountOf(gross, discount),
+    isTotalPending: false,
+    isTotalCalculating: false,
+    totalError: null,
+    onRetryTotal: () => undefined,
     pieces,
 
     onCharge: () => setPanel("checkout"),

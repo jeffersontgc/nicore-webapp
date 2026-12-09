@@ -13,7 +13,7 @@ import Button from "@/components/ui/button";
 import ErrorNote from "@/components/ui/error-note";
 import Modal from "@/components/ui/modal";
 import TextField from "@/components/ui/text-field";
-import { today } from "@/lib/staff-labels";
+import { useStoreToday } from "@/hooks/use-store-today";
 
 const errorText = (error: unknown): string =>
   error instanceof Error ? error.message : "No se pudo guardar.";
@@ -66,6 +66,7 @@ const StaffForm = ({
   onClose,
   onSaved,
 }: Props) => {
+  const { today } = useStoreToday();
   const split = person ? splitName(person.fullName) : { first: "", last: "" };
 
   const [firstname, setFirstname] = React.useState<string>(split.first);
