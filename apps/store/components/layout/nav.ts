@@ -7,6 +7,7 @@ import {
   HandCoins,
   Home,
   IdCard,
+  Landmark,
   Package,
   Percent,
   Receipt,
@@ -111,6 +112,7 @@ export const NAV_GROUPS: NavGroup[] = [
         icon: ScrollText,
         ownerOnly: true,
       },
+      { href: "/taxes", label: "Impuestos", icon: Landmark, ownerOnly: true },
     ],
   },
   {

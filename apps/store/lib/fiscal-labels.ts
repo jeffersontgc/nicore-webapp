@@ -1,5 +1,7 @@
 import type {
   FiscalRegime,
+  FiscalReturnAvailability,
+  PmdExemptReason,
   TaxClassification,
   TaxpayerPersonType,
   TaxpayerSize,
@@ -100,4 +102,24 @@ export const VAT_CREDIT_STATUS_TONE: Record<VatCreditStatus, ChipTone> = {
   SUPPLIER_CUOTA_FIJA: "aviso",
   NO_VALID_SUPPLIER_RUC: "aviso",
   MISSING_DOCUMENT_NUMBER: "aviso",
+};
+
+export const RETURN_AVAILABILITY_NOTICE: Record<
+  Exclude<FiscalReturnAvailability, "AVAILABLE">,
+  { title: string; description: string }
+> = {
+  MISSING_FISCAL_REGIME: {
+    title: "Falta declarar el régimen fiscal",
+    description:
+      "Sin el régimen no se puede calcular el IVA ni el pago mínimo definitivo. Completá el perfil fiscal de la tienda.",
+  },
+  NOT_GENERAL_REGIME: {
+    title: "Tu tienda está en cuota fija",
+    description:
+      "La cuota fija no declara IVA ni paga pago mínimo definitivo, así que no hay liquidación que preparar.",
+  },
+};
+
+export const PMD_EXEMPT_REASON_LABEL: Record<PmdExemptReason, string> = {
+  NEW_BUSINESS: "negocio nuevo, primeros 3 años calendario",
 };

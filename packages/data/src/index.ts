@@ -691,3 +691,22 @@ export {
   resolveRucForSubmit,
 } from "./ruc";
 export type { RucPersonType } from "./ruc";
+
+export {
+  fetchMonthlyTaxReturn,
+  fetchVatCreditAnnex,
+  fetchVatCreditAnnexFile,
+} from "./fiscal-reports";
+export type {
+  FiscalReturnAvailability,
+  GeneratedFile,
+  MonthlyTaxPeriodArgs,
+  MonthlyTaxReturn,
+  PmdExemptReason,
+  PmdReturn,
+  VatCreditAnnex,
+  VatCreditAnnexRow,
+  VatCreditSourceType,
+  VatReturn,
+  VatSalesLine,
+} from "./fiscal-reports";
