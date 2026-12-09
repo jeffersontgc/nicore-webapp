@@ -1,5 +1,10 @@
 import type { VatCreditStatus } from "./fiscal-profile";
 import { request } from "./graphql-client";
+import {
+  IR_WITHHOLDING_SUMMARY_SELECTION,
+  type IrWithholdingInput,
+  type IrWithholdingSummary,
+} from "./ir-withholdings";
 
 // ─── Tipos ───────────────────────────────────────────────────────────────────
 
@@ -81,7 +86,12 @@ export interface PurchaseInvoiceRow {
   taxTotal: number;
   total: number;
   paidTotal: number;
+  /** Ya neto de la retención IR: total − pagado − retenido. */
   pending: number;
+  /** 0 sin retención activa. */
+  withheldAmount: number;
+  /** La retención activa; nulo si no hay. */
+  irWithholding: IrWithholdingSummary | null;
   createdAt: string;
 }
 
@@ -286,6 +296,7 @@ export const fetchPurchaseInvoices = (filters: {
           purchaseDate supplierInvoiceDate supplierTaxId vatCreditStatus
           taxAdjustment dueDate daysOverdue
           lineCount subtotal taxTotal total paidTotal pending createdAt
+          ${IR_WITHHOLDING_SUMMARY_SELECTION}
         }
       }
     }`,
@@ -491,6 +502,8 @@ export const createPurchaseInvoice = (input: {
   notes?: string;
   /** Ajuste por redondeo del proveedor, entre -1.00 y 1.00. */
   taxAdjustment?: number;
+  /** Omitido = no retener. */
+  irWithholding?: IrWithholdingInput;
   lines: Array<{
     variantUuid: string;
     quantity: number;
@@ -564,6 +577,8 @@ export const payPurchaseInvoice = (input: {
   amount: number;
   paymentMethodUuid?: string;
   reference?: string;
+  /** Omitido = no retener (o ya hay una activa). */
+  irWithholding?: IrWithholdingInput;
 }): Promise<Success> =>
   request<{ payPurchaseInvoice: Success }>(
     `mutation PayPurchaseInvoice($input: PayPurchaseInput!) {

@@ -5,12 +5,14 @@ import {
   fetchPaymentMethods,
   isValidRuc,
   normalizeRuc,
+  type IrWithholdingInput,
   type PaymentMethod,
   type PurchaseReceiptRow,
   type SupplierOption,
 } from "@nicore/data";
 import { Info, TriangleAlert } from "lucide-react";
 
+import IrWithholdingField from "@/components/ir-withholdings/ir-withholding-field";
 import InvoiceLineRow from "@/components/purchases/invoice-line-row";
 import InvoiceTotalsPanel from "@/components/purchases/invoice-totals";
 import SupplierSelect from "@/components/purchases/supplier-select";
@@ -19,6 +21,7 @@ import Button from "@/components/ui/button";
 import Modal from "@/components/ui/modal";
 import Money from "@/components/ui/money";
 import { useInvoiceLines } from "@/hooks/use-invoice-lines";
+import { useIrWithholdingForm } from "@/hooks/use-ir-withholding-form";
 import { getLocalToday } from "@/lib/fechas";
 import {
   buildTaxRateByUuid,
@@ -50,6 +53,8 @@ interface Props {
     dueDate: string;
     paidNow: number;
     paymentMethodUuid?: string;
+    /** Nulo = no retener. */
+    irWithholding: IrWithholdingInput | null;
     notes: string;
     lines: Array<{
       variantUuid: string;
@@ -149,8 +154,19 @@ const InvoiceDialog = ({
     isAdjustmentOk ? adjustmentValue : 0,
   );
   const total = totals.total;
-  const paid = Math.min(toNumber(paidNow), total);
-  const credit = total - paid;
+  const requestedPaid = Math.min(toNumber(paidNow), total);
+  // La retención se propone marcada solo si la factura se paga en el acto.
+  const withholding = useIrWithholdingForm({
+    storeUuid,
+    sourceType: "PURCHASE",
+    supplierUuid: supplierUuid || undefined,
+    documentSubtotal: totals.subtotal,
+    isOffered: supplierUuid !== "" && lines.length > 0,
+    defaultChecked: requestedPaid > 0,
+  });
+  const payable = total - withholding.amount;
+  const paid = Math.min(requestedPaid, payable);
+  const credit = payable - paid;
 
   const vatNotices = buildVatNotices({
     isFixedFeeSupplier,
@@ -169,6 +185,7 @@ const InvoiceDialog = ({
       (line) => toNumber(line.quantity) > 0 && toNumber(line.unitCost) >= 0,
     ) &&
     isAdjustmentOk &&
+    !withholding.isBlocking &&
     invoiceDate !== "" &&
     (paid === 0 || methodUuid !== "");
 
@@ -201,6 +218,7 @@ const InvoiceDialog = ({
                 dueDate,
                 paidNow: paid,
                 ...(paid > 0 && { paymentMethodUuid: methodUuid }),
+                irWithholding: withholding.input,
                 notes: notes.trim(),
                 lines: lines.map((line) => ({
                   variantUuid: line.variantUuid,
@@ -379,6 +397,7 @@ const InvoiceDialog = ({
               isAdjustmentValid={isAdjustmentOk}
               canAdjust={totals.vatBeforeAdjustment > 0}
               onAdjustmentChange={setAdjustment}
+              withheldAmount={withholding.amount}
             />
 
             {vatNotices.length > 0 ? (
@@ -429,6 +448,12 @@ const InvoiceDialog = ({
             </div>
           ) : null}
         </div>
+
+        <IrWithholdingField
+          form={withholding}
+          idPrefix="invoice-withholding"
+          uncheckedNotice="Si se registra a crédito, la retención se propondrá al pagar."
+        />
 
         {isCash && paid > 0 ? (
           <p className="rounded-campo bg-aviso/12 px-3.5 py-2.5 text-[13px] font-medium text-aviso">

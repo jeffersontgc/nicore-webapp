@@ -482,6 +482,7 @@ const SuppliersView = () => {
 
       {isFormOpen ? (
         <SupplierForm
+          storeUuid={storeUuid}
           supplier={null}
           isOwner={isOwner}
           onClose={() => setIsFormOpen(false)}
@@ -497,6 +498,10 @@ const SuppliersView = () => {
               ...(values.supplierCode && { supplierCode: values.supplierCode }),
               ...(values.taxId && { taxId: values.taxId }),
               ...(values.fiscalRegime && { fiscalRegime: values.fiscalRegime }),
+              ...(values.irWithholdingCode && {
+                irWithholdingCode: values.irWithholdingCode,
+              }),
+              ...(values.isIrWithholdingExempt && { isIrWithholdingExempt: true }),
               ...(values.email && { email: values.email }),
               ...(values.phone && { phone: values.phone }),
               paymentTermsDays: values.paymentTermsDays,

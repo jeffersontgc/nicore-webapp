@@ -40,6 +40,7 @@ import {
   Search,
 } from "lucide-react";
 
+import IrWithholdingCell from "@/components/ir-withholdings/ir-withholding-cell";
 import InvoiceDialog from "@/components/purchases/invoice-dialog";
 import OrderDialog from "@/components/purchases/order-dialog";
 import PayDialog from "@/components/purchases/pay-dialog";
@@ -475,6 +476,22 @@ const PurchasesView = () => {
         <span className="cifra whitespace-nowrap text-tenue">
           <Money amount={row.total} />
         </span>
+      ),
+    },
+    {
+      key: "retencion",
+      header: "Retención IR",
+      hideBelow: "lg",
+      render: (row) => (
+        <IrWithholdingCell
+          storeUuid={store.uuid}
+          withholding={row.irWithholding}
+          isOwner={isOwner}
+          onVoided={(message) => {
+            notify(message);
+            reload();
+          }}
+        />
       ),
     },
     {
@@ -1316,6 +1333,9 @@ const PurchasesView = () => {
                     paymentMethodUuid: values.paymentMethodUuid,
                   }),
                   ...(values.notes && { notes: values.notes }),
+                  ...(values.irWithholding && {
+                    irWithholding: values.irWithholding,
+                  }),
                   lines: values.lines,
                 }),
               "invoices",
@@ -1344,6 +1364,9 @@ const PurchasesView = () => {
                   paymentMethodUuid: values.paymentMethodUuid,
                 }),
                 ...(values.reference && { reference: values.reference }),
+                ...(values.irWithholding && {
+                  irWithholding: values.irWithholding,
+                }),
               }),
             )
           }

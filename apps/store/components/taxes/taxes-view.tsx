@@ -5,6 +5,7 @@ import { fetchMonthlyTaxReturn, type MonthlyTaxReturn } from "@nicore/data";
 import { Landmark } from "lucide-react";
 
 import { useShell } from "@/components/layout/shell-provider";
+import IrWithholdingsTab from "@/components/taxes/ir-withholdings-tab";
 import TaxPeriodPicker from "@/components/taxes/tax-period-picker";
 import TaxReturnTab from "@/components/taxes/tax-return-tab";
 import VatCreditAnnexTab from "@/components/taxes/vat-credit-annex-tab";
@@ -19,11 +20,12 @@ import useReport from "@/hooks/useReport";
 import { getLocalToday } from "@/lib/fechas";
 import { useStoreFiscalProfile } from "@/lib/useStoreFiscalProfile";
 
-type TabKey = "return" | "annex";
+type TabKey = "return" | "annex" | "withholdings";
 
 const TABS: Array<{ key: TabKey; label: string }> = [
   { key: "return", label: "Liquidación" },
   { key: "annex", label: "Anexo crédito fiscal" },
+  { key: "withholdings", label: "Retenciones" },
 ];
 
 const Frame = ({ children }: { children: React.ReactNode }) => (
@@ -69,7 +71,43 @@ const TaxesView = () => {
   const handleTabKeyDown = (event: React.KeyboardEvent<HTMLDivElement>): void => {
     if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
     event.preventDefault();
-    setActive((current) => (current === "return" ? "annex" : "return"));
+    const step: number = event.key === "ArrowRight" ? 1 : -1;
+    setActive((current) => {
+      const index: number = TABS.findIndex((tab) => tab.key === current);
+      return TABS[(index + step + TABS.length) % TABS.length].key;
+    });
+  };
+
+  const renderPanel = (key: TabKey, storeUuid: string): React.ReactNode => {
+    if (key === "return") {
+      return (
+        <TaxReturnTab
+          query={returnQuery}
+          report={returnReport}
+          onOpenAnnex={() => setActive("annex")}
+        />
+      );
+    }
+    if (key === "withholdings") {
+      return (
+        <IrWithholdingsTab
+          storeUuid={storeUuid}
+          year={period.year}
+          month={period.month}
+          isActive={active === "withholdings"}
+        />
+      );
+    }
+    return (
+      <VatCreditAnnexTab
+        storeUuid={storeUuid}
+        year={period.year}
+        month={period.month}
+        isActive={active === "annex"}
+        returnQuery={returnQuery}
+        returnReport={returnReport}
+      />
+    );
   };
 
   const renderBody = (): React.ReactNode => {
@@ -151,22 +189,7 @@ const TaxesView = () => {
             aria-labelledby={`tax-tab-${tab.key}`}
             hidden={tab.key !== active}
           >
-            {tab.key === "return" ? (
-              <TaxReturnTab
-                query={returnQuery}
-                report={returnReport}
-                onOpenAnnex={() => setActive("annex")}
-              />
-            ) : (
-              <VatCreditAnnexTab
-                storeUuid={store.uuid}
-                year={period.year}
-                month={period.month}
-                isActive={active === "annex"}
-                returnQuery={returnQuery}
-                returnReport={returnReport}
-              />
-            )}
+            {renderPanel(tab.key, store.uuid)}
           </div>
         ))}
       </>
@@ -178,7 +201,7 @@ const TaxesView = () => {
       <header className="space-y-1">
         <h1 className="text-2xl font-bold tracking-tight text-texto">Impuestos</h1>
         <p className="text-[15px] text-tenue">
-          IVA y pago mínimo definitivo de {formatPeriodLabel(period)}.
+          IVA, pago mínimo definitivo y retenciones de {formatPeriodLabel(period)}.
           {store ? ` ${store.name}.` : ""}
         </p>
       </header>

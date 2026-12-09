@@ -10,18 +10,21 @@ import {
   type ExpenseCategoryItem,
   type ExpenseDetail,
   type ExpenseLineValues,
+  type IrWithholdingInput,
   type PaymentMethod,
   type ShellBranch,
   type SupplierOption,
 } from "@nicore/data";
 import { TriangleAlert } from "lucide-react";
 
+import IrWithholdingField from "@/components/ir-withholdings/ir-withholding-field";
 import ExpenseLinesEditor from "@/components/expenses/expense-lines-editor";
 import ExpenseVendorFields from "@/components/expenses/expense-vendor-fields";
 import Button from "@/components/ui/button";
 import Modal from "@/components/ui/modal";
 import { useExpenseLines } from "@/hooks/use-expense-lines";
 import { useExpenseVendorDocument } from "@/hooks/use-expense-vendor-document";
+import { useIrWithholdingForm } from "@/hooks/use-ir-withholding-form";
 import {
   buildTaxRateByUuid,
   isAdjustmentValid,
@@ -54,6 +57,8 @@ export interface ExpenseFormValues {
   lines: ExpenseLineValues[];
   paidNow: number;
   paymentMethodUuid: string;
+  /** Nulo = no retener. Solo con `paidNow > 0`. */
+  irWithholding: IrWithholdingInput | null;
 }
 
 interface Props {
@@ -190,6 +195,18 @@ const ExpenseForm = ({
     : null;
 
   const paid = toNumber(paidNow);
+  const withholding = useIrWithholdingForm({
+    storeUuid,
+    sourceType: "EXPENSE",
+    supplierUuid: supplierUuid || undefined,
+    vendorTaxId: supplier ? undefined : normalizeRuc(vendor.taxId) || undefined,
+    vendorName: supplier ? undefined : vendor.name.trim() || undefined,
+    documentSubtotal: totals.subtotal,
+    // Un gasto sin pagar es editable y su base cambiaría: se retiene al pagar.
+    isOffered: !isEditing && paid > 0,
+    defaultChecked: true,
+  });
+  const maxPaid = total - withholding.amount;
   const isCash =
     !methodUuid || methods.find((m) => m.uuid === methodUuid)?.type === "CASH";
   const canSave =
@@ -198,7 +215,8 @@ const ExpenseForm = ({
     isAdjustmentOk &&
     rucError === null &&
     !isVendorNameMissing &&
-    paid <= total + 0.001;
+    !withholding.isBlocking &&
+    paid <= maxPaid + 0.001;
 
   return (
     <Modal
@@ -242,6 +260,7 @@ const ExpenseForm = ({
                 lines: toExpenseLineValues(lines),
                 paidNow: isEditing ? 0 : paid,
                 paymentMethodUuid: methodUuid,
+                irWithholding: isEditing ? null : withholding.input,
               })
             }
             disabled={!canSave}
@@ -413,12 +432,13 @@ const ExpenseForm = ({
                   placeholder="Dejalo vacío si no se ha pagado"
                   className={`cifra text-right ${FIELD}`}
                 />
-                {paid > total && total > 0 ? (
+                {paid > maxPaid && total > 0 ? (
                   <p
                     role="alert"
                     className="mt-1.5 text-xs font-medium text-error"
                   >
-                    No se puede pagar más que el total del gasto.
+                    No se puede pagar más que el total del gasto
+                    {withholding.amount > 0 ? " menos la retención" : ""}.
                   </p>
                 ) : null}
               </div>
@@ -459,6 +479,8 @@ const ExpenseForm = ({
             ) : null}
           </fieldset>
         ) : null}
+
+        <IrWithholdingField form={withholding} idPrefix="gas-withholding" />
 
         <div>
           <label htmlFor="gas-description" className={LABEL}>

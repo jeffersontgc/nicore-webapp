@@ -84,6 +84,8 @@ export const SOURCE_TYPE: Record<string, string> = {
   PURCHASE_PAYMENT: "Pago a proveedor",
   EXPENSE: "Gasto",
   EXPENSE_PAYMENT: "Pago de gasto",
+  IR_WITHHOLDING: "Retenciones IR",
+  IR_WITHHOLDING_VOID: "Retenciones IR anuladas",
   CREDIT_PAYMENT: "Abono de cliente",
   CASH_MOVEMENT: "Movimiento de gaveta",
   CASH_SESSION: "Arqueo",

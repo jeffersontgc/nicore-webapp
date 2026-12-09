@@ -36,6 +36,7 @@ import {
 
 import CategoryDialog from "@/components/expenses/category-dialog";
 import ExpenseDetailDialog from "@/components/expenses/expense-detail-dialog";
+import IrWithholdingCell from "@/components/ir-withholdings/ir-withholding-cell";
 import ExpenseForm from "@/components/expenses/expense-form";
 import PayExpenseDialog from "@/components/expenses/pay-expense-dialog";
 import { useShell } from "@/components/layout/shell-provider";
@@ -498,6 +499,22 @@ const ExpensesView = () => {
         ) : (
           <span className="text-xs text-tenue">nada</span>
         ),
+    },
+    {
+      key: "retencion",
+      header: "Retención IR",
+      hideBelow: "lg",
+      render: (row) => (
+        <IrWithholdingCell
+          storeUuid={storeUuid}
+          withholding={row.irWithholding}
+          isOwner={isOwner}
+          onVoided={(message) => {
+            notify(message);
+            reload();
+          }}
+        />
+      ),
     },
     {
       key: "total",
@@ -1209,6 +1226,9 @@ const ExpensesView = () => {
                 lines: values.lines,
                 ...(values.paidNow > 0 && {
                   paidNow: values.paidNow,
+                  ...(values.irWithholding && {
+                    irWithholding: values.irWithholding,
+                  }),
                   ...(values.paymentMethodUuid && {
                     paymentMethodUuid: values.paymentMethodUuid,
                   }),
@@ -1250,6 +1270,9 @@ const ExpensesView = () => {
                   paymentMethodUuid: values.paymentMethodUuid,
                 }),
                 ...(values.reference && { reference: values.reference }),
+                ...(values.irWithholding && {
+                  irWithholding: values.irWithholding,
+                }),
               }),
             )
           }

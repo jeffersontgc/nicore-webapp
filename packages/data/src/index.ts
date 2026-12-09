@@ -713,3 +713,29 @@ export type {
   VatReturn,
   VatSalesLine,
 } from "./fiscal-reports";
+export {
+  fetchIrWithholdingCertificate,
+  fetchIrWithholdingProposal,
+  fetchIrWithholdingSettings,
+  fetchIrWithholdingsMadeReport,
+  voidIrWithholding,
+} from "./ir-withholdings";
+export type {
+  IrWithholdingCertificate,
+  IrWithholdingCertificateIssuer,
+  IrWithholdingCode,
+  IrWithholdingCodeTotal,
+  IrWithholdingDisabledReason,
+  IrWithholdingInput,
+  IrWithholdingMovement,
+  IrWithholdingProposal,
+  IrWithholdingProposalArgs,
+  IrWithholdingReportRow,
+  IrWithholdingResult,
+  IrWithholdingSettings,
+  IrWithholdingSourceType,
+  IrWithholdingStatus,
+  IrWithholdingSuggestion,
+  IrWithholdingSummary,
+  IrWithholdingsMadeReport,
+} from "./ir-withholdings";

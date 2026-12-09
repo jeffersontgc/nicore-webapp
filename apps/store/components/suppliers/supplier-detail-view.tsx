@@ -920,6 +920,7 @@ const SupplierDetailView = ({ uuid }: { uuid: string }) => {
 
       {panel === "edit" ? (
         <SupplierForm
+          storeUuid={storeUuid}
           supplier={profile}
           isOwner={isOwner}
           onClose={() => setPanel(null)}
@@ -939,6 +940,9 @@ const SupplierDetailView = ({ uuid }: { uuid: string }) => {
                 ...(values.fiscalRegime && {
                   fiscalRegime: values.fiscalRegime,
                 }),
+                // `null` = volver a automático.
+                irWithholdingCode: values.irWithholdingCode || null,
+                isIrWithholdingExempt: values.isIrWithholdingExempt,
                 email: values.email,
                 phone: values.phone,
                 paymentTermsDays: values.paymentTermsDays,

@@ -27,6 +27,7 @@ import JournalTab from "@/components/accounting/journal-tab";
 import LedgerTab from "@/components/accounting/ledger-tab";
 import OverviewTab from "@/components/accounting/overview-tab";
 import PeriodsTab from "@/components/accounting/periods-tab";
+import RefreshAccountsButton from "@/components/accounting/refresh-accounts-button";
 import TrialBalanceTab from "@/components/accounting/trial-balance-tab";
 import { useShell } from "@/components/layout/shell-provider";
 import Button from "@/components/ui/button";
@@ -341,6 +342,10 @@ const AccountingView = () => {
               : "Los libros y los estados del negocio."}
           </p>
         </div>
+
+        {context?.isOwner ? (
+          <RefreshAccountsButton storeUuid={storeUuid} onDone={reload} />
+        ) : null}
 
         {/* El rango, arriba y una sola vez: es la misma pregunta para las nueve
             secciones. El balance general usa solo la fecha de corte. */}
