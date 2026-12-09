@@ -8,6 +8,7 @@ import Button from "@/components/ui/button";
 import Modal from "@/components/ui/modal";
 import Textarea from "@/components/ui/textarea";
 import { formatQuantity, toNumber } from "@/lib/inventory-labels";
+import TruncatedText from "@/components/ui/truncated-text";
 
 interface Props {
   transfer: TransferRow;
@@ -112,9 +113,9 @@ const ReceiveDialog = ({
                   className="grid grid-cols-[minmax(0,1fr)_120px] items-center gap-2.5 rounded-campo border border-borde bg-superficie-2 px-3 py-2.5"
                 >
                   <div className="min-w-0">
-                    <p className="truncate text-[14.5px] font-medium text-texto">
+                    <TruncatedText className="text-[14.5px] font-medium text-texto">
                       {line.productName}
-                    </p>
+                    </TruncatedText>
                     <p className="cifra truncate text-xs text-tenue">
                       se enviaron {formatQuantity(line.actual)} {line.unit}
                       {short ? (

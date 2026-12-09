@@ -12,6 +12,7 @@ import {
   formatDateTime,
   formatQuantity,
 } from "@/lib/purchase-labels";
+import TruncatedText from "@/components/ui/truncated-text";
 
 interface Props {
   title: string;
@@ -51,7 +52,7 @@ const PurchaseLinesDialog = ({
       header: "Producto",
       render: (line) => (
         <div className="min-w-0">
-          <p className="truncate text-texto">{line.productName}</p>
+          <TruncatedText className="text-texto">{line.productName}</TruncatedText>
           <p className="cifra truncate text-xs text-tenue">
             {line.sku ?? "—"}
             {/* El lote y el vencimiento solo existen en la recepción, y ahí
@@ -207,7 +208,7 @@ const PurchaseLinesDialog = ({
                       className="flex items-center justify-between gap-3 rounded-campo border border-borde bg-superficie-2 px-3.5 py-2.5"
                     >
                       <div className="min-w-0">
-                        <p className="truncate text-[14px] text-texto">
+                        <TruncatedText className="text-[14px] text-texto">
                           {payment.methodName ?? "Sin forma de pago"}
                           {payment.fromCashDrawer ? (
                             <span className="ml-2 inline-flex items-center gap-1 text-xs text-aviso-texto">
@@ -215,14 +216,14 @@ const PurchaseLinesDialog = ({
                               salió de la gaveta
                             </span>
                           ) : null}
-                        </p>
-                        <p className="truncate text-xs text-tenue">
+                        </TruncatedText>
+                        <TruncatedText className="text-xs text-tenue">
                           {payment.paidAt
                             ? formatDateTime(payment.paidAt)
                             : "—"}
                           {payment.userName ? ` · ${payment.userName}` : ""}
                           {payment.reference ? ` · ${payment.reference}` : ""}
-                        </p>
+                        </TruncatedText>
                       </div>
                       <b className="cifra shrink-0 font-semibold text-texto">
                         <Money amount={payment.amount} />

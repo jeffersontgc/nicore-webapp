@@ -22,6 +22,7 @@ import {
   formatDateTime,
   SESSION_STATUS,
 } from "@/lib/report-labels";
+import TruncatedText from "@/components/ui/truncated-text";
 
 interface Props {
   filters: ReportFilters;
@@ -56,9 +57,9 @@ const CashTab = ({ filters, isActive }: Props) => {
           <p className="cifra truncate text-sm text-texto">
             {formatDateTime(row.openedAt)}
           </p>
-          <p className="truncate text-xs text-tenue">
+          <TruncatedText className="text-xs text-tenue">
             {row.openedByName} · {row.registerName}
-          </p>
+          </TruncatedText>
         </div>
       ),
     },
@@ -79,7 +80,7 @@ const CashTab = ({ filters, isActive }: Props) => {
               {formatDateTime(row.closedAt)}
             </p>
             {row.closedByName && row.closedByName !== row.openedByName ? (
-              <p className="truncate text-xs text-tenue">{row.closedByName}</p>
+              <TruncatedText className="text-xs text-tenue">{row.closedByName}</TruncatedText>
             ) : null}
           </div>
         ) : (

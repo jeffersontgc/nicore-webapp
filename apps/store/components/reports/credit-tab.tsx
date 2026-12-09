@@ -22,6 +22,7 @@ import {
   currencySymbol,
   formatDate,
 } from "@/lib/report-labels";
+import TruncatedText from "@/components/ui/truncated-text";
 
 interface Props {
   filters: ReportFilters;
@@ -59,7 +60,7 @@ const CreditTab = ({ filters, isActive }: Props) => {
       header: "Cliente",
       render: (row) => (
         <div className="min-w-0">
-          <p className="truncate font-medium text-texto">{row.name}</p>
+          <TruncatedText className="font-medium text-texto">{row.name}</TruncatedText>
           <p className="cifra truncate text-xs text-tenue">
             {row.phone ?? row.identityDocument ?? "Sin contacto"}
           </p>

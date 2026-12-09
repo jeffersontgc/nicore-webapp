@@ -252,7 +252,7 @@ const CashView = () => {
       ) : null}
 
       {session && summary ? (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[380px_minmax(0,1fr)]">
+        <div className="grid grid-cols-1 gap-4 min-[1700px]:grid-cols-[380px_minmax(0,1fr)]">
           <Section
             title={`Turno de ${userName(session.openedByUser)}`}
             description={`${session.cashRegister?.name ?? "Caja"} · abierto a las ${formatTime(session.openedAt)} · ${summary.saleCount} ${summary.saleCount === 1 ? "venta" : "ventas"}`}

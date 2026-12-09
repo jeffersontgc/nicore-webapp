@@ -30,6 +30,7 @@ import {
   stockLabel,
   stockTone,
 } from "@/lib/catalog-labels";
+import TruncatedText from "@/components/ui/truncated-text";
 
 const STATUS_FILTER_OPTIONS: Array<{ value: ProductStatus; label: string }> = [
   { value: "ACTIVE", label: "A la venta" },
@@ -154,10 +155,10 @@ const CatalogView = () => {
         <div className="min-w-0">
           <Link
             href={`/catalog/${row.uuid}`}
-            className="truncate font-medium text-texto underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
-          >
+            className="block max-w-full font-medium text-texto underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
+          ><TruncatedText isFocusable={false}>
             {row.name}
-          </Link>
+          </TruncatedText></Link>
           <p className="cifra truncate text-xs text-tenue">
             {row.sku ??
               `${row.variantCount} ${row.variantCount === 1 ? "variante" : "variantes"}`}

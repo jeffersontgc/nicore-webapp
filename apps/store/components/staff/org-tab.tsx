@@ -24,6 +24,7 @@ import Section from "@/components/ui/section";
 import StatusChip from "@/components/ui/status-chip";
 import Textarea from "@/components/ui/textarea";
 import TextField from "@/components/ui/text-field";
+import TruncatedText from "@/components/ui/truncated-text";
 
 const errorText = (error: unknown): string =>
   error instanceof Error ? error.message : "No se pudo completar la operación.";
@@ -206,25 +207,25 @@ const OrgTab = ({ storeUuid, reload }: TabProps) => {
               >
                 <div className="min-w-0 flex-1">
                   <p className="flex flex-wrap items-center gap-2">
-                    <b className="truncate text-sm font-semibold text-texto">
+                    <TruncatedText className="text-sm font-semibold text-texto">
                       {position.name}
-                    </b>
+                    </TruncatedText>
                     {!position.isActive ? (
                       <StatusChip tone="neutro" label="inactivo" />
                     ) : null}
                   </p>
-                  <p className="truncate text-xs text-tenue">
+                  <TruncatedText className="text-xs text-tenue">
                     {position.departmentName ?? "Sin área"} ·{" "}
                     {position.employeeCount === 0
                       ? "nadie lo ocupa"
                       : `${position.employeeCount} ${
                           position.employeeCount === 1 ? "persona" : "personas"
                         }`}
-                  </p>
+                  </TruncatedText>
                   {position.description ? (
-                    <p className="truncate text-xs text-tenue">
+                    <TruncatedText className="text-xs text-tenue">
                       {position.description}
-                    </p>
+                    </TruncatedText>
                   ) : null}
                 </div>
 
@@ -289,20 +290,20 @@ const OrgTab = ({ storeUuid, reload }: TabProps) => {
               >
                 <div className="min-w-0 flex-1">
                   <p className="flex flex-wrap items-center gap-2">
-                    <b className="truncate text-sm font-semibold text-texto">
+                    <TruncatedText className="text-sm font-semibold text-texto">
                       {department.name}
-                    </b>
+                    </TruncatedText>
                     {!department.isActive ? (
                       <StatusChip tone="neutro" label="inactiva" />
                     ) : null}
                   </p>
-                  <p className="truncate text-xs text-tenue">
+                  <TruncatedText className="text-xs text-tenue">
                     {department.positionCount}{" "}
                     {department.positionCount === 1 ? "cargo" : "cargos"} ·{" "}
                     {department.employeeCount}{" "}
                     {department.employeeCount === 1 ? "persona" : "personas"}
                     {department.description ? ` · ${department.description}` : ""}
-                  </p>
+                  </TruncatedText>
                 </div>
                 <Button
                   size="md"
@@ -352,9 +353,9 @@ const OrgTab = ({ storeUuid, reload }: TabProps) => {
               >
                 <div className="min-w-0 flex-1">
                   <p className="flex flex-wrap items-center gap-2">
-                    <b className="truncate text-sm font-semibold text-texto">
+                    <TruncatedText className="text-sm font-semibold text-texto">
                       {type.name}
-                    </b>
+                    </TruncatedText>
                     <StatusChip
                       tone={type.isPaid ? "exito" : "aviso"}
                       label={type.isPaid ? "con goce" : "sin goce"}
@@ -366,14 +367,14 @@ const OrgTab = ({ storeUuid, reload }: TabProps) => {
                       <StatusChip tone="neutro" label="inactiva" />
                     ) : null}
                   </p>
-                  <p className="truncate text-xs text-tenue">
+                  <TruncatedText className="text-xs text-tenue">
                     {type.usageCount === 0
                       ? "no se ha usado"
                       : `${type.usageCount} ${
                           type.usageCount === 1 ? "vez" : "veces"
                         } · ${type.dayCount} días en total`}
                     {type.description ? ` · ${type.description}` : ""}
-                  </p>
+                  </TruncatedText>
                 </div>
                 <Button
                   size="md"

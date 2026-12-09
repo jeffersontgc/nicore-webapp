@@ -9,6 +9,7 @@ import Modal from "@/components/ui/modal";
 import Money from "@/components/ui/money";
 import StatusChip from "@/components/ui/status-chip";
 import { formatDate } from "@/lib/expense-labels";
+import TruncatedText from "@/components/ui/truncated-text";
 
 export interface CategoryValues {
   uuid?: string;
@@ -216,12 +217,12 @@ const CategoryDialog = ({
                       <StatusChip tone="neutro" label="Apagada" />
                     ) : null}
                   </p>
-                  <p className="truncate text-xs text-tenue">
+                  <TruncatedText className="text-xs text-tenue">
                     {category.code ? (
                       <span className="cifra">{category.code}</span>
                     ) : null}
                     {category.description ? ` · ${category.description}` : ""}
-                  </p>
+                  </TruncatedText>
                   <p className="text-xs text-tenue">
                     {category.expenseCount === 0
                       ? "sin usar todavía"

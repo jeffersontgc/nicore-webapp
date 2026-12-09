@@ -36,6 +36,7 @@ import Table, { type Column } from "@/components/ui/table";
 import Textarea from "@/components/ui/textarea";
 import { useStoreToday } from "@/hooks/use-store-today";
 import { formatDate, LEAVE_STATUS } from "@/lib/staff-labels";
+import TruncatedText from "@/components/ui/truncated-text";
 
 const errorText = (error: unknown): string =>
   error instanceof Error ? error.message : "No se pudo completar la operación.";
@@ -234,11 +235,11 @@ const LeavesTab = ({ storeUuid, from, to, reload }: TabProps) => {
       header: "Quién",
       render: (row) => (
         <div className="min-w-0">
-          <p className="truncate font-medium text-texto">{row.employeeName}</p>
-          <p className="truncate text-xs text-tenue">
+          <TruncatedText className="font-medium text-texto">{row.employeeName}</TruncatedText>
+          <TruncatedText className="text-xs text-tenue">
             {row.leaveTypeName}
             {row.isPaid ? " · con goce" : " · sin goce"}
-          </p>
+          </TruncatedText>
         </div>
       ),
     },
@@ -269,9 +270,7 @@ const LeavesTab = ({ storeUuid, from, to, reload }: TabProps) => {
             label={LEAVE_STATUS[row.status].label}
           />
           {row.approvedByName ? (
-            <span className="truncate text-xs text-tenue">
-              {row.approvedByName}
-            </span>
+            <TruncatedText className="text-xs text-tenue">{row.approvedByName}</TruncatedText>
           ) : null}
         </div>
       ),
@@ -281,9 +280,7 @@ const LeavesTab = ({ storeUuid, from, to, reload }: TabProps) => {
       header: "Motivo",
       hideBelow: "lg",
       render: (row) => (
-        <span className="block max-w-56 truncate text-xs text-tenue">
-          {row.reason ?? "—"}
-        </span>
+        <TruncatedText className="max-w-56 text-xs text-tenue">{row.reason ?? "—"}</TruncatedText>
       ),
     },
     {

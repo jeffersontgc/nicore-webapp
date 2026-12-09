@@ -16,6 +16,7 @@ import ErrorNote from "@/components/ui/error-note";
 import Money from "@/components/ui/money";
 import Section from "@/components/ui/section";
 import { formatDate, formatMoney } from "@/lib/accounting-labels";
+import TruncatedText from "@/components/ui/truncated-text";
 
 const errorText = (error: unknown): string =>
   error instanceof Error ? error.message : "No se pudo cargar el balance.";
@@ -54,15 +55,13 @@ const Block = ({
                   {line.accountCode}
                 </span>
               ) : null}
-              <span
-                className={`truncate ${
+              <TruncatedText className={` ${
                   line.isTotal ? "font-semibold text-violeta-texto" : "text-texto"
-                }`}
-              >
+                }`}>
                 {line.accountCode
                   ? line.label.slice(line.accountCode.length + 1)
                   : line.label}
-              </span>
+              </TruncatedText>
             </span>
             <b
               className={`cifra shrink-0 font-medium ${

@@ -56,6 +56,7 @@ import {
   RATE_SOURCE,
   spreadState,
 } from "@/lib/rate-labels";
+import TruncatedText from "@/components/ui/truncated-text";
 
 const errorText = (error: unknown): string =>
   error instanceof Error ? error.message : "No se pudo completar la operación.";
@@ -359,11 +360,11 @@ const RatesView = () => {
           <p className="cifra whitespace-nowrap font-medium text-texto">
             {formatDate(row.rateDate)}
           </p>
-          <p className="truncate text-xs text-tenue">
+          <TruncatedText className="text-xs text-tenue">
             {row.daysSincePrevious !== null && row.daysSincePrevious > 1
               ? `${row.daysSincePrevious} días sin registrar antes`
               : formatDateTime(row.createdAt)}
-          </p>
+          </TruncatedText>
         </div>
       ),
     },
@@ -376,9 +377,9 @@ const RatesView = () => {
           <p className="cifra whitespace-nowrap text-texto">
             {row.fromCurrencyCode} → {row.toCurrencyCode}
           </p>
-          <p className="truncate text-xs text-tenue">
+          <TruncatedText className="text-xs text-tenue">
             {row.fromCurrencyName ?? row.fromCurrencyCode}
-          </p>
+          </TruncatedText>
         </div>
       ),
     },
@@ -424,9 +425,9 @@ const RatesView = () => {
             tone={RATE_SOURCE[row.source].tone}
             label={RATE_SOURCE[row.source].short}
           />
-          <span className="truncate text-xs text-tenue">
+          <TruncatedText className="text-xs text-tenue">
             {row.isStoreRate ? (row.storeName ?? "esta tienda") : "todas las tiendas"}
-          </span>
+          </TruncatedText>
         </div>
       ),
     },
@@ -450,9 +451,9 @@ const RatesView = () => {
               setPage(1);
             }}
             disabled={!row.createdByUuid}
-            className="max-w-[10rem] truncate text-left text-sm text-texto transition-colors enabled:hover:text-violeta-texto disabled:cursor-default focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
+            className="block max-w-[10rem] text-left text-sm text-texto transition-colors enabled:hover:text-violeta-texto disabled:cursor-default focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
           >
-            {row.createdByName}
+            <TruncatedText isFocusable={false}>{row.createdByName}</TruncatedText>
           </button>
         ) : (
           <span className="text-xs text-tenue">—</span>
@@ -464,12 +465,9 @@ const RatesView = () => {
       hideBelow: "lg",
       render: (row) =>
         row.notes ? (
-          <span
-            title={row.notes}
-            className="block max-w-[14rem] truncate text-sm text-tenue"
-          >
+          <TruncatedText maxWidth="14rem" className="text-sm text-tenue">
             {row.notes}
-          </span>
+          </TruncatedText>
         ) : (
           <span className="text-xs text-tenue">—</span>
         ),

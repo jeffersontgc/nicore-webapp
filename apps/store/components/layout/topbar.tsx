@@ -5,6 +5,7 @@ import { Bell, Menu, Store } from "lucide-react";
 import CommandPalette from "@/components/search/command-palette";
 import UserMenu from "@/components/layout/user-menu";
 import { useShell } from "@/components/layout/shell-provider";
+import TruncatedText from "@/components/ui/truncated-text";
 
 interface Props {
   onOpenMenu: () => void;
@@ -59,12 +60,12 @@ const Topbar = ({ onOpenMenu }: Props) => {
             aria-hidden="true"
             className="shrink-0 text-tenue"
           />
-          <span className="truncate text-[13px] font-semibold text-texto">
+          <TruncatedText className="text-[13px] font-semibold text-texto">
             {store.name}
-          </span>
+          </TruncatedText>
           {branch ? (
-            <span className="hidden truncate text-[13px] text-tenue md:inline">
-              · {branch.name}
+            <span className="hidden min-w-0 text-[13px] text-tenue md:block">
+              <TruncatedText>{`· ${branch.name}`}</TruncatedText>
             </span>
           ) : null}
         </div>

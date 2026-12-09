@@ -38,6 +38,7 @@ import {
   formatPercent,
   RULE_TYPE,
 } from "@/lib/commission-labels";
+import TruncatedText from "@/components/ui/truncated-text";
 
 const errorText = (error: unknown): string =>
   error instanceof Error ? error.message : "No se pudo completar la operación.";
@@ -273,9 +274,9 @@ const EntriesTab = ({ storeUuid, from, to, overview, reload }: TabProps) => {
               setPanelError(null);
               setPanel("detail");
             }}
-            className="truncate text-left font-medium text-texto transition-colors hover:text-violeta-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
+            className="block max-w-full text-left font-medium text-texto transition-colors hover:text-violeta-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
           >
-            {row.employeeName}
+            <TruncatedText isFocusable={false}>{row.employeeName}</TruncatedText>
           </button>
           <p className="cifra truncate text-xs text-tenue">
             {formatDateTime(row.calculatedAt)}
@@ -291,13 +292,13 @@ const EntriesTab = ({ storeUuid, from, to, overview, reload }: TabProps) => {
           <p className="cifra truncate text-texto">
             {row.saleNumber ?? "Bono del período"}
           </p>
-          <p className="truncate text-xs text-tenue">
+          <TruncatedText className="text-xs text-tenue">
             {row.saleDate
               ? `${formatDate(row.saleDate)} · C$ ${formatMoney(row.saleTotal ?? 0)}`
               : row.periodStart && row.periodEnd
                 ? `${formatDate(row.periodStart)} – ${formatDate(row.periodEnd)}`
                 : "—"}
-          </p>
+          </TruncatedText>
         </div>
       ),
     },
@@ -307,14 +308,14 @@ const EntriesTab = ({ storeUuid, from, to, overview, reload }: TabProps) => {
       hideBelow: "lg",
       render: (row) => (
         <div className="min-w-0">
-          <p className="truncate text-sm text-texto">
+          <TruncatedText className="text-sm text-texto">
             {row.ruleType ? RULE_TYPE[row.ruleType].short : "—"}
             {row.rate !== null ? ` · ${formatPercent(row.rate)}` : ""}
-          </p>
-          <p className="truncate text-xs text-tenue">
+          </TruncatedText>
+          <TruncatedText className="text-xs text-tenue">
             {row.planName ?? "sin plan"}
             {row.baseAmount > 0 ? ` · base C$ ${formatMoney(row.baseAmount)}` : ""}
-          </p>
+          </TruncatedText>
         </div>
       ),
     },

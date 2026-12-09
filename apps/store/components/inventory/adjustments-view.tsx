@@ -23,6 +23,7 @@ import Section from "@/components/ui/section";
 import StatusChip from "@/components/ui/status-chip";
 import Table, { type Column } from "@/components/ui/table";
 import { formatDateTime, signedQuantity } from "@/lib/inventory-labels";
+import TruncatedText from "@/components/ui/truncated-text";
 
 const errorText = (error: unknown): string =>
   error instanceof Error ? error.message : "No se pudo completar la operación.";
@@ -141,10 +142,10 @@ const AdjustmentsView = () => {
       render: (row) => (
         <div className="min-w-0">
           <p className="cifra font-medium text-texto">{row.adjustmentNumber}</p>
-          <p className="truncate text-xs text-tenue">
+          <TruncatedText className="text-xs text-tenue">
             {formatDateTime(row.createdAt)}
             {row.userName ? ` · ${row.userName}` : ""}
-          </p>
+          </TruncatedText>
         </div>
       ),
     },
@@ -152,7 +153,7 @@ const AdjustmentsView = () => {
       key: "motivo",
       header: "Motivo",
       render: (row) => (
-        <span className="truncate text-texto">{row.reason ?? "—"}</span>
+        <TruncatedText className="text-texto">{row.reason ?? "—"}</TruncatedText>
       ),
     },
     {

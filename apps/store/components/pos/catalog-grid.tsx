@@ -6,6 +6,7 @@ import { PackageSearch, Plus, Search } from "lucide-react";
 
 import useDarkTheme from "@/hooks/useDarkTheme";
 import { formatCordobas, formatQuantity, portraitOf } from "@/lib/pos-visual";
+import TruncatedText from "@/components/ui/truncated-text";
 
 interface Props {
   items: CatalogItem[];
@@ -204,12 +205,16 @@ const CatalogGrid = ({
 
               <Portrait categoryName={item.categoryName} isDark={isDark} />
 
-              <span className="line-clamp-2 min-h-[2.6em] text-[13.5px] leading-tight font-semibold text-texto">
+              <TruncatedText
+                lines={2}
+                isFocusable={false}
+                className="min-h-[2.6em] text-[13.5px] leading-tight font-semibold text-texto"
+              >
                 {item.productName}
                 {item.variantName ? (
                   <span className="text-tenue"> · {item.variantName}</span>
                 ) : null}
-              </span>
+              </TruncatedText>
 
               <span className="flex items-center justify-between gap-2">
                 <span className="cifra text-base font-bold tracking-[-0.02em] text-texto">

@@ -13,6 +13,7 @@ import Table, { type Column } from "@/components/ui/table";
 import ReportState from "@/components/reports/report-state";
 import useReport from "@/hooks/useReport";
 import { currencySymbol, formatQuantity } from "@/lib/report-labels";
+import TruncatedText from "@/components/ui/truncated-text";
 
 interface Props {
   storeUuid: string;
@@ -58,12 +59,12 @@ const InventoryTab = ({ storeUuid, branchUuid, isActive }: Props) => {
       header: "Producto",
       render: (row) => (
         <div className="min-w-0">
-          <p className="truncate font-medium text-texto">
+          <TruncatedText className="font-medium text-texto">
             {row.productName}
             {row.variantName ? (
               <span className="text-tenue"> · {row.variantName}</span>
             ) : null}
-          </p>
+          </TruncatedText>
           <p className="cifra truncate text-xs text-tenue">
             {row.sku} · {row.branchName}
           </p>

@@ -32,6 +32,7 @@ import {
   formatDate,
   formatDuration,
 } from "@/lib/staff-labels";
+import TruncatedText from "@/components/ui/truncated-text";
 
 const errorText = (error: unknown): string =>
   error instanceof Error ? error.message : "No se pudo completar la operación.";
@@ -221,7 +222,7 @@ const AttendanceTab = ({ storeUuid, from, to, reload }: TabProps) => {
       header: "Quién",
       render: (row) => (
         <div className="min-w-0">
-          <p className="truncate font-medium text-texto">{row.employeeName}</p>
+          <TruncatedText className="font-medium text-texto">{row.employeeName}</TruncatedText>
           <p className="cifra truncate text-xs text-tenue">
             {formatDate(row.checkIn)}
             {row.branchName ? ` · ${row.branchName}` : ""}
@@ -288,9 +289,7 @@ const AttendanceTab = ({ storeUuid, from, to, reload }: TabProps) => {
       header: "Nota",
       hideBelow: "lg",
       render: (row) => (
-        <span className="block max-w-48 truncate text-xs text-tenue">
-          {row.notes ?? "—"}
-        </span>
+        <TruncatedText className="max-w-48 text-xs text-tenue">{row.notes ?? "—"}</TruncatedText>
       ),
     },
     {

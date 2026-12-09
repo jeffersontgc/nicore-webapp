@@ -27,6 +27,7 @@ import {
   formatMoney,
   SETTLEMENT_STATUS,
 } from "@/lib/commission-labels";
+import TruncatedText from "@/components/ui/truncated-text";
 
 const errorText = (error: unknown): string =>
   error instanceof Error ? error.message : "No se pudo completar la operación.";
@@ -219,10 +220,10 @@ const SettlementsTab = ({ storeUuid, from, to, overview, reload }: TabProps) => 
                         label={SETTLEMENT_STATUS[row.status].label}
                       />
                     </p>
-                    <p className="truncate text-sm text-texto">
+                    <TruncatedText className="text-sm text-texto">
                       {row.employeeName}
-                    </p>
-                    <p className="truncate text-xs text-tenue">
+                    </TruncatedText>
+                    <TruncatedText className="text-xs text-tenue">
                       {formatDate(row.periodStart)} –{" "}
                       {formatDate(row.periodEnd)} · {row.entryCount}{" "}
                       {row.entryCount === 1 ? "comisión" : "comisiones"}
@@ -231,14 +232,14 @@ const SettlementsTab = ({ storeUuid, from, to, overview, reload }: TabProps) => 
                         : ""}
                       {row.paymentMethodName ? ` · ${row.paymentMethodName}` : ""}
                       {row.reference ? ` · ${row.reference}` : ""}
-                    </p>
+                    </TruncatedText>
                     {row.journalEntryNumber ? (
                       <p className="cifra truncate text-xs text-tenue">
                         asiento {row.journalEntryNumber}
                       </p>
                     ) : null}
                     {row.notes ? (
-                      <p className="truncate text-xs text-tenue">{row.notes}</p>
+                      <TruncatedText className="text-xs text-tenue">{row.notes}</TruncatedText>
                     ) : null}
                   </div>
 

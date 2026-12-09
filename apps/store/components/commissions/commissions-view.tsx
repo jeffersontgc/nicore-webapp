@@ -44,6 +44,7 @@ import {
   formatSigned,
   rateState,
 } from "@/lib/commission-labels";
+import TruncatedText from "@/components/ui/truncated-text";
 
 const errorText = (error: unknown): string =>
   error instanceof Error ? error.message : "No se pudo completar la operación.";
@@ -178,6 +179,7 @@ const CommissionsView = () => {
           <DateRangeField
             size="toolbar"
             label="Cuándo"
+            hideLabel
             clearable={false}
             from={from}
             to={to}
@@ -326,14 +328,14 @@ const CommissionsView = () => {
                       >
                         <div className="min-w-0 flex-1">
                           <p className="flex flex-wrap items-center gap-2">
-                            <b className="truncate text-sm font-semibold text-texto">
+                            <TruncatedText className="text-sm font-semibold text-texto">
                               {row.employeeName}
-                            </b>
+                            </TruncatedText>
                             {row.sellsWithoutPlan ? (
                               <StatusChip tone="aviso" label="sin plan" />
                             ) : null}
                           </p>
-                          <p className="truncate text-xs text-tenue">
+                          <TruncatedText className="text-xs text-tenue">
                             {row.planName ?? "Sin plan asignado"}
                             {row.saleCount > 0
                               ? ` · ${row.saleCount} ventas comisionadas`
@@ -341,7 +343,7 @@ const CommissionsView = () => {
                             {row.collectedBase > 0
                               ? ` · cobró C$ ${formatMoney(row.collectedBase)}`
                               : ""}
-                          </p>
+                          </TruncatedText>
                           {rate && row.effectiveRate !== null ? (
                             <p
                               className={`text-xs ${

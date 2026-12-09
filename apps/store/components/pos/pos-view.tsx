@@ -63,6 +63,7 @@ import { useShell } from "@/components/layout/shell-provider";
 import useDebounce from "@/hooks/useDebounce";
 import { useSalePreview } from "@/hooks/use-sale-preview";
 import { formatCordobas, formatQuantity, formatTime } from "@/lib/pos-visual";
+import TruncatedText from "@/components/ui/truncated-text";
 
 /** Qué diálogo está abierto. Uno a la vez, siempre. */
 type Panel =
@@ -835,8 +836,8 @@ const PosView = () => {
     <div className="grid h-dvh grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)] overflow-hidden">
       <header className="flex h-14 items-center gap-3 bg-indigo px-3.5 text-[#ECEEFA]">
         <Logo tone="dark" variant="mark" size={21} />
-        <span className="hidden min-w-0 truncate text-sm font-medium text-[#ECEEFA]/80 sm:inline">
-          {store.name} · {branch.name}
+        <span className="hidden min-w-0 text-sm font-medium text-[#ECEEFA]/80 sm:block">
+          <TruncatedText>{`${store.name} · ${branch.name}`}</TruncatedText>
         </span>
 
         <button

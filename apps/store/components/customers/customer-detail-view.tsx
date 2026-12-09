@@ -64,6 +64,7 @@ import {
   paymentHabit,
   timeAgo,
 } from "@/lib/customer-labels";
+import TruncatedText from "@/components/ui/truncated-text";
 
 const SaleStatusChip = ({ status }: { status: string }) => {
   const chip = getSaleStatusChip(status);
@@ -252,10 +253,10 @@ const CustomerDetailView = ({ uuid }: { uuid: string }) => {
           <p className="cifra whitespace-nowrap text-texto">
             {formatDateTime(row.createdAt)}
           </p>
-          <p className="truncate text-xs text-tenue">
+          <TruncatedText className="text-xs text-tenue">
             {[row.branchName, row.createdByName].filter(Boolean).join(" · ") ||
               "—"}
-          </p>
+          </TruncatedText>
         </div>
       ),
     },
@@ -281,7 +282,7 @@ const CustomerDetailView = ({ uuid }: { uuid: string }) => {
       header: "Nota",
       hideBelow: "lg",
       render: (row) => (
-        <span className="truncate text-tenue">{row.notes ?? "—"}</span>
+        <TruncatedText className="text-tenue">{row.notes ?? "—"}</TruncatedText>
       ),
     },
     {
@@ -361,10 +362,10 @@ const CustomerDetailView = ({ uuid }: { uuid: string }) => {
             </span>
             <SaleStatusChip status={row.status} />
           </p>
-          <p className="truncate text-xs text-tenue">
+          <TruncatedText className="text-xs text-tenue">
             {[row.branchName, row.sellerName].filter(Boolean).join(" · ") ||
               "—"}
-          </p>
+          </TruncatedText>
         </div>
       ),
     },
@@ -612,9 +613,9 @@ const CustomerDetailView = ({ uuid }: { uuid: string }) => {
               <dt className="text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase">
                 {item.term}
               </dt>
-              <dd className="mt-1 truncate text-[15px] font-semibold text-texto">
+              <TruncatedText className="mt-1 text-[15px] font-semibold text-texto">
                 {item.detail}
-              </dd>
+              </TruncatedText>
               <dd
                 className={`truncate text-xs ${
                   item.tone === "aviso"

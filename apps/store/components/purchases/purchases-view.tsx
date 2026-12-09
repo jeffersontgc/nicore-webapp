@@ -74,6 +74,7 @@ import {
   INVOICE_STATUS,
   ORDER_STATUS,
 } from "@/lib/purchase-labels";
+import TruncatedText from "@/components/ui/truncated-text";
 
 const errorText = (error: unknown): string =>
   error instanceof Error ? error.message : "No se pudo completar la operación.";
@@ -345,11 +346,11 @@ const PurchasesView = () => {
       header: "Proveedor",
       render: (row) => (
         <div className="min-w-0">
-          <p className="truncate font-medium text-texto">{row.supplierName}</p>
-          <p className="truncate text-xs text-tenue">
+          <TruncatedText className="font-medium text-texto">{row.supplierName}</TruncatedText>
+          <TruncatedText className="text-xs text-tenue">
             {row.invoiceCount} {row.invoiceCount === 1 ? "factura" : "facturas"}{" "}
             sin pagar
-          </p>
+          </TruncatedText>
         </div>
       ),
     },
@@ -425,10 +426,10 @@ const PurchasesView = () => {
       render: (row) => (
         <div className="min-w-0">
           <p className="cifra font-medium text-texto">{row.purchaseNumber}</p>
-          <p className="truncate text-xs text-tenue">
+          <TruncatedText className="text-xs text-tenue">
             {row.supplierName}
             {row.supplierInvoiceNumber ? ` · ${row.supplierInvoiceNumber}` : ""}
-          </p>
+          </TruncatedText>
           {row.taxTotal > 0 ? (
             <div className="mt-1">
               <StatusChip
@@ -578,10 +579,10 @@ const PurchasesView = () => {
       render: (row) => (
         <div className="min-w-0">
           <p className="cifra font-medium text-texto">{row.orderNumber}</p>
-          <p className="truncate text-xs text-tenue">
+          <TruncatedText className="text-xs text-tenue">
             {row.supplierName}
             {row.supplierReference ? ` · ${row.supplierReference}` : ""}
-          </p>
+          </TruncatedText>
         </div>
       ),
     },
@@ -733,10 +734,10 @@ const PurchasesView = () => {
       render: (row) => (
         <div className="min-w-0">
           <p className="cifra font-medium text-texto">{row.receiptNumber}</p>
-          <p className="truncate text-xs text-tenue">
+          <TruncatedText className="text-xs text-tenue">
             {row.supplierName}
             {row.deliveryReference ? ` · ${row.deliveryReference}` : ""}
-          </p>
+          </TruncatedText>
         </div>
       ),
     },
@@ -750,7 +751,7 @@ const PurchasesView = () => {
             {formatDateTime(row.receivedAt ?? row.createdAt)}
           </p>
           {row.userName ? (
-            <p className="truncate text-xs text-tenue">{row.userName}</p>
+            <TruncatedText className="text-xs text-tenue">{row.userName}</TruncatedText>
           ) : null}
         </div>
       ),
@@ -842,10 +843,10 @@ const PurchasesView = () => {
       render: (row) => (
         <div className="min-w-0">
           <p className="cifra font-medium text-texto">{row.returnNumber}</p>
-          <p className="truncate text-xs text-tenue">
+          <TruncatedText className="text-xs text-tenue">
             {row.supplierName}
             {row.purchaseNumber ? ` · ${row.purchaseNumber}` : ""}
-          </p>
+          </TruncatedText>
         </div>
       ),
     },
@@ -853,7 +854,7 @@ const PurchasesView = () => {
       key: "motivo",
       header: "Motivo",
       render: (row) => (
-        <span className="truncate text-texto">{row.reason ?? "—"}</span>
+        <TruncatedText className="text-texto">{row.reason ?? "—"}</TruncatedText>
       ),
     },
     {

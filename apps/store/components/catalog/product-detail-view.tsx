@@ -36,6 +36,7 @@ import {
   PRODUCT_STATUS,
   stockTone,
 } from "@/lib/catalog-labels";
+import TruncatedText from "@/components/ui/truncated-text";
 
 const errorText = (error: unknown): string =>
   error instanceof Error ? error.message : "No se pudo completar la operación.";
@@ -216,14 +217,14 @@ const ProductDetailView = ({ uuid }: { uuid: string }) => {
       header: "Variante",
       render: (row) => (
         <div className="min-w-0">
-          <p className="truncate font-medium text-texto">
+          <TruncatedText className="font-medium text-texto">
             {row.name ?? product.name}
             {row.isDefault && product.hasVariants ? (
               <span className="ml-2 text-xs font-normal text-tenue">
                 por defecto
               </span>
             ) : null}
-          </p>
+          </TruncatedText>
           <p className="cifra truncate text-xs text-tenue">
             {row.sku}
             {row.unit ? ` · ${row.unit.name}` : ""}

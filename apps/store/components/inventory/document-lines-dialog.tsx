@@ -6,6 +6,7 @@ import Button from "@/components/ui/button";
 import Modal from "@/components/ui/modal";
 import Table, { type Column } from "@/components/ui/table";
 import { formatQuantity, signedQuantity } from "@/lib/inventory-labels";
+import TruncatedText from "@/components/ui/truncated-text";
 
 interface Props {
   title: string;
@@ -39,7 +40,7 @@ const DocumentLinesDialog = ({
       header: "Producto",
       render: (line) => (
         <div className="min-w-0">
-          <p className="truncate text-texto">{line.productName}</p>
+          <TruncatedText className="text-texto">{line.productName}</TruncatedText>
           <p className="cifra truncate text-xs text-tenue">{line.sku}</p>
         </div>
       ),
@@ -102,7 +103,7 @@ const DocumentLinesDialog = ({
             header: "Motivo",
             hideBelow: "md" as const,
             render: (line: DocumentLine) => (
-              <span className="truncate text-tenue">{line.reason ?? "—"}</span>
+              <TruncatedText className="text-tenue">{line.reason ?? "—"}</TruncatedText>
             ),
           },
         ]

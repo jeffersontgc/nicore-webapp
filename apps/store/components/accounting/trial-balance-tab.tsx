@@ -17,6 +17,7 @@ import {
   formatMoney,
   indentFor,
 } from "@/lib/accounting-labels";
+import TruncatedText from "@/components/ui/truncated-text";
 
 const errorText = (error: unknown): string =>
   error instanceof Error ? error.message : "No se pudo cargar el balance.";
@@ -248,15 +249,13 @@ const TrialBalanceTab = ({ storeUuid, from, to }: TabProps) => {
                           <span className="cifra shrink-0 text-xs text-tenue">
                             {row.accountCode}
                           </span>
-                          <span
-                            className={`truncate ${
+                          <TruncatedText className={` ${
                               row.isControl
                                 ? "font-semibold text-texto"
                                 : "text-texto"
-                            }`}
-                          >
+                            }`}>
                             {row.accountName}
-                          </span>
+                          </TruncatedText>
                           {row.depth === 0 ? (
                             <span className="shrink-0 text-[10px] text-tenue">
                               {ACCOUNT_TYPE[row.accountType].short}

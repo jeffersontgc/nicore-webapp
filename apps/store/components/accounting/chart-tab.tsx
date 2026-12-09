@@ -31,6 +31,7 @@ import {
   indentFor,
   NORMAL_BALANCE,
 } from "@/lib/accounting-labels";
+import TruncatedText from "@/components/ui/truncated-text";
 
 const errorText = (error: unknown): string =>
   error instanceof Error ? error.message : "No se pudo guardar.";
@@ -239,8 +240,8 @@ const ChartTab = ({ storeUuid, reload }: TabProps) => {
                       {account.code}
                     </span>
                     <span className="min-w-0">
-                      <span
-                        className={`block truncate ${
+                      <TruncatedText
+                        className={`${
                           account.isControl
                             ? "text-sm font-semibold text-texto"
                             : "text-sm text-texto"
@@ -250,7 +251,7 @@ const ChartTab = ({ storeUuid, reload }: TabProps) => {
                         {!account.isActive ? (
                           <span className="text-tenue"> (apagada)</span>
                         ) : null}
-                      </span>
+                      </TruncatedText>
                       <span className="flex flex-wrap items-center gap-1.5 text-[11px] text-tenue">
                         {ACCOUNT_TYPE[account.accountType].short} ·{" "}
                         {NORMAL_BALANCE[account.normalBalance].toLowerCase()}

@@ -65,6 +65,7 @@ import {
   STATUS_GROUPS,
   toNumber,
 } from "@/lib/expense-labels";
+import TruncatedText from "@/components/ui/truncated-text";
 
 const errorText = (error: unknown): string =>
   error instanceof Error ? error.message : "No se pudo completar la operación.";
@@ -432,10 +433,10 @@ const ExpensesView = () => {
           >
             {row.expenseNumber}
           </button>
-          <p className="truncate text-xs text-tenue">
+          <TruncatedText className="text-xs text-tenue">
             {row.categories ?? "sin categoría"}
             {row.lineCount > 1 ? ` · ${row.lineCount} líneas` : ""}
-          </p>
+          </TruncatedText>
         </div>
       ),
     },
@@ -449,7 +450,7 @@ const ExpensesView = () => {
             {formatDate(row.expenseDate)}
           </p>
           {row.branchName ? (
-            <p className="truncate text-xs text-tenue">{row.branchName}</p>
+            <TruncatedText className="text-xs text-tenue">{row.branchName}</TruncatedText>
           ) : null}
         </div>
       ),
@@ -460,9 +461,9 @@ const ExpensesView = () => {
       hideBelow: "lg",
       render: (row) => (
         <div className="min-w-0">
-          <p className="truncate text-texto">
+          <TruncatedText className="text-texto">
             {row.supplierName ?? row.employeeName ?? "—"}
-          </p>
+          </TruncatedText>
           <p className="cifra truncate text-xs text-tenue">
             {row.vendorReference ?? (
               <span className="text-aviso-texto">sin comprobante</span>
@@ -764,11 +765,11 @@ const ExpensesView = () => {
                           aria-hidden="true"
                           className={`size-2 shrink-0 rounded-full ${TONE_CLASS[shareTone(item.share)]}`}
                         />
-                        <span className="truncate text-[11px] font-semibold text-tenue">
+                        <TruncatedText className="text-[11px] font-semibold text-tenue">
                           {grouping === "MONTH"
                             ? formatMonth(item.label)
                             : item.label}
-                        </span>
+                        </TruncatedText>
                       </span>
                       <b className="cifra mt-1 block text-[15px] font-bold text-texto">
                         <Money amount={item.total} compact />

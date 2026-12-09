@@ -60,6 +60,7 @@ import {
   timeAgo,
   TRANSACTION_TYPE,
 } from "@/lib/supplier-labels";
+import TruncatedText from "@/components/ui/truncated-text";
 
 const errorText = (error: unknown): string =>
   error instanceof Error ? error.message : "No se pudo completar la operación.";
@@ -244,7 +245,7 @@ const SupplierDetailView = ({ uuid }: { uuid: string }) => {
             {formatDateTime(row.createdAt)}
           </p>
           {row.createdByName ? (
-            <p className="truncate text-xs text-tenue">{row.createdByName}</p>
+            <TruncatedText className="text-xs text-tenue">{row.createdByName}</TruncatedText>
           ) : null}
         </div>
       ),
@@ -271,7 +272,7 @@ const SupplierDetailView = ({ uuid }: { uuid: string }) => {
       header: "Nota",
       hideBelow: "lg",
       render: (row) => (
-        <span className="truncate text-tenue">{row.notes ?? "—"}</span>
+        <TruncatedText className="text-tenue">{row.notes ?? "—"}</TruncatedText>
       ),
     },
     {
@@ -307,7 +308,7 @@ const SupplierDetailView = ({ uuid }: { uuid: string }) => {
       header: "Producto",
       render: (row) => (
         <div className="min-w-0">
-          <p className="flex items-center gap-1.5 truncate font-medium text-texto">
+          <p className="flex items-center gap-1.5 font-medium text-texto">
             {row.isPreferred ? (
               <Star
                 size={14}
@@ -315,10 +316,12 @@ const SupplierDetailView = ({ uuid }: { uuid: string }) => {
                 className="shrink-0 fill-violeta text-violeta"
               />
             ) : null}
-            {row.productName}
-            {row.variantName ? (
-              <span className="text-tenue"> · {row.variantName}</span>
-            ) : null}
+            <TruncatedText>
+              {row.productName}
+              {row.variantName ? (
+                <span className="text-tenue"> · {row.variantName}</span>
+              ) : null}
+            </TruncatedText>
           </p>
           <p className="cifra truncate text-xs text-tenue">
             {row.sku ?? ""}
@@ -615,9 +618,9 @@ const SupplierDetailView = ({ uuid }: { uuid: string }) => {
               <dt className="text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase">
                 {item.term}
               </dt>
-              <dd className="mt-1 truncate text-[15px] font-semibold text-texto">
+              <TruncatedText className="mt-1 text-[15px] font-semibold text-texto">
                 {item.detail}
-              </dd>
+              </TruncatedText>
               <dd
                 className={`truncate text-xs ${
                   item.tone === "aviso"
@@ -786,9 +789,9 @@ const SupplierDetailView = ({ uuid }: { uuid: string }) => {
                           <StatusChip tone="info" label="Principal" />
                         ) : null}
                       </p>
-                      <p className="truncate text-xs text-tenue">
+                      <TruncatedText className="text-xs text-tenue">
                         {contact.position ?? "Sin cargo"}
-                      </p>
+                      </TruncatedText>
                       <p className="mt-1 flex flex-wrap items-center gap-3 text-sm">
                         {contact.phone ? (
                           <a
@@ -802,9 +805,9 @@ const SupplierDetailView = ({ uuid }: { uuid: string }) => {
                         {contact.email ? (
                           <a
                             href={`mailto:${contact.email}`}
-                            className="truncate text-tenue transition-colors hover:text-violeta-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
+                            className="block max-w-full text-tenue transition-colors hover:text-violeta-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
                           >
-                            {contact.email}
+                            <TruncatedText isFocusable={false}>{contact.email}</TruncatedText>
                           </a>
                         ) : null}
                       </p>

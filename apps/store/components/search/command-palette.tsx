@@ -30,6 +30,7 @@ import {
   SUBPAGES,
   type PaletteEntry,
 } from "@/lib/command-palette-items";
+import TruncatedText from "@/components/ui/truncated-text";
 
 /** Una fila de la lista, venga del servidor o de la lista local. */
 interface Row {
@@ -417,13 +418,13 @@ const CommandPalette = () => {
                                   className={`shrink-0 ${isOn ? "text-violeta-texto" : "text-tenue"}`}
                                 />
                                 <span className="min-w-0 flex-1">
-                                  <span className="block truncate text-sm font-medium text-texto">
+                                  <TruncatedText className="text-sm font-medium text-texto">
                                     {row.label}
-                                  </span>
+                                  </TruncatedText>
                                   {row.detail ? (
-                                    <span className="block truncate text-[12.5px] text-tenue">
+                                    <TruncatedText className="text-[12.5px] text-tenue">
                                       {row.detail}
-                                    </span>
+                                    </TruncatedText>
                                   ) : null}
                                 </span>
                                 {row.extra ? (

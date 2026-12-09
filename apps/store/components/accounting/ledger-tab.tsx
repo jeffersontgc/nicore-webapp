@@ -26,6 +26,7 @@ import {
   formatDate,
   NORMAL_BALANCE,
 } from "@/lib/accounting-labels";
+import TruncatedText from "@/components/ui/truncated-text";
 
 const errorText = (error: unknown): string =>
   error instanceof Error ? error.message : "No se pudo cargar el mayor.";
@@ -129,14 +130,14 @@ const LedgerTab = ({ storeUuid, from, to }: TabProps) => {
       header: "Concepto",
       render: (row) => (
         <div className="min-w-0">
-          <p className="truncate text-texto" title={row.description ?? undefined}>
+          <TruncatedText className="text-texto">
             {row.description ?? "—"}
-          </p>
-          <p className="truncate text-xs text-tenue">
+          </TruncatedText>
+          <TruncatedText className="text-xs text-tenue">
             <span className="cifra">{row.journalCode}</span>
             {row.partyName ? ` · ${row.partyName}` : ""}
             {row.reference ? ` · ${row.reference}` : ""}
-          </p>
+          </TruncatedText>
         </div>
       ),
     },

@@ -21,6 +21,7 @@ import {
   formatQuantity,
   splitRefund,
 } from "@/lib/return-labels";
+import TruncatedText from "@/components/ui/truncated-text";
 
 const errorText = (error: unknown): string =>
   error instanceof Error ? error.message : "No se pudo registrar la devolución.";
@@ -268,7 +269,7 @@ const ReturnForm = ({ storeUuid, methods, onClose, onDone }: Props) => {
                   <dt className="text-[11px] font-semibold tracking-[0.04em] text-tenue uppercase">
                     {item.label}
                   </dt>
-                  <dd className="truncate text-texto">{item.value}</dd>
+                  <TruncatedText className="text-texto">{item.value}</TruncatedText>
                 </div>
               ))}
             </dl>
@@ -289,9 +290,9 @@ const ReturnForm = ({ storeUuid, methods, onClose, onDone }: Props) => {
                       }`}
                     >
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium text-texto">
+                        <TruncatedText className="text-sm font-medium text-texto">
                           {row.line.productName}
-                        </p>
+                        </TruncatedText>
                         <p className="cifra truncate text-xs text-tenue">
                           {formatQuantity(row.line.soldQuantity)} vendidas ·
                           C$ {formatMoney(row.line.refundPerUnit)} cada una

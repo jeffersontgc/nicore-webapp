@@ -20,6 +20,7 @@ import Modal from "@/components/ui/modal";
 import TextField from "@/components/ui/text-field";
 import useDebounce from "@/hooks/useDebounce";
 import { formatMoney, RULE_TYPE } from "@/lib/commission-labels";
+import TruncatedText from "@/components/ui/truncated-text";
 
 const errorText = (error: unknown): string =>
   error instanceof Error ? error.message : "No se pudo guardar la regla.";
@@ -120,8 +121,8 @@ const VariantPicker = ({
         {value ? (
           <p className="flex flex-wrap items-center gap-2 rounded-campo border border-violeta bg-violeta-suave px-3 py-2.5 text-sm">
             <Check size={15} aria-hidden="true" className="text-violeta-texto" />
-            <b className="min-w-0 flex-1 truncate font-semibold text-violeta-texto">
-              {label ?? "Producto elegido"}
+            <b className="min-w-0 flex-1 font-semibold text-violeta-texto">
+              <TruncatedText>{label ?? "Producto elegido"}</TruncatedText>
             </b>
             <button
               type="button"
@@ -168,8 +169,8 @@ const VariantPicker = ({
                 }}
                 className="flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left transition-colors hover:bg-superficie-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
               >
-                <span className="min-w-0 flex-1 truncate text-sm text-texto">
-                  {product.name}
+                <span className="min-w-0 flex-1 text-sm text-texto">
+                  <TruncatedText isFocusable={false}>{product.name}</TruncatedText>
                 </span>
                 <span className="cifra shrink-0 text-xs text-tenue">
                   {product.variantCount === 1
@@ -205,11 +206,13 @@ const VariantPicker = ({
                   }}
                   className="flex w-full items-center justify-between gap-2 rounded-campo px-2.5 py-2 text-left transition-colors hover:bg-superficie-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
                 >
-                  <span className="min-w-0 flex-1 truncate text-sm text-texto">
+                  <span className="min-w-0 flex-1 text-sm text-texto">
+                    <TruncatedText isFocusable={false}>
                     {variant.name || detail.name}
                     {variant.sku ? (
                       <span className="cifra text-tenue"> · {variant.sku}</span>
                     ) : null}
+                    </TruncatedText>
                   </span>
                   <span className="cifra shrink-0 text-xs text-tenue">
                     C$ {formatMoney(variant.basePrice)}

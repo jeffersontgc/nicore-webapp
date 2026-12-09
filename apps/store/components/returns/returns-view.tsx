@@ -41,6 +41,7 @@ import {
   refundShape,
   RETURN_STATUS,
 } from "@/lib/return-labels";
+import TruncatedText from "@/components/ui/truncated-text";
 
 const errorText = (error: unknown): string =>
   error instanceof Error ? error.message : "No se pudo cargar.";
@@ -214,9 +215,9 @@ const ReturnsView = () => {
       render: (row) => (
         <div className="min-w-0">
           <p className="cifra truncate text-texto">{row.saleNumber}</p>
-          <p className="truncate text-xs text-tenue">
+          <TruncatedText className="text-xs text-tenue">
             {row.customerName ?? "Cliente de paso"}
-          </p>
+          </TruncatedText>
         </div>
       ),
     },
@@ -241,9 +242,9 @@ const ReturnsView = () => {
       header: "Por qué",
       hideBelow: "lg",
       render: (row) => (
-        <span className="block max-w-56 truncate text-xs text-tenue">
+        <TruncatedText className="max-w-56 text-xs text-tenue">
           {row.reason}
-        </span>
+        </TruncatedText>
       ),
     },
     {
@@ -293,6 +294,7 @@ const ReturnsView = () => {
             <DateRangeField
               size="toolbar"
               label="Cuándo"
+              hideLabel
               from={from}
               to={to}
               onChange={(range) => {

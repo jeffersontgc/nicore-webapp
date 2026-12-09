@@ -17,6 +17,7 @@ import {
 } from "@/components/pos/templates/parts";
 import type { PosLayoutProps } from "@/components/pos/templates/types";
 import Money from "@/components/ui/money";
+import TruncatedText from "@/components/ui/truncated-text";
 
 /** Cuántos favoritos caben sin obligar a desplazar en una tablet. */
 const FAVORITES = 12;
@@ -119,8 +120,14 @@ const TemplateCounter = (pos: PosLayoutProps) => {
                         size={26}
                         radius="rounded-r1"
                       />
-                      <span className="line-clamp-2 min-w-0 pr-6 text-[13.5px] leading-tight font-medium text-texto">
-                        {item.productName}
+                      <span className="min-w-0 pr-6">
+                        <TruncatedText
+                          lines={2}
+                          isFocusable={false}
+                          className="text-[13.5px] leading-tight font-medium text-texto"
+                        >
+                          {item.productName}
+                        </TruncatedText>
                       </span>
                     </span>
 

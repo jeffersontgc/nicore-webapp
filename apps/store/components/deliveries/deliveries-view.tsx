@@ -70,6 +70,7 @@ import {
   PAYMENT_STATUS,
   STATUS_GROUPS,
 } from "@/lib/delivery-labels";
+import TruncatedText from "@/components/ui/truncated-text";
 
 const errorText = (error: unknown): string =>
   error instanceof Error ? error.message : "No se pudo completar la operación.";
@@ -447,9 +448,11 @@ const DeliveriesView = () => {
             <button
               type="button"
               onClick={() => void openDetail(row)}
-              className="truncate text-left font-medium text-texto transition-colors hover:text-violeta-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
+              className="block max-w-full text-left font-medium text-texto transition-colors hover:text-violeta-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
             >
-              {row.recipientName ?? row.customerName ?? row.deliveryNumber}
+              <TruncatedText isFocusable={false}>
+                {row.recipientName ?? row.customerName ?? row.deliveryNumber}
+              </TruncatedText>
             </button>
             <p className="flex items-center gap-1 truncate text-xs text-tenue">
               {row.type === "PICKUP" ? (
@@ -468,12 +471,12 @@ const DeliveriesView = () => {
                         aria-hidden="true"
                         className="shrink-0"
                       />
-                      <span className="truncate">
+                      <TruncatedText isFocusable={false}>
                         {row.city ?? row.address}
-                      </span>
+                      </TruncatedText>
                     </a>
                   ) : (
-                    <span className="truncate">{row.address ?? "—"}</span>
+                    <TruncatedText>{row.address ?? "—"}</TruncatedText>
                   )}
                 </>
               )}
@@ -516,7 +519,7 @@ const DeliveriesView = () => {
       hideBelow: "md",
       render: (row) =>
         row.courierName ? (
-          <span className="truncate text-texto">{row.courierName}</span>
+          <TruncatedText className="text-texto">{row.courierName}</TruncatedText>
         ) : row.isOpen ? (
           // Sin repartidor no sale a la calle, así que se ofrece asignarlo aquí
           // mismo en vez de obligar a abrir la ficha.
@@ -781,9 +784,9 @@ const DeliveriesView = () => {
                       : "border-borde bg-superficie-2 hover:border-borde-3 disabled:hover:border-borde"
                   }`}
                 >
-                  <p className="truncate text-sm font-semibold text-texto">
+                  <TruncatedText className="text-sm font-semibold text-texto">
                     {courier.name}
-                  </p>
+                  </TruncatedText>
                   <p className="text-xs text-tenue">
                     lleva{" "}
                     <b className="cifra font-semibold text-texto">

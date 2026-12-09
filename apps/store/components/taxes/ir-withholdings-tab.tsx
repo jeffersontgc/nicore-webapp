@@ -21,6 +21,7 @@ import Table, { type Column } from "@/components/ui/table";
 import useReport from "@/hooks/useReport";
 import { formatDate } from "@/lib/fechas";
 import { formatRate } from "@/components/sale-document/sale-document-print.helpers";
+import TruncatedText from "@/components/ui/truncated-text";
 
 interface IrWithholdingsTabProps {
   storeUuid: string;
@@ -86,7 +87,7 @@ const buildRowColumns = (storeUuid: string): Column<IrWithholdingReportRow>[] =>
     header: "Sujeto retenido",
     render: (row) => (
       <div className="min-w-0">
-        <p className="truncate">{row.partyName}</p>
+        <TruncatedText>{row.partyName}</TruncatedText>
         <p className="cifra text-xs text-tenue">{row.partyTaxId}</p>
       </div>
     ),

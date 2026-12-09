@@ -18,6 +18,7 @@ import Modal from "@/components/ui/modal";
 import Section from "@/components/ui/section";
 import StatusChip from "@/components/ui/status-chip";
 import Table, { type Column } from "@/components/ui/table";
+import TruncatedText from "@/components/ui/truncated-text";
 
 const errorText = (error: unknown): string =>
   error instanceof Error ? error.message : "No se pudo completar la operación.";
@@ -310,7 +311,7 @@ const CashRegistersView = () => {
       header: "Caja",
       render: (row) => (
         <div className="min-w-0">
-          <p className="truncate font-medium text-texto">{row.name}</p>
+          <TruncatedText className="font-medium text-texto">{row.name}</TruncatedText>
           <p className="cifra truncate text-xs text-tenue">{row.code}</p>
         </div>
       ),

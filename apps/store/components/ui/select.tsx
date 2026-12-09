@@ -4,6 +4,7 @@ import React from "react";
 
 import { Select as BaseSelect } from "@base-ui-components/react/select";
 import { Check, ChevronDown } from "lucide-react";
+import TruncatedText from "./truncated-text";
 
 export interface SelectOption {
   value: string;
@@ -121,11 +122,11 @@ const Select = ({
           className={`flex w-full items-center gap-2 rounded-campo border border-borde bg-superficie px-3 text-texto transition-colors hover:border-borde-3 focus-visible:border-violeta focus-visible:ring-3 focus-visible:ring-violeta-suave focus-visible:outline-hidden disabled:opacity-50 ${TRIGGER_SIZE[fieldSize]}`}
         >
           <BaseSelect.Value
-            className={`min-w-0 flex-1 truncate text-left ${
+            className={`min-w-0 flex-1 text-left ${
               selected || isEmptyValueMeaningful ? "" : "text-tenue"
             }`}
           >
-            {selected?.label ?? placeholder}
+            <TruncatedText isFocusable={false}>{selected?.label ?? placeholder}</TruncatedText>
           </BaseSelect.Value>
           <BaseSelect.Icon className="shrink-0 text-tenue">
             <ChevronDown size={14} strokeWidth={1.75} aria-hidden="true" />

@@ -141,7 +141,7 @@ const CashShiftDetailView = ({ uuid }: Props) => {
         </div>
       </header>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[380px_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-4 min-[1700px]:grid-cols-[380px_minmax(0,1fr)]">
         {/* Columna Izquierda: Cierre y Arqueo */}
         <div className="space-y-4">
           {isClosed ? (

@@ -9,6 +9,7 @@ import Textarea from "@/components/ui/textarea";
 import Button from "@/components/ui/button";
 import Modal from "@/components/ui/modal";
 import { formatQuantity, toNumber } from "@/lib/inventory-labels";
+import TruncatedText from "@/components/ui/truncated-text";
 
 /** Una línea del conteo mientras se escribe. */
 interface CountLine {
@@ -204,12 +205,12 @@ const AdjustmentDialog = ({
                   className="grid grid-cols-[minmax(0,1fr)_110px_auto] items-center gap-2.5 rounded-campo border border-borde bg-superficie-2 px-3 py-2.5"
                 >
                   <div className="min-w-0">
-                    <p className="truncate text-[14.5px] font-medium text-texto">
+                    <TruncatedText className="text-[14.5px] font-medium text-texto">
                       {line.productName}
                       {line.variantName ? (
                         <span className="text-tenue"> · {line.variantName}</span>
                       ) : null}
-                    </p>
+                    </TruncatedText>
                     <p className="cifra truncate text-xs text-tenue">
                       el sistema dice {formatQuantity(line.systemQuantity)}{" "}
                       {line.unit}

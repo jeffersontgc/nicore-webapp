@@ -34,6 +34,7 @@ import {
   SUPPLIER_TYPE,
   timeAgo,
 } from "@/lib/supplier-labels";
+import TruncatedText from "@/components/ui/truncated-text";
 
 const errorText = (error: unknown): string =>
   error instanceof Error ? error.message : "No se pudo completar la operación.";
@@ -187,11 +188,11 @@ const SuppliersView = () => {
         <div className="min-w-0">
           <Link
             href={`/suppliers/${row.uuid}`}
-            className="truncate font-medium text-texto transition-colors hover:text-violeta-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
-          >
+            className="block max-w-full font-medium text-texto transition-colors hover:text-violeta-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
+          ><TruncatedText isFocusable={false}>
             {row.name}
-          </Link>
-          <p className="truncate text-xs text-tenue">
+          </TruncatedText></Link>
+          <TruncatedText className="text-xs text-tenue">
             {row.supplierCode ? (
               <span className="cifra">{row.supplierCode}</span>
             ) : (
@@ -200,7 +201,7 @@ const SuppliersView = () => {
             {row.productCount > 0
               ? ` · surte ${row.productCount} ${row.productCount === 1 ? "producto" : "productos"}`
               : ""}
-          </p>
+          </TruncatedText>
         </div>
       ),
     },
@@ -225,9 +226,9 @@ const SuppliersView = () => {
               <span className="text-tenue">—</span>
             )}
             {row.primaryContact ? (
-              <p className="truncate text-xs text-tenue">
+              <TruncatedText className="text-xs text-tenue">
                 {row.primaryContact}
-              </p>
+              </TruncatedText>
             ) : null}
           </div>
         );

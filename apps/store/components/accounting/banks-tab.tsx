@@ -44,6 +44,7 @@ import {
   RECONCILIATION_STATUS,
   toNumber,
 } from "@/lib/accounting-labels";
+import TruncatedText from "@/components/ui/truncated-text";
 
 const errorText = (error: unknown): string =>
   error instanceof Error ? error.message : "No se pudo completar la operación.";
@@ -296,16 +297,16 @@ const BanksTab = ({ storeUuid, from, to, reload }: TabProps) => {
                     >
                       <span className="flex items-start justify-between gap-2">
                         <span className="min-w-0">
-                          <b className="block truncate text-sm font-semibold text-texto">
+                          <TruncatedText className="text-sm font-semibold text-texto">
                             {account.name}
-                          </b>
-                          <span className="block truncate text-[11px] text-tenue">
+                          </TruncatedText>
+                          <TruncatedText className="text-[11px] text-tenue">
                             {FINANCIAL_ACCOUNT_TYPE[account.type]}
                             {account.bankName ? ` · ${account.bankName}` : ""}
                             {account.accountNumber
                               ? ` · ${account.accountNumber}`
                               : ""}
-                          </span>
+                          </TruncatedText>
                         </span>
                         {account.pendingCount > 0 ? (
                           <StatusChip
@@ -449,9 +450,9 @@ const BanksTab = ({ storeUuid, from, to, reload }: TabProps) => {
                       </button>
 
                       <span className="min-w-0">
-                        <b className="block truncate text-sm font-medium text-texto">
+                        <TruncatedText className="text-sm font-medium text-texto">
                           {BANK_MOVEMENT[movement.type].label}
-                        </b>
+                        </TruncatedText>
                         <span className="cifra block truncate text-xs text-tenue">
                           {formatDate(movement.transactionDate)}
                           {movement.reference ? ` · ${movement.reference}` : ""}

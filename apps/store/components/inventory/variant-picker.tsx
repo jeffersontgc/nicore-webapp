@@ -6,6 +6,7 @@ import { PackageSearch, Search } from "lucide-react";
 
 import useDebounce from "@/hooks/useDebounce";
 import { formatQuantity } from "@/lib/inventory-labels";
+import TruncatedText from "@/components/ui/truncated-text";
 
 interface Props {
   storeUuid: string;
@@ -129,12 +130,12 @@ const VariantPicker = ({
                 className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-campo border border-borde bg-superficie px-3.5 py-2.5 text-left transition-colors hover:border-violeta hover:bg-violeta-suave focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
               >
                 <div className="min-w-0">
-                  <p className="truncate text-[14.5px] font-medium text-texto">
+                  <TruncatedText className="text-[14.5px] font-medium text-texto">
                     {row.productName}
                     {row.variantName ? (
                       <span className="text-tenue"> · {row.variantName}</span>
                     ) : null}
-                  </p>
+                  </TruncatedText>
                   <p className="cifra truncate text-xs text-tenue">{row.sku}</p>
                 </div>
                 <span className="cifra shrink-0 text-sm text-tenue">

@@ -20,13 +20,13 @@ const PageHeader = ({ title, badges, description, actions }: PageHeaderProps) =>
       <div className="min-w-0 space-y-1">
         {badges ? (
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-[23px] leading-tight font-[660] tracking-[-0.028em] text-texto">
+            <h1 className="break-words text-[23px] leading-tight font-[660] tracking-[-0.028em] text-texto">
               {title}
             </h1>
             {badges}
           </div>
         ) : (
-          <h1 className="text-[23px] leading-tight font-[660] tracking-[-0.028em] text-texto">
+          <h1 className="break-words text-[23px] leading-tight font-[660] tracking-[-0.028em] text-texto">
             {title}
           </h1>
         )}

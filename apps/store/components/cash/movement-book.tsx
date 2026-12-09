@@ -11,6 +11,7 @@ import {
   MOVEMENT,
   userName,
 } from "@/lib/cash-labels";
+import TruncatedText from "@/components/ui/truncated-text";
 
 /** Un asiento con el saldo de la gaveta después de él. */
 interface BookEntry extends CashMovement {
@@ -80,7 +81,7 @@ const MovementBook = ({ movements }: { movements: CashMovement[] }) => {
       hideBelow: "md",
       render: (row) => (
         <div className="min-w-0">
-          <p className="truncate text-texto">{row.description ?? "—"}</p>
+          <TruncatedText className="text-texto">{row.description ?? "—"}</TruncatedText>
           {row.reference ? (
             <p className="cifra truncate text-xs text-tenue">{row.reference}</p>
           ) : null}
@@ -91,6 +92,7 @@ const MovementBook = ({ movements }: { movements: CashMovement[] }) => {
       key: "quien",
       header: "Quién",
       hideBelow: "lg",
+      isNoWrap: true,
       render: (row) => (
         <span className="text-tenue">{userName(row.createdByUser)}</span>
       ),

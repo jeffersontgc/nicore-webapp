@@ -16,6 +16,7 @@ import Button from "@/components/ui/button";
 import Modal from "@/components/ui/modal";
 import Money from "@/components/ui/money";
 import { formatQuantity, toNumber } from "@/lib/purchase-labels";
+import TruncatedText from "@/components/ui/truncated-text";
 
 /** Una línea de la entrega mientras se escribe. */
 interface ReceiptLine {
@@ -284,9 +285,9 @@ const ReceiveDialog = ({
                 >
                   <div className="grid grid-cols-[minmax(0,1fr)_92px_100px_auto] items-center gap-2">
                     <div className="min-w-0">
-                      <p className="truncate text-[14.5px] font-medium text-texto">
+                      <TruncatedText className="text-[14.5px] font-medium text-texto">
                         {line.productName}
-                      </p>
+                      </TruncatedText>
                       <p className="cifra truncate text-xs text-tenue">
                         {line.pending !== null
                           ? `se esperaban ${formatQuantity(line.pending)} ${line.unit}`

@@ -35,9 +35,9 @@ const hasOpenOverlay = (): boolean =>
   );
 
 const WIDTH: Record<Size, string> = {
-  sm: "max-w-md",
-  md: "max-w-lg",
-  lg: "max-w-2xl",
+  sm: "max-w-md lg:max-w-xl",
+  md: "max-w-lg lg:max-w-[42rem]",
+  lg: "max-w-2xl lg:max-w-[55rem]",
 };
 
 /**
@@ -183,7 +183,7 @@ const Modal = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-titulo"
-        className={`flex max-h-[calc(100dvh-0.75rem)] w-full flex-col overflow-hidden rounded-t-modal border border-borde bg-superficie shadow-xl motion-safe:animate-[auth-in_180ms_ease-out] sm:max-h-[min(85vh,620px)] sm:rounded-modal ${WIDTH[size]}`}
+        className={`flex max-h-[calc(100dvh-0.75rem)] w-full flex-col overflow-hidden rounded-t-modal border border-borde bg-superficie shadow-xl motion-safe:animate-[auth-in_180ms_ease-out] sm:max-h-[min(85vh,620px)] lg:max-h-[min(88vh,760px)] sm:rounded-modal ${WIDTH[size]}`}
       >
         <header className="flex shrink-0 items-start gap-3 border-b border-borde-2 px-[18px] py-4 sm:px-5">
           {badge ? <span className="mt-0.5 shrink-0">{badge}</span> : null}
@@ -191,7 +191,7 @@ const Modal = ({
           <div className="min-w-0 flex-1">
             <h2
               id="modal-titulo"
-              className="text-[15.5px] leading-snug font-[660] tracking-[-0.02em] text-texto"
+              className="break-words text-[15.5px] leading-snug font-[660] tracking-[-0.02em] text-texto"
             >
               {title}
             </h2>

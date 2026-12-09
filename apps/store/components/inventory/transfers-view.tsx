@@ -31,6 +31,7 @@ import {
   formatQuantity,
   TRANSFER_STATUS,
 } from "@/lib/inventory-labels";
+import TruncatedText from "@/components/ui/truncated-text";
 
 const TRANSFER_STATUS_FILTER_OPTIONS: Array<{
   value: TransferStatus;
@@ -190,9 +191,9 @@ const TransfersView = () => {
       render: (row) => (
         <div className="min-w-0">
           <p className="cifra font-medium text-texto">{row.transferNumber}</p>
-          <p className="truncate text-xs text-tenue">
+          <TruncatedText className="text-xs text-tenue">
             {formatDateTime(row.createdAt)}
-          </p>
+          </TruncatedText>
         </div>
       ),
     },
@@ -200,11 +201,11 @@ const TransfersView = () => {
       key: "ruta",
       header: "Ruta",
       render: (row) => (
-        <span className="truncate text-texto">
+        <TruncatedText maxWidth="18rem" className="text-texto">
           {row.sourceBranchName}
           <span className="text-tenue"> → </span>
           {row.destinationBranchName}
-        </span>
+        </TruncatedText>
       ),
     },
     {

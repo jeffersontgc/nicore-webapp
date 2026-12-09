@@ -34,6 +34,7 @@ import {
   debtState,
   timeAgo,
 } from "@/lib/customer-labels";
+import TruncatedText from "@/components/ui/truncated-text";
 
 const errorText = (error: unknown): string =>
   error instanceof Error ? error.message : "No se pudo completar la operación.";
@@ -202,18 +203,18 @@ const CustomersView = () => {
         <div className="min-w-0">
           <Link
             href={`/customers/${row.uuid}`}
-            className="truncate font-medium text-texto transition-colors hover:text-violeta-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
-          >
+            className="block max-w-full font-medium text-texto transition-colors hover:text-violeta-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
+          ><TruncatedText isFocusable={false}>
             {row.name}
-          </Link>
-          <p className="truncate text-xs text-tenue">
+          </TruncatedText></Link>
+          <TruncatedText className="text-xs text-tenue">
             {row.identityDocument ? (
               <span className="cifra">{row.identityDocument}</span>
             ) : (
               CUSTOMER_TYPE[row.type]
             )}
             {row.priceListName ? ` · ${row.priceListName}` : ""}
-          </p>
+          </TruncatedText>
         </div>
       ),
     },

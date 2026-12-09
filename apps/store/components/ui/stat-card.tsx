@@ -61,8 +61,12 @@ const StatCard = ({
         ) : null}
       </div>
 
-      <p className={`mt-2 text-[19px] leading-tight font-[660] tracking-[-0.034em] text-texto [overflow-wrap:anywhere] sm:text-[27px] ${
-          isText ? "" : "font-mono tabular-nums"
+      {/* Un valor de texto ("Diciembre 2026") es más ancho que una cifra: a
+          tamaño de cifra no entra en una celda de cuatro y parte la palabra. */}
+      <p className={`mt-2 leading-tight font-[660] text-texto ${
+          isText
+            ? "text-[17px] tracking-[-0.02em] [overflow-wrap:break-word] sm:text-[20px]"
+            : "text-[19px] tracking-[-0.034em] [overflow-wrap:anywhere] font-mono tabular-nums sm:text-[27px]"
         }`}>
         {value}
       </p>

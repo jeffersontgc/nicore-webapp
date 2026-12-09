@@ -20,6 +20,7 @@ import {
   formatDateTime,
   formatQuantity,
 } from "@/lib/expense-labels";
+import TruncatedText from "@/components/ui/truncated-text";
 
 interface Props {
   detail: ExpenseDetail | null;
@@ -154,9 +155,9 @@ const ExpenseDetailDialog = ({
             <dt className="text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase">
               A quién
             </dt>
-            <dd className="mt-0.5 truncate text-[15px] font-semibold text-texto">
+            <TruncatedText className="mt-0.5 text-[15px] font-semibold text-texto">
               {expense.supplierName ?? expense.employeeName ?? "Sin registrar"}
-            </dd>
+            </TruncatedText>
             {expense.employeeName ? (
               // Un gasto a nombre de un empleado es plata que puso de su
               // bolsillo: hay que devolvérsela, no pagarle a un proveedor.
@@ -214,10 +215,10 @@ const ExpenseDetailDialog = ({
                 className="flex items-start justify-between gap-3 bg-superficie px-3.5 py-2.5"
               >
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-texto">
+                  <TruncatedText className="text-sm font-medium text-texto">
                     {line.categoryName}
-                  </p>
-                  <p className="truncate text-xs text-tenue">
+                  </TruncatedText>
+                  <TruncatedText className="text-xs text-tenue">
                     {line.description ?? ""}
                     {line.quantity !== 1
                       ? `${line.description ? " · " : ""}${formatQuantity(line.quantity)} × ${line.unitAmount.toFixed(2)}`
@@ -225,7 +226,7 @@ const ExpenseDetailDialog = ({
                     {line.taxAmount > 0
                       ? ` · impuesto ${line.taxAmount.toFixed(2)}`
                       : ""}
-                  </p>
+                  </TruncatedText>
                 </div>
                 <b className="cifra shrink-0 font-semibold text-texto">
                   <Money amount={line.total} />

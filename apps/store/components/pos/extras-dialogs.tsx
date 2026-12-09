@@ -10,6 +10,7 @@ import Money from "@/components/ui/money";
 import type { Discount } from "@/components/pos/cart-panel";
 import type { PrintFormat } from "@/components/sale-document/sale-document-print.helpers";
 import { customerName, formatCordobas, formatTime } from "@/lib/pos-visual";
+import TruncatedText from "@/components/ui/truncated-text";
 
 const parseAmount = (text: string): number =>
   parseFloat(text.replace(/[^\d.]/g, "")) || 0;
@@ -242,10 +243,10 @@ export const ParkedSalesDialog = ({
                   {formatTime(s.createdAt)}
                 </span>
               </p>
-              <p className="truncate text-[12.5px] text-tenue">
+              <TruncatedText className="text-[12.5px] text-tenue">
                 {s.customer ? customerName(s.customer) : "Consumidor final"}
                 {s.notes ? ` · ${s.notes}` : ""}
-              </p>
+              </TruncatedText>
             </div>
             <div className="flex gap-1.5">
               <Button

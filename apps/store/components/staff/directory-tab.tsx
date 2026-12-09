@@ -46,6 +46,7 @@ import {
   formatTenure,
   STAFF_STATUS,
 } from "@/lib/staff-labels";
+import TruncatedText from "@/components/ui/truncated-text";
 
 const errorText = (error: unknown): string =>
   error instanceof Error ? error.message : "No se pudo completar la operación.";
@@ -298,10 +299,10 @@ const DirectoryTab = ({ storeUuid, from, to, reload }: TabProps) => {
             <div className="min-w-0">
               <Link
                 href={`/staff/${row.uuid}`}
-                className="truncate font-semibold text-texto transition-colors hover:text-violeta-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
-              >
+                className="block max-w-full font-semibold text-texto transition-colors hover:text-violeta-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
+              ><TruncatedText isFocusable={false}>
                 {row.fullName}
-              </Link>
+              </TruncatedText></Link>
               <div className="flex items-center gap-1.5 truncate text-xs text-tenue">
                 <span>{row.positionName ?? "Sin cargo"}</span>
                 {row.departmentName ? <span>· {row.departmentName}</span> : null}
@@ -334,9 +335,7 @@ const DirectoryTab = ({ storeUuid, from, to, reload }: TabProps) => {
             <>
               <StatusChip tone="info" label="de permiso" />
               {row.leaveTypeToday ? (
-                <span className="truncate text-xs text-tenue">
-                  {row.leaveTypeToday}
-                </span>
+                <TruncatedText className="text-xs text-tenue">{row.leaveTypeToday}</TruncatedText>
               ) : null}
             </>
           ) : (
@@ -358,9 +357,7 @@ const DirectoryTab = ({ storeUuid, from, to, reload }: TabProps) => {
           <div className="min-w-0">
             {row.contractType ? (
               <>
-                <p className="truncate text-sm font-medium text-texto">
-                  {CONTRACT_TYPE[row.contractType].label}
-                </p>
+                <TruncatedText className="text-sm font-medium text-texto">{CONTRACT_TYPE[row.contractType].label}</TruncatedText>
                 {state ? (
                   <p
                     className={`truncate text-xs ${
@@ -425,9 +422,7 @@ const DirectoryTab = ({ storeUuid, from, to, reload }: TabProps) => {
               <Money amount={row.baseSalary} />
             </b>
           )}
-          <p className="truncate text-xs text-tenue">
-            {row.commissionPlanName ?? "sin comisión"}
-          </p>
+          <TruncatedText className="text-xs text-tenue">{row.commissionPlanName ?? "sin comisión"}</TruncatedText>
         </div>
       ),
     },

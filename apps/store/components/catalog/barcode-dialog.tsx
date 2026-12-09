@@ -7,6 +7,7 @@ import { Barcode, Star, Trash2, TriangleAlert } from "lucide-react";
 import Button from "@/components/ui/button";
 import EmptyState from "@/components/ui/empty-state";
 import Modal from "@/components/ui/modal";
+import TruncatedText from "@/components/ui/truncated-text";
 
 interface Props {
   variant: Variant;
@@ -143,9 +144,9 @@ const BarcodeDialog = ({
                   <p className="cifra truncate text-[15px] font-semibold text-texto">
                     {row.barcode}
                   </p>
-                  <p className="truncate text-xs text-tenue">
+                  <TruncatedText className="text-xs text-tenue">
                     {row.isPrimary ? "Principal" : (row.label ?? "—")}
-                  </p>
+                  </TruncatedText>
                 </div>
                 <div className="flex gap-1">
                   <button

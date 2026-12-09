@@ -31,6 +31,7 @@ import StatCard from "@/components/ui/stat-card";
 import StatGrid from "@/components/ui/stat-grid";
 import StatusChip, { type ChipTone } from "@/components/ui/status-chip";
 import Table, { type Column } from "@/components/ui/table";
+import TruncatedText from "@/components/ui/truncated-text";
 
 const TAKE = 20;
 
@@ -167,9 +168,9 @@ const StoreUsersScreen = () => {
       render: (row) => (
         <div className="min-w-0">
           <span className="flex items-center gap-1.5">
-            <span className="truncate font-medium text-texto">
+            <TruncatedText className="font-medium text-texto">
               {row.firstname} {row.lastname}
-            </span>
+            </TruncatedText>
             {row.isOwner ? (
               <Crown
                 size={13}
@@ -178,7 +179,7 @@ const StoreUsersScreen = () => {
               />
             ) : null}
           </span>
-          <span className="block truncate text-xs text-tenue">{row.email}</span>
+          <TruncatedText className="text-xs text-tenue">{row.email}</TruncatedText>
         </div>
       ),
     },

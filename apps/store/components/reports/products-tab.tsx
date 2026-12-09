@@ -21,6 +21,7 @@ import {
   formatPercent,
   formatQuantity,
 } from "@/lib/report-labels";
+import TruncatedText from "@/components/ui/truncated-text";
 
 interface Props {
   filters: ReportFilters;
@@ -83,12 +84,12 @@ const ProductsTab = ({ filters, isActive }: Props) => {
       header: "Producto",
       render: (row) => (
         <div className="min-w-0">
-          <p className="truncate font-medium text-texto">
+          <TruncatedText className="font-medium text-texto">
             {row.productName}
             {row.variantName ? (
               <span className="text-tenue"> · {row.variantName}</span>
             ) : null}
-          </p>
+          </TruncatedText>
           <p className="cifra truncate text-xs text-tenue">
             {row.sku}
             {row.categoryName ? ` · ${row.categoryName}` : ""}

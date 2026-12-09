@@ -35,6 +35,7 @@ import {
   RULE_TYPE,
   ruleSummary,
 } from "@/lib/commission-labels";
+import TruncatedText from "@/components/ui/truncated-text";
 
 const errorText = (error: unknown): string =>
   error instanceof Error ? error.message : "No se pudo completar la operación.";
@@ -261,9 +262,9 @@ const PlansTab = ({ storeUuid, overview, reload }: TabProps) => {
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">
                       <p className="flex flex-wrap items-center gap-2">
-                        <b className="truncate text-[15px] font-semibold text-texto">
+                        <TruncatedText className="text-[15px] font-semibold text-texto">
                           {plan.name}
-                        </b>
+                        </TruncatedText>
                         {plan.code ? (
                           <span className="cifra text-xs text-tenue">
                             {plan.code}
@@ -451,13 +452,13 @@ const PlansTab = ({ storeUuid, overview, reload }: TabProps) => {
                 className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
               >
                 <div className="min-w-0 flex-1">
-                  <b className="block truncate text-sm font-semibold text-texto">
+                  <TruncatedText className="text-sm font-semibold text-texto">
                     {item.employeeName}
-                  </b>
-                  <p className="truncate text-xs text-tenue">
+                  </TruncatedText>
+                  <TruncatedText className="text-xs text-tenue">
                     {item.planName} · desde {formatDate(item.validFrom)}
                     {item.validTo ? ` hasta ${formatDate(item.validTo)}` : ""}
-                  </p>
+                  </TruncatedText>
                 </div>
                 <Button
                   size="md"

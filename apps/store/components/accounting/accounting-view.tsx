@@ -346,6 +346,7 @@ const AccountingView = () => {
             <DateRangeField
               size="toolbar"
               label="El período"
+              hideLabel
               clearable={false}
               from={from}
               to={to}

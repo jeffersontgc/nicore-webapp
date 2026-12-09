@@ -64,6 +64,7 @@ import {
   STAFF_STATUS,
   WEEKDAYS,
 } from "@/lib/staff-labels";
+import TruncatedText from "@/components/ui/truncated-text";
 
 const errorText = (error: unknown): string =>
   error instanceof Error ? error.message : "No se pudo completar la operación.";
@@ -830,12 +831,12 @@ const ProfileView = ({ employeeUuid }: { employeeUuid: string }) => {
                   className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5"
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm text-texto">
+                    <TruncatedText className="text-sm text-texto">
                       {leave.leaveTypeName}
                       <span className="text-tenue">
                         {leave.isPaid ? " · con goce" : " · sin goce"}
                       </span>
-                    </p>
+                    </TruncatedText>
                     <p className="cifra text-xs text-tenue">
                       {leave.startDate === leave.endDate
                         ? formatDate(leave.startDate)
@@ -897,18 +898,18 @@ const ProfileView = ({ employeeUuid }: { employeeUuid: string }) => {
                           href={document.fileUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="truncate text-sm font-medium text-texto transition-colors hover:text-violeta-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
-                        >
+                          className="block max-w-full text-sm font-medium text-texto transition-colors hover:text-violeta-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
+                        ><TruncatedText isFocusable={false}>
                           {document.name}
-                        </Link>
+                        </TruncatedText></Link>
                         {state ? (
                           <StatusChip tone={state.tone} label={state.label} />
                         ) : null}
                       </p>
-                      <p className="truncate text-xs text-tenue">
+                      <TruncatedText className="text-xs text-tenue">
                         {DOCUMENT_TYPE[document.documentType]} · guardado{" "}
                         {formatDate(document.createdAt)}
-                      </p>
+                      </TruncatedText>
                     </div>
                     <Button
                       size="md"

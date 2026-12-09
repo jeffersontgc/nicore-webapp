@@ -21,6 +21,7 @@ import {
   isDarkTheme,
   portraitOf,
 } from "@/lib/pos-visual";
+import TruncatedText from "@/components/ui/truncated-text";
 
 /**
  * Las piezas con las que se arman las plantillas.
@@ -268,13 +269,11 @@ export const CartLineRow = ({
 
   const nombre = (
     <>
-      <p
-        className={`truncate leading-tight font-medium text-texto ${
+      <TruncatedText className={` leading-tight font-medium text-texto ${
           holgada ? "text-[15px]" : "text-[13.5px]"
-        }`}
-      >
+        }`}>
         {line.productName}
-      </p>
+      </TruncatedText>
       <p className="cifra truncate text-xs text-tenue">
         <Money amount={line.price} /> / {line.unit}
       </p>
@@ -706,9 +705,9 @@ export const ProductRow = ({
 
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-2">
-            <span className="truncate text-[14.5px] font-medium text-texto">
+            <TruncatedText className="text-[14.5px] font-medium text-texto">
               {item.productName}
-            </span>
+            </TruncatedText>
             {inCart > 0 ? (
               <b className="cifra grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-violeta px-1.5 text-[11px] text-sobre-violeta">
                 {inCart}

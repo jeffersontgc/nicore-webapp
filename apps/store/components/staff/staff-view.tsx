@@ -115,6 +115,7 @@ const StaffView = () => {
         actions={
           <DateRangeField
             label="Cuándo"
+            hideLabel
             clearable={false}
             from={from}
             to={to}

@@ -50,45 +50,54 @@ export const SummaryRow = ({
  * tres sitios —el POS, la pantalla de caja y el detalle de un turno cerrado—, y
  * tres copias divergen a la primera.
  */
+// Se usa angosto (POS, columna lateral) y a todo el ancho (pantalla de caja).
+// Decide por el ancho de su contenedor y no de la pantalla: a lo ancho, el
+// arqueo y lo que no está en la gaveta van lado a lado en vez de estirarse.
 const ShiftSummary = ({ summary }: { summary: CashSessionSummary }) => (
-  <div className="space-y-4">
-    <div>
-      <span className="mb-2 block text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase">
-        Lo que debería haber en la gaveta
-      </span>
-      <div className="grid gap-px overflow-hidden rounded-campo border border-borde bg-borde">
-        <SummaryRow label="Fondo inicial" value={summary.openingAmount} />
-        <SummaryRow label="Ventas en efectivo" value={summary.cashSales} />
-        <SummaryRow label="Abonos a fiado" value={summary.creditPayments} />
-        <SummaryRow label="Ingresos de cambio" value={summary.deposits} />
-        <SummaryRow label="Retiros" value={summary.withdrawals} subtract />
-        <SummaryRow
-          label="Devoluciones en efectivo"
-          value={summary.refunds}
-          subtract
-        />
-        <SummaryRow label="Esperado" value={summary.expectedAmount} emphasis />
+  <div className="@container">
+    <div className="grid gap-4 @2xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] @2xl:items-start">
+      <div>
+        <span className="mb-2 block text-[11px] font-semibold tracking-[0.1em] text-tenue uppercase">
+          Lo que debería haber en la gaveta
+        </span>
+        <div className="grid gap-px overflow-hidden rounded-campo border border-borde bg-borde">
+          <SummaryRow label="Fondo inicial" value={summary.openingAmount} />
+          <SummaryRow label="Ventas en efectivo" value={summary.cashSales} />
+          <SummaryRow label="Abonos a fiado" value={summary.creditPayments} />
+          <SummaryRow label="Ingresos de cambio" value={summary.deposits} />
+          <SummaryRow label="Retiros" value={summary.withdrawals} subtract />
+          <SummaryRow
+            label="Devoluciones en efectivo"
+            value={summary.refunds}
+            subtract
+          />
+          <SummaryRow
+            label="Esperado"
+            value={summary.expectedAmount}
+            emphasis
+          />
+        </div>
       </div>
-    </div>
 
-    <div className="rounded-campo bg-superficie-2 px-3.5 py-3 text-[13px] text-tenue">
-      Esto se registró pero{" "}
-      <b className="font-semibold text-texto">no está en la gaveta</b> y no
-      entra al arqueo:
-      <ul className="mt-2 grid gap-1">
-        {[
-          ["Tarjeta", summary.cardSales],
-          ["Transferencia", summary.transferSales],
-          ["Fiado", summary.creditSales],
-        ].map(([label, value]) => (
-          <li key={label as string} className="flex justify-between gap-3">
-            <span>{label}</span>
-            <b className="cifra font-semibold text-texto">
-              <Money amount={value as number} />
-            </b>
-          </li>
-        ))}
-      </ul>
+      <div className="rounded-campo bg-superficie-2 px-3.5 py-3 text-[13px] text-tenue">
+        Esto se registró pero{" "}
+        <b className="font-semibold text-texto">no está en la gaveta</b> y no
+        entra al arqueo:
+        <ul className="mt-2 grid gap-1">
+          {[
+            ["Tarjeta", summary.cardSales],
+            ["Transferencia", summary.transferSales],
+            ["Fiado", summary.creditSales],
+          ].map(([label, value]) => (
+            <li key={label as string} className="flex justify-between gap-3">
+              <span>{label}</span>
+              <b className="cifra font-semibold text-texto">
+                <Money amount={value as number} />
+              </b>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   </div>
 );

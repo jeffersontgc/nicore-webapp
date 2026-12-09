@@ -6,6 +6,7 @@ import { endSession } from "@nicore/data";
 import { LogOut, UserRound } from "lucide-react";
 
 import { useShell } from "@/components/layout/shell-provider";
+import TruncatedText from "@/components/ui/truncated-text";
 
 /** Iniciales para el avatar. Con una sola palabra, la primera letra basta. */
 const initials = (firstname?: string | null, lastname?: string | null): string =>
@@ -66,8 +67,8 @@ const UserMenu = () => {
           className="absolute top-full right-0 z-40 mt-2 w-60 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-r3 border border-borde bg-superficie shadow-lg motion-safe:animate-[auth-in_150ms_ease-out]"
         >
           <div className="border-b border-borde px-4 py-3">
-            <p className="truncate text-sm font-semibold text-texto">{name}</p>
-            <p className="truncate text-xs text-tenue">{user?.email}</p>
+            <TruncatedText className="text-sm font-semibold text-texto">{name}</TruncatedText>
+            <TruncatedText className="text-xs text-tenue">{user?.email ?? ""}</TruncatedText>
             {context?.isOwner ? (
               <p className="mt-1.5 inline-block rounded-full bg-violeta-suave px-2 py-0.5 text-[11px] leading-4 font-bold whitespace-nowrap text-violeta-texto">
                 Dueño

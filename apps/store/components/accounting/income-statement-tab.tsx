@@ -20,6 +20,7 @@ import {
   formatMoney,
   formatPercent,
 } from "@/lib/accounting-labels";
+import TruncatedText from "@/components/ui/truncated-text";
 
 const errorText = (error: unknown): string =>
   error instanceof Error ? error.message : "No se pudo cargar el estado.";
@@ -48,13 +49,11 @@ const Row = ({
             {line.accountCode}
           </span>
         ) : null}
-        <span
-          className={`truncate ${emphasis ? "font-semibold text-texto" : "text-texto"}`}
-        >
+        <TruncatedText className={` ${emphasis ? "font-semibold text-texto" : "text-texto"}`}>
           {line.accountCode
             ? line.label.slice(line.accountCode.length + 1)
             : line.label}
-        </span>
+        </TruncatedText>
       </span>
     </td>
     <td

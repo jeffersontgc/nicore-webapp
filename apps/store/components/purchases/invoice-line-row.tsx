@@ -11,6 +11,7 @@ import {
   type InvoiceLine,
 } from "@/lib/purchase-invoice";
 import { asPercent } from "@/lib/config-catalog-labels";
+import TruncatedText from "@/components/ui/truncated-text";
 
 interface InvoiceLineRowProps {
   line: InvoiceLine;
@@ -67,7 +68,7 @@ const InvoiceLineRow = ({
   return (
     <div className="grid gap-2 rounded-campo border border-borde bg-superficie-2 px-3 py-2.5">
       <div className="grid grid-cols-[minmax(0,1fr)_72px_92px_auto_auto] items-center gap-2">
-        <p className="truncate text-[14.5px] font-medium text-texto">
+        <TruncatedText className="text-[14.5px] font-medium text-texto">
           {line.productName}
           {productHasVat ? (
             <span
@@ -78,7 +79,7 @@ const InvoiceLineRow = ({
               <span className="sr-only"> (lleva IVA en el catálogo)</span>
             </span>
           ) : null}
-        </p>
+        </TruncatedText>
 
         <input
           type="text"

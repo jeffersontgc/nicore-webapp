@@ -12,6 +12,7 @@ import {
   SHIFT_STATUS,
   userName,
 } from "@/lib/cash-labels";
+import TruncatedText from "@/components/ui/truncated-text";
 
 interface Props {
   shifts: CashShift[];
@@ -49,9 +50,9 @@ const ShiftHistory = ({ shifts }: Props) => {
           <p className="cifra whitespace-nowrap text-texto">
             {formatDateTime(row.openedAt)}
           </p>
-          <p className="truncate text-xs text-tenue">
+          <TruncatedText className="text-xs text-tenue">
             {userName(row.openedByUser)}
-          </p>
+          </TruncatedText>
         </div>
       ),
     },
@@ -65,9 +66,9 @@ const ShiftHistory = ({ shifts }: Props) => {
             <p className="cifra whitespace-nowrap text-texto">
               {formatDateTime(row.closedAt)}
             </p>
-            <p className="truncate text-xs text-tenue">
+            <TruncatedText className="text-xs text-tenue">
               {userName(row.closedByUser)}
-            </p>
+            </TruncatedText>
           </div>
         ) : (
           <span className="text-tenue">—</span>
@@ -79,10 +80,10 @@ const ShiftHistory = ({ shifts }: Props) => {
       hideBelow: "sm",
       render: (row) => (
         <div className="min-w-0">
-          <p className="truncate text-texto">{row.cashRegister?.name ?? "—"}</p>
-          <p className="truncate text-xs text-tenue">
+          <TruncatedText className="text-texto">{row.cashRegister?.name ?? "—"}</TruncatedText>
+          <TruncatedText className="text-xs text-tenue">
             {row.cashRegister?.storeBranch?.name ?? ""}
-          </p>
+          </TruncatedText>
         </div>
       ),
     },

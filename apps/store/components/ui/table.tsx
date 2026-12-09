@@ -1,3 +1,5 @@
+import TruncatedText from "./truncated-text";
+
 export interface Column<T> {
   key: string;
   header: string;
@@ -17,11 +19,13 @@ export interface Column<T> {
   isNoWrap?: boolean;
   /**
    * Ancho máximo (CSS) de una columna de texto largo —nombres, notas—: recorta
-   * con puntos suspensivos y deja el texto completo en el `title`. El `title`
-   * solo se puede poner si `render` devuelve texto; con elementos, el propio
-   * elemento debe llevarlo.
+   * con puntos suspensivos y muestra el texto completo en un tooltip solo si
+   * quedó recortado. Si `render` devuelve texto, la celda usa `TruncatedText`;
+   * si devuelve elementos, esos deben usar `TruncatedText` por su cuenta.
    */
   maxWidth?: string;
+  /** Recorta la columna con `DEFAULT_TRUNCATE_WIDTH` cuando no hay `maxWidth`. */
+  truncate?: boolean;
   render: (row: T) => React.ReactNode;
 }
 
@@ -34,6 +38,8 @@ interface Props<T> {
   /** Ancho mínimo antes de que aparezca el scroll horizontal propio. */
   minWidth?: string;
 }
+
+const DEFAULT_TRUNCATE_WIDTH = "20rem";
 
 const HIDE: Record<"sm" | "md" | "lg", string> = {
   sm: "hidden sm:table-cell",
@@ -99,14 +105,19 @@ const Table = <T,>({ columns, rows, rowKey, caption, minWidth = "34rem" }: Props
                       column.align === "right" ? "text-right tabular-nums" : ""
                     } ${isNoWrap ? "whitespace-nowrap" : ""} ${column.hideBelow ? HIDE[column.hideBelow] : ""}`}
                   >
-                    {column.maxWidth ? (
-                      <div
-                        style={{ maxWidth: column.maxWidth }}
-                        title={typeof content === "string" ? content : undefined}
-                        className="truncate"
-                      >
-                        {content}
-                      </div>
+                    {column.maxWidth || column.truncate ? (
+                      typeof content === "string" ? (
+                        <TruncatedText maxWidth={column.maxWidth ?? DEFAULT_TRUNCATE_WIDTH}>
+                          {content}
+                        </TruncatedText>
+                      ) : (
+                        <div
+                          style={{ maxWidth: column.maxWidth ?? DEFAULT_TRUNCATE_WIDTH }}
+                          className="min-w-0 truncate"
+                        >
+                          {content}
+                        </div>
+                      )
                     ) : (
                       content
                     )}

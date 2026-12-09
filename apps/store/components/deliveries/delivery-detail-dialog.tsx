@@ -35,6 +35,7 @@ import {
   PAYMENT_STATUS,
   whatsappLink,
 } from "@/lib/delivery-labels";
+import TruncatedText from "@/components/ui/truncated-text";
 
 interface Props {
   detail: DeliveryDetail | null;
@@ -283,9 +284,9 @@ const DeliveryDetailDialog = ({
                 />
               </dd>
             ) : (
-              <dd className="mt-0.5 truncate text-[15px] font-semibold text-texto">
+              <TruncatedText className="mt-0.5 text-[15px] font-semibold text-texto">
                 {delivery.courierName ?? "Nadie"}
-              </dd>
+              </TruncatedText>
             )}
           </div>
 
@@ -363,12 +364,12 @@ const DeliveryDetailDialog = ({
                 className="flex items-center justify-between gap-3 bg-superficie px-3.5 py-2.5"
               >
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-texto">
+                  <TruncatedText className="text-sm font-medium text-texto">
                     {line.productName}
                     {line.variantName ? (
                       <span className="text-tenue"> · {line.variantName}</span>
                     ) : null}
-                  </p>
+                  </TruncatedText>
                   <p className="cifra truncate text-xs text-tenue">
                     {line.sku ?? ""}
                     {/* Cuando la venta pidió más de lo que va en este viaje, la

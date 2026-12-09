@@ -27,6 +27,7 @@ import {
   MOVEMENT,
   signedQuantity,
 } from "@/lib/inventory-labels";
+import TruncatedText from "@/components/ui/truncated-text";
 
 const errorText = (error: unknown): string =>
   error instanceof Error ? error.message : "No se pudo cargar el libro.";
@@ -142,7 +143,7 @@ const LedgerView = () => {
       header: "Producto",
       render: (row) => (
         <div className="min-w-0">
-          <p className="truncate text-texto">{row.productName}</p>
+          <TruncatedText className="text-texto">{row.productName}</TruncatedText>
           <p className="cifra truncate text-xs text-tenue">{row.sku}</p>
         </div>
       ),
@@ -169,7 +170,7 @@ const LedgerView = () => {
       header: "Quién",
       hideBelow: "lg",
       render: (row) => (
-        <span className="truncate text-tenue">{row.userName ?? "—"}</span>
+        <TruncatedText className="text-tenue">{row.userName ?? "—"}</TruncatedText>
       ),
     },
     {

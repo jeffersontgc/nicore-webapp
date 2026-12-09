@@ -39,6 +39,7 @@ import {
   JOURNALS,
   SOURCE_TYPE,
 } from "@/lib/accounting-labels";
+import TruncatedText from "@/components/ui/truncated-text";
 
 const errorText = (error: unknown): string =>
   error instanceof Error ? error.message : "No se pudo completar la operación.";
@@ -283,15 +284,15 @@ const JournalTab = ({ storeUuid, from, to, reload }: TabProps) => {
       header: "Concepto",
       render: (row) => (
         <div className="min-w-0">
-          <p className="truncate text-texto" title={row.description ?? undefined}>
+          <TruncatedText className="text-texto">
             {row.description ?? "—"}
-          </p>
-          <p className="truncate text-xs text-tenue">
+          </TruncatedText>
+          <TruncatedText className="text-xs text-tenue">
             {row.journalName}
             {row.sourceType
               ? ` · ${SOURCE_TYPE[row.sourceType] ?? row.sourceType}`
               : " · a mano"}
-          </p>
+          </TruncatedText>
         </div>
       ),
     },
@@ -318,11 +319,11 @@ const JournalTab = ({ storeUuid, from, to, reload }: TabProps) => {
       hideBelow: "lg",
       render: (row) => (
         <div className="min-w-0">
-          <p className="truncate text-sm text-texto">
+          <TruncatedText className="text-sm text-texto">
             {row.postedByName ?? row.createdByName ?? "—"}
-          </p>
+          </TruncatedText>
           {row.periodName ? (
-            <p className="truncate text-xs text-tenue">{row.periodName}</p>
+            <TruncatedText className="text-xs text-tenue">{row.periodName}</TruncatedText>
           ) : null}
         </div>
       ),

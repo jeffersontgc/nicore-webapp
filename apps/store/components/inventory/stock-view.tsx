@@ -28,6 +28,7 @@ import StatusChip from "@/components/ui/status-chip";
 import Table, { type Column } from "@/components/ui/table";
 import useDebounce from "@/hooks/useDebounce";
 import { formatQuantity, stockState } from "@/lib/inventory-labels";
+import TruncatedText from "@/components/ui/truncated-text";
 
 const errorText = (error: unknown): string =>
   error instanceof Error ? error.message : "No se pudo cargar el inventario.";
@@ -189,13 +190,13 @@ const StockView = () => {
         <div className="min-w-0">
           <Link
             href={`/catalog/${row.productUuid}`}
-            className="truncate font-medium text-texto underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
-          >
+            className="block max-w-full font-medium text-texto underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta"
+          ><TruncatedText isFocusable={false}>
             {row.productName}
             {row.variantName ? (
               <span className="text-tenue"> · {row.variantName}</span>
             ) : null}
-          </Link>
+          </TruncatedText></Link>
           <p className="cifra truncate text-xs text-tenue">
             {row.sku}
             {row.categoryName ? ` · ${row.categoryName}` : ""}
