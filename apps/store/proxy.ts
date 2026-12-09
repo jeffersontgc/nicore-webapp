@@ -81,5 +81,6 @@ export const proxy = async (request: NextRequest) => {
 };
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|api/).*)"],
+  // `/graphql` se reenvía al backend (rewrite): no es una página y no lleva sesión.
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|api/|graphql$).*)"],
 };
