@@ -27,12 +27,12 @@ import Modal from "@/components/ui/modal";
 import Section from "@/components/ui/section";
 import StatusChip from "@/components/ui/status-chip";
 import TextField from "@/components/ui/text-field";
+import { useStoreToday } from "@/hooks/use-store-today";
 import {
   formatDate,
   formatMoney,
   RULE_TYPE,
   ruleSummary,
-  today,
 } from "@/lib/commission-labels";
 
 const errorText = (error: unknown): string =>
@@ -56,6 +56,7 @@ const errorText = (error: unknown): string =>
  * de dónde salieron.
  */
 const PlansTab = ({ storeUuid, overview, reload }: TabProps) => {
+  const { today } = useStoreToday();
   const [plans, setPlans] = React.useState<CommissionPlan[]>([]);
   const [assignments, setAssignments] = React.useState<PlanAssignment[]>([]);
   const [staff, setStaff] = React.useState<StaffRow[]>([]);
@@ -90,7 +91,7 @@ const PlansTab = ({ storeUuid, overview, reload }: TabProps) => {
   // El formulario de la asignación.
   const [employeeUuid, setEmployeeUuid] = React.useState<string>("");
   const [planUuid, setPlanUuid] = React.useState<string>("");
-  const [validFrom, setValidFrom] = React.useState<string>(today());
+  const [validFrom, setValidFrom] = React.useState<string>(() => today());
   const [validTo, setValidTo] = React.useState<string>("");
 
   const filterKey = [includeInactive, reloadToken].join("|");

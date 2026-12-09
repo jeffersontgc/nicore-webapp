@@ -61,10 +61,83 @@ export const formatDateTime = (iso: string): string =>
     minute: "2-digit",
   }).format(new Date(iso));
 
-/** El día de hoy en la zona de quien mira, `YYYY-MM-DD` (no el de UTC). */
-export const getLocalToday = (): string => {
-  const now = new Date();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return `${now.getFullYear()}-${month}-${day}`;
+/** Zona de último recurso: la de Nicaragua, donde opera el producto. */
+export const DEFAULT_TIME_ZONE = "America/Managua";
+
+/** Un formateador por zona: construir `Intl.DateTimeFormat` es caro y esto corre en cada render. `null` = zona inválida. */
+const dayFormatterByZone = new Map<string, Intl.DateTimeFormat | null>();
+
+const getDayFormatter = (timeZone: string): Intl.DateTimeFormat | null => {
+  if (dayFormatterByZone.has(timeZone)) {
+    return dayFormatterByZone.get(timeZone) ?? null;
+  }
+  let formatter: Intl.DateTimeFormat | null;
+  try {
+    formatter = new Intl.DateTimeFormat("en-CA", {
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    });
+  } catch {
+    formatter = null;
+  }
+  dayFormatterByZone.set(timeZone, formatter);
+  return formatter;
+};
+
+/**
+ * La primera zona utilizable de la lista (sucursal, tienda…); vacía o inválida
+ * se salta, y si ninguna sirve cae a `America/Managua`.
+ */
+export const resolveTimeZone = (
+  ...candidates: Array<string | null | undefined>
+): string =>
+  candidates.find(
+    (candidate): candidate is string =>
+      typeof candidate === "string" &&
+      candidate.trim() !== "" &&
+      getDayFormatter(candidate) !== null,
+  ) ?? DEFAULT_TIME_ZONE;
+
+/**
+ * El día de calendario de un instante en `timeZone`, `YYYY-MM-DD`.
+ *
+ * No depende de la zona del navegador ni de UTC: a las 23:05 en Managua
+ * (05:05Z del día siguiente) sigue siendo el día de Managua.
+ */
+export const dateIn = (
+  instant: string | Date,
+  timeZone: string | null | undefined,
+): string => {
+  const formatter = getDayFormatter(resolveTimeZone(timeZone));
+  const parts = formatter?.formatToParts(new Date(instant)) ?? [];
+  const pick = (type: Intl.DateTimeFormatPartTypes): string =>
+    parts.find((part) => part.type === type)?.value ?? "";
+  return `${pick("year")}-${pick("month")}-${pick("day")}`;
+};
+
+/** Hoy en `timeZone`. `now` es parámetro para probarlo con instantes fijos. */
+export const todayIn = (
+  timeZone: string | null | undefined,
+  now: Date = new Date(),
+): string => dateIn(now, timeZone);
+
+/** Días de calendario entre dos `YYYY-MM-DD` (positivo si `to` es posterior). */
+export const daysBetweenDates = (from: string, to: string): number => {
+  const toUtcMs = (day: string): number => {
+    const [year, month, dayOfMonth] = day.split("-").map(Number);
+    return Date.UTC(year, month - 1, dayOfMonth);
+  };
+  return Math.round((toUtcMs(to) - toUtcMs(from)) / 86_400_000);
+};
+
+/** El primer día del mes de un `YYYY-MM-DD`. */
+export const getMonthStartOf = (day: string): string => `${day.slice(0, 7)}-01`;
+
+/** Suma días a un `YYYY-MM-DD` sin pasar por la zona del navegador. */
+export const addDaysToDate = (day: string, days: number): string => {
+  const [year, month, dayOfMonth] = day.split("-").map(Number);
+  const result = new Date(Date.UTC(year, month - 1, dayOfMonth + days));
+  return result.toISOString().slice(0, 10);
 };

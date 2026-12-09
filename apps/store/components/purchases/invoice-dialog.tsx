@@ -22,7 +22,8 @@ import Modal from "@/components/ui/modal";
 import Money from "@/components/ui/money";
 import { useInvoiceLines } from "@/hooks/use-invoice-lines";
 import { useIrWithholdingForm } from "@/hooks/use-ir-withholding-form";
-import { getLocalToday } from "@/lib/fechas";
+import { addDaysToDate } from "@/lib/fechas";
+import { useStoreToday } from "@/hooks/use-store-today";
 import {
   buildTaxRateByUuid,
   buildVatNotices,
@@ -98,13 +99,14 @@ const InvoiceDialog = ({
   isBusy,
   error,
 }: Props) => {
+  const { today } = useStoreToday(branchUuid);
   const [supplierUuid, setSupplierUuid] = React.useState<string>(
     receipt?.supplierUuid ?? "",
   );
   const [supplier, setSupplier] = React.useState<SupplierOption | null>(null);
   const [terms, setTerms] = React.useState<number>(0);
   const [invoiceNumber, setInvoiceNumber] = React.useState<string>("");
-  const [invoiceDate, setInvoiceDate] = React.useState<string>(getLocalToday());
+  const [invoiceDate, setInvoiceDate] = React.useState<string>(() => today());
   const [adjustment, setAdjustment] = React.useState<string>("");
   const [dueDate, setDueDate] = React.useState<string>("");
   const [paidNow, setPaidNow] = React.useState<string>("");
@@ -190,11 +192,7 @@ const InvoiceDialog = ({
     (paid === 0 || methodUuid !== "");
 
   /** Vencimiento sugerido con el plazo del proveedor. */
-  const suggestedDue = (days: number): string => {
-    const date = new Date();
-    date.setDate(date.getDate() + days);
-    return date.toISOString().slice(0, 10);
-  };
+  const suggestedDue = (days: number): string => addDaysToDate(today(), days);
 
   return (
     <Modal
@@ -285,7 +283,7 @@ const InvoiceDialog = ({
               id="invoice-date"
               type="date"
               value={invoiceDate}
-              max={getLocalToday()}
+              max={today()}
               onChange={(e) => setInvoiceDate(e.target.value)}
               className={`cifra ${FIELD}`}
             />

@@ -13,7 +13,8 @@ import Button from "@/components/ui/button";
 import ErrorNote from "@/components/ui/error-note";
 import Modal from "@/components/ui/modal";
 import TextField from "@/components/ui/text-field";
-import { formatMoney, JOURNALS, today, toNumber } from "@/lib/accounting-labels";
+import { useStoreToday } from "@/hooks/use-store-today";
+import { formatMoney, JOURNALS, toNumber } from "@/lib/accounting-labels";
 
 interface Line {
   key: string;
@@ -64,6 +65,7 @@ const blank = (key: string): Line => ({
  * antes de que entre al balance.
  */
 const EntryForm = ({ storeUuid, accounts, detail, onClose, onSaved }: Props) => {
+  const { today } = useStoreToday();
   // La clave de cada línea sale de un contador en una referencia y no de una
   // variable de módulo: reasignar algo de fuera durante el render es un efecto
   // secundario que React 19 señala.

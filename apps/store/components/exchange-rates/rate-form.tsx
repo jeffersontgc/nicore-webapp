@@ -7,7 +7,8 @@ import Button from "@/components/ui/button";
 import ErrorNote from "@/components/ui/error-note";
 import Modal from "@/components/ui/modal";
 import TextField from "@/components/ui/text-field";
-import { formatRate, RATE_SOURCE, today, toNumber } from "@/lib/rate-labels";
+import { useStoreToday } from "@/hooks/use-store-today";
+import { formatRate, RATE_SOURCE, toNumber } from "@/lib/rate-labels";
 
 export interface RateValues {
   fromCurrencyCode: string;
@@ -62,10 +63,11 @@ const RateForm = ({
   isBusy,
   error,
 }: Props) => {
+  const { today } = useStoreToday();
   const [fromCode, setFromCode] = React.useState<string>(from);
   const [toCode, setToCode] = React.useState<string>(to);
   const [rate, setRate] = React.useState<string>("");
-  const [rateDate, setRateDate] = React.useState<string>(today());
+  const [rateDate, setRateDate] = React.useState<string>(() => today());
   const [source, setSource] = React.useState<RateSource>("COMMERCIAL");
   const [notes, setNotes] = React.useState<string>("");
   const [isStoreRate, setIsStoreRate] = React.useState<boolean>(true);

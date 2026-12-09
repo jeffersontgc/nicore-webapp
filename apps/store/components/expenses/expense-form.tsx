@@ -25,6 +25,7 @@ import Modal from "@/components/ui/modal";
 import { useExpenseLines } from "@/hooks/use-expense-lines";
 import { useExpenseVendorDocument } from "@/hooks/use-expense-vendor-document";
 import { useIrWithholdingForm } from "@/hooks/use-ir-withholding-form";
+import { useStoreToday } from "@/hooks/use-store-today";
 import {
   buildTaxRateByUuid,
   isAdjustmentValid,
@@ -35,7 +36,7 @@ import {
   resolveTypedVendorValue,
   toExpenseLineValues,
 } from "@/lib/expense-document";
-import { today, toNumber } from "@/lib/expense-labels";
+import { toNumber } from "@/lib/expense-labels";
 
 const VENDOR_NAME_REQUIRED_MESSAGE =
   "Para registrar el RUC del emisor hace falta su nombre o razón social.";
@@ -105,6 +106,7 @@ const ExpenseForm = ({
   isBusy,
   error,
 }: Props) => {
+  const { today } = useStoreToday();
   const isEditing = detail !== null;
   const active = categories.filter((category) => category.isActive);
   const firstCategory = active[0]?.uuid ?? "";

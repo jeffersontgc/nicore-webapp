@@ -93,6 +93,3 @@ export const formatQuantity = (value: number): string =>
 
 export const toNumber = (text: string): number =>
   parseFloat(text.replace(/[^\d.]/g, "")) || 0;
-
-/** La fecha de hoy en `YYYY-MM-DD`, para los campos de fecha. */
-export const today = (): string => new Date().toISOString().slice(0, 10);

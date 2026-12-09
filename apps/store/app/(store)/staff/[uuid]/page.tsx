@@ -1,5 +1,6 @@
 ﻿import type { Metadata } from "next";
 
+import StoreTodayGate from "@/components/layout/store-today-gate";
 import ProfileView from "@/components/staff/profile-view";
 
 export const metadata: Metadata = { title: "Ficha del personal · Nicore" };
@@ -16,7 +17,11 @@ const EmployeePage = async ({
   params: Promise<{ uuid: string }>;
 }) => {
   const { uuid } = await params;
-  return <ProfileView employeeUuid={uuid} />;
+  return (
+    <StoreTodayGate>
+      <ProfileView employeeUuid={uuid} />
+    </StoreTodayGate>
+  );
 };
 
 export default EmployeePage;

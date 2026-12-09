@@ -10,12 +10,16 @@ export interface ShellUser {
 export interface ShellStore {
   uuid: string;
   name: string;
+  /** Zona IANA de la tienda. */
+  timezone: string;
 }
 
 export interface ShellBranch {
   uuid: string;
   name: string;
   isMain: boolean;
+  /** Zona propia de la sucursal; `null` = hereda la de la tienda. */
+  timezone: string | null;
 }
 
 export interface ShellContext {
@@ -42,11 +46,11 @@ export interface ShellContext {
 const QUERY = `query ShellContext {
   me { uuid firstname lastname email }
   myTenants { uuid isOwner }
-  stores(page: 1, take: 20) { data { uuid name } }
+  stores(page: 1, take: 20) { data { uuid name timezone } }
 }`;
 
 const BRANCHES = `query ShellBranches($storeUuid: String!) {
-  storeBranches(storeUuid: $storeUuid) { uuid name isMain }
+  storeBranches(storeUuid: $storeUuid) { uuid name isMain settings { timezone } }
 }`;
 
 export const fetchShellContext = async (): Promise<ShellContext> => {
@@ -63,10 +67,21 @@ export const fetchShellContext = async (): Promise<ShellContext> => {
   // solo la tienda, que es peor pero no impide trabajar.
   let branches: ShellBranch[] = [];
   if (stores[0]) {
-    branches = await request<{ storeBranches: ShellBranch[] }>(BRANCHES, {
+    branches = await request<{
+      storeBranches: Array<
+        Omit<ShellBranch, "timezone"> & {
+          settings: { timezone: string | null } | null;
+        }
+      >;
+    }>(BRANCHES, {
       storeUuid: stores[0].uuid,
     })
-      .then((r) => r.storeBranches)
+      .then((r) =>
+        r.storeBranches.map(({ settings, ...branch }) => ({
+          ...branch,
+          timezone: settings?.timezone ?? null,
+        })),
+      )
       .catch(() => []);
   }
 

@@ -16,7 +16,13 @@ import type { ChipTone } from "@/components/ui/status-chip";
  * el 8. Se reexportan para no tocar los sitios que ya las importan de este
  * archivo.
  */
-import { formatDate, formatDateTime } from "@/lib/fechas";
+import {
+  dateIn,
+  daysBetweenDates,
+  formatDate,
+  formatDateTime,
+  todayIn,
+} from "@/lib/fechas";
 
 export { formatDate, formatDateTime };
 
@@ -164,15 +170,12 @@ export const formatTime = (iso: string): string =>
  * El día relativo va delante porque en el reparto casi todo es hoy o mañana, y
  * leer la fecha completa para descubrir que es hoy es un paso de más.
  */
-export const formatSchedule = (iso: string | null): string => {
+export const formatSchedule = (
+  iso: string | null,
+  timeZone: string | null | undefined,
+): string => {
   if (!iso) return "sin fecha";
-  const when = new Date(iso);
-  const today = new Date();
-  const days = Math.round(
-    (new Date(when.toDateString()).getTime() -
-      new Date(today.toDateString()).getTime()) /
-      86_400_000,
-  );
+  const days = daysBetweenDates(todayIn(timeZone), dateIn(iso, timeZone));
   const time = formatTime(iso);
   if (days === 0) return `hoy ${time}`;
   if (days === 1) return `mañana ${time}`;

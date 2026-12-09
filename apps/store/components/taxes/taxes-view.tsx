@@ -17,7 +17,7 @@ import {
 } from "@/components/taxes/taxes.helpers";
 import EmptyState from "@/components/ui/empty-state";
 import useReport from "@/hooks/useReport";
-import { getLocalToday } from "@/lib/fechas";
+import { useStoreToday } from "@/hooks/use-store-today";
 import { useStoreFiscalProfile } from "@/lib/useStoreFiscalProfile";
 
 type TabKey = "return" | "annex" | "withholdings";
@@ -36,14 +36,15 @@ const Frame = ({ children }: { children: React.ReactNode }) => (
  * Impuestos del mes: liquidación de IVA, PMD y anexo de crédito fiscal.
  *
  * Solo dueño. El mes por defecto es el anterior (el que se declara), calculado
- * con la fecha local.
+ * con la fecha de la zona de la tienda.
  */
 const TaxesView = () => {
   const { context, isLoading: isShellLoading } = useShell();
   const store = context?.stores[0] ?? null;
   const isOwner: boolean = context?.isOwner ?? false;
 
-  const [today] = React.useState<string>(getLocalToday);
+  const { today: getToday } = useStoreToday();
+  const today: string = getToday();
   const [period, setPeriod] = React.useState<TaxPeriod>(() =>
     getPreviousMonth(today),
   );

@@ -53,6 +53,7 @@ import StatCard from "@/components/ui/stat-card";
 import StatusChip from "@/components/ui/status-chip";
 import Table, { type Column } from "@/components/ui/table";
 import useDebounce from "@/hooks/useDebounce";
+import { useStoreToday } from "@/hooks/use-store-today";
 import {
   ADVANCE_LABEL,
   DELIVERY_STATUS,
@@ -111,6 +112,7 @@ const QUICK_STEP: Partial<Record<DeliveryStatus, DeliveryStatus>> = {
  * convierten una pizarra de trabajo en un formulario.
  */
 const DeliveriesView = () => {
+  const { timeZone } = useStoreToday();
   const { context, isLoading: isShellLoading } = useShell();
   const store = context?.stores[0] ?? null;
   const branches = context?.branches ?? [];
@@ -405,7 +407,7 @@ const DeliveriesView = () => {
         return (
           <div className="min-w-0">
             <p className="whitespace-nowrap font-medium text-texto">
-              {formatSchedule(row.scheduledAt)}
+              {formatSchedule(row.scheduledAt, timeZone)}
             </p>
             {late ? (
               <StatusChip tone={late.tone} label={late.label} />

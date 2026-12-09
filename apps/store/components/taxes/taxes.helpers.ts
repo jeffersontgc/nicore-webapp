@@ -31,7 +31,7 @@ const parseDateParts = (isoDate: string): TaxPeriod => ({
 
 /**
  * El mes que se declara: el anterior al de hoy.
- * Recibe `YYYY-MM-DD` en fecha local (`getLocalToday`), nunca UTC.
+ * Recibe `YYYY-MM-DD` en la zona de la tienda (`todayIn`), nunca UTC.
  */
 export const getPreviousMonth = (today: string): TaxPeriod => {
   const { year, month } = parseDateParts(today);

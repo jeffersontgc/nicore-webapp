@@ -21,6 +21,7 @@ import Button from "@/components/ui/button";
 import Modal from "@/components/ui/modal";
 import Money from "@/components/ui/money";
 import StatusChip from "@/components/ui/status-chip";
+import { useStoreToday } from "@/hooks/use-store-today";
 import {
   ADVANCE_LABEL,
   DELIVERY_STATUS,
@@ -81,6 +82,7 @@ const DeliveryDetailDialog = ({
   isBusy,
   error,
 }: Props) => {
+  const { timeZone } = useStoreToday();
   if (!detail) {
     return (
       <Modal title="Entrega" onClose={onClose}>
@@ -249,7 +251,7 @@ const DeliveryDetailDialog = ({
                 aria-hidden="true"
                 className="shrink-0 text-tenue"
               />
-              {formatSchedule(delivery.scheduledAt)}
+              {formatSchedule(delivery.scheduledAt, timeZone)}
             </dd>
             {delivery.isOpen ? (
               <dd>

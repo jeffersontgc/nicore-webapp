@@ -33,7 +33,7 @@ import { useShell } from "@/components/layout/shell-provider";
 import Button from "@/components/ui/button";
 import Card from "@/components/ui/card";
 import ErrorNote from "@/components/ui/error-note";
-import { monthStart, today } from "@/lib/accounting-labels";
+import { useStoreToday } from "@/hooks/use-store-today";
 
 const errorText = (error: unknown): string =>
   error instanceof Error ? error.message : "No se pudo completar la operación.";
@@ -172,13 +172,14 @@ const TABS = GRUPOS.flatMap((g) => g.tabs);
  * esté mirando una cifra.
  */
 const AccountingView = () => {
+  const { today, monthStart } = useStoreToday();
   const { context, isLoading: isShellLoading } = useShell();
   const store = context?.stores[0] ?? null;
   const storeUuid = store?.uuid ?? null;
 
   const [tab, setTab] = React.useState<TabKey>("resumen");
-  const [from, setFrom] = React.useState<string>(monthStart());
-  const [to, setTo] = React.useState<string>(today());
+  const [from, setFrom] = React.useState<string>(() => monthStart());
+  const [to, setTo] = React.useState<string>(() => today());
 
   const [overview, setOverview] = React.useState<AccountingOverview | null>(
     null,

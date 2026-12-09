@@ -81,11 +81,3 @@ export const describePmd = (profile: StoreFiscalProfile): string => {
     TAXPAYER_SIZE_PMD_PERCENT[profile.taxpayerSize];
   return `${percent} % de tus ventas`;
 };
-
-/** Hoy como `YYYY-MM-DD` en la zona del navegador, tope del inicio de operaciones. */
-export const getTodayIsoDate = (): string => {
-  const today = new Date();
-  const month = String(today.getMonth() + 1).padStart(2, "0");
-  const day = String(today.getDate()).padStart(2, "0");
-  return `${today.getFullYear()}-${month}-${day}`;
-};

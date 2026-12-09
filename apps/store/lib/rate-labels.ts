@@ -129,6 +129,3 @@ export const formatRate = (value: number): string =>
 
 export const toNumber = (text: string): number =>
   parseFloat(text.replace(/[^\d.]/g, "")) || 0;
-
-/** Hoy en `YYYY-MM-DD`. */
-export const today = (): string => new Date().toISOString().slice(0, 10);
