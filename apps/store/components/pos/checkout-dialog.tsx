@@ -18,6 +18,8 @@ import { customerName, formatCordobas } from "@/lib/pos-visual";
 export interface ChargeChoice {
   paymentMethodUuid?: string;
   amount: number;
+  /** Número de la operación (voucher, transferencia). */
+  reference?: string;
   creditAmount: number;
   overLimitApproved: boolean;
   /** `null` = ticket. */
@@ -95,9 +97,12 @@ const CheckoutDialog = ({
   const [receivedText, setReceivedText] = React.useState<string>("");
   const [downPaymentText, setDownPaymentText] = React.useState<string>("");
   const [approved, setApproved] = React.useState<boolean>(false);
+  const [referenceText, setReferenceText] = React.useState<string>("");
 
   const selected = chargeable.find((m) => m.uuid === methodUuid) ?? null;
   const isCash = selected?.type === "CASH";
+  const needsReference = !onCredit && Boolean(selected?.requiresReference);
+  const reference = referenceText.trim();
 
   const received = parseFloat(receivedText.replace(/[^\d.]/g, "")) || 0;
   const downPayment = Math.min(
@@ -111,7 +116,9 @@ const CheckoutDialog = ({
 
   const invoiceRequest = useInvoiceRequest(invoicing ?? null, customer);
 
-  const canPay = onCredit ? Boolean(customer) : !isCash || received >= due;
+  const canPay = onCredit
+    ? Boolean(customer)
+    : (!isCash || received >= due) && (!needsReference || reference !== "");
   const canCharge = canPay && invoiceRequest.isValid && !isTotalPending;
 
   const submit = (): void => {
@@ -130,6 +137,7 @@ const CheckoutDialog = ({
       // Con tarjeta se cobra el total exacto; en efectivo, lo que puso el
       // cliente: el servidor calcula el vuelto y lo saca de la gaveta.
       amount: isCash ? Math.max(received, due) : due,
+      reference: reference || undefined,
       creditAmount: 0,
       overLimitApproved: false,
       invoice: invoiceRequest.buildRequest(),
@@ -191,6 +199,8 @@ const CheckoutDialog = ({
                   onClick={() => {
                     setOnCredit(false);
                     setMethodUuid(m.uuid);
+                    // El número de un voucher no vale para otra forma de pago.
+                    if (m.uuid !== methodUuid) setReferenceText("");
                   }}
                   className={`flex h-[74px] flex-col items-center justify-center gap-1.5 rounded-campo border text-[13.5px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violeta ${
                     isActive
@@ -271,6 +281,31 @@ const CheckoutDialog = ({
                 <Money amount={Math.abs(change)} />
               </span>
             </div>
+          </div>
+        ) : null}
+
+        {needsReference && selected ? (
+          <div>
+            <label
+              htmlFor="referencia"
+              className="mb-2 block text-[11px] font-bold tracking-[0.07em] text-tenue uppercase"
+            >
+              Número de operación
+            </label>
+            <input
+              id="referencia"
+              type="text"
+              autoComplete="off"
+              autoFocus
+              value={referenceText}
+              onChange={(e) => setReferenceText(e.target.value)}
+              aria-describedby="referencia-ayuda"
+              className="cifra h-14 w-full rounded-campo border border-borde bg-superficie px-4 text-xl font-semibold text-texto shadow-sm focus:border-violeta focus:outline-none focus:ring-3 focus:ring-violeta-suave"
+            />
+            <p id="referencia-ayuda" className="mt-2 text-[13px] text-tenue">
+              El que trae el comprobante de {selected.name.toLowerCase()}. Con
+              él se encuentra el cobro en el estado del banco.
+            </p>
           </div>
         ) : null}
 

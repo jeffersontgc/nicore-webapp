@@ -32,6 +32,8 @@ export interface PaymentMethod {
   name: string;
   /** `CASH`, `CARD`, `BANK_TRANSFER`, `CREDIT`… */
   type: string;
+  /** El servidor rechaza el cobro sin el número de la operación. */
+  requiresReference: boolean;
   isActive: boolean;
 }
 
@@ -299,7 +301,7 @@ export const fetchPaymentMethods = (
 ): Promise<PaymentMethod[]> =>
   request<{ paymentMethods: PaymentMethod[] }>(
     `query PosPaymentMethods($storeUuid: String!) {
-      paymentMethods(storeUuid: $storeUuid) { uuid code name type isActive }
+      paymentMethods(storeUuid: $storeUuid) { uuid code name type requiresReference isActive }
     }`,
     { storeUuid },
   ).then((d) => d.paymentMethods.filter((m) => m.isActive));

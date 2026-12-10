@@ -513,6 +513,7 @@ const PosView = () => {
                 {
                   paymentMethodUuid: choice.paymentMethodUuid,
                   amount: choice.amount,
+                  reference: choice.reference,
                 },
               ]
             : [],
