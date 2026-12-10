@@ -384,6 +384,21 @@
   }
 }
 
+/* Sin barras de scroll nativas en ninguna vista: en Windows son una franja
+   gris de 17 px que ocupa ancho y se ve como un error de maquetación. El
+   desplazamiento sigue igual (rueda, táctil, teclado). Lo que se desborda a lo
+   ancho lo anuncia `.scroll-shadow-x`, y la barra lateral dibuja la suya con
+   `Scroller`. */
+@layer base {
+  * {
+    scrollbar-width: none;
+  }
+
+  *::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 body {
   background: var(--fondo);
   color: var(--texto);
