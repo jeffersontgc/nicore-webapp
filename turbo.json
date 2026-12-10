@@ -4,6 +4,7 @@
     "build": {
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
+      "env": ["BACKEND_URL"],
       "outputs": [".next/**", "!.next/cache/**"]
     },
     "dev": {
