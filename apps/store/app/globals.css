@@ -384,11 +384,16 @@
   }
 }
 
-/* Sin barras de scroll nativas en ninguna vista: en Windows son una franja
-   gris de 17 px que ocupa ancho y se ve como un error de maquetación. El
-   desplazamiento sigue igual (rueda, táctil, teclado). Lo que se desborda a lo
-   ancho lo anuncia `.scroll-shadow-x`, y la barra lateral dibuja la suya con
-   `Scroller`. */
+/* Sin barras de scroll nativas: en Windows son una franja gris de 17 px que
+   ocupa ancho y se ve como un error de maquetación. El desplazamiento sigue
+   igual (rueda, táctil, teclado), y la barra lateral dibuja la suya con
+   `Scroller`.
+
+   La excepción son las tablas que se desplazan de lado (`.scroll-shadow-x`):
+   en una ventana angosta sus columnas de la derecha quedarían escondidas sin
+   nada que lo diga, así que conservan una barra fina que solo aparece cuando
+   hay más por ver. Las tiras de chips y pestañas la vuelven a quitar con su
+   propia utilidad, que le gana a esta capa. */
 @layer base {
   * {
     scrollbar-width: none;
@@ -396,6 +401,16 @@
 
   *::-webkit-scrollbar {
     display: none;
+  }
+
+  .scroll-shadow-x {
+    scrollbar-width: thin;
+    scrollbar-color: var(--borde-3) transparent;
+  }
+
+  .scroll-shadow-x::-webkit-scrollbar {
+    display: block;
+    height: 8px;
   }
 }
 
