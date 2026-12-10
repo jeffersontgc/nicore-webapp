@@ -1,0 +1,11 @@
+{
+  "version": "0.1.0",
+  "notes": "Primera versión publicada.",
+  "pub_date": "2026-12-10T03:33:26Z",
+  "platforms": {
+    "windows-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUMGpxWDBFbVplL2VzYXVaZEFNYjFtZzZZMjBMQU1zRGVNMVlQTWQvMnNpdzFpM2VyODZ6cnZ1d251OTJqZkpGeVRBM2ZqOUh4WGRib2Z6bVJBNEsrbkpnemQ3RFlJSGdZPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2ODczNTYwCWZpbGU6Tmljb3JlIFBPU18wLjEuMF94NjQtc2V0dXAuZXhlCjJRMlg5dTNHZUNLOXIxMXV1b2x0NHV3N2E4MkZvRlVVcVlqRkhpVmkyRk9WdzR3L0F6TUpISng2UkZxcThybGtTa2JVWVBqUGdWeU5ZaXczSllvT0FRPT0K",
+      "url": "https://nicore-stores.vercel.app/descargas/nicore-pos-setup.exe"
+    }
+  }
+}
