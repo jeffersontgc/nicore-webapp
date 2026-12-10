@@ -6,6 +6,7 @@
   "remote": {
     "urls": [
       "http://localhost:3001",
+      "https://nicore-stores.vercel.app",
       "https://app.nicore.ni",
       "https://*.nicore.ni"
     ]

@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "tauri": "tauri",
     "tauri:dev": "tauri dev",
-    "tauri:build": "tauri build"
+    "tauri:build": "tauri build",
+    "desktop:release": "node scripts/release-desktop.mjs"
   },
   "dependencies": {
     "@base-ui-components/react": "^1.0.0-rc.0",
